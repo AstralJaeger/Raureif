@@ -1,0 +1,110 @@
+package io.github.astraljaeger.raureif.wetter.platform;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.util.Locale;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+
+/** {@code /raureif event}, {@code /raureif event start <event>} and {@code /raureif event stop}. */
+final class WetterCommands {
+    private static final String PREFIX = "commands.raureif_wetter.event.";
+
+    private static final SimpleCommandExceptionType NO_WEATHER =
+            new SimpleCommandExceptionType(Component.translatable(PREFIX + "no_weather"));
+    private static final SimpleCommandExceptionType NOTHING_TO_STOP =
+            new SimpleCommandExceptionType(Component.translatable(PREFIX + "nothing_to_stop"));
+    private static final DynamicCommandExceptionType SWITCHED_OFF = new DynamicCommandExceptionType(
+            event -> Component.translatable(PREFIX + "switched_off", event));
+
+    private WetterCommands() {}
+
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start");
+        for (WeatherEvent type : WeatherEvent.values()) {
+            start.then(Commands.literal(type.id()).executes(context -> start(context.getSource(), type)));
+        }
+        // The game merges this with Kern's commands. The permission of the one that comes first counts for both.
+        dispatcher.register(Commands.literal("raureif")
+                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("event")
+                        .executes(context -> list(context.getSource()))
+                        .then(start)
+                        .then(Commands.literal("stop").executes(context -> stop(context.getSource())))));
+    }
+
+    private static int list(CommandSourceStack source) throws CommandSyntaxException {
+        SeasonSchedule schedule = schedule(source);
+        long time = ClimateApi.get().calendarTime(source.getLevel());
+        source.sendSuccess(
+                () -> Component.translatable(
+                        PREFIX + (schedule.events().isEmpty() ? "none" : "list"),
+                        schedule.dayOfSeason(time),
+                        schedule.seasonLength()),
+                false);
+        for (PlannedEvent event : schedule.events()) {
+            source.sendSuccess(() -> describe(schedule, event, time), false);
+        }
+        return schedule.events().size();
+    }
+
+    private static int start(CommandSourceStack source, WeatherEvent type) throws CommandSyntaxException {
+        SeasonSchedule schedule = schedule(source);
+        if (WetterConfig.maximum(type) == 0) {
+            throw SWITCHED_OFF.create(name(type));
+        }
+        ServerLevel level = source.getLevel();
+        int removed = WeatherSchedules.INSTANCE.start(level, schedule, type);
+        long time = ClimateApi.get().calendarTime(level);
+        long end = schedule.current(time).orElseThrow().end();
+        source.sendSuccess(() -> Component.translatable(PREFIX + "started", name(type), duration(end - time)), true);
+        if (removed > 0) {
+            source.sendSuccess(() -> Component.translatable(PREFIX + "removed", removed), true);
+        }
+        return 1;
+    }
+
+    private static int stop(CommandSourceStack source) throws CommandSyntaxException {
+        SeasonSchedule schedule = schedule(source);
+        PlannedEvent stopped = WeatherSchedules.INSTANCE
+                .stop(source.getLevel(), schedule)
+                .orElseThrow(NOTHING_TO_STOP::create);
+        source.sendSuccess(() -> Component.translatable(PREFIX + "stopped", name(stopped.type())), true);
+        return 1;
+    }
+
+    private static SeasonSchedule schedule(CommandSourceStack source) throws CommandSyntaxException {
+        return WeatherSchedules.INSTANCE.current(source.getLevel()).orElseThrow(NO_WEATHER::create);
+    }
+
+    private static Component describe(SeasonSchedule schedule, PlannedEvent event, long time) {
+        PlannedEvent.Phase phase = event.phase(time);
+        long remaining = (phase == PlannedEvent.Phase.ACTIVE ? event.end() : event.start()) - time;
+        return Component.translatable(
+                PREFIX + "phase." + phase.name().toLowerCase(Locale.ROOT),
+                name(event.type()),
+                schedule.dayOfSeason(event.start()),
+                duration(Math.max(0, remaining)));
+    }
+
+    static Component name(WeatherEvent type) {
+        return Component.translatable("weather_event.raureif_wetter." + type.id());
+    }
+
+    /** Playing time, rounded up to minutes. */
+    static Component duration(long ticks) {
+        long minutes = (ticks + 1199) / 1200;
+        return minutes < 60
+                ? Component.translatable(PREFIX + "minutes", minutes)
+                : Component.translatable(PREFIX + "hours", minutes / 60, minutes % 60);
+    }
+}

@@ -92,6 +92,17 @@ These dates are for 12 days per season, at y = 80 or below. Higher up, bees rest
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
 - **In dimensions without seasons,** bees never rest.
 
+### Weather events
+
+**These events are only planned so far. They do nothing in the game yet**, and nothing warns you of them.
+
+When a season starts, Wetter plans its weather: hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather. Later versions will announce each event before it starts.
+
+- Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
+- In a new world, nothing harmful happens before day 5.
+- A late frost can come until the end of day 6 of spring, and an early frost from day 6 of fall. In between, there are no frosts except in cold biomes.
+- Only dimensions with seasons and a sky have weather events, so there are none in the Nether and the End.
+
 ### Other season mods
 
 Only one season mod can run at a time. If one of these is installed too, all Raureif mods switch themselves off:
@@ -264,6 +275,34 @@ To change it, put a file at `data/raureif_wetter/tags/block/resting_hives.json` 
 
 When bees rest follows from the [biome temperature](#biome-temperature). For example, bees never rest in a biome with a yearly average of 19 or more.
 
+### Weather events by season
+
+The plan is made when a season starts, and saved with the world. These numbers are for 12 days per season:
+
+| Event | Season | Days | Number per season | Duration |
+| --- | --- | --- | --- | --- |
+| Hail | Spring, summer | All | 0 to 2 in each | 2 to 4 minutes |
+| Late frost | Spring | 4 to 6 | 1 in three of four years | 1 day |
+| Early frost | Fall | 6 to 9 | 1 in three of four years | 1 day |
+| Heatwave | Summer | All | 1 to 2 | 1 to 1.5 days |
+| Blizzard | Winter | All | 1 to 3 | 0.5 to 1 day |
+| Thunderstorm | Summer, fall | All | 1 to 3 in summer, 0 to 3 in fall | 5 to 10 minutes |
+
+- A harmful event never starts on the first day of a season, and all events are over when it ends.
+- **Shorter seasons** have fewer events, and their frosts, heatwaves and blizzards are shorter. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day.
+- **Longer seasons** have the same number of events. The days for the frosts move along with the season.
+- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them.
+- If you change the date or the season length, events whose warning was missed are skipped.
+- If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
+
+Operators can use these commands, also from the console:
+
+| Command | Effect |
+| --- | --- |
+| `/raureif event` | Shows the events of this season in the current dimension |
+| `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
+| `/raureif event stop` | Ends the running event, or cancels the announced one |
+
 ### Server settings
 
 The settings are in `config/raureif_kern-server.toml` and `config/raureif_wetter-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
@@ -283,6 +322,15 @@ Wetter has these:
 | `growth.enabled` | Crops, saplings and bone meal follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take in summer, from 1 to 100. The season changes this further. At 1, they grow at vanilla speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
+| `events.warningMinutes` | Minutes between the warning and the start of an event, from 2 to 20 | `2` |
+| `events.maxLateFrosts` | Late frosts per spring, 0 or 1 | `1` |
+| `events.maxEarlyFrosts` | Early frosts per fall, 0 or 1 | `1` |
+| `events.maxHeatwaves` | Heatwaves per summer, at most, from 0 to 10 | `2` |
+| `events.maxBlizzards` | Blizzards per winter, at most, from 0 to 10 | `3` |
+| `events.maxHail` | Hailstorms per spring and per summer, at most, from 0 to 10 | `2` |
+| `events.maxThunderstorms` | Thunderstorms per summer and per fall, at most, from 0 to 10 | `3` |
+
+A limit of 0 switches an event off at once. All other changes to `events` count from the next season.
 
 ## Build
 

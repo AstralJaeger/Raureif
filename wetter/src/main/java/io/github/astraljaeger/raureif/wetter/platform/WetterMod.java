@@ -7,6 +7,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
@@ -25,6 +26,14 @@ public final class WetterMod {
         // the event and grow their own tree, except if they do so in the event for a large tree at a single sapling.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, new SaplingListener(ClimateApi.get())::onGrow);
         NeoForge.EVENT_BUS.addListener(new BeeListener(HiveRest.INSTANCE, HiveMixinPlugin::isApplied)::onTick);
+        // Low, so Kern has moved the calendar before.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, WeatherSchedules.INSTANCE::onServerTick);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
+            // Otherwise Kern explains under the same command why nothing works.
+            if (ClimateApi.get().isActive()) {
+                WetterCommands.register(event.getDispatcher());
+            }
+        });
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             if (HiveRest.INSTANCE.isOn()) {
                 HiveMixinPlugin.warnIfMissing();
