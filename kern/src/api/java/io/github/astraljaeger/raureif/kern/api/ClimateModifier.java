@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.ApiStatus;
 
-/** Shifts the local temperature, for example near a reactor or during a heatwave. */
+/** Shifts the local temperature, for example near a reactor. For a heatwave or similar, see {@link ClimateCondition}. */
 @ApiStatus.Experimental
 @FunctionalInterface
 public interface ClimateModifier {

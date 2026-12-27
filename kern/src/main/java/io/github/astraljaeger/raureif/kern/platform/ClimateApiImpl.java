@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
@@ -8,6 +9,7 @@ import io.github.astraljaeger.raureif.kern.domain.YearCurve;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
@@ -65,7 +67,7 @@ public final class ClimateApiImpl implements ClimateApi {
         for (ClimateModifier modifier : active) {
             result += modifier.offset(level, pos);
         }
-        return result;
+        return KernMod.CONDITIONS.addOffsets(level, pos, result);
     }
 
     @Override
@@ -96,5 +98,15 @@ public final class ClimateApiImpl implements ClimateApi {
             throw new IllegalArgumentException("Climate modifier already registered: " + id);
         }
         active = modifiers.values().toArray(ClimateModifier[]::new);
+    }
+
+    @Override
+    public Set<ResourceLocation> conditions(ServerLevel level) {
+        return isActive() ? KernMod.CONDITIONS.active(level) : Set.of();
+    }
+
+    @Override
+    public void registerCondition(ResourceLocation id, ClimateCondition condition) {
+        KernMod.CONDITIONS.register(id, condition);
     }
 }

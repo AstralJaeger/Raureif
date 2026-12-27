@@ -6,8 +6,9 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 - The world has a calendar with four seasons of 12 days. It pauses while no player is online.
 - Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
-- Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature and the yearly average of the biome.
+- Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
+- Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.

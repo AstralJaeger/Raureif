@@ -12,11 +12,14 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 /**
@@ -92,6 +95,14 @@ final class KernCommands {
                 () -> Component.translatable(
                         key, pos.getX(), pos.getY(), pos.getZ(), formatDegrees(temperature), formatDegrees(biome)),
                 false);
+        Set<ResourceLocation> conditions = ClimateApi.get().conditions(level);
+        if (!conditions.isEmpty()) {
+            source.sendSuccess(
+                    () -> Component.translatable(
+                            "commands.raureif_kern.climate.conditions",
+                            ComponentUtils.formatList(conditions, KernCommands::conditionName)),
+                    false);
+        }
         return Math.round(temperature);
     }
 
@@ -107,6 +118,11 @@ final class KernCommands {
                 info.dayOfSeason(),
                 info.seasonLength(),
                 info.year());
+    }
+
+    /** Other mods can translate their conditions, but do not have to. */
+    private static Component conditionName(ResourceLocation condition) {
+        return Component.translatableWithFallback(condition.toLanguageKey("condition"), condition.toString());
     }
 
     static Component seasonName(Season season) {

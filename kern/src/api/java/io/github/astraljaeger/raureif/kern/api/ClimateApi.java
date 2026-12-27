@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.kern.api;
 
 import java.util.ServiceLoader;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -8,8 +9,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Season, local temperature, shelter and heat sources. Only call it on the server thread, except for
- * {@link #clientSeason()} and {@link #isActive()}.
+ * Season, local temperature, shelter, heat sources and conditions such as rain. Only call it on the server thread,
+ * except for {@link #clientSeason()}, {@link #isActive()} and the methods that register something.
  *
  * <p>To integrate optionally, check that the mod {@code raureif_kern} is loaded before touching this class.
  */
@@ -18,6 +19,15 @@ import org.jetbrains.annotations.Nullable;
 public interface ClimateApi {
     /** Largest radius {@link #hasHeatSourceNearby} accepts, in blocks. */
     int MAX_HEAT_RADIUS = 16;
+
+    /**
+     * Condition while rain or snow falls somewhere in the dimension. Whether it reaches a position also depends on the
+     * biome and on roofs. Kern reads it from the game, also if a mod controls the weather.
+     */
+    ResourceLocation RAIN = ResourceLocation.fromNamespaceAndPath("raureif_kern", "rain");
+
+    /** Condition during a thunderstorm. {@link #RAIN} is then active too. */
+    ResourceLocation THUNDER = ResourceLocation.fromNamespaceAndPath("raureif_kern", "thunder");
 
     /**
      * Returns the running instance.
@@ -102,9 +112,33 @@ public interface ClimateApi {
      * Adds a permanent part to the temperature. Register it once during mod setup and return 0 while it is inactive.
      * It is accepted but never called while Raureif is switched off.
      *
+     * <p>If the temperature belongs to a state of the whole dimension, such as a heatwave, use
+     * {@link #registerCondition} instead.
+     *
      * @throws IllegalArgumentException if the ID is already taken
      */
     void registerModifier(ResourceLocation id, ClimateModifier modifier);
+
+    /**
+     * The conditions that are active in a dimension, such as {@link #RAIN}. They are updated at the end of each server
+     * tick, see {@link ConditionChangedEvent}. Empty while Raureif is switched off.
+     *
+     * @return a set that cannot be modified and does not change later, so ask again instead of keeping it
+     */
+    Set<ResourceLocation> conditions(ServerLevel level);
+
+    /**
+     * Adds a condition. Register it once during mod setup, from any thread. A later registration also works and counts
+     * from the end of the current tick, but it cannot be undone and stays for all worlds until the game is closed. It is
+     * accepted but never asked while Raureif is switched off.
+     *
+     * <p>{@code /raureif climate} shows the condition with the translation {@code condition.<namespace>.<path>}, or with
+     * its ID if there is none.
+     *
+     * @param id use the ID of your mod as namespace
+     * @throws IllegalArgumentException if the ID is already taken
+     */
+    void registerCondition(ResourceLocation id, ClimateCondition condition);
 
     /** Loads the implementation on first use. */
     @ApiStatus.Internal
