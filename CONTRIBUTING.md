@@ -1,0 +1,43 @@
+# Contributing
+
+This is a hobby project with one maintainer. Contributions are welcome, but there is no promised response time.
+
+## Code structure
+
+Each mod has three source sets, plus tests:
+
+| Source set | Contains | May use |
+| --- | --- | --- |
+| `domain` | Rules and calculations | Plain Java only. Minecraft is not on its classpath, so an import fails the build. |
+| `api` | Public interfaces and events, published as a separate artifact | Minecraft and NeoForge |
+| `main` | `application` (use cases) and `platform` (NeoForge events, storage, commands) | Everything |
+| `test` | Unit tests for the domain | |
+| `gametest` | Tests inside the game, not part of the mod jar | |
+
+Feature mods depend only on Kern's API, never on each other. Shared build logic is in `build-logic/`.
+
+To add a mod, create its folder with a `gradle.properties` and a `build.gradle.kts` like those in `kern/`, and include it in `settings.gradle.kts`. It then joins the BOM automatically.
+
+## Releasing
+
+1. Set `mod_version` in `<mod>/gradle.properties` and add a changelog entry.
+2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`.
+3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published.
+
+Versions with `-alpha` go to GitHub Packages. All others are uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).
+
+Every published file has a GPG signature next to it (`.asc`), and every jar has a CycloneDX SBOM (`-cyclonedx.json`).
+
+### One-time setup
+
+1. Create a signing key that is only used for Raureif, and publish its public half:
+
+   ```sh
+   gpg --quick-generate-key "Raureif Releases" rsa4096 sign 3y
+   gpg --keyserver keyserver.ubuntu.com --send-keys <fingerprint>
+   gpg --armor --export-secret-keys <fingerprint> | gh secret set SIGNING_KEY --env release
+   gh secret set SIGNING_PASSWORD --env release
+   ```
+
+   Create the `release` environment in the repository settings first, and limit it to tags matching `*/v*`.
+2. For Maven Central, register the namespace `io.github.astraljaeger` and create a user token in the [portal](https://central.sonatype.com). Store it as `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` in the same environment.

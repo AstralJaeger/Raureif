@@ -1,0 +1,28 @@
+name: Balance
+description: "Something feels too hard, easy or slow"
+labels: ["status: triage", "type: balance"]
+body:
+  - type: textarea
+    id: feel
+    attributes:
+      label: "What feels too hard, easy or slow?"
+    validations:
+      required: true
+  - type: input
+    id: season
+    attributes:
+      label: Season
+    validations:
+      required: false
+  - type: textarea
+    id: settings
+    attributes:
+      label: Changed settings
+    validations:
+      required: false
+  - type: input
+    id: pack
+    attributes:
+      label: Modpack
+    validations:
+      required: false

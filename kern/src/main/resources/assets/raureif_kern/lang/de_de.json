@@ -1,0 +1,10 @@
+{
+  "season.raureif_kern.spring": "Frühling",
+  "season.raureif_kern.summer": "Sommer",
+  "season.raureif_kern.fall": "Herbst",
+  "season.raureif_kern.winter": "Winter",
+  "commands.raureif_kern.season.show": "%s, Tag %s von %s, Jahr %s",
+  "commands.raureif_kern.season.set": "Datum gesetzt: %s, Tag %s von %s, Jahr %s",
+  "commands.raureif_kern.season.day_too_high": "Tag %s gibt es nicht, eine Jahreszeit hat %s Tage",
+  "commands.raureif_kern.climate.show": "Klima bei %s, %s, %s: %s °C"
+}

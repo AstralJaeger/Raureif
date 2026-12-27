@@ -1,0 +1,46 @@
+package io.github.astraljaeger.raureif.kern.platform;
+
+import io.github.astraljaeger.raureif.kern.application.CalendarService;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Entry point of Raureif: Kern. */
+@Mod(KernMod.ID)
+public final class KernMod {
+    public static final String ID = "raureif_kern";
+
+    /** Dimension types where the season and the time of day affect the temperature. */
+    static final TagKey<DimensionType> HAS_SEASONS =
+            TagKey.create(Registries.DIMENSION_TYPE, ResourceLocation.fromNamespaceAndPath(ID, "has_seasons"));
+
+    static final CalendarService CALENDAR =
+            new CalendarService(KernConfig.SEASON_LENGTH::getAsInt, NeoForge.EVENT_BUS::post);
+
+    public KernMod(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, KernConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener(KernMod::onServerTick);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> KernCommands.register(event.getDispatcher()));
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        boolean paused = KernConfig.PAUSE_WHEN_EMPTY.getAsBoolean() && server.getPlayerCount() == 0;
+        // Follows /tick freeze, since crops stand still then too.
+        if (paused || !server.tickRateManager().runsNormally()) {
+            return;
+        }
+        CalendarData data = CalendarData.of(server);
+        CALENDAR.tick(server, data.calendar());
+        data.setDirty();
+    }
+}

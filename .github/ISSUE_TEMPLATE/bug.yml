@@ -1,0 +1,36 @@
+name: Bug or crash
+description: Something is broken
+labels: ["status: triage", "type: bug"]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Affected mod
+      options: ["Kern", "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "Versions of the mod, NeoForge and Minecraft"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: log
+    attributes:
+      label: Link to the log or crash report
+    validations:
+      required: false
+  - type: dropdown
+    id: alone
+    attributes:
+      label: Does it happen with only Raureif installed?
+      options: ["Yes", "No", "Not tested"]
+    validations:
+      required: true

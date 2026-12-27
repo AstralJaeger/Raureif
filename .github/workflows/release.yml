@@ -1,0 +1,96 @@
+name: Release
+# Tags look like kern/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1.
+on:
+  push:
+    tags: ["*/v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+
+      - name: Check tag and changelog
+        run: |
+          module="${TAG%%/v*}"
+          version="${TAG#*/v}"
+          [[ "$module" =~ ^[a-z-]+$ ]] || { echo "::error::Unknown module in tag $TAG"; exit 1; }
+          actual="$(./gradlew -q ":$module:printVersion" | tail -n 1)"
+          [[ "$actual" == "$version" ]] || { echo "::error::Tag says $version, the build says $actual"; exit 1; }
+          awk -v heading="## $module ${version%%+*}" '
+            /^## / { found = ($0 == heading); next }
+            found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md has no entry for $module ${version%%+*}"; exit 1; }
+          channel=central
+          [[ "$version" == *-alpha* ]] && channel=github
+          { echo "MODULE=$module"; echo "VERSION=$version"; echo "CHANNEL=$channel"; } >> "$GITHUB_ENV"
+
+      - name: Test
+        run: ./gradlew build runGameTestServer
+
+      - name: Build and sign
+        env:
+          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
+        run: ./gradlew --no-configuration-cache -Prelease ":$MODULE:centralBundle"
+
+      - name: Publish alpha to GitHub Packages
+        if: env.CHANNEL == 'github'
+        env:
+          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_gitHubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_gitHubPackagesPassword: ${{ github.token }}
+        run: ./gradlew --no-configuration-cache -Prelease ":$MODULE:publishAllPublicationsToGitHubPackagesRepository"
+
+      # Uploads only. A version on Central can never be deleted, so the last step is a click in the portal.
+      - name: Upload to Maven Central
+        if: env.CHANNEL == 'central'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          token="$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)"
+          echo "::add-mask::$token"
+          id="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
+            -F bundle=@"$MODULE/build/central/central-bundle.zip" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")"
+          for _ in $(seq 60); do
+            status="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
+              "https://central.sonatype.com/api/v1/publisher/status?id=$id")"
+            case "$(jq -r .deploymentState <<< "$status")" in
+              VALIDATED) echo "Publish it at https://central.sonatype.com/publishing/deployments" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              FAILED) echo "::error::Central rejected the bundle"; jq .errors <<< "$status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Central did not finish validating deployment $id"; exit 1
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -t files < <(find "$MODULE/build/staging" -type f \
+            \( -name '*.jar' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) | sort)
+          flags=()
+          [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
+          gh release create "$TAG" --verify-tag --title "$MODULE $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}" "${files[@]}"

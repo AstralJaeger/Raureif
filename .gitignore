@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+run/
+runs/
+out/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.asc
+*.gpg

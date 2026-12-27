@@ -1,0 +1,22 @@
+name: Feature idea
+description: Suggest an improvement
+labels: ["status: triage", "type: feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: input
+    id: blocks
+    attributes:
+      label: Does it need new blocks?
+    validations:
+      required: true

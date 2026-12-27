@@ -1,0 +1,28 @@
+name: Compatibility
+description: Another mod does not work well with Raureif
+labels: ["status: triage", "type: compatibility"]
+body:
+  - type: input
+    id: other
+    attributes:
+      label: The other mod and its version
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the other mod
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "Versions of Raureif, NeoForge and Minecraft"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong or is missing?
+    validations:
+      required: true

@@ -1,0 +1,89 @@
+package io.github.astraljaeger.raureif.kern.gametest;
+
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.DayChangedEvent;
+import io.github.astraljaeger.raureif.kern.api.Season;
+import io.github.astraljaeger.raureif.kern.api.SeasonChangedEvent;
+import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** All tests change the one world calendar, so each runs in its own batch. */
+@GameTestHolder("raureif_kern")
+@PrefixGameTestTemplate(false)
+public final class KernGameTests {
+    private static final String TEMPLATE = "empty";
+
+    private KernGameTests() {}
+
+    @GameTest(template = TEMPLATE, batch = "command")
+    public static void commandSetsSeasonAndFiresEvents(GameTestHelper helper) {
+        run(helper, "raureif season set spring 1");
+        List<String> events = new ArrayList<>();
+        Consumer<SeasonChangedEvent> onSeason = event -> events.add("season " + event.getCurrent().season());
+        Consumer<DayChangedEvent> onDay = event -> events.add("day " + event.getCurrent().dayOfSeason());
+        NeoForge.EVENT_BUS.addListener(SeasonChangedEvent.class, onSeason);
+        NeoForge.EVENT_BUS.addListener(DayChangedEvent.class, onDay);
+        try {
+            run(helper, "raureif season set winter 5");
+            run(helper, "raureif season set winter 99"); // rejected, must change nothing
+        } finally {
+            NeoForge.EVENT_BUS.unregister(onSeason);
+            NeoForge.EVENT_BUS.unregister(onDay);
+        }
+        SeasonInfo info = ClimateApi.get().season(helper.getLevel());
+        helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, 5, 12, 41, 1), "date");
+        helper.assertValueEqual(events, List.of("season WINTER", "day 5"), "events");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "temperature")
+    public static void seasonAndModifierChangeTemperature(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        ClimateApi climate = ClimateApi.get();
+        helper.assertTrue(climate.hasSeasons(level), "the overworld has seasons");
+
+        run(helper, "raureif season set summer 6");
+        float summer = climate.temperature(level, pos);
+        run(helper, "raureif season set winter 6");
+        assertClose(helper, climate.temperature(level, pos), summer - 24f, "winter");
+
+        boolean[] active = {true};
+        climate.registerModifier(
+                ResourceLocation.fromNamespaceAndPath("raureif_kern", "gametest"),
+                (modifierLevel, modifierPos) -> active[0] ? 7f : 0f);
+        assertClose(helper, climate.temperature(level, pos), summer - 17f, "winter with modifier");
+        active[0] = false;
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "pause")
+    public static void calendarPausesWithoutPlayers(GameTestHelper helper) {
+        // The game test server has no players, so a day set by command must not move on.
+        run(helper, "raureif season set fall 2");
+        SeasonInfo before = ClimateApi.get().season(helper.getLevel());
+        helper.runAfterDelay(40, () -> {
+            helper.assertValueEqual(ClimateApi.get().season(helper.getLevel()), before, "date");
+            helper.succeed();
+        });
+    }
+
+    private static void assertClose(GameTestHelper helper, float actual, float expected, String name) {
+        helper.assertTrue(Math.abs(actual - expected) < 0.01f, name + ": expected " + expected + ", got " + actual);
+    }
+
+    private static void run(GameTestHelper helper, String command) {
+        var server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+}
