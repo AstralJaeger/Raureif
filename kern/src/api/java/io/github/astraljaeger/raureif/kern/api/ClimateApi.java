@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Season, local temperature, shelter and heat sources. Only call it on the server thread, except for
- * {@link #clientSeason()}.
+ * {@link #clientSeason()} and {@link #isActive()}.
  *
  * <p>To integrate optionally, check that the mod {@code raureif_kern} is loaded before touching this class.
  */
@@ -28,20 +28,50 @@ public interface ClimateApi {
         return Holder.INSTANCE;
     }
 
-    /** Current date. It is the same in every dimension of a world. */
+    /**
+     * Whether Raureif runs. It is false if another season mod is installed, such as Serene Seasons. All Raureif mods
+     * are then switched off: they stay installed and keep their content and saved data, but have no effect.
+     *
+     * <p>If your mod adds something to Raureif, check this on the server before anything it does there, and leave
+     * saved data alone while it is false. All other methods can still be called then.
+     *
+     * <p>It can be called on any thread, from the constructor of any mod onwards, and does not change until the game
+     * is closed. It must not be called earlier, for example from a mixin plugin.
+     *
+     * <p>The server decides. On a client this only describes the client's own installation, which can differ from the
+     * server's. Client code should not check it, but only show what the server sends, such as {@link #clientSeason()}.
+     */
+    boolean isActive();
+
+    /**
+     * Current date. It is the same in every dimension of a world, including those where {@link #hasSeasons} is false,
+     * such as the Nether.
+     *
+     * @return the date, or null if Raureif is switched off for the whole game, see {@link #isActive()}
+     */
+    @Nullable
     SeasonInfo season(ServerLevel level);
 
     /**
      * The date the server last sent to this client, or null if none has arrived since joining. It arrives shortly
-     * after the player has joined. Only call it on the client thread.
+     * after the player has joined, or never if Raureif is switched off on the server. Only call it on the client
+     * thread.
      */
     @Nullable
     SeasonInfo clientSeason();
 
-    /** Whether the season and the time of day affect the temperature in this dimension. */
+    /**
+     * Whether the season and the time of day affect the temperature in this dimension. False in dimensions without
+     * seasons, such as the Nether, where {@link #season} still returns the date of the world. Also false in every
+     * dimension while Raureif is switched off, where {@link #season} returns null.
+     */
     boolean hasSeasons(ServerLevel level);
 
-    /** Outdoor temperature at a position in degrees Celsius. Does not consider roofs or nearby heat sources. */
+    /**
+     * Outdoor temperature at a position in degrees Celsius. Does not consider roofs or nearby heat sources.
+     *
+     * <p>Always 15 while Raureif is switched off, which is comfortable for players and too warm for frost and snow.
+     */
     float temperature(ServerLevel level, BlockPos pos);
 
     /**
@@ -66,6 +96,7 @@ public interface ClimateApi {
 
     /**
      * Adds a permanent part to the temperature. Register it once during mod setup and return 0 while it is inactive.
+     * It is accepted but never called while Raureif is switched off.
      *
      * @throws IllegalArgumentException if the ID is already taken
      */

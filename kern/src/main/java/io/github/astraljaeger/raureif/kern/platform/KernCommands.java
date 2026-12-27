@@ -1,10 +1,13 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
@@ -46,6 +49,17 @@ final class KernCommands {
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(context -> showClimate(
                                         context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "pos"))))));
+    }
+
+    /** Replaces all commands while Raureif is switched off. Every player may ask why. */
+    static void registerSwitchedOff(CommandDispatcher<CommandSourceStack> dispatcher) {
+        Command<CommandSourceStack> explain = context -> {
+            throw new SimpleCommandExceptionType(OtherSeasonMods.message()).create();
+        };
+        dispatcher.register(Commands.literal("raureif")
+                .executes(explain)
+                .then(Commands.argument("command", StringArgumentType.greedyString())
+                        .executes(explain)));
     }
 
     private static int showSeason(CommandSourceStack source) {

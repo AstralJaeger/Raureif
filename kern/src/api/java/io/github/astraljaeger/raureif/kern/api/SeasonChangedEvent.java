@@ -4,7 +4,10 @@ import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.Event;
 import org.jetbrains.annotations.ApiStatus;
 
-/** Fired on the game event bus when the season changes, before the matching {@link DayChangedEvent}. Server only. */
+/**
+ * Fired on the game event bus when the season changes, before the matching {@link DayChangedEvent}. Server only, and
+ * never while Raureif is switched off, see {@link ClimateApi#isActive()}.
+ */
 @ApiStatus.Experimental
 public final class SeasonChangedEvent extends Event {
     private final MinecraftServer server;

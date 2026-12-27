@@ -17,13 +17,22 @@ import org.jetbrains.annotations.Nullable;
 
 /** Loaded by {@link ClimateApi#get()} through the service file. */
 public final class ClimateApiImpl implements ClimateApi {
+    /** Comfortable for players, and too warm for frost and snow. */
+    private static final float SWITCHED_OFF_TEMPERATURE = 15f;
+
     private final Map<ResourceLocation, ClimateModifier> modifiers = new LinkedHashMap<>();
     // Copy for queries. Mods register from several threads during setup, and queries must not allocate.
     private volatile ClimateModifier[] active = {};
 
     @Override
+    public boolean isActive() {
+        return !OtherSeasonMods.isAnyInstalled();
+    }
+
+    @Override
+    @Nullable
     public SeasonInfo season(ServerLevel level) {
-        return KernMod.CALENDAR.info(CalendarData.of(level.getServer()).calendar());
+        return isActive() ? KernMod.CALENDAR.info(CalendarData.of(level.getServer()).calendar()) : null;
     }
 
     @Override
@@ -34,11 +43,14 @@ public final class ClimateApiImpl implements ClimateApi {
 
     @Override
     public boolean hasSeasons(ServerLevel level) {
-        return level.dimensionTypeRegistration().is(KernMod.HAS_SEASONS);
+        return isActive() && level.dimensionTypeRegistration().is(KernMod.HAS_SEASONS);
     }
 
     @Override
     public float temperature(ServerLevel level, BlockPos pos) {
+        if (!isActive()) {
+            return SWITCHED_OFF_TEMPERATURE;
+        }
         boolean seasonal = hasSeasons(level);
         float season = seasonal
                 ? CalendarData.of(level.getServer()).calendar().seasonOffset(KernConfig.SEASON_LENGTH.getAsInt())
