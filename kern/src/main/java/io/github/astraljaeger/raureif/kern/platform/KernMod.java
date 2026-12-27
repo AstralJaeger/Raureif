@@ -1,6 +1,9 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.application.CalendarService;
+import io.github.astraljaeger.raureif.kern.application.ConditionService;
+import io.github.astraljaeger.raureif.kern.application.DimensionConditions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -11,12 +14,16 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /**
@@ -37,8 +44,27 @@ public final class KernMod {
     static final CalendarService CALENDAR =
             new CalendarService(KernConfig.SEASON_LENGTH::getAsInt, NeoForge.EVENT_BUS::post);
 
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ID);
+
+    /** Stored in the dimension itself, so nothing is left of it when the dimension is closed. Has no way to be saved. */
+    static final DeferredHolder<AttachmentType<?>, AttachmentType<DimensionConditions>> DIMENSION_CONDITIONS =
+            ATTACHMENTS.register(
+                    "conditions",
+                    () -> AttachmentType.builder(() -> new DimensionConditions()).build());
+
+    static final ConditionService CONDITIONS =
+            new ConditionService(level -> level.getData(DIMENSION_CONDITIONS), NeoForge.EVENT_BUS::post);
+
+    static {
+        // Not in the constructor, because mods that load earlier may register theirs before that.
+        CONDITIONS.register(ClimateApi.RAIN, VanillaWeather::isRaining);
+        CONDITIONS.register(ClimateApi.THUNDER, VanillaWeather::isThundering);
+    }
+
     public KernMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, KernConfig.SPEC);
+        ATTACHMENTS.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(BiomeClimate.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
@@ -89,5 +115,7 @@ public final class KernMod {
         }
         // Also while the calendar stands still, because a command or a setting can still change the date.
         CalendarSync.sendIfChanged(server);
+        // After the calendar, so a condition can start on the first tick of a new day or season.
+        CONDITIONS.tick(server.getAllLevels());
     }
 }

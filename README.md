@@ -36,7 +36,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 
 Spring starts cold: in a new world, the first three nights in plains have frost. With the default of 12 days per season, it returns on day 10 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet. Operators can see it with `/raureif climate`.
+With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet. Operators can see it with `/raureif climate`. While it rains or thunders, a second line says so.
 
 ### Farming with Wetter
 
@@ -136,6 +136,53 @@ if (!ClimateApi.get().isActive()) {
 ```
 
 Client code does not need the check. It should only show what the server sends, because the server can have other mods than the client.
+
+### Conditions
+
+A condition is a named state of a dimension, such as rain or a heatwave. Kern reports the vanilla weather as `ClimateApi.RAIN` and `ClimateApi.THUNDER`. Several conditions can be active at the same time.
+
+Your mod can add its own. Register it once during mod setup. Kern asks it in every tick whether it is active, and adds its temperature for as long as it is. This example makes the Overworld 5 °C warmer during the last two days of every summer:
+
+```java
+public final class LateHeat implements ClimateCondition {
+    static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("yourmod", "late_heat");
+
+    // Call this in the constructor of your mod, if Kern is loaded.
+    static void register() {
+        ClimateApi.get().registerCondition(ID, new LateHeat());
+        NeoForge.EVENT_BUS.addListener(LateHeat::onConditionChanged);
+    }
+
+    @Override
+    public boolean isActive(ServerLevel level) {
+        SeasonInfo date = ClimateApi.get().season(level);
+        return level.dimension() == Level.OVERWORLD
+                && date != null
+                && date.season() == Season.SUMMER
+                && date.dayOfSeason() > date.seasonLength() - 2;
+    }
+
+    @Override
+    public float offset(ServerLevel level, BlockPos pos) {
+        return 5f;
+    }
+
+    private static void onConditionChanged(ConditionChangedEvent event) {
+        if (event.isActive() && event.getCondition().equals(ID)) {
+            event.getLevel().players().forEach(
+                    player -> player.sendSystemMessage(Component.literal("Summer is not over yet.")));
+        }
+    }
+}
+```
+
+- To ask instead of waiting for the event, use `ClimateApi.get().conditions(level).contains(ClimateApi.RAIN)`.
+- `RAIN` means that rain or snow falls somewhere in the dimension. Deserts stay dry, and a roof still protects.
+- There is no event for conditions that are already active when a world is loaded, and none when it is closed.
+- Kern notices at the end of a tick that a condition has ended. Until then it can still ask for the temperature, so `offset` must return 0 then instead of failing.
+- If your condition throws an error, Kern logs it and switches the condition off in that dimension until the world is loaded again.
+- Do not ask for the temperature or the conditions inside your condition. The date is fine.
+- `/raureif climate` shows the translation `condition.yourmod.late_heat`, or the ID if there is none.
 
 ## For pack makers
 
