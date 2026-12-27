@@ -37,8 +37,9 @@ public final class ClimateApiImpl implements ClimateApi {
                 ? CalendarData.of(level.getServer()).calendar().seasonOffset(KernConfig.SEASON_LENGTH.getAsInt())
                 : 0f;
         boolean night = seasonal && LocalClimate.isNight(level.getDayTime());
-        float biome = level.getBiome(pos).value().getBaseTemperature();
-        float result = LocalClimate.temperature(biome, season, night, pos.getY());
+        float biome = BiomeClimate.baseTemperature(level.getBiome(pos));
+        float result = LocalClimate.temperature(
+                biome, season, night, pos.getY(), KernConfig.ALTITUDE_COOLING.getAsBoolean());
         for (ClimateModifier modifier : active) {
             result += modifier.offset(level, pos);
         }

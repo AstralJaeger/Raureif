@@ -13,17 +13,24 @@ public final class LocalClimate {
 
     private LocalClimate() {}
 
+    /** Converts a vanilla biome temperature, such as 0.8 for plains, to degrees Celsius. */
+    public static float fromVanilla(float biomeTemperature) {
+        return DEGREES_PER_BIOME_UNIT * biomeTemperature + BASE;
+    }
+
     /**
      * Temperature in degrees Celsius before other mods add their part.
      *
-     * @param biomeTemperature vanilla biome temperature, such as 0.8 for plains
+     * @param baseTemperature degrees Celsius of the biome on a spring day, without altitude cooling
      * @param seasonOffset from {@link WorldCalendar#seasonOffset(int)}, or 0 without seasons
      * @param night whether it is night
      * @param y block height
+     * @param altitudeCooling whether it gets colder high above the ground
      */
-    public static float temperature(float biomeTemperature, float seasonOffset, boolean night, int y) {
-        float altitude = Math.max(0, y - ALTITUDE_START) / BLOCKS_PER_DEGREE;
-        return DEGREES_PER_BIOME_UNIT * biomeTemperature + BASE + seasonOffset + (night ? NIGHT_OFFSET : 0f) - altitude;
+    public static float temperature(
+            float baseTemperature, float seasonOffset, boolean night, int y, boolean altitudeCooling) {
+        float altitude = altitudeCooling ? Math.max(0, y - ALTITUDE_START) / BLOCKS_PER_DEGREE : 0f;
+        return baseTemperature + seasonOffset + (night ? NIGHT_OFFSET : 0f) - altitude;
     }
 
     /** Whether a vanilla time of day falls into the night. Unlike vanilla's own check, storms do not count. */

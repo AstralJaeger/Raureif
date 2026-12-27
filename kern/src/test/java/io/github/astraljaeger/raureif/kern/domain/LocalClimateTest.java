@@ -24,15 +24,21 @@ class LocalClimateTest {
 
     @Test
     void nightIsFourDegreesColder() {
-        assertEquals(10f, LocalClimate.temperature(0.8f, 0f, true, 64), 1e-4f);
+        assertEquals(10f, plainsInSpring(true, 64, true), 1e-4f);
     }
 
     @Test
     void altitudeCoolsOnlyAbove80() {
-        assertEquals(14f, LocalClimate.temperature(0.8f, 0f, false, -60), 1e-4f);
-        assertEquals(14f, LocalClimate.temperature(0.8f, 0f, false, 80), 1e-4f);
-        assertEquals(13f, LocalClimate.temperature(0.8f, 0f, false, 96), 1e-4f);
-        assertEquals(4f, LocalClimate.temperature(0.8f, 0f, false, 240), 1e-4f);
+        assertEquals(14f, plainsInSpring(false, -60, true), 1e-4f);
+        assertEquals(14f, plainsInSpring(false, 80, true), 1e-4f);
+        assertEquals(13f, plainsInSpring(false, 96, true), 1e-4f);
+        assertEquals(4f, plainsInSpring(false, 240, true), 1e-4f);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-60", "80", "96", "240"})
+    void altitudeCoolingCanBeTurnedOff(int y) {
+        assertEquals(14f, plainsInSpring(false, y, false), 1e-4f);
     }
 
     @ParameterizedTest
@@ -42,6 +48,11 @@ class LocalClimateTest {
     }
 
     private static float daytime(float biome, Season season) {
-        return LocalClimate.temperature(biome, season.temperatureOffset(), false, 80);
+        return LocalClimate.temperature(
+                LocalClimate.fromVanilla(biome), season.temperatureOffset(), false, 80, true);
+    }
+
+    private static float plainsInSpring(boolean night, int y, boolean altitudeCooling) {
+        return LocalClimate.temperature(LocalClimate.fromVanilla(0.8f), 0f, night, y, altitudeCooling);
     }
 }
