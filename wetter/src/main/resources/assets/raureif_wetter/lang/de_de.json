@@ -1,0 +1,7 @@
+{
+  "raureif_wetter.configuration.growth": "Pflanzenwachstum",
+  "raureif_wetter.configuration.enabled": "Wachstum nach Jahreszeit",
+  "raureif_wetter.configuration.enabled.tooltip": "Pflanzen wachsen langsamer, je nach Jahreszeit. Ausgeschaltet gilt wieder das normale Wachstum des Spiels, auch im Winter.",
+  "raureif_wetter.configuration.slowdown": "Verlangsamung",
+  "raureif_wetter.configuration.slowdown.tooltip": "Wievielmal so lange Pflanzen im Sommer brauchen. Die Jahreszeit verändert das weiter. Bei 1 wachsen Pflanzen im Frühling und Sommer normal schnell, im Herbst langsamer und im Winter draußen gar nicht."
+}

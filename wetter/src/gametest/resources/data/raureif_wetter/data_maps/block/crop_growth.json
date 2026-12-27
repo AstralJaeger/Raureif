@@ -1,0 +1,6 @@
+{
+  "values": {
+    "minecraft:fern": { "winter": 0.6 },
+    "minecraft:dead_bush": { "spring": 100, "summer": 100, "fall": 100, "winter": 100 }
+  }
+}

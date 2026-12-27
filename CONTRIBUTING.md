@@ -18,12 +18,13 @@ Feature mods depend only on Kern's API, never on each other. Shared build logic 
 
 Next to another season mod, every Raureif mod must have no effect. Always register all content, but while `ClimateApi.get().isActive()` is false on the server, nothing may act there (event handlers, ticking blocks, item effects, mixins) or change saved data. Client code does not check it and only shows what the server sends.
 
-To add a mod, create its folder with a `gradle.properties` and a `build.gradle.kts` like those in `kern/`, and include it in `settings.gradle.kts`. It then joins the BOM automatically.
+To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. An API artifact is only published if the mod has a `src/api` folder.
 
 ## Releasing
 
 1. Set `mod_version` in `<mod>/gradle.properties` and add a changelog entry.
 2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`.
+   A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`. For now, the build only tests against the Kern in this repository. From the second Kern release on, it must test the lowest and highest version in the range.
 3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published.
 
 Versions with `-alpha` go to GitHub Packages. All others are uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).

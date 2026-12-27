@@ -4,6 +4,7 @@ import org.cyclonedx.gradle.CyclonedxDirectTask
 //   domain  plain Java, without Minecraft on its classpath (DOM-1)
 //   api     public interfaces and events, published as its own artifact (API-2)
 //   main    application and platform code; the mod jar holds all three
+// A mod that sets kern_version_range is a feature mod: it compiles against Kern's API only (DOM-2).
 plugins {
     `java-library`
     id("net.neoforged.moddev")
@@ -20,6 +21,9 @@ val modName = prop("mod_name")
 val modVersion = prop("mod_version")
 val modDescription = prop("mod_description")
 val minecraftVersion = prop("minecraft_version")
+val kernVersionRange = findProperty("kern_version_range")?.toString()
+// A mod without a public API publishes no API artifact.
+val hasApi = file("src/api").exists()
 
 version = "$modVersion+mc$minecraftVersion"
 description = modDescription
@@ -56,6 +60,21 @@ dependencies {
     testRuntimeOnly(lib("junit-launcher"))
 }
 
+if (kernVersionRange != null) {
+    // Kern itself is only there when the game runs, so unit tests and the published POM do not see it.
+    val kernRuntime = configurations.create("kernRuntime") {
+        isCanBeConsumed = false
+        isCanBeResolved = false
+    }
+    configurations.runtimeClasspath { extendsFrom(kernRuntime) }
+    dependencies {
+        listOf(api, main, gametest).forEach {
+            add(it.compileOnlyConfigurationName, project(":kern", configuration = "apiOnly"))
+        }
+        add(kernRuntime.name, project(":kern"))
+    }
+}
+
 neoForge {
     version = prop("neo_version")
     parchment {
@@ -89,7 +108,7 @@ neoForge {
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val values = mapOf(
+    val values = listOfNotNull(
         "mod_id" to modId,
         "mod_name" to modName,
         "mod_version" to modVersion,
@@ -97,7 +116,8 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "neo_version" to prop("neo_version"),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "loader_version_range" to prop("loader_version_range"),
-    )
+        kernVersionRange?.let { "kern_version_range" to it },
+    ).toMap()
     inputs.properties(values)
     expand(values)
     from("src/main/templates")
@@ -161,7 +181,15 @@ val apiJavadocJar = tasks.register<Jar>("apiJavadocJar") {
     archiveClassifier = "javadoc"
     from(apiJavadoc)
 }
-tasks.assemble { dependsOn(apiJar) }
+if (hasApi) {
+    tasks.assemble { dependsOn(apiJar) }
+    // What feature mods compile against.
+    val apiOnly = configurations.create("apiOnly") {
+        isCanBeConsumed = true
+        isCanBeResolved = false
+    }
+    artifacts.add(apiOnly.name, apiJar)
+}
 
 tasks.test {
     useJUnitPlatform()
@@ -205,19 +233,21 @@ publishing.publications {
             description = modDescription
         }
     }
-    register<MavenPublication>("api") {
-        artifactId = "$modId-api"
-        artifact(apiJar)
-        artifact(apiSourcesJar)
-        artifact(apiJavadocJar)
-        artifact(apiSbom.flatMap { it.jsonOutput }) {
-            classifier = "cyclonedx"
-            extension = "json"
-            builtBy(apiSbom)
-        }
-        pom {
-            name = "$modName API"
-            description = "Public API of $modName."
+    if (hasApi) {
+        register<MavenPublication>("api") {
+            artifactId = "$modId-api"
+            artifact(apiJar)
+            artifact(apiSourcesJar)
+            artifact(apiJavadocJar)
+            artifact(apiSbom.flatMap { it.jsonOutput }) {
+                classifier = "cyclonedx"
+                extension = "json"
+                builtBy(apiSbom)
+            }
+            pom {
+                name = "$modName API"
+                description = "Public API of $modName."
+            }
         }
     }
 }

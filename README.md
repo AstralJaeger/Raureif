@@ -5,8 +5,9 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
+| Raureif: Wetter | Crops that follow the seasons. Weather comes later. Needs Kern. | In development |
 
-Wetter (seasons and weather) and Hitze (heat, cold and climate gear) come next. Target: Minecraft 1.21.1 on NeoForge.
+Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
 Install the mods on both the server and every client. A client with Kern can only join servers that have it too.
 
@@ -20,6 +21,27 @@ The season and day are shown at the top left of the screen, in every dimension. 
 | `hud.position` | `TOP_LEFT`, `TOP_RIGHT` (below the effect icons) or `BOTTOM_LEFT` (below the chat) | `TOP_LEFT` |
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
+
+### Farming with Wetter
+
+Crops take three times as long as in vanilla, and the season changes their speed:
+
+| Season | Speed | Wheat in rows takes | Wheat in a solid field takes |
+| --- | --- | --- | --- |
+| Spring | 1.2× | 60 minutes | 2 hours |
+| Summer | 1.0× | 72 minutes | 2 hours 25 minutes |
+| Fall | 0.8× | 90 minutes | 3 hours |
+| Winter | 0 | Does not grow | Does not grow |
+
+These are averages for wheat on wet farmland. A season lasts 12 days, which is 4 hours.
+
+- **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
+- **In winter, build a greenhouse.** Any roof keeps crops growing at half speed, and glass lets the light in. With a heat source within 8 blocks, such as a lit campfire, they grow at summer speed. Heat without a roof does not help. Water counts as a roof too, so kelp in deeper water keeps growing.
+- **In the other seasons,** a roof or a heat source makes no difference.
+- **In dimensions without seasons,** such as the Nether and the End, it is always summer for crops.
+- **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines slow down in the same way.
+- **Not affected:** pitcher plants, saplings, mushrooms, normal vines, bamboo shoots until they become a stalk, mangrove propagules, grass, and everything you grow with bone meal.
+- **Other mods:** their crops follow the seasons if they grow like vanilla crops. Machines that grow plants on their own keep their full speed.
 
 ### Other season mods
 
@@ -101,9 +123,30 @@ Every biome uses its vanilla temperature, so biomes from other mods work without
 - To check a value, stand in the biome at y = 80 or below, away from its border, and run `/raureif season set spring 3`, `/time set noon` and `/raureif climate`. The first two days of a season still mix in the previous one. The commands need operator rights or cheats, and the first one changes the calendar of the world.
 - Only Raureif uses this value. Where vanilla rain falls as snow does not change.
 
+### Crop growth
+
+Every plant that uses NeoForge's `CropGrowEvent` follows the seasons, so most crops from other mods work without setup. To change one, put a file at `data/raureif_wetter/data_maps/block/crop_growth.json` in a datapack:
+
+```json
+{
+  "values": {
+    "minecraft:potatoes": { "winter": 0.3 },
+    "minecraft:cactus": { "spring": 100, "summer": 100, "fall": 100, "winter": 100 }
+  }
+}
+```
+
+- `spring`, `summer`, `fall` and `winter` are speeds under the open sky, from 0 to 100. A season you leave out keeps its usual speed: 1.2, 1.0, 0.8 or 0.
+- 1 is the normal speed in summer, which is a third of vanilla speed. 100 is always vanilla speed, so the cactus above is not affected by Wetter at all. Nothing can grow faster than in vanilla.
+- In winter, a roof raises the speed to at least 0.5, and a roof with a heat source to at least 1.0. In the other seasons they change nothing. For cactus, chorus, kelp and vines, both are measured from the block above the plant, or below it for vines that hang down.
+- `summer` also counts in dimensions without seasons.
+- Keys are blocks or block tags, such as `#minecraft:crops`. If several entries match a block, only the last one counts, so put tags first. Packs that load later override earlier ones.
+- `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped.
+- If another mod forces a crop to grow or not to grow through the same event, that decision stays.
+
 ### Server settings
 
-The settings are in `config/raureif_kern-server.toml`. The game creates the file when a world is loaded for the first time. In singleplayer, you can also change them in the game, next to the player settings, unless the world is open to LAN.
+The settings are in `config/raureif_kern-server.toml` and `config/raureif_wetter-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
 
 To use other values in a single world, put a copy of the file into the `serverconfig` folder of that world. Then load the world again, or restart the server. From then on, only the copy counts for that world.
 
@@ -113,6 +156,13 @@ To use other values in a single world, put a copy of the file into the `serverco
 | `calendar.pauseWhenEmpty` | The calendar stops while no player is online. | `true` |
 | `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds. | `true` |
 
+Wetter has these:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `growth.enabled` | Crops follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
+| `growth.slowdown` | How many times as long crops take in summer, from 1 to 100. The season changes this further. At 1, crops grow at vanilla speed in spring and summer, slower in fall, and not at all outdoors in winter. | `3.0` |
+
 ## Build
 
 You need a Java 21 JDK.
@@ -120,7 +170,8 @@ You need a Java 21 JDK.
 ```sh
 ./gradlew build                     # all mods and unit tests
 ./gradlew runGameTestServer         # tests inside the game
-./gradlew :kern:runClient           # start the game
+./gradlew :kern:runClient           # start the game with Kern only
+./gradlew :wetter:runClient         # start the game with Kern and Wetter
 ```
 
 ## License

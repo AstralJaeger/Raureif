@@ -15,6 +15,15 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
+## wetter 0.1.0-alpha.1
+
+- Crops take three times as long as in vanilla. They grow fastest in spring, slower in fall, and not at all under the open sky in winter.
+- In winter, crops below a roof such as glass or water grow at half speed, or at summer speed with a heat source within 8 blocks.
+- This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods. Bone meal and saplings work as before.
+- Pack makers can set the speed of each plant and season with the data map `raureif_wetter:crop_growth`.
+- Servers can change the slowdown with the setting `slowdown`, or restore vanilla growth by turning off `growth.enabled`.
+- Needs Raureif: Kern.
+
 ## bom 0.1.0-alpha.1
 
-- First version, with Kern and its API.
+- First version, with Kern and its API, and Wetter.
