@@ -55,16 +55,22 @@ public final class KernGameTests {
         ClimateApi climate = ClimateApi.get();
         helper.assertTrue(climate.hasSeasons(level), "the overworld has seasons");
 
-        run(helper, "raureif season set summer 6");
+        // The warmest and the coldest day of the year. If a season has an odd number of days, the day starts just
+        // before the middle of the season.
+        int length = climate.season(level).seasonLength();
+        int middle = length / 2 + 1;
+        double partOfYear = (middle - 1 - length / 2.0) / (4 * length);
+        float difference = (float) (26 * Math.cos(2 * Math.PI * partOfYear));
+        run(helper, "raureif season set summer " + middle);
         float summer = climate.temperature(level, pos);
-        run(helper, "raureif season set winter 6");
-        assertClose(helper, climate.temperature(level, pos), summer - 24f, "winter");
+        run(helper, "raureif season set winter " + middle);
+        assertClose(helper, climate.temperature(level, pos), summer - difference, "winter");
 
         boolean[] active = {true};
         climate.registerModifier(
                 ResourceLocation.fromNamespaceAndPath("raureif_kern", "gametest"),
                 (modifierLevel, modifierPos) -> active[0] ? 7f : 0f);
-        assertClose(helper, climate.temperature(level, pos), summer - 17f, "winter with modifier");
+        assertClose(helper, climate.temperature(level, pos), summer - difference + 7f, "winter with modifier");
         active[0] = false;
         helper.succeed();
     }

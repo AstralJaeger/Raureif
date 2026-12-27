@@ -70,6 +70,10 @@ public interface ClimateApi {
     /**
      * Outdoor temperature at a position in degrees Celsius. Does not consider roofs or nearby heat sources.
      *
+     * <p>In dimensions with seasons, it follows a smooth curve over the year, warmest in the middle of summer and
+     * coldest in the middle of winter. It does not jump when the season changes, so do not derive the season from it.
+     * Nights are colder than days.
+     *
      * <p>Always 15 while Raureif is switched off, which is comfortable for players and too warm for frost and snow.
      */
     float temperature(ServerLevel level, BlockPos pos);

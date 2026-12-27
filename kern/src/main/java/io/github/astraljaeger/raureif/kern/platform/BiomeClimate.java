@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 /**
  * The climate a datapack gives a biome. It is an object in JSON, so that later fields do not break existing packs.
  *
- * @param temperature degrees Celsius on a spring day, without altitude cooling
+ * @param temperature yearly average by day in degrees Celsius, without altitude cooling
  */
 record BiomeClimate(float temperature) {
     private static final float MIN_TEMPERATURE = -100f;
@@ -29,8 +29,11 @@ record BiomeClimate(float temperature) {
                     ResourceLocation.fromNamespaceAndPath(KernMod.ID, "climate"), Registries.BIOME, CODEC)
             .build();
 
-    /** Degrees Celsius from the data map, or from the vanilla temperature if the biome has no entry. */
-    static float baseTemperature(Holder<Biome> biome) {
+    /**
+     * Yearly average by day in degrees Celsius, from the data map or from the vanilla temperature if the biome has no
+     * entry. In a dimension without seasons, it is the same all the time.
+     */
+    static float yearlyAverage(Holder<Biome> biome) {
         BiomeClimate climate = biome.getData(DATA_MAP);
         return climate != null
                 ? climate.temperature()

@@ -11,17 +11,22 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.neoforged.fml.config.ModConfig;
@@ -30,8 +35,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * The entries are in this source set, in {@code data_maps/worldgen/biome/climate.json}. All tests run at noon in
- * spring, when nothing but the biome and the altitude affects the temperature, and so can expect exact values.
+ * The entries are in this source set, in {@code data_maps/worldgen/biome/climate.json}. All tests start at noon in the
+ * middle of spring, when every biome is at its yearly average. Only the test of the command also looks at other days.
  *
  * <p>Lives in this package to reach the settings and the data map type, which are not public.
  */
@@ -54,7 +59,7 @@ public final class BiomeClimateGameTests {
                 Holder<Biome> holder = helper.getLevel().getBiome(pos);
                 helper.assertTrue(holder.getData(BiomeClimate.DATA_MAP) == null, biome + " must not have an entry");
                 // Written out on purpose, so that it does not depend on the code it checks.
-                assertTemperature(helper, pos, 20f * biomeTemperature - 2f, "no entry, " + biome);
+                assertTemperature(helper, pos, 20f * biomeTemperature - 5f, "no entry, " + biome);
             }
         });
         helper.succeed();
@@ -67,7 +72,7 @@ public final class BiomeClimateGameTests {
             world.setBiome(pos, Biomes.END_BARRENS);
             assertTemperature(helper, pos, -20f, "entry for the biome");
             helper.getLevel().setDayTime(18_000);
-            assertTemperature(helper, pos, -24f, "entry for the biome at night");
+            assertTemperature(helper, pos, -26f, "entry for the biome at night");
         }
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             world.setBiome(pos, Biomes.SMALL_END_ISLANDS);
@@ -114,7 +119,7 @@ public final class BiomeClimateGameTests {
     public static void altitudeCoolingCanBeTurnedOff(GameTestHelper helper) {
         BlockPos low = helper.absolutePos(BlockPos.ZERO).atY(80);
         BlockPos high = low.atY(240);
-        float plains = 20f * 0.8f - 2f;
+        float plains = 20f * 0.8f - 5f;
         String fileBefore = readConfigFile();
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             helper.assertTrue(KernConfig.ALTITUDE_COOLING.getDefault(), "altitude cooling must be on by default");
@@ -132,14 +137,79 @@ public final class BiomeClimateGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void commandShowsYearlyAverage(GameTestHelper helper) {
+        BlockPos pos = belowAltitudeCooling(helper);
+        ServerLevel level = helper.getLevel();
+        ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+        try (SpringNoon world = new SpringNoon(level)) {
+            world.setBiome(pos, Biomes.TAIGA);
+            assertClimateCommand(helper, level, pos, "show", "0.0", "0.0");
+            // Just below zero, which must not be shown as "-0.0".
+            world.setMiddleOf(Season.FALL);
+            CalendarData.of(level.getServer()).calendar().advance();
+            helper.assertTrue(ClimateApi.get().temperature(level, pos) < 0f, "the test needs a value below zero");
+            assertClimateCommand(helper, level, pos, "show", "0.0", "0.0");
+            world.setBiome(pos, Biomes.END_BARRENS);
+            world.setMiddleOf(Season.WINTER);
+            assertClimateCommand(helper, level, pos, "show", "-33.0", "-20.0");
+            level.setDayTime(18_000);
+            assertClimateCommand(helper, level, pos, "show", "-39.0", "-20.0");
+
+            // Neither winter nor night count here.
+            nether.getChunkAt(pos);
+            helper.assertTrue(nether.getBiome(pos).value().getBaseTemperature() == 2f, "the test needs a hot biome");
+            assertClimateCommand(helper, nether, pos, "show_without_seasons", "35.0", "35.0");
+            assertClimateCommand(helper, nether, pos.atY(96), "show_without_seasons", "34.0", "35.0");
+        }
+        helper.succeed();
+    }
+
+    private static void assertClimateCommand(
+            GameTestHelper helper, ServerLevel level, BlockPos pos, String key, String temperature, String average) {
+        List<Component> answers = new ArrayList<>();
+        CommandSource listener = new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                answers.add(message);
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        CommandSourceStack source = level.getServer()
+                .createCommandSourceStack()
+                .withSource(listener)
+                .withLevel(level);
+        level.getServer()
+                .getCommands()
+                .performPrefixedCommand(
+                        source, "raureif climate " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+        Component expected = Component.translatable(
+                "commands.raureif_kern.climate." + key, pos.getX(), pos.getY(), pos.getZ(), temperature, average);
+        helper.assertValueEqual(answers, List.of(expected), "answer");
+    }
+
     /** A fixed height, because in a development world the test itself may stand higher up. */
     private static BlockPos belowAltitudeCooling(GameTestHelper helper) {
         return helper.absolutePos(BlockPos.ZERO).atY(64);
     }
 
-    /** Compares exactly, without a tolerance. */
     private static void assertTemperature(GameTestHelper helper, BlockPos pos, float expected, String name) {
-        helper.assertValueEqual(ClimateApi.get().temperature(helper.getLevel(), pos), expected, name);
+        float actual = ClimateApi.get().temperature(helper.getLevel(), pos);
+        helper.assertTrue(Math.abs(actual - expected) < 1e-4f, name + ": expected " + expected + ", was " + actual);
     }
 
     private static boolean isValid(String json) {
@@ -162,12 +232,15 @@ public final class BiomeClimateGameTests {
     }
 
     /**
-     * Sets the time to noon on a spring day. Undoes this and all other changes on close, also after a failure. The
-     * calendar goes back to the start of the day it was on, and the changed area gets back the biome of its centre.
+     * Sets the time to noon in the middle of spring, with 12 days per season whatever the config file says. Undoes this
+     * and all other changes on close, also after a failure. The calendar goes back to the start of the day it was on,
+     * and the changed area gets back the biome of its centre.
      */
     private static final class SpringNoon implements AutoCloseable {
         /** The game mixes biomes at their borders, so the position needs the same biome around it. */
         private static final int BIOME_MARGIN = 4;
+
+        private static final int LENGTH = 12;
 
         private final ServerLevel level;
         private final Deque<Runnable> restore = new ArrayDeque<>();
@@ -175,15 +248,23 @@ public final class BiomeClimateGameTests {
         SpringNoon(ServerLevel level) {
             this.level = level;
             WorldCalendar calendar = CalendarData.of(level.getServer()).calendar();
-            CalendarDate date = calendar.date(KernConfig.SEASON_LENGTH.getAsInt());
+            int seasonLength = KernConfig.SEASON_LENGTH.getAsInt();
+            CalendarDate date = calendar.date(seasonLength);
             long dayTime = level.getDayTime();
             restore.push(() -> {
+                KernConfig.SEASON_LENGTH.set(seasonLength);
                 calendar.moveTo(date);
                 level.setDayTime(dayTime);
             });
-            // Day 3 is the first one after the temperature of the previous season has faded.
-            calendar.moveTo(new CalendarDate(date.year(), Season.SPRING, 3, date.seasonLength()));
+            KernConfig.SEASON_LENGTH.set(LENGTH);
+            setMiddleOf(Season.SPRING);
             level.setDayTime(6_000);
+        }
+
+        /** The seventh of 12 days starts exactly in the middle. */
+        void setMiddleOf(Season season) {
+            WorldCalendar calendar = CalendarData.of(level.getServer()).calendar();
+            calendar.moveTo(new CalendarDate(calendar.date(LENGTH).year(), season, LENGTH / 2 + 1, LENGTH));
         }
 
         void setBiome(BlockPos pos, ResourceKey<Biome> biome) {

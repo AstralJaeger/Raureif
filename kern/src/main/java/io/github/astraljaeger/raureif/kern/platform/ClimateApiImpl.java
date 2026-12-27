@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
+import io.github.astraljaeger.raureif.kern.domain.YearCurve;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -53,10 +54,12 @@ public final class ClimateApiImpl implements ClimateApi {
         }
         boolean seasonal = hasSeasons(level);
         float season = seasonal
-                ? CalendarData.of(level.getServer()).calendar().seasonOffset(KernConfig.SEASON_LENGTH.getAsInt())
+                ? YearCurve.offset(
+                        CalendarData.of(level.getServer()).calendar().elapsedTicks(),
+                        KernConfig.SEASON_LENGTH.getAsInt())
                 : 0f;
         boolean night = seasonal && LocalClimate.isNight(level.getDayTime());
-        float biome = BiomeClimate.baseTemperature(level.getBiome(pos));
+        float biome = BiomeClimate.yearlyAverage(level.getBiome(pos));
         float result = LocalClimate.temperature(
                 biome, season, night, pos.getY(), KernConfig.ALTITUDE_COOLING.getAsBoolean());
         for (ClimateModifier modifier : active) {

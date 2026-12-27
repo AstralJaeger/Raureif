@@ -17,6 +17,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * {@code /raureif season}, {@code /raureif season set <season> [day]} and {@code /raureif climate [pos]}.
@@ -81,13 +82,22 @@ final class KernCommands {
     }
 
     private static int showClimate(CommandSourceStack source, BlockPos pos) {
-        float temperature = ClimateApi.get().temperature(source.getLevel(), pos);
-        String formatted = String.format(Locale.ROOT, "%.1f", temperature);
+        ServerLevel level = source.getLevel();
+        float temperature = ClimateApi.get().temperature(level, pos);
+        float biome = BiomeClimate.yearlyAverage(level.getBiome(pos));
+        String key = ClimateApi.get().hasSeasons(level)
+                ? "commands.raureif_kern.climate.show"
+                : "commands.raureif_kern.climate.show_without_seasons";
         source.sendSuccess(
                 () -> Component.translatable(
-                        "commands.raureif_kern.climate.show", pos.getX(), pos.getY(), pos.getZ(), formatted),
+                        key, pos.getX(), pos.getY(), pos.getZ(), formatDegrees(temperature), formatDegrees(biome)),
                 false);
         return Math.round(temperature);
+    }
+
+    /** One decimal place. Rounds first, because the format alone would turn small negative numbers into "-0.0". */
+    private static String formatDegrees(float degrees) {
+        return String.format(Locale.ROOT, "%.1f", Math.round(degrees * 10f) / 10f);
     }
 
     private static Component describe(String translationKey, SeasonInfo info) {
