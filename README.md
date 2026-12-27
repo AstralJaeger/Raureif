@@ -31,6 +31,8 @@ Keep code that uses the API in its own class, so your mod still loads without Ra
 
 ## For pack makers
 
+### Heat sources
+
 | Block tag | Meaning | Default |
 | --- | --- | --- |
 | `raureif_kern:heat_sources` | Blocks that warm their surroundings | Campfires, furnace, blast furnace, smoker, fire, lava, magma block |
@@ -42,6 +44,37 @@ A block with a `lit` state only gives heat while it is lit. All other blocks in 
   "values": ["minecraft:lava_cauldron"]
 }
 ```
+
+### Biome temperature
+
+Every biome uses its vanilla temperature, so biomes from other mods work without setup. To change one, put a file at `data/raureif_kern/data_maps/worldgen/biome/climate.json` in a datapack:
+
+```json
+{
+  "values": {
+    "#minecraft:is_savanna": { "temperature": 30 },
+    "minecraft:plains": { "temperature": 18 }
+  }
+}
+```
+
+- `temperature` is in °C, from -100 to 100. It is the temperature on a spring day at y = 80 or below. Altitude changes it everywhere, season and night only in dimensions with seasons, such as the Overworld.
+- Keys are biomes or biome tags. If several entries match a biome, the last one counts, so put tags first. Packs that load later override earlier ones.
+- `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped. A misspelled biome logs an error and only skips that entry. A misspelled tag is ignored without a message.
+- To check a value, stand in the biome at y = 80 or below, away from its border, and run `/raureif season set spring 3`, `/time set noon` and `/raureif climate`. The first two days of a season still mix in the previous one. The commands need operator rights or cheats, and the first one changes the calendar of the world.
+- Only Raureif uses this value. Where vanilla rain falls as snow does not change.
+
+### Settings
+
+The settings are in `config/raureif_kern-server.toml`. The game creates the file when a world is loaded for the first time.
+
+To use other values in a single world, put a copy of the file into the `serverconfig` folder of that world. Then load the world again, or restart the server. From then on, only the copy counts for that world.
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date. | `12` |
+| `calendar.pauseWhenEmpty` | The calendar stops while no player is online. | `true` |
+| `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds. | `true` |
 
 ## Build
 

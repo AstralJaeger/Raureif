@@ -13,6 +13,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Kern. */
 @Mod(KernMod.ID)
@@ -28,6 +29,7 @@ public final class KernMod {
 
     public KernMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, KernConfig.SPEC);
+        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(BiomeClimate.DATA_MAP));
         NeoForge.EVENT_BUS.addListener(KernMod::onServerTick);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> KernCommands.register(event.getDispatcher()));
     }
