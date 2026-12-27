@@ -8,6 +8,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
+- Kern tells other mods the exact time of its calendar.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
@@ -24,6 +25,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Saplings take three times as long to become a tree in summer, and about 12 times as long in winter. Large trees from four saplings slow down a little less.
 - In winter, crops without a roof refuse bone meal. It is not used up, and a message tells you why. Otherwise bone meal works as in vanilla.
 - Bees rest in their hive or nest while the nights freeze, in plains from day 10 of fall to day 3 of spring. They then do not pollinate, grow crops or make honey. A hive below a roof with a heat source within 8 blocks stays active all year. Bees without a hive are not harmed.
+- Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. They have no effect in the game yet. Operators can see the plan with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
+- Servers can limit each event per season or switch it off, and set the warning time, in the `events` section of the settings.
 - Pack makers can choose which hives rest with the block tag `raureif_wetter:resting_hives`. Servers can turn the rest off with the setting `bees.restInWinter`.
 - Pack makers can set the speed of each crop and sapling in each season with the data map `raureif_wetter:crop_growth`, and choose which crops refuse bone meal in winter with the block tag `raureif_wetter:crops`.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.

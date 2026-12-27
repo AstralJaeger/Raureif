@@ -63,6 +63,18 @@ public interface ClimateApi {
     SeasonInfo season(ServerLevel level);
 
     /**
+     * Exact time of the calendar in ticks since the world was created. A day has 24000 of them, and it is the same in
+     * every dimension. {@link #season} is made from it, together with the season length.
+     *
+     * <p>It counts ticks and not the time of day, so sleeping does not change it. It stands still while the calendar is
+     * paused because no player is online, and during {@code /tick freeze}. A command can move it to another date, also
+     * back, always to the start of a day. A new season length does not change it, but the date that belongs to it.
+     *
+     * @return the time, or 0 while Raureif is switched off, see {@link #isActive()}
+     */
+    long calendarTime(ServerLevel level);
+
+    /**
      * The date the server last sent to this client, or null if none has arrived since joining. It arrives shortly
      * after the player has joined, or never if Raureif is switched off on the server. Only call it on the client
      * thread.

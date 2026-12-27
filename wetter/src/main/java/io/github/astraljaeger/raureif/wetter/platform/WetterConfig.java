@@ -1,5 +1,8 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.util.EnumMap;
+import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server settings, stored in the config folder. A copy in a world's serverconfig folder overrides them there. */
@@ -7,7 +10,11 @@ final class WetterConfig {
     static final ModConfigSpec.BooleanValue GROWTH;
     static final ModConfigSpec.DoubleValue SLOWDOWN;
     static final ModConfigSpec.BooleanValue BEES_REST;
+    static final ModConfigSpec.IntValue WARNING_MINUTES;
+    static final Map<WeatherEvent, ModConfigSpec.IntValue> MAXIMUM = new EnumMap<>(WeatherEvent.class);
     static final ModConfigSpec SPEC;
+
+    private static final int TICKS_PER_MINUTE = 20 * 60;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -29,8 +36,37 @@ final class WetterConfig {
                         "Turn this off to get back the normal bees of the game.")
                 .define("restInWinter", true);
         builder.pop();
+        builder.comment(
+                        "Weather events are planned when a season starts. They have no effect yet.",
+                        "The limits count from the next season, but 0 switches an event off at once.")
+                .push("events");
+        WARNING_MINUTES = builder.comment("Minutes between the warning and the start of an event.")
+                .defineInRange("warningMinutes", 2, 2, 20);
+        defineMaximum(builder, WeatherEvent.LATE_FROST, "maxLateFrosts", "Late frosts per spring, at most.");
+        defineMaximum(builder, WeatherEvent.EARLY_FROST, "maxEarlyFrosts", "Early frosts per fall, at most.");
+        defineMaximum(builder, WeatherEvent.HEATWAVE, "maxHeatwaves", "Heatwaves per summer, at most.");
+        defineMaximum(builder, WeatherEvent.BLIZZARD, "maxBlizzards", "Blizzards per winter, at most.");
+        defineMaximum(builder, WeatherEvent.HAIL, "maxHail", "Hailstorms per spring and per summer, at most.");
+        defineMaximum(
+                builder, WeatherEvent.THUNDERSTORM, "maxThunderstorms", "Thunderstorms per summer and per fall, at most.");
+        builder.pop();
         SPEC = builder.build();
     }
 
     private WetterConfig() {}
+
+    private static void defineMaximum(
+            ModConfigSpec.Builder builder, WeatherEvent type, String name, String comment) {
+        MAXIMUM.put(type, builder.comment(comment)
+                .defineInRange(name, type.defaultMaximum(), 0, type.isFrost() ? 1 : 10));
+    }
+
+    /** Limit per season, 0 if the event is switched off. */
+    static int maximum(WeatherEvent type) {
+        return MAXIMUM.get(type).getAsInt();
+    }
+
+    static int warningTicks() {
+        return WARNING_MINUTES.getAsInt() * TICKS_PER_MINUTE;
+    }
 }
