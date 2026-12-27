@@ -8,8 +8,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Loaded by {@link ClimateApi#get()} through the service file. */
 public final class ClimateApiImpl implements ClimateApi {
@@ -40,6 +43,27 @@ public final class ClimateApiImpl implements ClimateApi {
             result += modifier.offset(level, pos);
         }
         return result;
+    }
+
+    @Override
+    public boolean isSheltered(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkSource()
+                .getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (chunk == null) {
+            return false;
+        }
+        // The chunk returns the highest matching block itself, while Level.getHeight returns the one above it.
+        // For an empty column that is one below the world, which must not shelter a position even further down.
+        int highest = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        return highest > pos.getY() && highest >= level.getMinBuildHeight();
+    }
+
+    @Override
+    public boolean hasHeatSourceNearby(ServerLevel level, BlockPos pos, int radius) {
+        if (radius < 0 || radius > MAX_HEAT_RADIUS) {
+            throw new IllegalArgumentException("radius must be 0 to " + MAX_HEAT_RADIUS + ": " + radius);
+        }
+        return HeatSources.isNearby(level, pos, radius);
     }
 
     @Override
