@@ -29,6 +29,20 @@ if (ModList.get().isLoaded("raureif_kern")) {
 
 Keep code that uses the API in its own class, so your mod still loads without Raureif.
 
+## For pack makers
+
+| Block tag | Meaning | Default |
+| --- | --- | --- |
+| `raureif_kern:heat_sources` | Blocks that warm their surroundings | Campfires, furnace, blast furnace, smoker, fire, lava, magma block |
+
+A block with a `lit` state only gives heat while it is lit. All other blocks in the tag always give heat, including machines that show their activity in another way. To add blocks, put a file at `data/raureif_kern/tags/block/heat_sources.json` in a datapack:
+
+```json
+{
+  "values": ["minecraft:lava_cauldron"]
+}
+```
+
 ## Build
 
 You need a Java 21 JDK.
