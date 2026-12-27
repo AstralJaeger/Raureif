@@ -6,6 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 final class WetterConfig {
     static final ModConfigSpec.BooleanValue GROWTH;
     static final ModConfigSpec.DoubleValue SLOWDOWN;
+    static final ModConfigSpec.BooleanValue BEES_REST;
     static final ModConfigSpec SPEC;
 
     static {
@@ -21,6 +22,12 @@ final class WetterConfig {
                         "At 1, they grow at normal speed in spring and summer and slower in fall. In winter, saplings",
                         "are slower still, and crops do not grow outdoors.")
                 .defineInRange("slowdown", 3.0, 1.0, CropSpeeds.MAX_SPEED);
+        builder.pop();
+        builder.push("bees");
+        BEES_REST = builder.comment(
+                        "Bees stay in their hive while nights freeze, from late fall to early spring in plains.",
+                        "Turn this off to get back the normal bees of the game.")
+                .define("restInWinter", true);
         builder.pop();
         SPEC = builder.build();
     }

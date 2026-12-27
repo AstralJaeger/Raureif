@@ -5,9 +5,9 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 ## kern 0.1.0-alpha.1
 
 - The world has a calendar with four seasons of 12 days. It pauses while no player is online.
-- Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. The temperature has no effect on gameplay yet.
+- Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature and the yearly average of the biome.
-- Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. This has no effect on gameplay yet.
+- Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
@@ -22,6 +22,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods.
 - Saplings take three times as long to become a tree in summer, and about 12 times as long in winter. Large trees from four saplings slow down a little less.
 - In winter, crops without a roof refuse bone meal. It is not used up, and a message tells you why. Otherwise bone meal works as in vanilla.
+- Bees rest in their hive or nest while the nights freeze, in plains from day 10 of fall to day 3 of spring. They then do not pollinate, grow crops or make honey. A hive below a roof with a heat source within 8 blocks stays active all year. Bees without a hive are not harmed.
+- Pack makers can choose which hives rest with the block tag `raureif_wetter:resting_hives`. Servers can turn the rest off with the setting `bees.restInWinter`.
 - Pack makers can set the speed of each crop and sapling in each season with the data map `raureif_wetter:crop_growth`, and choose which crops refuse bone meal in winter with the block tag `raureif_wetter:crops`.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.

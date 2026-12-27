@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.wetter.mixin",
+  "plugin": "io.github.astraljaeger.raureif.wetter.platform.HiveMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BeehiveBlockEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

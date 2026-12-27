@@ -4,5 +4,8 @@
   "raureif_wetter.configuration.enabled": "Wachstum nach Jahreszeit",
   "raureif_wetter.configuration.enabled.tooltip": "Nutzpflanzen und Setzlinge wachsen langsamer, je nach Jahreszeit. Im Winter wachsen Nutzpflanzen ohne Dach nicht und nehmen kein Knochenmehl an. Ausgeschaltet gilt wieder das normale Wachstum des Spiels, auch im Winter.",
   "raureif_wetter.configuration.slowdown": "Verlangsamung",
-  "raureif_wetter.configuration.slowdown.tooltip": "Wievielmal so lange Nutzpflanzen und Setzlinge im Sommer brauchen. Die Jahreszeit verändert das weiter. Bei 1 wachsen sie im Frühling und Sommer normal schnell und im Herbst langsamer. Im Winter sind Setzlinge noch langsamer, und Nutzpflanzen wachsen draußen nicht."
+  "raureif_wetter.configuration.slowdown.tooltip": "Wievielmal so lange Nutzpflanzen und Setzlinge im Sommer brauchen. Die Jahreszeit verändert das weiter. Bei 1 wachsen sie im Frühling und Sommer normal schnell und im Herbst langsamer. Im Winter sind Setzlinge noch langsamer, und Nutzpflanzen wachsen draußen nicht.",
+  "raureif_wetter.configuration.bees": "Bienen",
+  "raureif_wetter.configuration.restInWinter": "Winterruhe",
+  "raureif_wetter.configuration.restInWinter.tooltip": "Bienen bleiben im Stock, solange die Nächte frostig sind, in Ebenen vom späten Herbst bis zum frühen Frühling. Ausgeschaltet verhalten sich Bienen wieder wie im normalen Spiel."
 }
