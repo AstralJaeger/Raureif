@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops and trees that follow the seasons. Weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees and bees that follow the seasons. Weather comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -36,7 +36,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 
 Spring starts cold: in a new world, the first three nights in plains have frost. With the default of 12 days per season, it returns on day 10 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-The temperature has no effect on the game yet. Operators can see it with `/raureif climate`.
+With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet. Operators can see it with `/raureif climate`.
 
 ### Farming with Wetter
 
@@ -73,6 +73,24 @@ These are averages for wheat on wet farmland. A season lasts 12 days, which is 4
 - A roof or a heat source makes no difference for saplings.
 
 **Bone meal** works as in vanilla, with one exception: in winter, crops without a roof refuse it. You keep the bone meal, and a line above the hotbar tells you why. Dispensers and villagers keep theirs too. Any roof is enough, without a heat source. Saplings, grass, flowers, moss, mushrooms, kelp and bamboo accept bone meal all year.
+
+### Bees in winter
+
+With Wetter, bees stay in their hive or nest while the nights freeze, from the first frost to the last one. That is when it is below 6 °C by day at the hive.
+
+| Biome | Bees rest from | until |
+| --- | --- | --- |
+| Plains | Fall, day 10 | Spring, day 3 |
+| Taiga | Fall, day 3 | Spring, day 10 |
+| Snowy plains | Summer, day 11 | Summer, day 2 of the next year |
+| Desert | Never | |
+
+These dates are for 12 days per season, at y = 80 or below. Higher up, bees rest longer.
+
+- **Resting bees** do not pollinate flowers, grow crops or make honey. Bees that are outside when it gets cold fly home. You can still take honey that is already there, but use a campfire: without smoke the bees come out and are angry, as always.
+- **A heated hive stays active all year.** It needs a roof above it and a heat source within 8 blocks, such as a lit campfire. A roof alone is not enough.
+- **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
+- **In dimensions without seasons,** bees never rest.
 
 ### Other season mods
 
@@ -187,7 +205,17 @@ Blocks that extend the vanilla crop class count as well, even if they are not in
 
 A crop only refuses bone meal if its `winter` speed is 0. So the potatoes in the example above accept it all year. Glow berries consist of two blocks, `minecraft:cave_vines` and `minecraft:cave_vines_plant`, which need an entry each.
 
-The tag has no influence on how fast a plant grows. Fertilisers from other mods follow the rule if they fire NeoForge's `BonemealEvent`, as bone meal does. Bees are not affected.
+The tag has no influence on how fast a plant grows. Fertilisers from other mods follow the rule if they fire NeoForge's `BonemealEvent`, as bone meal does. Bees grow crops without asking for this rule, but they rest while nights freeze. In warm biomes and from heated hives, they can still grow crops outdoors in winter.
+
+### Resting hives
+
+| Block tag | Meaning | Default |
+| --- | --- | --- |
+| `raureif_wetter:resting_hives` | Hives whose bees rest while nights freeze | Bee nest, beehive |
+
+To change it, put a file at `data/raureif_wetter/tags/block/resting_hives.json` in a datapack. Hives from other mods only work here if they release their bees with the code of the vanilla hive. Mods with their own hives, such as Productive Bees, keep working as before. Bees that belong to a hive outside the tag never rest.
+
+When bees rest follows from the [biome temperature](#biome-temperature). For example, bees never rest in a biome with a yearly average of 19 or more.
 
 ### Server settings
 
@@ -207,6 +235,7 @@ Wetter has these:
 | --- | --- | --- |
 | `growth.enabled` | Crops, saplings and bone meal follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take in summer, from 1 to 100. The season changes this further. At 1, they grow at vanilla speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors. | `3.0` |
+| `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
 
 ## Build
 

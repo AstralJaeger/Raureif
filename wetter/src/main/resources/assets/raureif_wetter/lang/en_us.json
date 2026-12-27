@@ -4,5 +4,8 @@
   "raureif_wetter.configuration.enabled": "Seasonal growth",
   "raureif_wetter.configuration.enabled.tooltip": "Crops and saplings grow more slowly, depending on the season. In winter, crops without a roof do not grow and refuse bone meal. Turn this off to get back the normal growth of the game, also in winter.",
   "raureif_wetter.configuration.slowdown": "Slowdown",
-  "raureif_wetter.configuration.slowdown.tooltip": "How many times as long crops and saplings take in summer. The season changes this further. At 1, they grow at normal speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors."
+  "raureif_wetter.configuration.slowdown.tooltip": "How many times as long crops and saplings take in summer. The season changes this further. At 1, they grow at normal speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors.",
+  "raureif_wetter.configuration.bees": "Bees",
+  "raureif_wetter.configuration.restInWinter": "Rest in winter",
+  "raureif_wetter.configuration.restInWinter.tooltip": "Bees stay in their hive while nights freeze, from late fall to early spring in plains. Turn this off to get back the normal bees of the game."
 }

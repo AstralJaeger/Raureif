@@ -7,6 +7,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Wetter. */
@@ -23,5 +24,11 @@ public final class WetterMod {
         // First, so it sees the tree of the game before other mods change it. This also slows down mods that cancel
         // the event and grow their own tree, except if they do so in the event for a large tree at a single sapling.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, new SaplingListener(ClimateApi.get())::onGrow);
+        NeoForge.EVENT_BUS.addListener(new BeeListener(HiveRest.INSTANCE, HiveMixinPlugin::isApplied)::onTick);
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+            if (HiveRest.INSTANCE.isOn()) {
+                HiveMixinPlugin.warnIfMissing();
+            }
+        });
     }
 }
