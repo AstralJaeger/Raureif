@@ -22,6 +22,22 @@ The season and day are shown at the top left of the screen, in every dimension. 
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
 
+### The year
+
+The temperature follows a smooth curve over the year. It is warmest in the middle of summer and coldest in the middle of winter. These are the values in °C by day and at night, at y = 80 or below:
+
+| Biome | Spring starts | Mid spring | Summer starts | Mid summer | Fall starts | Mid fall | Winter starts | Mid winter |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Plains | 2 / -4 | 11 / 5 | 20 / 14 | 24 / 18 | 20 / 14 | 11 / 5 | 2 / -4 | -2 / -8 |
+| Taiga | -9 / -15 | 0 / -6 | 9 / 3 | 13 / 7 | 9 / 3 | 0 / -6 | -9 / -15 | -13 / -19 |
+| Snowy plains | -14 / -20 | -5 / -11 | 4 / -2 | 8 / 2 | 4 / -2 | -5 / -11 | -14 / -20 | -18 / -24 |
+| Desert | 26 / 20 | 35 / 29 | 44 / 38 | 48 / 42 | 44 / 38 | 35 / 29 | 26 / 20 | 22 / 16 |
+| Frozen peaks | -28 / -34 | -19 / -25 | -10 / -16 | -6 / -12 | -10 / -16 | -19 / -25 | -28 / -34 | -32 / -38 |
+
+Spring starts cold: in a new world, the first three nights in plains have frost. With the default of 12 days per season, it returns on day 10 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
+
+The temperature has no effect on the game yet. Operators can see it with `/raureif climate`.
+
 ### Farming with Wetter
 
 Crops take three times as long as in vanilla, and the season changes their speed:
@@ -121,7 +137,7 @@ A block with a `lit` state only gives heat while it is lit. All other blocks in 
 
 ### Biome temperature
 
-Every biome uses its vanilla temperature, so biomes from other mods work without setup. To change one, put a file at `data/raureif_kern/data_maps/worldgen/biome/climate.json` in a datapack:
+Every biome has a yearly average temperature, and the seasons move it up and down by up to 13 °C. The average comes from the vanilla temperature of the biome (20 × that value - 5), so biomes from other mods work without setup. To change one, put a file at `data/raureif_kern/data_maps/worldgen/biome/climate.json` in a datapack:
 
 ```json
 {
@@ -132,10 +148,11 @@ Every biome uses its vanilla temperature, so biomes from other mods work without
 }
 ```
 
-- `temperature` is in °C, from -100 to 100. It is the temperature on a spring day at y = 80 or below. Altitude changes it everywhere, season and night only in dimensions with seasons, such as the Overworld.
+- `temperature` is the yearly average by day in °C, from -100 to 100, at y = 80 or below. For example, 18 for plains means 31 °C in the middle of summer and 5 °C in the middle of winter. Nights are 6 °C colder.
+- In dimensions without seasons, the value applies all year, by day and at night. Altitude cooling applies there too.
 - Keys are biomes or biome tags. If several entries match a biome, the last one counts, so put tags first. Packs that load later override earlier ones.
 - `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped. A misspelled biome logs an error and only skips that entry. A misspelled tag is ignored without a message.
-- To check a value, stand in the biome at y = 80 or below, away from its border, and run `/raureif season set spring 3`, `/time set noon` and `/raureif climate`. The first two days of a season still mix in the previous one. The commands need operator rights or cheats, and the first one changes the calendar of the world.
+- To check a value, stand in the biome, away from its border, and run `/raureif climate`. It shows the temperature right now, followed by the value of the biome. Date, time and height do not matter for the second number. The command needs operator rights or cheats.
 - Only Raureif uses this value. Where vanilla rain falls as snow does not change.
 
 ### Crop and sapling growth
@@ -180,7 +197,7 @@ To use other values in a single world, put a copy of the file into the `serverco
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date. | `12` |
+| `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date, and with it the temperature. | `12` |
 | `calendar.pauseWhenEmpty` | The calendar stops while no player is online. | `true` |
 | `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds. | `true` |
 

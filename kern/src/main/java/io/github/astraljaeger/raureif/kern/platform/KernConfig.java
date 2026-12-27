@@ -12,7 +12,9 @@ final class KernConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("calendar");
-        SEASON_LENGTH = builder.comment("Days per season. Changing this in an existing world also changes its current date.")
+        SEASON_LENGTH = builder.comment(
+                        "Days per season. Changing this in an existing world also changes its current date, and with it",
+                        "the temperature.")
                 .defineInRange("seasonLengthDays", 12, 1, 1000);
         PAUSE_WHEN_EMPTY = builder.comment("Stops the calendar while no player is online.")
                 .define("pauseWhenEmpty", true);

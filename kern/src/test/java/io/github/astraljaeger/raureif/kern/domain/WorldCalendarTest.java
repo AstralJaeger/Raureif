@@ -56,26 +56,6 @@ class WorldCalendarTest {
         assertEquals(target, calendar.date(LENGTH));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "0, 0", // first spring has nothing to blend from
-        "12, 0", // summer starts at the spring value
-        "13, 5",
-        "14, 10",
-        "23, 10",
-        "37, -8.5", // halfway from fall to winter
-        "48, -14", // second spring starts at the winter value
-        "50, 0",
-    })
-    void seasonOffsetBlendsOverTwoDays(long day, float expected) {
-        assertEquals(expected, new WorldCalendar(day * DAY).seasonOffset(LENGTH), 1e-4f);
-    }
-
-    @Test
-    void oneDaySeasonsBlendWithinTheirDay() {
-        assertEquals(5f, new WorldCalendar(DAY + DAY / 2).seasonOffset(1), 1e-4f);
-    }
-
     @Test
     void rejectsInvalidValues() {
         assertThrows(IllegalArgumentException.class, () -> new WorldCalendar(-1));
