@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.application.CalendarService;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.bus.api.IEventBus;
@@ -12,13 +13,18 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Kern. */
 @Mod(KernMod.ID)
 public final class KernMod {
     public static final String ID = "raureif_kern";
+
+    /** Raise this when a payload changes. Client and server must have the same one to connect. */
+    private static final String NETWORK_VERSION = "1";
 
     /** Dimension types where the season and the time of day affect the temperature. */
     static final TagKey<DimensionType> HAS_SEASONS =
@@ -30,7 +36,14 @@ public final class KernMod {
     public KernMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, KernConfig.SPEC);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(BiomeClimate.DATA_MAP));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
+                .playToClient(
+                        CalendarPayload.TYPE,
+                        CalendarPayload.STREAM_CODEC,
+                        (payload, context) -> ClientCalendar.accept(payload)));
         NeoForge.EVENT_BUS.addListener(KernMod::onServerTick);
+        NeoForge.EVENT_BUS.addListener(
+                (PlayerEvent.PlayerLoggedInEvent event) -> CalendarSync.onLogin((ServerPlayer) event.getEntity()));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> KernCommands.register(event.getDispatcher()));
     }
 
@@ -38,11 +51,12 @@ public final class KernMod {
         MinecraftServer server = event.getServer();
         boolean paused = KernConfig.PAUSE_WHEN_EMPTY.getAsBoolean() && server.getPlayerCount() == 0;
         // Follows /tick freeze, since crops stand still then too.
-        if (paused || !server.tickRateManager().runsNormally()) {
-            return;
+        if (!paused && server.tickRateManager().runsNormally()) {
+            CalendarData data = CalendarData.of(server);
+            CALENDAR.tick(server, data.calendar());
+            data.setDirty();
         }
-        CalendarData data = CalendarData.of(server);
-        CALENDAR.tick(server, data.calendar());
-        data.setDirty();
+        // Also while the calendar stands still, because a command or a setting can still change the date.
+        CalendarSync.sendIfChanged(server);
     }
 }

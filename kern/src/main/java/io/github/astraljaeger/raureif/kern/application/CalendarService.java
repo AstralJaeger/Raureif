@@ -23,9 +23,10 @@ public final class CalendarService {
 
     public void tick(MinecraftServer server, WorldCalendar calendar) {
         if (calendar.advance()) {
-            CalendarDate yesterday =
-                    new WorldCalendar(calendar.elapsedTicks() - 1).date(seasonLength.getAsInt());
-            publish(server, yesterday, calendar.date(seasonLength.getAsInt()));
+            // Read once, because the setting can change at any moment when its file is edited.
+            int length = seasonLength.getAsInt();
+            CalendarDate yesterday = new WorldCalendar(calendar.elapsedTicks() - 1).date(length);
+            publish(server, yesterday, calendar.date(length));
         }
     }
 
@@ -54,7 +55,7 @@ public final class CalendarService {
         publisher.accept(new DayChangedEvent(server, previous, current));
     }
 
-    private static SeasonInfo toApi(CalendarDate date) {
+    public static SeasonInfo toApi(CalendarDate date) {
         Season season = Season.valueOf(date.season().name());
         return new SeasonInfo(season, date.dayOfSeason(), date.seasonLength(), date.dayOfYear(), date.year());
     }

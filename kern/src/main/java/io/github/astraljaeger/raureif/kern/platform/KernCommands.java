@@ -79,10 +79,14 @@ final class KernCommands {
     private static Component describe(String translationKey, SeasonInfo info) {
         return Component.translatable(
                 translationKey,
-                Component.translatable("season.raureif_kern." + key(info.season())),
+                seasonName(info.season()),
                 info.dayOfSeason(),
                 info.seasonLength(),
                 info.year());
+    }
+
+    static Component seasonName(Season season) {
+        return Component.translatable("season.raureif_kern." + key(season));
     }
 
     private static String key(Season season) {
