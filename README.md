@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops that follow the seasons. Weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops and trees that follow the seasons. Weather comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -38,10 +38,25 @@ These are averages for wheat on wet farmland. A season lasts 12 days, which is 4
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
 - **In winter, build a greenhouse.** Any roof keeps crops growing at half speed, and glass lets the light in. With a heat source within 8 blocks, such as a lit campfire, they grow at summer speed. Heat without a roof does not help. Water counts as a roof too, so kelp in deeper water keeps growing.
 - **In the other seasons,** a roof or a heat source makes no difference.
-- **In dimensions without seasons,** such as the Nether and the End, it is always summer for crops.
+- **In dimensions without seasons,** such as the Nether and the End, it is always summer for crops and saplings.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines slow down in the same way.
-- **Not affected:** pitcher plants, saplings, mushrooms, normal vines, bamboo shoots until they become a stalk, mangrove propagules, grass, and everything you grow with bone meal.
-- **Other mods:** their crops follow the seasons if they grow like vanilla crops. Machines that grow plants on their own keep their full speed.
+- **Not affected:** pitcher plants (except for bone meal in winter, see below), mushrooms, normal vines, bamboo shoots until they become a stalk, propagules that still hang on a mangrove, and grass.
+- **Other mods:** their crops and saplings follow the seasons if they grow like vanilla ones. Machines that grow plants on their own keep their full speed.
+
+**Trees** also take longer, but keep growing in winter:
+
+| Season | Speed | Single sapling takes | Four saplings for a large tree take |
+| --- | --- | --- | --- |
+| Without Raureif | | 16 minutes | 6 minutes |
+| Spring | 1.2× | 40 minutes | 14 minutes |
+| Summer | 1.0× | 48 minutes | 16 minutes |
+| Fall | 0.8× | 1 hour | 20 minutes |
+| Winter | 0.25× | 3 hours 10 minutes | 53 minutes |
+
+- These are averages, and only time with enough light counts. As in vanilla, most saplings pause at night unless a torch or another light is close.
+- A roof or a heat source makes no difference for saplings.
+
+**Bone meal** works as in vanilla, with one exception: in winter, crops without a roof refuse it. You keep the bone meal, and a line above the hotbar tells you why. Dispensers and villagers keep theirs too. Any roof is enough, without a heat source. Saplings, grass, flowers, moss, mushrooms, kelp and bamboo accept bone meal all year.
 
 ### Other season mods
 
@@ -123,26 +138,39 @@ Every biome uses its vanilla temperature, so biomes from other mods work without
 - To check a value, stand in the biome at y = 80 or below, away from its border, and run `/raureif season set spring 3`, `/time set noon` and `/raureif climate`. The first two days of a season still mix in the previous one. The commands need operator rights or cheats, and the first one changes the calendar of the world.
 - Only Raureif uses this value. Where vanilla rain falls as snow does not change.
 
-### Crop growth
+### Crop and sapling growth
 
-Every plant that uses NeoForge's `CropGrowEvent` follows the seasons, so most crops from other mods work without setup. To change one, put a file at `data/raureif_wetter/data_maps/block/crop_growth.json` in a datapack:
+Every plant that uses NeoForge's `CropGrowEvent` follows the seasons, so most crops from other mods work without setup. So does every sapling that extends the vanilla sapling or is in the block tag `#minecraft:saplings`, if it uses NeoForge's `BlockGrowFeatureEvent`. To change a plant, put a file at `data/raureif_wetter/data_maps/block/crop_growth.json` in a datapack:
 
 ```json
 {
   "values": {
     "minecraft:potatoes": { "winter": 0.3 },
+    "minecraft:spruce_sapling": { "winter": 0.8 },
     "minecraft:cactus": { "spring": 100, "summer": 100, "fall": 100, "winter": 100 }
   }
 }
 ```
 
-- `spring`, `summer`, `fall` and `winter` are speeds under the open sky, from 0 to 100. A season you leave out keeps its usual speed: 1.2, 1.0, 0.8 or 0.
+- `spring`, `summer`, `fall` and `winter` are speeds from 0 to 100, for crops under the open sky and for saplings anywhere. A season you leave out keeps its usual speed: 1.2, 1.0, 0.8, and in winter 0 for crops or 0.25 for saplings.
 - 1 is the normal speed in summer, which is a third of vanilla speed. 100 is always vanilla speed, so the cactus above is not affected by Wetter at all. Nothing can grow faster than in vanilla.
-- In winter, a roof raises the speed to at least 0.5, and a roof with a heat source to at least 1.0. In the other seasons they change nothing. For cactus, chorus, kelp and vines, both are measured from the block above the plant, or below it for vines that hang down.
+- In winter, a roof raises the speed of a crop to at least 0.5, and a roof with a heat source to at least 1.0. In the other seasons, and for saplings, they change nothing. For cactus, chorus, kelp and vines, both are measured from the block above the plant, or below it for vines that hang down.
 - `summer` also counts in dimensions without seasons.
 - Keys are blocks or block tags, such as `#minecraft:crops`. If several entries match a block, only the last one counts, so put tags first. Packs that load later override earlier ones.
 - `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped.
 - If another mod forces a crop to grow or not to grow through the same event, that decision stays.
+
+### Bone meal in winter
+
+| Block tag | Meaning | Default |
+| --- | --- | --- |
+| `raureif_wetter:crops` | Crops that refuse bone meal in winter without a roof | `#minecraft:bee_growables` (all vanilla crops, sweet berries and glow berries), cocoa |
+
+Blocks that extend the vanilla crop class count as well, even if they are not in the tag. To add others, put a file at `data/raureif_wetter/tags/block/crops.json` in a datapack.
+
+A crop only refuses bone meal if its `winter` speed is 0. So the potatoes in the example above accept it all year. Glow berries consist of two blocks, `minecraft:cave_vines` and `minecraft:cave_vines_plant`, which need an entry each.
+
+The tag has no influence on how fast a plant grows. Fertilisers from other mods follow the rule if they fire NeoForge's `BonemealEvent`, as bone meal does. Bees are not affected.
 
 ### Server settings
 
@@ -160,8 +188,8 @@ Wetter has these:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `growth.enabled` | Crops follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
-| `growth.slowdown` | How many times as long crops take in summer, from 1 to 100. The season changes this further. At 1, crops grow at vanilla speed in spring and summer, slower in fall, and not at all outdoors in winter. | `3.0` |
+| `growth.enabled` | Crops, saplings and bone meal follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
+| `growth.slowdown` | How many times as long crops and single saplings take in summer, from 1 to 100. The season changes this further. At 1, they grow at vanilla speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors. | `3.0` |
 
 ## Build
 

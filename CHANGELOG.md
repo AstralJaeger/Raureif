@@ -19,9 +19,11 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 - Crops take three times as long as in vanilla. They grow fastest in spring, slower in fall, and not at all under the open sky in winter.
 - In winter, crops below a roof such as glass or water grow at half speed, or at summer speed with a heat source within 8 blocks.
-- This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods. Bone meal and saplings work as before.
-- Pack makers can set the speed of each plant and season with the data map `raureif_wetter:crop_growth`.
-- Servers can change the slowdown with the setting `slowdown`, or restore vanilla growth by turning off `growth.enabled`.
+- This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods.
+- Saplings take three times as long to become a tree in summer, and about 12 times as long in winter. Large trees from four saplings slow down a little less.
+- In winter, crops without a roof refuse bone meal. It is not used up, and a message tells you why. Otherwise bone meal works as in vanilla.
+- Pack makers can set the speed of each crop and sapling in each season with the data map `raureif_wetter:crop_growth`, and choose which crops refuse bone meal in winter with the block tag `raureif_wetter:crops`.
+- Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.
 
 ## bom 0.1.0-alpha.1

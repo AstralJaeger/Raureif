@@ -19,5 +19,9 @@ public final class WetterMod {
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(CropSpeeds.DATA_MAP));
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);
+        // First, so it sees the tree of the game before other mods change it. This also slows down mods that cancel
+        // the event and grow their own tree, except if they do so in the event for a large tree at a single sapling.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, new SaplingListener(ClimateApi.get())::onGrow);
     }
 }
