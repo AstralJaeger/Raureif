@@ -10,10 +10,12 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -34,7 +36,7 @@ public final class ShelterAndHeatGameTests {
     // Without sky access, the test framework puts a barrier above the test.
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void openSkyIsNotSheltered(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO).above();
         try (PlacedBlocks blocks = new PlacedBlocks(helper.getLevel())) {
             assertSheltered(helper, pos, false, "open sky");
             blocks.set(pos, Blocks.GLASS);
@@ -59,12 +61,34 @@ public final class ShelterAndHeatGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
-    public static void waterShelters(GameTestHelper helper) {
+    public static void leavesAndWaterShelter(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(BlockPos.ZERO);
-        try (PlacedBlocks blocks = new PlacedBlocks(helper.getLevel())) {
-            assertSheltered(helper, pos, false, "before placing water");
-            blocks.set(pos.above(3), Blocks.WATER);
-            assertSheltered(helper, pos, true, "water above");
+        for (Block block : List.of(Blocks.OAK_LEAVES, Blocks.WATER)) {
+            try (PlacedBlocks blocks = new PlacedBlocks(helper.getLevel())) {
+                assertSheltered(helper, pos, false, "before placing " + block);
+                blocks.set(pos.above(3), block);
+                assertSheltered(helper, pos, true, block + " above");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Someone who falls out of a skyblock world has nothing above them. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void emptyColumnDoesNotShelterBelowTheWorld(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bottom = besideTest(helper).atY(level.getMinBuildHeight());
+        level.getChunkAt(bottom);
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bottom.getX(), bottom.getZ());
+        try (PlacedBlocks blocks = new PlacedBlocks(level)) {
+            for (int y = bottom.getY(); y < top; y++) {
+                blocks.set(bottom.atY(y), Blocks.AIR);
+            }
+            for (int depth : new int[] {0, 1, 2, 50}) {
+                assertSheltered(helper, bottom.below(depth), false, "empty column, " + depth + " below the bottom");
+            }
+            blocks.set(bottom, Blocks.GLASS);
+            assertSheltered(helper, bottom.below(50), true, "glass in the lowest layer, far above the position");
         }
         helper.succeed();
     }
@@ -142,6 +166,10 @@ public final class ShelterAndHeatGameTests {
                     assertHeat(helper, pos, radius, true, "at the limit, " + direction);
                 }
             }
+            try (PlacedBlocks blocks = new PlacedBlocks(helper.getLevel())) {
+                blocks.set(pos.offset(radius, 0, radius), Blocks.CAMPFIRE);
+                assertHeat(helper, pos, radius, false, "diagonal, inside a cube but outside the sphere");
+            }
         }
         helper.succeed();
     }
@@ -149,7 +177,7 @@ public final class ShelterAndHeatGameTests {
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void heatWorksAtTheEdgesOfTheWorld(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos bottom = helper.absolutePos(BlockPos.ZERO).atY(level.getMinBuildHeight());
+        BlockPos bottom = besideTest(helper).atY(level.getMinBuildHeight());
         BlockPos top = bottom.atY(level.getMaxBuildHeight() - 1);
         for (BlockPos pos : List.of(bottom, bottom.below(), top, top.above())) {
             int inside = pos.getY() < 0 ? 5 : -5;
@@ -189,6 +217,24 @@ public final class ShelterAndHeatGameTests {
         helper.succeed();
     }
 
+    /** The unloaded chunks come first in the scan, so this fails if one of them ends it. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void unloadedNeighboursDoNotHideHeat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos start = heatPos(helper);
+        // Loads only this one chunk, and only for a moment.
+        ChunkPos chunk = new ChunkPos(start.offset(20_000, 0, 20_000));
+        level.getChunk(chunk.x, chunk.z);
+        BlockPos pos = chunk.getBlockAt(0, start.getY(), 0);
+        try (PlacedBlocks blocks = new PlacedBlocks(level)) {
+            assertOnlyCornerLoaded(helper, chunk, "before the query");
+            blocks.set(pos.east(2), Blocks.CAMPFIRE);
+            assertHeat(helper, pos, CROP_RADIUS, true, "campfire in the loaded chunk");
+            assertOnlyCornerLoaded(helper, chunk, "after the query");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void temperatureIgnoresRoofAndHeat(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -202,6 +248,11 @@ public final class ShelterAndHeatGameTests {
             helper.assertValueEqual(ClimateApi.get().temperature(level, pos), before, "temperature");
         }
         helper.succeed();
+    }
+
+    /** A column between this test and its neighbours, clear of the structure blocks and barriers of the framework. */
+    private static BlockPos besideTest(GameTestHelper helper) {
+        return helper.absolutePos(BlockPos.ZERO).offset(3, 0, 3);
     }
 
     /** High enough above the ground that radius 8 stays inside the world. */
@@ -229,7 +280,19 @@ public final class ShelterAndHeatGameTests {
         }
     }
 
-    /** Remembers what it replaces and puts it back on close, so a failed assertion cannot affect other tests. */
+    /** Checks that the chunk is loaded, but not its neighbours to the west and north. */
+    private static void assertOnlyCornerLoaded(GameTestHelper helper, ChunkPos chunk, String name) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(level.hasChunk(chunk.x, chunk.z), "the chunk itself must be loaded " + name);
+        helper.assertFalse(level.hasChunk(chunk.x - 1, chunk.z - 1), "north-west chunk is loaded " + name);
+        helper.assertFalse(level.hasChunk(chunk.x - 1, chunk.z), "west chunk is loaded " + name);
+        helper.assertFalse(level.hasChunk(chunk.x, chunk.z - 1), "north chunk is loaded " + name);
+    }
+
+    /**
+     * Remembers the block states it replaces and puts them back on close, so a failed assertion cannot affect other
+     * tests. Block entities are not kept, so it refuses to replace the structure block of a test.
+     */
     private static final class PlacedBlocks implements AutoCloseable {
         // No updates to neighbours, so nothing flows, burns or drops.
         private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -247,6 +310,9 @@ public final class ShelterAndHeatGameTests {
 
         void set(BlockPos pos, BlockState state) {
             BlockState previous = level.getBlockState(pos);
+            if (previous.is(Blocks.STRUCTURE_BLOCK)) {
+                throw new IllegalArgumentException("Would break the test at " + pos);
+            }
             restore.push(() -> level.setBlock(pos, previous, FLAGS));
             level.setBlock(pos, state, FLAGS);
             if (level.getBlockState(pos) != state) {

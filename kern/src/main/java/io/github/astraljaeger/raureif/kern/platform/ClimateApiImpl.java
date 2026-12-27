@@ -49,9 +49,13 @@ public final class ClimateApiImpl implements ClimateApi {
     public boolean isSheltered(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkSource()
                 .getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (chunk == null) {
+            return false;
+        }
         // The chunk returns the highest matching block itself, while Level.getHeight returns the one above it.
-        return chunk != null
-                && chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY();
+        // For an empty column that is one below the world, which must not shelter a position even further down.
+        int highest = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        return highest > pos.getY() && highest >= level.getMinBuildHeight();
     }
 
     @Override
