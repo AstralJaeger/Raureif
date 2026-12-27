@@ -5,9 +5,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Season, local temperature, shelter and heat sources. Only call it on the server thread.
+ * Season, local temperature, shelter and heat sources. Only call it on the server thread, except for
+ * {@link #clientSeason()}.
  *
  * <p>To integrate optionally, check that the mod {@code raureif_kern} is loaded before touching this class.
  */
@@ -28,6 +30,13 @@ public interface ClimateApi {
 
     /** Current date. It is the same in every dimension of a world. */
     SeasonInfo season(ServerLevel level);
+
+    /**
+     * The date the server last sent to this client, or null if none has arrived since joining. It arrives shortly
+     * after the player has joined. Only call it on the client thread.
+     */
+    @Nullable
+    SeasonInfo clientSeason();
 
     /** Whether the season and the time of day affect the temperature in this dimension. */
     boolean hasSeasons(ServerLevel level);

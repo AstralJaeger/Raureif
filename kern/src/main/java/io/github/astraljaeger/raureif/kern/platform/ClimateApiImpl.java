@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.Nullable;
 
 /** Loaded by {@link ClimateApi#get()} through the service file. */
 public final class ClimateApiImpl implements ClimateApi {
@@ -23,6 +24,12 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public SeasonInfo season(ServerLevel level) {
         return KernMod.CALENDAR.info(CalendarData.of(level.getServer()).calendar());
+    }
+
+    @Override
+    @Nullable
+    public SeasonInfo clientSeason() {
+        return ClientCalendar.current();
     }
 
     @Override

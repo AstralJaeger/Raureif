@@ -42,6 +42,12 @@ class WorldCalendarTest {
         assertFalse(calendar.advance());
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, 0", "23999, 0", "24000, 1", "47999, 1", "48000, 2"})
+    void dayChangesEvery24000Ticks(long ticks, long day) {
+        assertEquals(day, new WorldCalendar(ticks).day());
+    }
+
     @Test
     void moveToCanGoBack() {
         WorldCalendar calendar = new WorldCalendar(40 * DAY + 5);

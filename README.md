@@ -8,6 +8,19 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 
 Wetter (seasons and weather) and Hitze (heat, cold and climate gear) come next. Target: Minecraft 1.21.1 on NeoForge.
 
+Install the mods on both the server and every client. A client with Kern can only join servers that have it too.
+
+## For players
+
+The season and day are shown at the top left of the screen, in every dimension. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config. You can also edit `config/raureif_kern-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `hud.showSeason` | Shows the season and day | `true` |
+| `hud.position` | `TOP_LEFT`, `TOP_RIGHT` (below the effect icons) or `BOTTOM_LEFT` (below the chat) | `TOP_LEFT` |
+
+In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
+
 ## Use the API
 
 The BOM keeps the versions of all Raureif artifacts aligned:
@@ -64,9 +77,9 @@ Every biome uses its vanilla temperature, so biomes from other mods work without
 - To check a value, stand in the biome at y = 80 or below, away from its border, and run `/raureif season set spring 3`, `/time set noon` and `/raureif climate`. The first two days of a season still mix in the previous one. The commands need operator rights or cheats, and the first one changes the calendar of the world.
 - Only Raureif uses this value. Where vanilla rain falls as snow does not change.
 
-### Settings
+### Server settings
 
-The settings are in `config/raureif_kern-server.toml`. The game creates the file when a world is loaded for the first time.
+The settings are in `config/raureif_kern-server.toml`. The game creates the file when a world is loaded for the first time. In singleplayer, you can also change them in the game, next to the player settings, unless the world is open to LAN.
 
 To use other values in a single world, put a copy of the file into the `serverconfig` folder of that world. Then load the world again, or restart the server. From then on, only the copy counts for that world.
 

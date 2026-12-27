@@ -44,8 +44,13 @@ public final class WorldCalendar {
         elapsedTicks = date.startTick();
     }
 
+    /** Whole days since the world was created, starting at 0. */
+    public long day() {
+        return elapsedTicks / TICKS_PER_DAY;
+    }
+
     public CalendarDate date(int seasonLength) {
-        long day = elapsedTicks / TICKS_PER_DAY;
+        long day = day();
         long season = day / seasonLength;
         return new CalendarDate(
                 season / Season.COUNT + 1, Season.ofIndex(season), (int) (day % seasonLength) + 1, seasonLength);

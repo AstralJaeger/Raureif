@@ -28,6 +28,8 @@ public final class KernGameTests {
     @GameTest(template = TEMPLATE, batch = "command")
     public static void commandSetsSeasonAndFiresEvents(GameTestHelper helper) {
         run(helper, "raureif season set spring 1");
+        // The test world is kept between runs, so it may be in a later year. The command stays within the year.
+        long year = ClimateApi.get().season(helper.getLevel()).year();
         List<String> events = new ArrayList<>();
         Consumer<SeasonChangedEvent> onSeason = event -> events.add("season " + event.getCurrent().season());
         Consumer<DayChangedEvent> onDay = event -> events.add("day " + event.getCurrent().dayOfSeason());
@@ -41,7 +43,7 @@ public final class KernGameTests {
             NeoForge.EVENT_BUS.unregister(onDay);
         }
         SeasonInfo info = ClimateApi.get().season(helper.getLevel());
-        helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, 5, 12, 41, 1), "date");
+        helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, 5, 12, 41, year), "date");
         helper.assertValueEqual(events, List.of("season WINTER", "day 5"), "events");
         helper.succeed();
     }
