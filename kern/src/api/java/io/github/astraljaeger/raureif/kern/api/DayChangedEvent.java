@@ -4,7 +4,10 @@ import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.Event;
 import org.jetbrains.annotations.ApiStatus;
 
-/** Fired on the game event bus when a new day starts, or when a command changes the date. Server only. */
+/**
+ * Fired on the game event bus when a new day starts, or when a command changes the date. Server only, and never while
+ * Raureif is switched off, see {@link ClimateApi#isActive()}.
+ */
 @ApiStatus.Experimental
 public final class DayChangedEvent extends Event {
     private final MinecraftServer server;

@@ -16,6 +16,8 @@ Each mod has three source sets, plus tests:
 
 Feature mods depend only on Kern's API, never on each other. Shared build logic is in `build-logic/`.
 
+Next to another season mod, every Raureif mod must have no effect. Always register all content, but while `ClimateApi.get().isActive()` is false on the server, nothing may act there (event handlers, ticking blocks, item effects, mixins) or change saved data. Client code does not check it and only shows what the server sends.
+
 To add a mod, create its folder with a `gradle.properties` and a `build.gradle.kts` like those in `kern/`, and include it in `settings.gradle.kts`. It then joins the BOM automatically.
 
 ## Releasing

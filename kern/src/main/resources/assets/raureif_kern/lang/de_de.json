@@ -4,6 +4,8 @@
   "season.raureif_kern.fall": "Herbst",
   "season.raureif_kern.winter": "Winter",
   "hud.raureif_kern.season": "%s, Tag %s von %s",
+  "message.raureif_kern.switched_off": "Raureif ist ausgeschaltet, weil nur eine Jahreszeiten-Mod gleichzeitig laufen kann. Ebenfalls installiert: %1$s. Deinstalliere entweder Raureif oder %1$s.",
+  "loadwarning.raureif_kern.switched_off": "Raureif ist ausgeschaltet, weil nur eine Jahreszeiten-Mod gleichzeitig laufen kann. Ebenfalls installiert: {0}. Deinstalliere entweder Raureif oder {0}.",
   "commands.raureif_kern.season.show": "%s, Tag %s von %s, Jahr %s",
   "commands.raureif_kern.season.set": "Datum gesetzt: %s, Tag %s von %s, Jahr %s",
   "commands.raureif_kern.season.day_too_high": "Tag %s gibt es nicht, eine Jahreszeit hat %s Tage",

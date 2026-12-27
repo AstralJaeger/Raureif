@@ -21,6 +21,20 @@ The season and day are shown at the top left of the screen, in every dimension. 
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
 
+### Other season mods
+
+Only one season mod can run at a time. If one of these is installed too, all Raureif mods switch themselves off:
+
+- Serene Seasons (`sereneseasons`)
+- Homeostatic Seasons (`homeostaticseasons`)
+- Ecliptic Seasons (`eclipticseasons`)
+
+The game still starts, but Raureif has no effect, and a warning asks you to uninstall one of the two. Players see it before the main menu, unless NeoForge's load warnings are turned off. Operators and the owner of a singleplayer world also see it in the chat when they join. Servers write it to the log. Any player can run `/raureif` to see the reason.
+
+Your worlds stay safe. Once the other mod is gone, the calendar continues from the date where it stopped. On a server, only the mods installed there count.
+
+Raureif does not recognise any other season mod and would run alongside it, so you would have two kinds of seasons at once. If you find one, please [report it](https://github.com/AstralJaeger/Raureif/issues).
+
 ## Use the API
 
 The BOM keeps the versions of all Raureif artifacts aligned:
@@ -41,6 +55,16 @@ if (ModList.get().isLoaded("raureif_kern")) {
 ```
 
 Keep code that uses the API in its own class, so your mod still loads without Raureif.
+
+Raureif is switched off next to [another season mod](#other-season-mods). All methods can still be called then: the temperature is always 15 °C and `season` returns null. If your mod adds something to Raureif, check this on the server before anything it does there:
+
+```java
+if (!ClimateApi.get().isActive()) {
+    return;
+}
+```
+
+Client code does not need the check. It should only show what the server sends, because the server can have other mods than the client.
 
 ## For pack makers
 

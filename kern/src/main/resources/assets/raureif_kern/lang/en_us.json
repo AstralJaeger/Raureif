@@ -4,6 +4,8 @@
   "season.raureif_kern.fall": "Fall",
   "season.raureif_kern.winter": "Winter",
   "hud.raureif_kern.season": "%s, day %s of %s",
+  "message.raureif_kern.switched_off": "Raureif is switched off, because only one season mod can run at a time. Also installed: %1$s. Uninstall either Raureif or %1$s.",
+  "loadwarning.raureif_kern.switched_off": "Raureif is switched off, because only one season mod can run at a time. Also installed: {0}. Uninstall either Raureif or {0}.",
   "commands.raureif_kern.season.show": "%s, day %s of %s, year %s",
   "commands.raureif_kern.season.set": "Set the date to %s, day %s of %s, year %s",
   "commands.raureif_kern.season.day_too_high": "Day %s does not exist, a season has %s days",

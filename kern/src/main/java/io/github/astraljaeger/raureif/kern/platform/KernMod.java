@@ -14,11 +14,15 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
-/** Entry point of Raureif: Kern. */
+/**
+ * Entry point of Raureif: Kern. Everything is always registered. Next to another season mod, only the behaviour is
+ * switched off, see {@link OtherSeasonMods}.
+ */
 @Mod(KernMod.ID)
 public final class KernMod {
     public static final String ID = "raureif_kern";
@@ -43,11 +47,38 @@ public final class KernMod {
                         (payload, context) -> ClientCalendar.accept(payload)));
         NeoForge.EVENT_BUS.addListener(KernMod::onServerTick);
         NeoForge.EVENT_BUS.addListener(
-                (PlayerEvent.PlayerLoggedInEvent event) -> CalendarSync.onLogin((ServerPlayer) event.getEntity()));
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> KernCommands.register(event.getDispatcher()));
+                (PlayerEvent.PlayerLoggedInEvent event) -> onLogin((ServerPlayer) event.getEntity()));
+        NeoForge.EVENT_BUS.addListener(KernMod::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(KernMod::onServerStarted);
+    }
+
+    private static void onServerStarted(ServerStartedEvent event) {
+        if (OtherSeasonMods.isAnyInstalled()) {
+            OtherSeasonMods.warnInLog();
+        }
+    }
+
+    private static void onRegisterCommands(RegisterCommandsEvent event) {
+        if (OtherSeasonMods.isAnyInstalled()) {
+            KernCommands.registerSwitchedOff(event.getDispatcher());
+        } else {
+            KernCommands.register(event.getDispatcher());
+        }
+    }
+
+    private static void onLogin(ServerPlayer player) {
+        if (OtherSeasonMods.isAnyInstalled()) {
+            OtherSeasonMods.warn(player);
+        } else {
+            CalendarSync.onLogin(player);
+        }
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
+        // Without this, the calendar would be loaded and saved, and its date would move on.
+        if (OtherSeasonMods.isAnyInstalled()) {
+            return;
+        }
         MinecraftServer server = event.getServer();
         boolean paused = KernConfig.PAUSE_WHEN_EMPTY.getAsBoolean() && server.getPlayerCount() == 0;
         // Follows /tick freeze, since crops stand still then too.
