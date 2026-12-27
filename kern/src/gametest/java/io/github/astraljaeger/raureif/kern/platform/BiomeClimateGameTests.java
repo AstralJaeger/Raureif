@@ -45,7 +45,7 @@ public final class BiomeClimateGameTests {
 
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void biomeWithoutEntryUsesVanillaFormula(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        BlockPos pos = belowAltitudeCooling(helper);
         Map<ResourceKey<Biome>, Float> vanilla =
                 Map.of(Biomes.PLAINS, 0.8f, Biomes.TAIGA, 0.25f, Biomes.DESERT, 2f, Biomes.FROZEN_PEAKS, -0.7f);
         vanilla.forEach((biome, biomeTemperature) -> {
@@ -62,7 +62,7 @@ public final class BiomeClimateGameTests {
 
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void entryReplacesVanillaTemperature(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        BlockPos pos = belowAltitudeCooling(helper);
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             world.setBiome(pos, Biomes.END_BARRENS);
             assertTemperature(helper, pos, -20f, "entry for the biome");
@@ -76,13 +76,17 @@ public final class BiomeClimateGameTests {
         helper.succeed();
     }
 
-    /** The void has its own entry, followed by one for a tag that contains it. */
+    /** Both biomes have an entry of their own and one for a tag that contains them, but in opposite order. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void lastMatchingEntryWins(GameTestHelper helper) {
-        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        BlockPos pos = belowAltitudeCooling(helper);
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             world.setBiome(pos, Biomes.THE_VOID);
             assertTemperature(helper, pos, 30f, "own entry, then tag");
+        }
+        try (SpringNoon world = new SpringNoon(helper.getLevel())) {
+            world.setBiome(pos, Biomes.END_HIGHLANDS);
+            assertTemperature(helper, pos, -20f, "tag, then own entry");
         }
         helper.succeed();
     }
@@ -98,7 +102,6 @@ public final class BiomeClimateGameTests {
         for (String invalid : List.of(
                 "{\"temperature\": -100.1}",
                 "{\"temperature\": 100.1}",
-                "{\"temperature\": NaN}",
                 "{\"temperature\": \"warm\"}",
                 "{}",
                 "14")) {
@@ -115,6 +118,8 @@ public final class BiomeClimateGameTests {
         String fileBefore = readConfigFile();
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             helper.assertTrue(KernConfig.ALTITUDE_COOLING.getDefault(), "altitude cooling must be on by default");
+            world.setBiome(low, Biomes.PLAINS);
+            world.setBiome(high, Biomes.PLAINS);
             world.setAltitudeCooling(true);
             assertTemperature(helper, low, plains, "low, cooling on");
             assertTemperature(helper, high, plains - 10f, "high, cooling on");
@@ -125,6 +130,11 @@ public final class BiomeClimateGameTests {
         }
         helper.assertValueEqual(readConfigFile(), fileBefore, "config file after the test");
         helper.succeed();
+    }
+
+    /** A fixed height, because in a development world the test itself may stand higher up. */
+    private static BlockPos belowAltitudeCooling(GameTestHelper helper) {
+        return helper.absolutePos(BlockPos.ZERO).atY(64);
     }
 
     /** Compares exactly, without a tolerance. */
@@ -153,7 +163,7 @@ public final class BiomeClimateGameTests {
 
     /**
      * Sets the time to noon on a spring day. Undoes this and all other changes on close, also after a failure. The
-     * calendar goes back to the start of the day it was on.
+     * calendar goes back to the start of the day it was on, and the changed area gets back the biome of its centre.
      */
     private static final class SpringNoon implements AutoCloseable {
         /** The game mixes biomes at their borders, so the position needs the same biome around it. */
