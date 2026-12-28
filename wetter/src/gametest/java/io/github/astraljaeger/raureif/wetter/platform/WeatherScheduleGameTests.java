@@ -40,8 +40,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -107,12 +105,12 @@ public final class WeatherScheduleGameTests {
             session.tick(WARNING - 1);
             session.assertPhase(Phase.ANNOUNCED, "one tick before the start");
             // Nothing moves on while the calendar stands still, and sleeping does not count.
-            session.override(Session.kernSetting("calendar.pauseWhenEmpty"), true);
+            session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), true);
             session.tick(100);
             session.level.setDayTime(session.level.getDayTime() + 10_000);
             session.tick(100);
             session.assertPhase(Phase.ANNOUNCED, "without players");
-            session.override(Session.kernSetting("calendar.pauseWhenEmpty"), false);
+            session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
 
             session.tick(1);
             session.assertPhase(Phase.ACTIVE, "at the start");
@@ -152,7 +150,7 @@ public final class WeatherScheduleGameTests {
             // The same time is another date with a new season length.
             session.setDate("fall", 5);
             session.install(session.hail(0));
-            session.override(Session.kernSetting("calendar.seasonLengthDays"), 20);
+            session.override(KernCalendar.setting("calendar.seasonLengthDays"), 20);
             session.tick(1);
             SeasonSchedule changed = WeatherSchedules.INSTANCE.current(session.level).orElseThrow();
             helper.assertValueEqual(changed.seasonLength(), 20, "season length of the plan");
@@ -258,6 +256,12 @@ public final class WeatherScheduleGameTests {
         try (Session session = new Session(helper)) {
             WetterConfig.MAXIMUM.forEach((type, setting) ->
                     helper.assertValueEqual(setting.getDefault(), type.defaultMaximum(), "default for " + type));
+            int kern = KernCalendar.<Integer>setting("calendar.seasonLengthDays").getDefault();
+            helper.assertTrue(
+                    kern == WeatherEvent.USUAL_SEASON,
+                    "Kern's calendar now has " + kern + " days per season by default, but the limits and numbers of Wetter"
+                            + " are made for " + WeatherEvent.USUAL_SEASON + " days. Change USUAL_SEASON and all numbers in"
+                            + " WeatherEvent and RainPlanner, the comments and tooltips of the limits, and the README.");
             session.setDate("summer", 3);
             session.install(session.hail(0));
             session.tick(WARNING);
@@ -296,7 +300,6 @@ public final class WeatherScheduleGameTests {
                     session.level,
                     "event",
                     text("list", 3L, 12),
-                    text("phase.over", name("thunderstorm"), 2L, text("minutes", 0L)),
                     text("phase.planned", name("hail"), 3L, text("minutes", 3L)),
                     text("phase.planned", name("heatwave"), 6L, text("hours", 1L, 2L)));
             WeatherData data = WeatherData.of(session.level.getDataStorage());
@@ -315,7 +318,6 @@ public final class WeatherScheduleGameTests {
                     session.level,
                     "event",
                     text("list", 3L, 12),
-                    text("phase.over", name("thunderstorm"), 2L, text("minutes", 0L)),
                     text("phase.active", name("blizzard"), 3L, text("minutes", 14L)),
                     text("phase.planned", name("heatwave"), 6L, text("hours", 1L, 1L)));
             data.setDirty(false);
@@ -330,6 +332,56 @@ public final class WeatherScheduleGameTests {
             }
             session.install();
             session.assertCommand(session.level, "event", text("none", 3L, 12));
+        }
+        helper.succeed();
+    }
+
+    /** Long seasons have too many events for the chat. */
+    @GameTest(template = TEMPLATE)
+    public static void commandListsOnlyTheNextEvents(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setDate("spring", 1);
+            long now = session.time();
+            List<PlannedEvent> events = new ArrayList<>();
+            for (int day = 1; day <= 8; day++) {
+                long start = now + day * DAY;
+                events.add(new PlannedEvent(WeatherEvent.HAIL, start - WARNING, start, start + 3_000, false));
+            }
+            session.install(events.toArray(PlannedEvent[]::new));
+            Component[] all = new Component[7];
+            all[0] = text("list", 1L, 12);
+            for (int day = 1; day <= 5; day++) {
+                all[day] = text("phase.planned", name("hail"), day + 1L, WetterCommands.duration(day * DAY));
+            }
+            all[6] = text("more", 3);
+            session.assertCommand(session.level, "event", all);
+
+            // The announced or running one comes on top of the next five. Those that are over are left out.
+            session.tick((int) DAY - WARNING);
+            all[1] = text("phase.announced", name("hail"), 2L, text("minutes", 2L));
+            Component[] more = Arrays.copyOf(all, 8);
+            for (int day = 2; day <= 6; day++) {
+                more[day] = text(
+                        "phase.planned",
+                        name("hail"),
+                        day + 1L,
+                        WetterCommands.duration((day - 1) * DAY + WARNING));
+            }
+            more[7] = text("more", 2);
+            session.assertCommand(session.level, "event", more);
+            session.tick(WARNING);
+            helper.assertValueEqual(
+                    session.run(session.level, "event").get(1).getString(),
+                    text("phase.active", name("hail"), 2L, text("minutes", 3L)).getString(),
+                    "running event");
+            session.tick(3_000);
+            helper.assertValueEqual(session.run(session.level, "event").size(), 1 + 5 + 1, "lines after the first event");
+
+            // With five or fewer there is no last line.
+            session.install(events.subList(3, 8).toArray(PlannedEvent[]::new));
+            helper.assertValueEqual(session.run(session.level, "event").size(), 1 + 5, "lines with five events");
+            session.setDate("spring", 12);
+            session.assertCommand(session.level, "event", text("none", 12L, 12));
         }
         helper.succeed();
     }
@@ -418,11 +470,11 @@ public final class WeatherScheduleGameTests {
         for (WeatherEvent type : WeatherEvent.values()) {
             keys.add("weather_event.raureif_wetter." + type.id());
         }
-        for (Phase phase : Phase.values()) {
+        for (Phase phase : List.of(Phase.PLANNED, Phase.ANNOUNCED, Phase.ACTIVE)) {
             keys.add(PREFIX + "phase." + phase.name().toLowerCase(Locale.ROOT));
         }
         for (String name : List.of(
-                "list", "none", "minutes", "hours", "started", "removed", "stopped", "nothing_to_stop", "switched_off",
+                "list", "none", "more", "minutes", "hours", "started", "removed", "stopped", "nothing_to_stop", "switched_off",
                 "no_weather")) {
             keys.add(PREFIX + name);
         }
@@ -440,6 +492,14 @@ public final class WeatherScheduleGameTests {
                 JsonObject texts = JsonParser.parseReader(reader).getAsJsonObject();
                 for (String key : keys) {
                     helper.assertTrue(texts.has(key), key + " in " + language);
+                }
+                // The number is part of the text, so it must follow when the usual length changes.
+                for (String limit : List.of("maxHeatwaves", "maxBlizzards", "maxHail", "maxThunderstorms")) {
+                    helper.assertTrue(
+                            texts.get("raureif_wetter.configuration." + limit + ".tooltip")
+                                    .getAsString()
+                                    .contains(" " + WeatherEvent.USUAL_SEASON + " "),
+                            limit + " must name the length it is for in " + language);
                 }
             }
         }
@@ -470,12 +530,12 @@ public final class WeatherScheduleGameTests {
             level = helper.getLevel();
             server = level.getServer();
             nether = server.getLevel(Level.NETHER);
-            SeasonInfo date = ClimateApi.get().season(level);
+            Runnable day = KernCalendar.rememberDay(level);
             long dayTime = level.getDayTime();
             WeatherData data = WeatherData.of(level.getDataStorage());
             SeasonSchedule schedule = data.schedule();
             restore.push(() -> {
-                runSeasonCommand(date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
+                day.run();
                 level.setDayTime(dayTime);
                 if (schedule != null) {
                     data.setSchedule(schedule);
@@ -483,8 +543,8 @@ public final class WeatherScheduleGameTests {
             });
             // The world is kept between runs, and so is a plan that an older version has made. This one never fits.
             data.setSchedule(new SeasonSchedule(0, 1, List.of()));
-            override(kernSetting("calendar.seasonLengthDays"), 12);
-            override(kernSetting("calendar.pauseWhenEmpty"), false);
+            override(KernCalendar.setting("calendar.seasonLengthDays"), 12);
+            override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
             override(WetterConfig.WARNING_MINUTES, 2);
             WetterConfig.MAXIMUM.forEach((type, setting) -> override(setting, setting.getDefault()));
         }
@@ -493,15 +553,6 @@ public final class WeatherScheduleGameTests {
             T previous = setting.get();
             restore.push(() -> setting.set(previous));
             setting.set(value); // in memory only
-        }
-
-        /** Kern's settings are not part of its API, so this finds them by name. */
-        private static <T> ModConfigSpec.ConfigValue<T> kernSetting(String path) {
-            ModConfig config = ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream()
-                    .filter(each -> each.getModId().equals("raureif_kern"))
-                    .findFirst()
-                    .orElseThrow();
-            return ((ModConfigSpec) config.getSpec()).getValues().get(path);
         }
 
         void setDate(String season, int day) {

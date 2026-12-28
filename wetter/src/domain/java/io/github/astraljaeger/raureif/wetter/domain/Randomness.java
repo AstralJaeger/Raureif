@@ -24,6 +24,16 @@ final class Randomness {
     }
 
     /**
+     * Turns how often something happens in a season of the usual length into a number for another length. A part of it
+     * becomes a chance, so on average nothing is lost by rounding.
+     */
+    long scale(long number, int seasonLength) {
+        long parts = number * seasonLength;
+        return parts / WeatherEvent.USUAL_SEASON
+                + (next(WeatherEvent.USUAL_SEASON) < parts % WeatherEvent.USUAL_SEASON ? 1 : 0);
+    }
+
+    /**
      * Any number of some ranges, each equally likely.
      *
      * @param ranges pairs of first and last number

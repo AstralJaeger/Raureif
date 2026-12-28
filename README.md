@@ -36,7 +36,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 | Desert | 26 / 20 | 35 / 29 | 44 / 38 | 48 / 42 | 44 / 38 | 35 / 29 | 26 / 20 | 22 / 16 |
 | Frozen peaks | -28 / -34 | -19 / -25 | -10 / -16 | -6 / -12 | -10 / -16 | -19 / -25 | -28 / -34 | -32 / -38 |
 
-Spring starts cold: in a new world, the first three nights in plains have frost. With the default of 12 days per season, it returns on day 10 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
+Spring starts cold: in a new world, the first nine nights in plains have frost. With the default of 36 days per season, it returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
 With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet, so cold biomes can still have [rain instead of snow](#rain-and-thunderstorms). Operators can see it with `/raureif climate`. While it rains or thunders, a second line says so.
 
@@ -51,7 +51,7 @@ Crops take three times as long as in vanilla, and the season changes their speed
 | Fall | 0.8× | 90 minutes | 3 hours |
 | Winter | 0 | Does not grow | Does not grow |
 
-These are averages for wheat on wet farmland. A season lasts 12 days, which is 4 hours.
+These are averages for wheat on wet farmland. A season lasts 36 days, which is 12 hours. That is enough for 12 harvests in rows in spring, 10 in summer and 8 in fall.
 
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
 - **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. See [Rain and thunderstorms](#rain-and-thunderstorms).
@@ -83,12 +83,12 @@ With Wetter, bees stay in their hive or nest while the nights freeze, from the f
 
 | Biome | Bees rest from | until |
 | --- | --- | --- |
-| Plains | Fall, day 10 | Spring, day 3 |
-| Taiga | Fall, day 3 | Spring, day 10 |
-| Snowy plains | Summer, day 11 | Summer, day 2 of the next year |
+| Plains | Fall, day 28 | Spring, day 9 |
+| Taiga | Fall, day 8 | Spring, day 29 |
+| Snowy plains | Summer, day 31 | Summer, day 6 of the next year |
 | Desert | Never | |
 
-These dates are for 12 days per season, at y = 80 or below. Higher up, bees rest longer.
+These dates are for 36 days per season, at y = 80 or below. Higher up, bees rest longer.
 
 - **Resting bees** do not pollinate flowers, grow crops or make honey. Bees that are outside when it gets cold fly home. You can still take honey that is already there, but use a campfire: without smoke the bees come out and are angry, as always.
 - **A heated hive stays active all year.** It needs a roof above it and a heat source within 8 blocks, such as a lit campfire. A roof alone is not enough.
@@ -97,13 +97,13 @@ These dates are for 12 days per season, at y = 80 or below. Higher up, bees rest
 
 ### Rain and thunderstorms
 
-With Wetter, the season decides when it rains. Over a year it rains about as often as in vanilla, but not evenly:
+With Wetter, the season decides when it rains. Over a year it rains about as often as in vanilla, but not evenly. These numbers are for 36 days per season:
 
 | Season | How often | Each time | Share of the time, with thunderstorms |
 | --- | --- | --- | --- |
-| Spring | 5 to 7 times | 6 to 12 minutes | 22% |
-| Summer | 1 to 3 times, and 1 to 3 thunderstorms | 3 to 7 minutes, storms 5 to 10 minutes | 10% |
-| Fall | 3 to 4 times, and up to 3 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
+| Spring | 15 to 21 times | 6 to 12 minutes | 22% |
+| Summer | 3 to 9 times, and 3 to 9 thunderstorms | 3 to 7 minutes, storms 5 to 10 minutes | 10% |
+| Fall | 9 to 12 times, and up to 9 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
 | Winter | Never | | 0% |
 
 - **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
@@ -122,7 +122,7 @@ When a season starts, Wetter plans its weather: rain, hail, late and early frost
 
 - Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
 - In a new world, nothing harmful happens before day 5.
-- A late frost can come until the end of day 6 of spring, and an early frost from day 6 of fall. In between, there are no frosts except in cold biomes.
+- With 36 days per season, a late frost can come until the end of day 18 of spring, and an early frost from day 16 of fall. In between, there are no frosts except in cold biomes.
 - Only dimensions with seasons and a sky have weather events, so there are none in the Nether and the End.
 
 **Warnings** come at least 2 minutes before an event starts:
@@ -353,20 +353,21 @@ When bees rest follows from the [biome temperature](#biome-temperature). For exa
 
 ### Weather events by season
 
-The plan is made when a season starts, and saved with the world. These numbers are for 12 days per season:
+The plan is made when a season starts, and saved with the world. These numbers are for the default of 36 days per season:
 
 | Event | Season | Days | Number per season | Duration |
 | --- | --- | --- | --- | --- |
-| Hail | Spring, summer | All | 0 to 2 in each | 2 to 4 minutes |
-| Late frost | Spring | 4 to 6 | 1 in three of four years | 1 day |
-| Early frost | Fall | 6 to 9 | 1 in three of four years | 1 day |
-| Heatwave | Summer | All | 1 to 2 | 1 to 1.5 days |
-| Blizzard | Winter | All | 1 to 3 | 0.5 to 1 day |
-| Thunderstorm | Summer, fall | All | 1 to 3 in summer, 0 to 3 in fall | 5 to 10 minutes |
+| Hail | Spring, summer | All | 0 to 6 in each | 2 to 4 minutes |
+| Late frost | Spring | 10 to 18 | 1 in three of four years | 1 day |
+| Early frost | Fall | 16 to 27 | 1 in three of four years | 1 day |
+| Heatwave | Summer | All | 3 to 6 | 1 to 1.5 days |
+| Blizzard | Winter | All | 3 to 9 | 0.5 to 1 day |
+| Thunderstorm | Summer, fall | All | 3 to 9 in summer, 0 to 9 in fall | 5 to 10 minutes |
 
 - A harmful event never starts on the first day of a season, and all events are over when it ends.
-- **Shorter seasons** have fewer events, and their frosts, heatwaves and blizzards are shorter. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day.
-- **Longer seasons** have the same number of events. The days for the frosts move along with the season.
+- **Longer or shorter seasons** have more or fewer events, so the weather per day stays about the same. Limits are rounded down for other lengths. With the default limits, that costs up to 7% of the events of a year with 12 to 35 days, up to 17% with 6 to 11 days, and at most 3% in longer seasons. With other limits, lower or higher, it can be up to half.
+- **Frosts are different.** There is at most one late and one early frost per year, however long a season is, and their days move along with it.
+- **Very short seasons** have less weather. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day. No event takes more than an eighth of its season, so below 12 days heatwaves are shorter, and below 8 days also frosts and blizzards.
 - Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm.
 - If you change the date or the season length, events whose warning was missed are skipped.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
@@ -374,7 +375,7 @@ The plan is made when a season starts, and saved with the world. These numbers a
 Rain is planned around the events, with the numbers in [Rain and thunderstorms](#rain-and-thunderstorms):
 
 - It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain.
-- In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. Only with 1 or 2 days per season, some of the long rains in fall are cut short or find no room.
+- In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. With 1 or 2 days per season, some of the long rains in fall are cut short or find no room.
 - A season that was planned by a version without rain keeps its events and gets its rain when the world is loaded.
 - **`/weather` works as in vanilla.** It lasts for the time you give, or for a random time without one. The plan goes on in the background and takes over again afterwards. The same is true for other mods that set the weather. If a mod sets it all the time, it always wins.
 - **While the game rule `doWeatherCycle` is off,** the sky stays as it is. The plan goes on without it.
@@ -405,7 +406,7 @@ Operators can use these commands, also from the console:
 
 | Command | Effect |
 | --- | --- |
-| `/raureif event` | Shows the events of this season in the current dimension, and the next rain |
+| `/raureif event` | Shows what is coming in the current dimension this season: the running or announced event, the next five, and the next rain |
 | `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
 | `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
@@ -418,7 +419,7 @@ To use other values in a single world, put a copy of the file into the `serverco
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date, and with it the temperature. | `12` |
+| `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date, and with it the temperature. A year has four seasons, so with 36 days it takes 48 hours of play. | `36` |
 | `calendar.pauseWhenEmpty` | The calendar stops while no player is online. | `true` |
 | `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds. | `true` |
 
@@ -433,12 +434,14 @@ Wetter has these:
 | `events.warningMinutes` | Minutes between the warning and the start of an event, from 2 to 20 | `2` |
 | `events.maxLateFrosts` | Late frosts per spring, 0 or 1 | `1` |
 | `events.maxEarlyFrosts` | Early frosts per fall, 0 or 1 | `1` |
-| `events.maxHeatwaves` | Heatwaves per summer, at most, from 0 to 10 | `2` |
-| `events.maxBlizzards` | Blizzards per winter, at most, from 0 to 10 | `3` |
-| `events.maxHail` | Hailstorms per spring and per summer, at most, from 0 to 10 | `2` |
-| `events.maxThunderstorms` | Thunderstorms per summer and per fall, at most, from 0 to 10 | `3` |
+| `events.maxHeatwaves` | Heatwaves per summer of 36 days, at most, from 0 to 30 | `6` |
+| `events.maxBlizzards` | Blizzards per winter of 36 days, at most, from 0 to 30 | `9` |
+| `events.maxHail` | Hailstorms per spring and per summer of 36 days, at most, from 0 to 30 | `6` |
+| `events.maxThunderstorms` | Thunderstorms per summer and per fall of 36 days, at most, from 0 to 30 | `9` |
 
 A limit of 0 switches an event off at once. All other changes to `events` count from the next season.
+
+The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
 `rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain.
 

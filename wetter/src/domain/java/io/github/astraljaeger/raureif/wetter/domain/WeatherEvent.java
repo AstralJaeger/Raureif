@@ -3,33 +3,36 @@ package io.github.astraljaeger.raureif.wetter.domain;
 import java.util.Map;
 
 /**
- * The kinds of weather that are planned for a season, with the numbers for a season of 12 days. Rain is not one of
+ * The kinds of weather that are planned for a season, with the numbers for a season of 36 days. Rain is not one of
  * them, because it has no limit and does no harm. {@link RainPlanner} plans it around them.
  *
  * <p>They are planned in this order, so those with the shortest window find a place first. All harmful ones have to come
  * before the others, because the planner only looks at the next event when it leaves room for a calm day.
  */
 public enum WeatherEvent {
-    /** Follows the natural frost, which ends after day 3 of spring, and is over by the end of day 6. */
-    LATE_FROST("late_frost", true, 1, 3, 6, 1200, 1200, Map.of(Season.SPRING, 0)),
+    /** Follows the natural frost, which ends after day 9 of spring, and is over by the end of day 18. */
+    LATE_FROST("late_frost", true, 1, 9, 18, 1200, 1200, Map.of(Season.SPRING, 0)),
 
-    /** Over before the natural frost begins on day 10 of fall. */
-    EARLY_FROST("early_frost", true, 1, 5, 9, 1200, 1200, Map.of(Season.FALL, 0)),
+    /** Over before the natural frost begins on day 28 of fall. */
+    EARLY_FROST("early_frost", true, 1, 15, 27, 1200, 1200, Map.of(Season.FALL, 0)),
 
-    HEATWAVE("heatwave", true, 2, 0, 12, 1200, 1800, Map.of(Season.SUMMER, 1)),
+    HEATWAVE("heatwave", true, 6, 0, 36, 1200, 1800, Map.of(Season.SUMMER, 3)),
 
-    BLIZZARD("blizzard", true, 3, 0, 12, 600, 1200, Map.of(Season.WINTER, 1)),
+    BLIZZARD("blizzard", true, 9, 0, 36, 600, 1200, Map.of(Season.WINTER, 3)),
 
-    HAIL("hail", true, 2, 0, 12, 120, 240, Map.of(Season.SPRING, 0, Season.SUMMER, 0)),
+    HAIL("hail", true, 6, 0, 36, 120, 240, Map.of(Season.SPRING, 0, Season.SUMMER, 0)),
 
     /** More lightning, but a lightning rod is enough against it. So it needs no calm day. */
-    THUNDERSTORM("thunderstorm", false, 3, 0, 12, 300, 600, Map.of(Season.SUMMER, 1, Season.FALL, 0));
+    THUNDERSTORM("thunderstorm", false, 9, 0, 36, 300, 600, Map.of(Season.SUMMER, 3, Season.FALL, 0));
 
-    /** Length of a season that all numbers are made for, in days. */
-    static final int USUAL_SEASON = 12;
+    /**
+     * Length of a season that all numbers and limits are made for, in days. The same as the default of Kern's calendar,
+     * which a test compares, because Wetter does not know the settings of Kern.
+     */
+    public static final int USUAL_SEASON = 36;
 
-    /** Shorter events keep their length in short seasons. */
-    private static final int LONG_EVENT_SECONDS = 600;
+    /** No event takes more than this part of its season. That only matters for seasons of less than 12 days. */
+    private static final int LARGEST_PART = 8;
 
     private final String id;
     private final boolean harmful;
@@ -74,12 +77,12 @@ public enum WeatherEvent {
         return harmful;
     }
 
-    /** Usual limit per season. */
+    /** Usual limit for a season of the usual length. */
     public int defaultMaximum() {
         return defaultMaximum;
     }
 
-    /** Whether there can never be more than one in a season, because its window is too short. */
+    /** Whether there is at most one per season, however long that is. */
     public boolean isFrost() {
         return this == LATE_FROST || this == EARLY_FROST;
     }
@@ -111,13 +114,12 @@ public enum WeatherEvent {
     }
 
     /**
-     * In short seasons there is less room, so the limit shrinks with them. But a low limit never switches an event off
-     * that would take place with the usual one. For a frost, only its length and window shrink.
+     * The limit for a season of another length. It is rounded down, so that short seasons are not too hard. But a low
+     * limit never switches an event off that would take place with the usual one. Not for frosts, which do not scale.
+     *
+     * @param maximum at least 1, for a season of the usual length
      */
     int scaleMaximum(int maximum, int seasonLength) {
-        if (maximum == 0 || isFrost() || seasonLength >= USUAL_SEASON) {
-            return maximum;
-        }
         int usual = defaultMaximum * seasonLength / USUAL_SEASON;
         return Math.max(maximum * seasonLength / USUAL_SEASON, Math.min(1, usual));
     }
@@ -138,10 +140,7 @@ public enum WeatherEvent {
         return ticks(mostSeconds, seasonLength);
     }
 
-    private long ticks(int seconds, int seasonLength) {
-        long ticks = seconds * 20L;
-        return leastSeconds < LONG_EVENT_SECONDS || seasonLength >= USUAL_SEASON
-                ? ticks
-                : ticks * seasonLength / USUAL_SEASON;
+    private static long ticks(int seconds, int seasonLength) {
+        return Math.min(seconds * 20L, SeasonSchedule.TICKS_PER_DAY * seasonLength / LARGEST_PART);
     }
 }

@@ -276,7 +276,9 @@ public final class OtherSeasonModsGameTests {
         private final GameTestHelper helper;
         private final MinecraftServer server;
         private final WorldCalendar calendar;
-        private final int seasonLength = KernConfig.SEASON_LENGTH.getAsInt();
+        private static final int LENGTH = 12;
+
+        private final int previousLength = KernConfig.SEASON_LENGTH.getAsInt();
         private final long previousTicks;
         private final boolean previousPause = KernConfig.PAUSE_WHEN_EMPTY.getAsBoolean();
 
@@ -285,6 +287,7 @@ public final class OtherSeasonModsGameTests {
             server = helper.getLevel().getServer();
             calendar = CalendarData.of(server).calendar();
             previousTicks = calendar.elapsedTicks();
+            KernConfig.SEASON_LENGTH.set(LENGTH);
             KernConfig.PAUSE_WHEN_EMPTY.set(false);
             moveTo(4, WorldCalendar.TICKS_PER_DAY);
         }
@@ -299,7 +302,7 @@ public final class OtherSeasonModsGameTests {
 
         /** Moves to a day in winter, with the given number of ticks left before the next day. */
         void moveTo(int day, int ticksLeft) {
-            calendar.moveTo(new CalendarDate(1, Season.WINTER, day, seasonLength));
+            calendar.moveTo(new CalendarDate(1, Season.WINTER, day, LENGTH));
             for (int i = ticksLeft; i < WorldCalendar.TICKS_PER_DAY; i++) {
                 calendar.advance();
             }
@@ -352,7 +355,8 @@ public final class OtherSeasonModsGameTests {
         public void close() {
             switchOn();
             KernConfig.PAUSE_WHEN_EMPTY.set(previousPause);
-            calendar.moveTo(new WorldCalendar(previousTicks).date(seasonLength));
+            KernConfig.SEASON_LENGTH.set(previousLength);
+            calendar.moveTo(new WorldCalendar(previousTicks).date(previousLength));
             while (calendar.elapsedTicks() < previousTicks) {
                 calendar.advance();
             }

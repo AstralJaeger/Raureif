@@ -1,11 +1,13 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -22,7 +24,7 @@ class SeasonPlannerTest {
     private static final int WARNING = 2 * MINUTE;
     private static final String OVERWORLD = "minecraft:overworld";
     private static final int[] LENGTHS = {
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 20, 24, 30, 48, 100, 365, 1000
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 20, 24, 30, 36, 48, 100, 365, 1000
     };
 
     /** Two events that follow each other, also from one season to the next. */
@@ -35,7 +37,7 @@ class SeasonPlannerTest {
     @Test
     void distancesHoldWithManyEventsAndLongWarnings() {
         for (int warning : new int[] {WARNING, 7 * MINUTE, 20 * MINUTE}) {
-            forManyYears(type -> type.isFrost() ? 1 : 10, warning, 500, year -> assertDistances(year, warning));
+            forManyYears(type -> type.isFrost() ? 1 : 30, warning, 500, year -> assertDistances(year, warning));
         }
     }
 
@@ -57,7 +59,6 @@ class SeasonPlannerTest {
     @Test
     void eventsStayInTheirSeasonAndWindow() {
         forManyYears(WeatherEvent::defaultMaximum, WARNING, 2_000, year -> {
-            long day = year.length() * DAY / 12; // a twelfth of the season
             for (int season = 0; season < 4; season++) {
                 long start = year.start() + season * year.length() * DAY;
                 for (PlannedEvent event : year.seasons().get(season).events()) {
@@ -71,15 +72,15 @@ class SeasonPlannerTest {
                                 case THUNDERSTORM -> List.of(Season.SUMMER, Season.FALL);
                             };
                     assertTrue(seasons.contains(Season.values()[season]), year::toString);
-                    // From the start of day 4 to the end of day 6, and from the start of day 6 to the end of day 9.
+                    // With 36 days, from the start of day 10 to the end of day 18, and from day 16 to day 27.
                     int[] window =
                             switch (event.type()) {
-                                case LATE_FROST -> new int[] {3, 6};
-                                case EARLY_FROST -> new int[] {5, 9};
-                                default -> new int[] {0, 12};
+                                case LATE_FROST -> new int[] {9, 18};
+                                case EARLY_FROST -> new int[] {15, 27};
+                                default -> new int[] {0, 36};
                             };
-                    assertTrue(event.start() >= start + window[0] * day, year::toString);
-                    assertTrue(event.end() <= start + window[1] * day, year::toString);
+                    assertTrue(event.start() >= start + window[0] * year.length() * DAY / 36, year::toString);
+                    assertTrue(event.end() <= start + window[1] * year.length() * DAY / 36, year::toString);
                     assertTrue(event.warning() >= start, year::toString);
                 }
             }
@@ -89,29 +90,28 @@ class SeasonPlannerTest {
     @Test
     void numbersAndDurationsStayWithinTheirLimits() {
         forManyYears(WeatherEvent::defaultMaximum, WARNING, 2_000, year -> {
-            boolean usual = year.length() >= 12;
             for (SeasonSchedule season : year.seasons()) {
                 for (Map.Entry<WeatherEvent, Integer> entry : count(season).entrySet()) {
                     int most =
                             switch (entry.getKey()) {
                                 case LATE_FROST, EARLY_FROST -> 1;
-                                case HEATWAVE, HAIL -> usual ? 2 : 2 * year.length() / 12;
-                                case BLIZZARD, THUNDERSTORM -> usual ? 3 : 3 * year.length() / 12;
+                                case HEATWAVE, HAIL -> 6 * year.length() / 36;
+                                case BLIZZARD, THUNDERSTORM -> 9 * year.length() / 36;
                             };
                     assertTrue(entry.getValue() <= most, year::toString);
                 }
                 for (PlannedEvent event : season.events()) {
                     double minutes = (event.end() - event.start()) / (double) MINUTE;
-                    double scale = Math.min(1, year.length() / 12.0);
+                    double longest = year.length() * 20 / 8.0; // an eighth of the season
                     double[] range =
                             switch (event.type()) {
-                                case LATE_FROST, EARLY_FROST -> new double[] {20 * scale, 20 * scale};
-                                case HEATWAVE -> new double[] {20 * scale, 30 * scale};
-                                case BLIZZARD -> new double[] {10 * scale, 20 * scale};
+                                case LATE_FROST, EARLY_FROST -> new double[] {20, 20};
+                                case HEATWAVE -> new double[] {20, 30};
+                                case BLIZZARD -> new double[] {10, 20};
                                 case HAIL -> new double[] {2, 4};
                                 case THUNDERSTORM -> new double[] {5, 10};
                             };
-                    assertTrue(minutes >= range[0] - 1e-9 && minutes <= range[1] + 1e-9, year::toString);
+                    assertTrue(minutes >= Math.min(range[0], longest) - 1e-9 && minutes <= Math.min(range[1], longest) + 1e-9, year::toString);
                 }
             }
         });
@@ -124,7 +124,7 @@ class SeasonPlannerTest {
      */
     @Test
     void farmLosesAtMostAFifthOfTheSeason() {
-        double[] worst = new double[4];
+        Map<Integer, double[]> worst = new HashMap<>();
         forManyYears(WeatherEvent::defaultMaximum, WARNING, 2_000, year -> {
             for (int season = 0; season < 3; season++) {
                 double stagesPerTick = CropGrowth.chance(Season.values()[season].cropSpeed(), 3f) / 4096;
@@ -141,14 +141,13 @@ class SeasonPlannerTest {
                 grown += (end - from) * stagesPerTick;
                 double lost = 1 - grown / undisturbed;
                 assertTrue(lost <= 0.2, () -> lost + " in " + year);
-                if (year.length() == 12) {
-                    worst[season] = Math.max(worst[season], lost);
-                }
+                double[] seasons = worst.computeIfAbsent(year.length(), length -> new double[3]);
+                seasons[season] = Math.max(seasons[season], lost);
             }
         });
-        assertEquals(0.154, worst[0], 0.002, "two hailstorms and a frost in spring");
-        assertEquals(0.085, worst[1], 0.002, "two hailstorms in summer");
-        assertEquals(0.083, worst[2], 0.002, "a frost in fall");
+        assertArrayEquals(new double[] {0.099, 0.085, 0.028}, worst.get(36), 0.002, "6 hailstorms, and a frost");
+        assertArrayEquals(new double[] {0.154, 0.085, 0.083}, worst.get(12), 0.002, "2 hailstorms, and a frost");
+        assertEquals(0.196, worst.get(6)[0], 0.002, "the worst of all");
     }
 
     /** The table in the README. The limits are at least five standard errors, and the seeds are always the same. */
@@ -156,12 +155,12 @@ class SeasonPlannerTest {
     void eventsAreAsFrequentAsPromised() {
         int worlds = 40_000;
         double[][] mean = new double[4][WeatherEvent.values().length];
-        int[][] hail = new int[2][3];
+        int[][] hail = new int[2][7];
         int peacefulSprings = 0;
         int peacefulFalls = 0;
         for (int seed = 0; seed < worlds; seed++) {
             for (int season = 0; season < 4; season++) {
-                Map<WeatherEvent, Integer> count = count(plan(seed, 4 + season, 12));
+                Map<WeatherEvent, Integer> count = count(plan(seed, 4 + season, 36));
                 for (WeatherEvent type : WeatherEvent.values()) {
                     mean[season][type.ordinal()] += count.getOrDefault(type, 0) / (double) worlds;
                 }
@@ -173,35 +172,106 @@ class SeasonPlannerTest {
             }
         }
         assertMean(mean, Season.SPRING, WeatherEvent.LATE_FROST, 0.75);
-        assertMean(mean, Season.SPRING, WeatherEvent.HAIL, 1);
-        assertMean(mean, Season.SUMMER, WeatherEvent.HAIL, 1);
-        assertMean(mean, Season.SUMMER, WeatherEvent.HEATWAVE, 1.5);
-        assertMean(mean, Season.SUMMER, WeatherEvent.THUNDERSTORM, 2);
-        assertMean(mean, Season.FALL, WeatherEvent.THUNDERSTORM, 1.5);
+        assertMean(mean, Season.SPRING, WeatherEvent.HAIL, 3);
+        assertMean(mean, Season.SUMMER, WeatherEvent.HAIL, 3);
+        assertMean(mean, Season.SUMMER, WeatherEvent.HEATWAVE, 4.5);
+        assertMean(mean, Season.SUMMER, WeatherEvent.THUNDERSTORM, 6);
+        assertMean(mean, Season.FALL, WeatherEvent.THUNDERSTORM, 4.5);
         assertMean(mean, Season.FALL, WeatherEvent.EARLY_FROST, 0.75);
-        assertMean(mean, Season.WINTER, WeatherEvent.BLIZZARD, 2);
+        assertMean(mean, Season.WINTER, WeatherEvent.BLIZZARD, 6);
         for (int[] numbers : hail) {
             for (int number : numbers) {
-                assertEquals(1 / 3.0, number / (double) worlds, 0.015, "0, 1 and 2 hailstorms are equally likely");
+                assertEquals(1 / 7.0, number / (double) worlds, 0.01, "0 to 6 hailstorms are equally likely");
             }
         }
-        assertEquals(1 / 12.0, peacefulSprings / (double) worlds, 0.01, "springs without any event");
+        assertEquals(1 / 28.0, peacefulSprings / (double) worlds, 0.01, "springs without any event");
         assertEquals(0.25, peacefulFalls / (double) worlds, 0.015, "falls without a harmful event");
     }
 
     private static void assertMean(double[][] mean, Season season, WeatherEvent type, double expected) {
-        assertEquals(expected, mean[season.ordinal()][type.ordinal()], 0.03, type + " in " + season);
+        assertEquals(expected, mean[season.ordinal()][type.ordinal()], 0.08, type + " in " + season);
     }
 
-    /** Only days 5 and 6 are left for it, but a frost finds its place before all other events. */
+    /**
+     * The reason for scaling the numbers: a longer season must not have less weather per day. Between multiples of 12,
+     * rounding down costs a little, as the README says.
+     */
     @Test
-    void firstSpringHasAFrostAsOftenAsOthers() {
+    void weatherIsAsFrequentFrom12Days() {
+        for (int length : new int[] {12, 13, 15, 17, 24, 36, 41, 48, 100, 365, 1000}) {
+            int worlds = Math.max(400, 400_000 / length);
+            // Four standard errors. The number for a season varies by two thirds of its average, as 0 to 6 does around 3.
+            double noise = 4 * 0.67 / Math.sqrt(worlds);
+            double[] perSeason = new double[4];
+            int frosts = 0;
+            for (int seed = 0; seed < worlds; seed++) {
+                for (int season = 0; season < 4; season++) {
+                    for (PlannedEvent event : plan(seed, 4 + season, length).events()) {
+                        if (event.type() == WeatherEvent.LATE_FROST || event.type() == WeatherEvent.EARLY_FROST) {
+                            frosts++;
+                        } else {
+                            perSeason[season] += 36.0 / length / worlds;
+                        }
+                    }
+                }
+            }
+            double[] expected = {3, 3 + 4.5 + 6, 4.5, 6};
+            for (int season = 0; season < 4; season++) {
+                String name = "events per 36 days in season " + season + " of " + length + " days";
+                double least = length % 12 == 0 ? 1 : length > 36 ? 0.96 : 0.88;
+                double share = perSeason[season] / expected[season];
+                assertTrue(share > least - noise && share < 1 + noise, name + ": " + share);
+            }
+            assertEquals(1.5, frosts / (double) worlds, 0.15, "frosts per year with " + length);
+        }
+    }
+
+    /** The README promises at most 17% fewer events over a year. */
+    @Test
+    void shortSeasonsLoseOnlyAFewEvents() {
+        for (int length = 6; length < 12; length++) {
+            int worlds = 5_000;
+            int events = 0;
+            for (int seed = 0; seed < worlds; seed++) {
+                for (int season = 4; season < 8; season++) {
+                    for (PlannedEvent event : plan(seed, season, length).events()) {
+                        events += event.type().isFrost() ? 0 : 1;
+                    }
+                }
+            }
+            double share = events / (double) worlds / (27 * length / 36.0); // 27 per year with 36 days per season
+            assertTrue(share > 0.82 && share < 1.01, "with " + length + " days: " + share);
+        }
+    }
+
+    /** With 72 days, 30 blizzards do not all fit. Fewer have to, and there must be more than with the usual limit. */
+    @ParameterizedTest
+    @CsvSource({"12, 30, 10, 3.2", "36, 30, 30, 10", "72, 30, 60, 20", "36, 2, 2, 1.9", "72, 2, 4, 3.9", "72, 12, 24, 14.5"})
+    void otherLimitsScaleToo(int length, int limit, int most, double least) {
+        int worlds = 2_000;
+        int greatest = 0;
+        double sum = 0;
+        for (int seed = 0; seed < worlds; seed++) {
+            int number = SeasonPlanner.plan(seed, OVERWORLD, 7, length, WARNING, type -> limit)
+                    .events()
+                    .size(); // a winter has only blizzards
+            greatest = Math.max(greatest, number);
+            sum += number;
+        }
+        assertTrue(greatest <= most, "most blizzards: " + greatest);
+        assertTrue(sum / worlds > least, "average: " + sum / worlds);
+    }
+
+    /** Nothing harmful comes before day 5. In short seasons that leaves less room, but a frost is placed first. */
+    @ParameterizedTest
+    @CsvSource({"36, 9, 18", "12, 4, 6"})
+    void firstSpringHasAFrostAsOftenAsOthers(int length, int firstDay, int lastDay) {
         int worlds = 40_000;
         int frosts = 0;
         long earliest = Long.MAX_VALUE;
         long latest = 0;
         for (int seed = 0; seed < worlds; seed++) {
-            for (PlannedEvent event : plan(seed, 0, 12).events()) {
+            for (PlannedEvent event : plan(seed, 0, length).events()) {
                 if (event.type() == WeatherEvent.LATE_FROST) {
                     frosts++;
                     earliest = Math.min(earliest, event.start());
@@ -210,8 +280,8 @@ class SeasonPlannerTest {
             }
         }
         assertEquals(0.75, frosts / (double) worlds, 0.015);
-        assertTrue(earliest >= 4 * DAY && earliest < 4 * DAY + 100, "earliest start " + earliest);
-        assertTrue(latest <= 6 * DAY && latest > 6 * DAY - 100, "latest end " + latest);
+        assertTrue(earliest >= firstDay * DAY && earliest < firstDay * DAY + 100, "earliest start " + earliest);
+        assertTrue(latest <= lastDay * DAY && latest > lastDay * DAY - 100, "latest end " + latest);
     }
 
     /** Otherwise a window that is too small would not be noticed. */
@@ -220,20 +290,20 @@ class SeasonPlannerTest {
         Map<WeatherEvent, long[]> range = new EnumMap<>(WeatherEvent.class);
         for (int seed = 0; seed < 20_000; seed++) {
             for (int season = 4; season < 8; season++) {
-                for (PlannedEvent event : plan(seed, season, 12).events()) {
+                for (PlannedEvent event : plan(seed, season, 36).events()) {
                     long[] days = range.computeIfAbsent(event.type(), type -> new long[] {Long.MAX_VALUE, 0});
-                    days[0] = Math.min(days[0], event.start() - season * 12 * DAY);
-                    days[1] = Math.max(days[1], event.end() - season * 12 * DAY);
+                    days[0] = Math.min(days[0], event.start() - season * 36 * DAY);
+                    days[1] = Math.max(days[1], event.end() - season * 36 * DAY);
                 }
             }
         }
         long afterCalmDay = DAY + WARNING;
-        assertRange(range, WeatherEvent.LATE_FROST, 3 * DAY, 6 * DAY);
-        assertRange(range, WeatherEvent.EARLY_FROST, 5 * DAY, 9 * DAY);
-        assertRange(range, WeatherEvent.HEATWAVE, afterCalmDay, 12 * DAY);
-        assertRange(range, WeatherEvent.BLIZZARD, afterCalmDay, 12 * DAY);
-        assertRange(range, WeatherEvent.HAIL, afterCalmDay, 12 * DAY);
-        assertRange(range, WeatherEvent.THUNDERSTORM, WARNING, 12 * DAY);
+        assertRange(range, WeatherEvent.LATE_FROST, 9 * DAY, 18 * DAY);
+        assertRange(range, WeatherEvent.EARLY_FROST, 15 * DAY, 27 * DAY);
+        assertRange(range, WeatherEvent.HEATWAVE, afterCalmDay, 36 * DAY);
+        assertRange(range, WeatherEvent.BLIZZARD, afterCalmDay, 36 * DAY);
+        assertRange(range, WeatherEvent.HAIL, afterCalmDay, 36 * DAY);
+        assertRange(range, WeatherEvent.THUNDERSTORM, WARNING, 36 * DAY);
     }
 
     private static void assertRange(Map<WeatherEvent, long[]> range, WeatherEvent type, long first, long last) {
@@ -252,10 +322,10 @@ class SeasonPlannerTest {
         "1000, 'LATE_FROST, EARLY_FROST, HEATWAVE, BLIZZARD, HAIL, THUNDERSTORM'",
     })
     void shortSeasonsHaveFewerKindsOfEvents(int length, String expected) {
-        // A limit of 1 means fewer events, but not other kinds.
-        for (int limit : new int[] {1, 10}) {
+        // A limit of 1 means fewer events than the default, but not other kinds.
+        for (int limit : new int[] {1, 9}) {
             Map<WeatherEvent, Integer> seen = new EnumMap<>(WeatherEvent.class);
-            for (int seed = 0; seed < 2_000; seed++) {
+            for (int seed = 0; seed < Math.min(2_000, 24_000 / length); seed++) {
                 for (int season = 4; season < 8; season++) {
                     Map<WeatherEvent, Integer> count = count(SeasonPlanner.plan(
                             seed, OVERWORLD, season, length, WARNING, type -> Math.min(limit, type.defaultMaximum())));
@@ -263,7 +333,8 @@ class SeasonPlannerTest {
                 }
             }
             assertEquals(expected, seen.keySet().stream().map(Enum::name).collect(Collectors.joining(", ")));
-            assertTrue(limit > 1 || seen.values().stream().allMatch(number -> number == 1), "limit of 1");
+            int most = Math.max(1, length / 36);
+            assertTrue(limit > 1 || seen.values().stream().allMatch(number -> number <= most), "limit of 1");
         }
     }
 
@@ -316,16 +387,33 @@ class SeasonPlannerTest {
     @CsvSource(
             delimiter = '|',
             value = {
-                "0 | 12 | hail:108630-111030-113951",
-                "1 | 12 | thunderstorm:316664-319064-330103 hail:349855-352255-356578"
-                        + " hail:385461-387861-392608 heatwave:425748-428148-460297"
-                        + " thunderstorm:501605-504005-514860 heatwave:523522-525922-557671",
-                "2 | 12 | early_frost:748905-751305-775305",
-                "3 | 12 | blizzard:899708-902108-916709 blizzard:949408-951808-967975",
-                "4 | 12 | late_frost:1252411-1254811-1278811",
-                "1 | 1000 | hail:27309972-27312372-27317119 thunderstorm:28008217-28010617-28021656"
-                        + " hail:31770869-31773269-31777592 heatwave:38207780-38210180-38241929"
-                        + " thunderstorm:41816647-41819047-41829902 heatwave:46060452-46062852-46095001",
+                "0 | 36 | hail:231425-233825-238621 hail:389352-391752-395359"
+                        + " hail:452439-454839-458372 hail:487320-489720-493329 hail:520102-522502-525133"
+                        + " hail:670948-673348-676217",
+                "1 | 36 | hail:932781-935181-939131 hail:970044-972444-975923"
+                        + " heatwave:1002232-1004632-1039334 thunderstorm:1040993-1043393-1052760"
+                        + " heatwave:1068787-1071187-1098216 hail:1163494-1165894-1170282"
+                        + " thunderstorm:1182774-1185174-1193140 thunderstorm:1206004-1208404-1214577"
+                        + " heatwave:1272307-1274707-1304172 heatwave:1329464-1331864-1360018"
+                        + " thunderstorm:1391331-1393731-1399984 heatwave:1422087-1424487-1453494"
+                        + " thunderstorm:1460277-1462677-1470087 heatwave:1637959-1640359-1672568"
+                        + " thunderstorm:1686313-1688713-1699919",
+                "2 | 36 | thunderstorm:1815025-1817425-1826908 early_frost:2127089-2129489-2153489"
+                        + " thunderstorm:2175469-2177869-2187668 thunderstorm:2429359-2431759-2440615"
+                        + " thunderstorm:2442207-2444607-2455098",
+                "3 | 36 | blizzard:2672103-2674503-2697568 blizzard:2726062-2728462-2742123"
+                        + " blizzard:2775159-2777559-2797318 blizzard:2833629-2836029-2859245"
+                        + " blizzard:2923551-2925951-2948432 blizzard:3027687-3030087-3051900"
+                        + " blizzard:3229149-3231549-3251693 blizzard:3333739-3336139-3351145"
+                        + " blizzard:3393040-3395440-3411617",
+                "4 | 36 | hail:3557297-3559697-3562667 hail:3629372-3631772-3636191"
+                        + " late_frost:3830416-3832816-3856816 hail:4107827-4110227-4113854",
+                "0 | 12 | hail:192865-195265-198874 hail:224722-227122-229753",
+                "1 | 12 | heatwave:327271-329671-357825 heatwave:446241-448641-475670"
+                        + " thunderstorm:517180-519580-530786 thunderstorm:539040-541440-550807"
+                        + " hail:553840-556240-560190",
+                "1 | 7 | heatwave:240470-242870-263870 thunderstorm:279200-281600-290967"
+                        + " hail:314362-316762-320712",
             })
     void knownPlans(int season, int length, String expected) {
         assertEquals(expected, describe(plan(42, season, length)));
@@ -335,7 +423,9 @@ class SeasonPlannerTest {
     private static void forManyYears(
             ToIntFunction<WeatherEvent> maximum, int warning, int worlds, Consumer<Year> check) {
         for (int length : LENGTHS) {
-            for (int seed = 0; seed < worlds; seed++) {
+            // Long seasons have hundreds of events each, and each of them is compared with all others.
+            int seeds = Math.max(5, Math.min(worlds, worlds * 2_000 / (length * length)));
+            for (int seed = 0; seed < seeds; seed++) {
                 for (long firstSeason : new long[] {0, 4, 4_000_000}) {
                     List<SeasonSchedule> seasons = new ArrayList<>();
                     // One more, to see the change of year.

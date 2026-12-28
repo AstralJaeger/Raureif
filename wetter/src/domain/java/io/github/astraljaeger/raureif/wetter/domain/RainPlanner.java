@@ -21,13 +21,14 @@ public final class RainPlanner {
     /** @param season the events, which stay as they are */
     public static List<RainSpell> plan(long worldSeed, String dimension, SeasonSchedule season) {
         return switch (Season.ofIndex(season.seasonIndex())) {
-            case SPRING -> plan(worldSeed, dimension, season, 5, 7, 6, 12);
-            case SUMMER -> plan(worldSeed, dimension, season, 1, 3, 3, 7);
-            case FALL -> plan(worldSeed, dimension, season, 3, 4, 12, 20);
+            case SPRING -> plan(worldSeed, dimension, season, 15, 21, 6, 12);
+            case SUMMER -> plan(worldSeed, dimension, season, 3, 9, 3, 7);
+            case FALL -> plan(worldSeed, dimension, season, 9, 12, 12, 20);
             case WINTER -> List.of();
         };
     }
 
+    /** @param least smallest number of spells in a season of {@link WeatherEvent#USUAL_SEASON} days */
     private static List<RainSpell> plan(
             long worldSeed,
             String dimension,
@@ -44,10 +45,7 @@ public final class RainPlanner {
             taken.add(new long[] {event.warning(), event.end() + GAP});
         }
 
-        // The numbers are for a season of 12 days. A part of a spell becomes a chance.
-        long parts = (least + random.next(most - least + 1)) * season.seasonLength();
-        long count = parts / WeatherEvent.USUAL_SEASON
-                + (random.next(WeatherEvent.USUAL_SEASON) < parts % WeatherEvent.USUAL_SEASON ? 1 : 0);
+        long count = random.scale(least + random.next(most - least + 1), season.seasonLength());
         List<RainSpell> rain = new ArrayList<>();
         for (; count > 0; count--) {
             long duration = leastMinutes * TICKS_PER_MINUTE

@@ -42,8 +42,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -73,6 +71,12 @@ public final class BeeGameTests {
     public static void restFollowsTheTemperature(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
+                session.setSeasonLength(36);
+                assertRest(session, Biomes.PLAINS, 60, 29 + 72, 9 + 144);
+                assertRest(session, Biomes.TAIGA, 60, 9 + 72, 29 + 144);
+                assertRest(session, Biomes.SNOWY_PLAINS, 60, 32 + 36, 6 + 36 + 144);
+                assertRest(session, Biomes.DESERT, 60, 1, 0);
+                session.setSeasonLength(12);
                 assertRest(session, Biomes.PLAINS, 60, 11 + 24, 3 + 48);
                 assertRest(session, Biomes.TAIGA, 60, 4 + 24, 10 + 48);
                 assertRest(session, Biomes.SNOWY_PLAINS, 60, 12 + 12, 2 + 12 + 48);
@@ -91,14 +95,15 @@ public final class BeeGameTests {
         BlockPos pos = session.hive.atY(y);
         session.setBiome(pos, biome);
         List<Integer> resting = new ArrayList<>();
-        for (int day = 1; day <= 48; day++) {
+        int year = 4 * session.seasonLength;
+        for (int day = 1; day <= year; day++) {
             session.setDay(day);
             if (HiveRest.INSTANCE.isResting(session.level, pos, false)) {
                 resting.add(day);
             }
         }
         List<Integer> expected = IntStream.rangeClosed(first, last)
-                .map(day -> (day - 1) % 48 + 1)
+                .map(day -> (day - 1) % year + 1)
                 .sorted()
                 .boxed()
                 .toList();
@@ -538,7 +543,7 @@ public final class BeeGameTests {
     public static void beesDoNotGoInAndOutWhenTheRestBeginsOrEnds(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
-                session.override(Session.kernSetting("calendar.pauseWhenEmpty"), false);
+                session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
                 session.buildTerrarium();
                 session.placeHive(Blocks.BEEHIVE, 0);
                 session.setDate("fall", 10);
@@ -712,22 +717,23 @@ public final class BeeGameTests {
         private final BlockPos hive;
         private final Deque<Runnable> restore = new ArrayDeque<>();
         private long nextSeed = SEED;
+        private int seasonLength;
 
         Session(GameTestHelper helper) {
             this.helper = helper;
             level = helper.getLevel();
             // Below the height where it gets colder.
             hive = helper.absolutePos(BlockPos.ZERO).atY(60);
-            SeasonInfo date = ClimateApi.get().season(level);
+            Runnable day = KernCalendar.rememberDay(level);
             long dayTime = level.getDayTime();
             restore.push(() -> {
-                runSeasonCommand(date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
+                day.run();
                 level.setDayTime(dayTime);
                 level.updateSkyBrightness();
                 level.random.setSeed(RandomSource.create().nextLong());
             });
-            override(kernSetting("calendar.seasonLengthDays"), 12);
-            override(kernSetting("climate.altitudeCooling"), true);
+            setSeasonLength(12);
+            override(KernCalendar.setting("climate.altitudeCooling"), true);
             override(WetterConfig.BEES_REST, WetterConfig.BEES_REST.getDefault());
             restore.push(this::removeBees);
             level.random.setSeed(SEED);
@@ -741,13 +747,9 @@ public final class BeeGameTests {
             setting.set(value); // in memory only
         }
 
-        /** Kern's settings are not part of its API, so this finds them by name. */
-        private static <T> ModConfigSpec.ConfigValue<T> kernSetting(String path) {
-            ModConfig config = ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream()
-                    .filter(each -> each.getModId().equals("raureif_kern"))
-                    .findFirst()
-                    .orElseThrow();
-            return ((ModConfigSpec) config.getSpec()).getValues().get(path);
+        void setSeasonLength(int days) {
+            seasonLength = days;
+            override(KernCalendar.setting("calendar.seasonLengthDays"), days);
         }
 
         void setTime(int dayTime) {
@@ -764,9 +766,9 @@ public final class BeeGameTests {
                     "date");
         }
 
-        /** @param day 1 to 48, counted from day 1 of spring */
+        /** @param day of the year, counted from day 1 of spring */
         void setDay(int day) {
-            setDate(SEASONS.get((day - 1) / 12), (day - 1) % 12 + 1);
+            setDate(SEASONS.get((day - 1) / seasonLength), (day - 1) % seasonLength + 1);
         }
 
         private void runSeasonCommand(String arguments) {

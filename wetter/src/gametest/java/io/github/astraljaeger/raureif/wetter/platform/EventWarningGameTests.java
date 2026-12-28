@@ -69,8 +69,6 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
@@ -230,7 +228,7 @@ public final class EventWarningGameTests {
             reasons.put("date ahead", () -> session.setDate("spring", 9));
             reasons.put("date back", () -> session.setDate("spring", 1));
             reasons.put("other season", () -> session.setDate("winter", 1));
-            reasons.put("other season length", () -> session.override(Session.kernSetting("calendar.seasonLengthDays"), 40));
+            reasons.put("other season length", () -> session.override(KernCalendar.setting("calendar.seasonLengthDays"), 40));
             reasons.put(
                     "limit", () -> session.override(WetterConfig.MAXIMUM.get(WeatherEvent.THUNDERSTORM), 0));
             reasons.put("rain", () -> session.override(WetterConfig.RAIN, false));
@@ -883,8 +881,7 @@ public final class EventWarningGameTests {
             restore.push(() -> storage.set(WeatherData.FILE, plan));
             storage.set(WeatherData.FILE, new WeatherData());
 
-            SeasonInfo date = ClimateApi.get().season(level);
-            restore.push(() -> runSeasonCommand(date.season().name().toLowerCase(Locale.ROOT), date.dayOfSeason()));
+            restore.push(KernCalendar.rememberDay(level));
             boolean frozen = server.tickRateManager().isFrozen();
             restore.push(() -> freeze(frozen));
             long gameTime = level.getGameTime();
@@ -895,7 +892,7 @@ public final class EventWarningGameTests {
             });
             restoreWeather();
             for (String setting : List.of("calendar.seasonLengthDays", "calendar.pauseWhenEmpty")) {
-                restoreLater(kernSetting(setting));
+                restoreLater(KernCalendar.setting(setting));
             }
             restoreLater(WetterConfig.WARNING_MINUTES);
             restoreLater(WetterConfig.RAIN);
@@ -925,8 +922,8 @@ public final class EventWarningGameTests {
 
         /** Back to the start: day 3 of spring, default settings, clear weather and no events. */
         void resetPlan() {
-            kernSetting("calendar.seasonLengthDays").set(12);
-            kernSetting("calendar.pauseWhenEmpty").set(false);
+            KernCalendar.setting("calendar.seasonLengthDays").set(12);
+            KernCalendar.setting("calendar.pauseWhenEmpty").set(false);
             WetterConfig.WARNING_MINUTES.set(2);
             WetterConfig.RAIN.set(true);
             WetterConfig.MAXIMUM.values().forEach(setting -> setting.set(setting.getDefault()));
@@ -947,15 +944,6 @@ public final class EventWarningGameTests {
         /** In memory only. */
         <T> void override(ModConfigSpec.ConfigValue<T> setting, T value) {
             setting.set(value);
-        }
-
-        /** Kern's settings are not part of its API, so this finds them by name. */
-        private static <T> ModConfigSpec.ConfigValue<T> kernSetting(String path) {
-            ModConfig config = ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream()
-                    .filter(each -> each.getModId().equals("raureif_kern"))
-                    .findFirst()
-                    .orElseThrow();
-            return ((ModConfigSpec) config.getSpec()).getValues().get(path);
         }
 
         void setDate(String season, int day) {

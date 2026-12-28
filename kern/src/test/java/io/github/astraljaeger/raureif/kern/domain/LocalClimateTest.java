@@ -29,22 +29,25 @@ class LocalClimateTest {
         int[] expected = {spring, midSpring, summer, midSummer, fall, midFall, winter, midWinter};
         for (int half = 0; half < expected.length; half++) {
             long ticks = half * LENGTH * DAY / 2;
-            assertEquals(expected[half], Math.round(temperature(biome, ticks, false)), "half season " + half);
-            assertEquals(expected[half] - 6, Math.round(temperature(biome, ticks, true)), "night, half season " + half);
+            assertEquals(expected[half], Math.round(temperature(biome, ticks, LENGTH, false)), "half season " + half);
+            assertEquals(expected[half] - 6, Math.round(temperature(biome, ticks, LENGTH, true)), "night, half season " + half);
         }
     }
 
-    /** Frost at night from the last quarter of fall to the first quarter of spring, counted from day 1 of spring. */
-    @Test
-    void plainsFreezeFromLateFallToEarlySpring() {
-        int[] nights = IntStream.rangeClosed(1, 2 * 4 * LENGTH)
-                .filter(day -> temperature(0.8f, (day - 1) * DAY + DAY * 3 / 4, true) <= 0f)
+    /** The dates in the README: frost at night in the last quarter of fall, in winter and in the first quarter of spring. */
+    @ParameterizedTest
+    @CsvSource({"36, 28, 9", "12, 10, 3"})
+    void plainsFreezeFromLateFallToEarlySpring(int length, int firstInFall, int lastInSpring) {
+        int[] nights = IntStream.rangeClosed(1, 2 * 4 * length)
+                .filter(day -> temperature(0.8f, (day - 1) * DAY + DAY * 3 / 4, length, true) <= 0f)
                 .toArray();
-        int fall = 2 * LENGTH;
-        int secondSpring = 4 * LENGTH;
+        int fall = 2 * length;
+        int secondSpring = 4 * length;
         int[] expected = IntStream.concat(
-                        IntStream.concat(IntStream.rangeClosed(1, 3), IntStream.rangeClosed(fall + 10, secondSpring + 3)),
-                        IntStream.rangeClosed(secondSpring + fall + 10, 2 * secondSpring))
+                        IntStream.concat(
+                                IntStream.rangeClosed(1, lastInSpring),
+                                IntStream.rangeClosed(fall + firstInFall, secondSpring + lastInSpring)),
+                        IntStream.rangeClosed(secondSpring + fall + firstInFall, 2 * secondSpring))
                 .toArray();
         assertArrayEquals(expected, nights);
     }
@@ -74,9 +77,9 @@ class LocalClimateTest {
         assertEquals(expected, LocalClimate.isNight(dayTime));
     }
 
-    private static float temperature(float biome, long elapsedTicks, boolean night) {
+    private static float temperature(float biome, long elapsedTicks, int length, boolean night) {
         return LocalClimate.temperature(
-                LocalClimate.fromVanilla(biome), YearCurve.offset(elapsedTicks, LENGTH), night, 80, true);
+                LocalClimate.fromVanilla(biome), YearCurve.offset(elapsedTicks, length), night, 80, true);
     }
 
     private static float averagePlains(boolean night, int y, boolean altitudeCooling) {
