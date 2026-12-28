@@ -36,6 +36,11 @@ abstract class OptionalMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
+    /** Whether a class has got the method of a mixin. That alone does not mean that anything calls it. */
+    static boolean has(ClassNode target, String mixinMethod) {
+        return target.methods.stream().anyMatch(method -> method.name.endsWith(mixinMethod));
+    }
+
     @Override
     public void onLoad(String mixinPackage) {}
 

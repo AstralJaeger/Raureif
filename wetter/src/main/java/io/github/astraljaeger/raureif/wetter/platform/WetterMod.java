@@ -6,10 +6,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Wetter. */
@@ -22,6 +25,10 @@ public final class WetterMod {
 
     public WetterMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, WetterConfig.SPEC);
+        DeferredRegister<AttachmentType<?>> attachments =
+                DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ID);
+        attachments.register(FrozenWater.NAME, () -> FrozenWater.TYPE);
+        attachments.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
@@ -42,6 +49,10 @@ public final class WetterMod {
         // Low, so Kern has moved the calendar before.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, WeatherSchedules.INSTANCE::onServerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Snowfall.INSTANCE::onServerTick);
+        NeoForge.EVENT_BUS.addListener(WaterIce.INSTANCE::onServerTick);
+        NeoForge.EVENT_BUS.addListener(FrozenWater::onSave);
+        NeoForge.EVENT_BUS.addListener(FrozenWater::onLoad);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BucketListener::onUse);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {
@@ -54,6 +65,7 @@ public final class WetterMod {
             }
             if (ClimateApi.get().isActive() && WetterConfig.SNOW.getAsBoolean()) {
                 SnowMixinPlugin.warnIfMissing();
+                GroundMixinPlugin.warnIfMissing();
             }
         });
     }

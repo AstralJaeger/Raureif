@@ -53,17 +53,18 @@ public final class GrowthCommandGameTests {
     private GrowthCommandGameTests() {}
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void everyPlayerCanAskForGrowthButNothingElse(GameTestHelper helper) {
+    public static void everyPlayerCanAskForGrowthAndWaterButNothingElse(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             CommandDispatcher<CommandSourceStack> commands =
                     session.level.getServer().getCommands().getDispatcher();
             CommandSourceStack operator = session.source(2);
             helper.assertValueEqual(
-                    suggestions(commands, operator), List.of("climate", "event", "growth", "season"), "for operators");
+                    suggestions(commands, operator), List.of("climate", "event", "growth", "season", "water"), "for operators");
             for (int permission : new int[] {0, 1}) {
                 CommandSourceStack player = session.source(permission);
-                helper.assertValueEqual(suggestions(commands, player), List.of("growth"), "for permission " + permission);
+                helper.assertValueEqual(suggestions(commands, player), List.of("growth", "water"), "for permission " + permission);
                 helper.assertTrue(isAllowed(commands, "raureif growth", player), "growth for permission " + permission);
+                helper.assertTrue(isAllowed(commands, "raureif water", player), "water for permission " + permission);
                 for (String command : List.of(
                         "raureif season",
                         "raureif season set winter 5",

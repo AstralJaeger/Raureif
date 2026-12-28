@@ -72,19 +72,28 @@ public final class ClimateApiImpl implements ClimateApi {
         return level.isClientSide ? ClientClimate.temperature(level, pos) : Float.NaN;
     }
 
+    @Override
+    public float usualDayTemperature(ServerLevel level, BlockPos pos, long calendarTime) {
+        return isActive() ? usualTemperature(level, pos, calendarTime, false) : SWITCHED_OFF_TEMPERATURE;
+    }
+
+    /** Without modifiers and conditions. */
+    private float usualTemperature(ServerLevel level, BlockPos pos, long calendarTime, boolean night) {
+        boolean seasonal = hasSeasons(level);
+        float season = seasonal ? YearCurve.offset(calendarTime, KernConfig.SEASON_LENGTH.getAsInt()) : 0f;
+        return LocalClimate.temperature(
+                BiomeClimate.yearlyAverage(level.getBiome(pos)),
+                season,
+                seasonal && night,
+                pos.getY(),
+                KernConfig.ALTITUDE_COOLING.getAsBoolean());
+    }
+
     private float temperature(ServerLevel level, BlockPos pos, boolean night) {
         if (!isActive()) {
             return SWITCHED_OFF_TEMPERATURE;
         }
-        boolean seasonal = hasSeasons(level);
-        float season = seasonal
-                ? YearCurve.offset(
-                        CalendarData.of(level.getServer()).calendar().elapsedTicks(),
-                        KernConfig.SEASON_LENGTH.getAsInt())
-                : 0f;
-        float biome = BiomeClimate.yearlyAverage(level.getBiome(pos));
-        float result = LocalClimate.temperature(
-                biome, season, seasonal && night, pos.getY(), KernConfig.ALTITUDE_COOLING.getAsBoolean());
+        float result = usualTemperature(level, pos, calendarTime(level), night);
         for (ClimateModifier modifier : active) {
             result += modifier.offset(level, pos);
         }

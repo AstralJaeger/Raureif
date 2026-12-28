@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain and snow that follow season and temperature. Dangerous weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Dangerous weather comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -155,7 +155,7 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 
 - **Up a mountain,** rain turns into snow at some height, and that height moves with the season and the time of day.
 - **On the screen,** rain and snow mix where it is close to 0 °C. When the temperature changes, for example at nightfall, it takes up to 10 seconds until you see it.
-- **Snow does not settle in new places yet.** Snow layers and ice form where they do in vanilla.
+- **On the ground,** snow builds up and melts. See [Snow on the ground](#snow-on-the-ground). [Water freezes](#ice) too.
 - **Cauldrons** fill with powder snow while it snows on them, and with water while it rains.
 - **Where it snows, nothing gets wet:** farmland dries out without water nearby, fires keep burning, and Endermen, blazes and striders are not hurt. A trident with Riptide needs rain or water, and fish do not bite faster. Lightning strikes by itself only where it rains, but a trident with Channeling works in snow too.
 - **Snow golems** are hurt by rain, also in snowy plains in summer.
@@ -166,6 +166,63 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 - **Heatwaves** and all other [weather events](#weather-events) except thunderstorms are dry.
 - **Bees** stay in their hive while it rains or snows anywhere in the dimension, as in vanilla.
 - **Servers** can go back to vanilla's rule for snow with the setting `snow.enabled`. See [Server settings](#server-settings).
+
+### Snow on the ground
+
+With Wetter, snow builds up layer by layer while it snows, up to 4 layers. After one snowfall of 12 minutes, nearly all of the ground is white. It takes about four snowfalls until the snow is 4 layers deep. This is how the year looks with 36 days per season. The days differ from world to world and from year to year:
+
+| Biome | Stays white from | 4 layers nearly everywhere from | Half clear again | Clear |
+| --- | --- | --- | --- | --- |
+| Plains | Winter, around day 6 | Winter, around day 17 | Spring, around day 3 | Spring, around day 8 |
+| Taiga | Fall, around day 17 | Fall, around day 28 | Spring, around day 24 | Spring, around day 28 |
+| Snowy plains | Fall, around day 8 | Fall, around day 17 | Spring, around day 34 | Summer, around day 2 |
+
+**Snow melts above 0 °C,** the faster the warmer it is. Before winter and in early spring, it can snow in a cold night and melt again on the next day.
+
+| Temperature | 4 layers take, on average |
+| --- | --- |
+| 1 °C | 91 minutes |
+| 5 °C | 18 minutes |
+| 10 °C or more | 14 minutes |
+
+- **Where it is always freezing,** such as on frozen peaks, the snow stays all year.
+- **Near lights** there is no snow, as in vanilla. Heat sources without light do not matter.
+- **Your builds are safe.** Snow only fills empty space. It never replaces crops, saplings, flowers, rails or redstone, and does not disturb what is next to it. It does not lie on chests, machines, pistons, glass, farmland, paths, lower slabs, or leaves that a player has placed. So a greenhouse keeps its light.
+- **Grass blocks** stay alive below the snow. Short grass and flowers stick out of it.
+- **Placed snow melts too** if it lies outdoors and is not deeper than 4 layers. That is also true for the trail of a snow golem. It stays for ever below a roof, on a snow block, in dry biomes such as deserts, or if something lies on it. Snow blocks and powder snow never melt.
+- **To build or use a hoe** where the snow is 2 or more layers deep, shovel it away first.
+- **Animals and monsters** walk over 4 layers, and spawn there as on bare ground.
+- **Before you uninstall Wetter,** wait for summer. What is left of snow and ice stays as ordinary snow, ice and packed ice. Vanilla turns grass blocks into dirt below 2 or more layers of snow, and frozen streams never thaw again.
+
+### Ice
+
+With Wetter, water under the open sky freezes, also in farms and next to machines. **Still water** freezes when it is 0 °C or colder by day, from the shore inwards. **Flowing water** needs 3 days with -5 °C or colder by day. These dates are for 36 days per season, at y = 80 or below unless the table says otherwise:
+
+| Place | Still water is frozen | Flowing water is frozen |
+| --- | --- | --- |
+| Plains | Winter, day 6 to day 31 | Never |
+| Plains at y = 160 | Fall, day 30 to spring, day 7 | Winter, day 9 to day 31 |
+| River | Fall, day 28 to spring, day 9 | Winter, day 6 to day 34 |
+| Taiga | Fall, day 19 to spring, day 18 | Fall, day 31 to spring, day 9 |
+| Snowy plains | Fall, day 10 to spring, day 27 | Fall, day 22 to spring, day 18 |
+| Frozen peaks | All year | All year |
+| Ocean | Never, except in frozen oceans | Never, except in frozen oceans |
+
+To check a place, stand there and run `/raureif water`. Every player can use it, and it tells you what would help. If you use an empty bucket on frozen water, a message reminds you too.
+
+**To keep water liquid,** put a heat source within 8 blocks, such as a lit campfire or a magma block. It needs no roof, and it also thaws ice that is already there.
+
+- **Pumps, water wheels and other machines** are never damaged, but they get no water from ice. Heat the place where they take it. A dispenser with an empty bucket throws the bucket out.
+- **A channel or a stream** freezes from its beginning, so it is enough to heat the source on open ground: all of the stream then stays liquid. In a channel with walls, the water beyond the 8 blocks can still freeze, so put more heat sources along it.
+- **Fields:** crops that are planted survive, but farmland dries out when its water is frozen. Empty farmland then turns into dirt. Heat the water, build a roof above it, or till the soil again in spring.
+- **Below a roof,** water never freezes. Glass is enough.
+- **Near light** it does not freeze either, as in vanilla.
+
+**Still or flowing?** A source that feeds a stream counts as flowing water, so the stream does not run dry at 0 °C. Still water becomes ice. Flowing water becomes packed ice, so that nobody gets new sources out of it: broken by hand it leaves nothing, and with Silk Touch you get packed ice. In spring, the stream comes back as it was. If you break the ice at its beginning earlier, the whole stream runs again, until it freezes once more.
+
+Some water stays liquid: next to sugar cane, below lily pads and frogspawn, and around boats, swimmers and animals that have to breathe. Bubble columns never freeze.
+
+**Your own ice is safe.** Wetter remembers which ice it has made, and only thaws that. Ice that you or the world have placed only thaws where it is part of the surface of deeper water, such as a frozen lake. So roads and bridges of ice stay. Packed ice and blue ice of your own never thaw. If something stands on frozen water, such as a rail or a carpet, it stays frozen until you take that away.
 
 ### Weather events
 
@@ -237,6 +294,7 @@ Which question to ask:
 | Does rain reach this place? | `level.isRainingAt(pos)`, as without Raureif. With Wetter, it is false where it snows. |
 | Does rain or snow fall somewhere in the dimension? | `level.isRaining()` |
 | How cold is it, for a rule of the game? | `ClimateApi.get().temperature(level, pos)`, on the server |
+| How cold is it usually by day on another date? | `ClimateApi.get().usualDayTemperature(level, pos, calendarTime)`, on the server. Without events and modifiers. Experimental. |
 | How cold is it, for something the player sees or hears? | `ClimateApi.get().clientTemperature(level, pos)`, on the client |
 
 - **Do not ask the biome** for rain or snow on the server. `Biome.getPrecipitationAt` still gives the answer of vanilla there. On a client, it matches what the player sees, but only on the client thread. Close to 0 °C, that is a mix of rain and snow.
@@ -373,7 +431,7 @@ Every biome has a yearly average temperature, and the seasons move it up and dow
 - `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped. A misspelled biome logs an error and only skips that entry. A misspelled tag is ignored without a message.
 - To check a value, stand in the biome, away from its border, and run `/raureif climate`. It shows the temperature right now, followed by the value of the biome. Date, time and height do not matter for the second number. The command needs operator rights or cheats.
 - With Wetter, it also decides [how well crops grow](#farming-with-wetter) there, and when it [snows instead of rains](#rain-snow-and-thunderstorms).
-- Only Raureif uses this value. It does not change where snow layers and ice form, or whether a biome has rain at all.
+- Only Raureif uses this value. It also decides where [water freezes](#ice), but not whether a biome has rain at all.
 
 ### Crop and sapling growth
 
@@ -429,6 +487,44 @@ The tag has no influence on how fast a plant grows. Fertilisers from other mods 
 To change it, put a file at `data/raureif_wetter/tags/block/resting_hives.json` in a datapack. Hives from other mods only work here if they release their bees with the code of the vanilla hive. Mods with their own hives, such as Productive Bees, keep working as before. Bees that belong to a hive outside the tag never rest.
 
 When bees rest follows from the [biome temperature](#biome-temperature). For example, bees never rest in a biome with a yearly average of 19 or more.
+
+### Water that stays liquid
+
+| Tag | Meaning | Default |
+| --- | --- | --- |
+| Block tag `raureif_wetter:keeps_water_liquid` | Water does not freeze next to these blocks, also diagonally | Sugar cane, frogspawn |
+| Biome tag `raureif_wetter:water_stays_liquid` | Biomes where water never freezes | All oceans except frozen ones |
+
+For example, this file at `data/raureif_wetter/tags/block/keeps_water_liquid.json` in a datapack protects the water at a pump:
+
+```json
+{
+  "values": ["yourmod:pump"]
+}
+```
+
+With the setting `snow.iceDistance`, water stays liquid around everything with a block entity. Heat sources come from the tag [`raureif_kern:heat_sources`](#heat-sources).
+
+Wetter stores in each chunk which ice it has made. It forgets ice that anything else replaces, and all ice of a chunk that was saved while Raureif was switched off. Forgotten ice stays until a player breaks it, except in the surface of deeper water.
+
+### Snow and blocks
+
+| Block tag | Meaning | Default |
+| --- | --- | --- |
+| `raureif_wetter:no_snow` | Blocks that snow never lies on | Pistons, observers, redstone lamps and other full redstone blocks, TNT, magma block |
+| `raureif_wetter:snow_replaceable` | Blocks that snow may replace | None |
+
+Without any tag, snow only lies on blocks with a full top that let no light through, and on the leaves of trees. It never lies on a block with a block entity, such as most machines, and never replaces one. So you only need `no_snow` for full, opaque blocks without a block entity, such as the casing of a large machine. Put a file at `data/raureif_wetter/tags/block/no_snow.json` in a datapack:
+
+```json
+{
+  "values": ["yourmod:reactor_casing"]
+}
+```
+
+What snow replaces is gone for good and does not come back in spring. If you add short grass to `snow_replaceable`, there is none left after the first winter.
+
+**Snow! Real Magic!** has its own rules for snow. For Wetter's snow, turn on `forceVanillaIceSnowLogic` and turn off `naturalMelting` in its settings. This follows from its source code and is not tested yet.
 
 ### Weather events by season
 
@@ -491,11 +587,12 @@ Operators can use these commands, also from the console:
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
 | `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
 
-Every player can use this one:
+Every player can use these:
 
 | Command | Effect |
 | --- | --- |
 | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
+| `/raureif water` | Shows whether still and flowing water freeze where you stand, and what would help. |
 
 ### Server settings
 
@@ -517,7 +614,9 @@ Wetter has these:
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
 | `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. | `true` |
-| `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Turn it off to restore vanilla's rule, where only the biome and the height count. | `true` |
+| `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Snow on the ground builds up and melts with the temperature, and water freezes and thaws. Turn it off to restore vanilla's rule, where only the biome and the height count. Snow and ice that are there already then stay. | `true` |
+| `snow.maxLayers` | Layers that snow builds up to, from 1 to 7. Mobs cannot walk over more than 4. Deeper snow never melts, so lower this in summer. | `4` |
+| `snow.iceDistance` | Water stays liquid within this many blocks of a block entity, such as a machine or a chest, from 0 to 16. With 0, it freezes there too. | `0` |
 | `events.warningMinutes` | Minutes between the warning and the start of an event, from 2 to 20 | `2` |
 | `events.maxLateFrosts` | Late frosts per spring, 0 or 1 | `1` |
 | `events.maxEarlyFrosts` | Early frosts per fall, 0 or 1 | `1` |
@@ -531,6 +630,10 @@ A limit of 0 switches an event off at once. All other changes to `events` count 
 The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
 `rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain.
+
+The game rule `snowAccumulationHeight` does not count while `snow.enabled` is on, except that 0 stops new snow on the ground. How often snow and ice change depends on `randomTickSpeed`, as in vanilla. At most 64 blocks per tick change in a dimension. That is only reached when several players far apart see the first snow, which then builds up more slowly.
+
+If another mod has changed the same parts of the game, the log says at the start what does not work: snow then lies as in vanilla, is only one layer deep, or keeps mobs from spawning on it, or water freezes as in vanilla.
 
 `snow.enabled` works on its own, also with vanilla weather. If another mod has changed the same parts of the game, Wetter leaves rain and snow to vanilla, so that players see what really falls. The log of the server then has a warning when the world is loaded. A dedicated server cannot see such a conflict on a client: that player may see rain where it snows, or the other way round.
 

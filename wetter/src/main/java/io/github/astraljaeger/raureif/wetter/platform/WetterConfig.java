@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.EnumMap;
 import java.util.Map;
@@ -12,6 +13,8 @@ final class WetterConfig {
     static final ModConfigSpec.BooleanValue BEES_REST;
     static final ModConfigSpec.BooleanValue RAIN;
     static final ModConfigSpec.BooleanValue SNOW;
+    static final ModConfigSpec.IntValue MAX_LAYERS;
+    static final ModConfigSpec.IntValue ICE_DISTANCE;
     static final ModConfigSpec.IntValue WARNING_MINUTES;
     static final Map<WeatherEvent, ModConfigSpec.IntValue> MAXIMUM = new EnumMap<>(WeatherEvent.class);
     static final ModConfigSpec SPEC;
@@ -48,10 +51,20 @@ final class WetterConfig {
         builder.pop();
         builder.push("snow");
         SNOW = builder.comment(
-                        "Rain falls as snow where it is 0 °C or colder, and snow as rain where it is warmer.",
-                        "Turn this off to get back the rule of the normal game, where only the biome and the height count.")
+                        "Rain falls as snow where it is 0 °C or colder, and snow as rain where it is warmer. Snow on the",
+                        "ground builds up and melts with the temperature, and water freezes and thaws. Turn this off to get",
+                        "back the rule of the normal game, where only the biome and the height count. Snow and ice that",
+                        "are there already then stay.")
                 .translation(WetterMod.ID + ".configuration.snow.enabled")
                 .define("enabled", true);
+        MAX_LAYERS = builder.comment(
+                        "Layers that snow builds up to. Mobs cannot walk over more than 4. Deeper snow never melts, so",
+                        "lower this in summer. The game rule snowAccumulationHeight does not count, but 0 stops new snow.")
+                .defineInRange("maxLayers", 4, 1, SnowCover.MOST_LAYERS);
+        ICE_DISTANCE = builder.comment(
+                        "Water stays liquid within this many blocks of a block entity, such as a machine or a chest. With 0, it",
+                        "freezes there too, and players have to protect it with a heat source.")
+                .defineInRange("iceDistance", 0, 0, 16);
         builder.pop();
         builder.comment(
                         "Weather events are planned when a season starts. Only thunderstorms have an effect so far.",

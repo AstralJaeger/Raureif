@@ -43,7 +43,7 @@ public final class SnowMixinPlugin extends OptionalMixinPlugin {
             return this == SCREEN
                     ? calls(target, targetMethod, mixinMethod)
                     : calls(target, targetMethod, "getPrecipitationAt")
-                            && target.methods.stream().anyMatch(method -> method.name.endsWith(mixinMethod));
+                            && has(target, mixinMethod);
         }
     }
 

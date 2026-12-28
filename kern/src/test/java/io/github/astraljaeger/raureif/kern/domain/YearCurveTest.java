@@ -88,4 +88,13 @@ class YearCurveTest {
         double step = Math.abs(YearCurve.offset(tick + 1, length) - YearCurve.offset(tick, length));
         assertTrue(step <= limit, "step of " + step + " after tick " + tick);
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 12, 36})
+    void yearAlsoRepeatsBeforeTheWorldWasCreated(int length) {
+        long year = 4 * length * DAY;
+        for (long tick = 0; tick < year; tick += DAY / 3) {
+            assertEquals(YearCurve.offset(tick, length), YearCurve.offset(tick - 3 * year, length), 1e-4f);
+        }
+    }
 }
