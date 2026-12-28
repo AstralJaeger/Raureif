@@ -16,8 +16,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /raureif event}, {@code /raureif event start <event>} and {@code /raureif event stop}. */
+/**
+ * {@code /raureif event}, {@code /raureif event start <event>}, {@code /raureif event stop} and
+ * {@code /raureif event preview <event>}.
+ */
 final class WetterCommands {
     private static final String PREFIX = "commands.raureif_wetter.event.";
 
@@ -25,6 +29,10 @@ final class WetterCommands {
             new SimpleCommandExceptionType(Component.translatable(PREFIX + "no_weather"));
     private static final SimpleCommandExceptionType NOTHING_TO_STOP =
             new SimpleCommandExceptionType(Component.translatable(PREFIX + "nothing_to_stop"));
+    private static final SimpleCommandExceptionType NOT_A_PLAYER =
+            new SimpleCommandExceptionType(Component.translatable(PREFIX + "preview.not_a_player"));
+    private static final SimpleCommandExceptionType REAL_EVENT =
+            new SimpleCommandExceptionType(Component.translatable(PREFIX + "preview.real_event"));
     private static final DynamicCommandExceptionType SWITCHED_OFF = new DynamicCommandExceptionType(
             event -> Component.translatable(PREFIX + "switched_off", event));
     private static final DynamicCommandExceptionType NO_OWN_SKY =
@@ -34,8 +42,10 @@ final class WetterCommands {
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start");
+        LiteralArgumentBuilder<CommandSourceStack> preview = Commands.literal("preview");
         for (WeatherEvent type : WeatherEvent.values()) {
             start.then(Commands.literal(type.id()).executes(context -> start(context.getSource(), type)));
+            preview.then(Commands.literal(type.id()).executes(context -> preview(context.getSource(), type)));
         }
         // The game merges this with Kern's commands. The permission of the one that comes first counts for both.
         dispatcher.register(Commands.literal("raureif")
@@ -43,6 +53,7 @@ final class WetterCommands {
                 .then(Commands.literal("event")
                         .executes(context -> list(context.getSource()))
                         .then(start)
+                        .then(preview)
                         .then(Commands.literal("stop").executes(context -> stop(context.getSource())))));
     }
 
@@ -67,16 +78,16 @@ final class WetterCommands {
     private static int start(CommandSourceStack source, WeatherEvent type) throws CommandSyntaxException {
         SeasonSchedule schedule = schedule(source);
         if (WetterConfig.maximum(type) == 0) {
-            throw SWITCHED_OFF.create(name(type));
+            throw SWITCHED_OFF.create(EventTexts.name(type));
         }
         ServerLevel level = source.getLevel();
         if (type == WeatherEvent.THUNDERSTORM && !WeatherSchedules.hasOwnSky(level)) {
-            throw NO_OWN_SKY.create(name(type));
+            throw NO_OWN_SKY.create(EventTexts.name(type));
         }
         int removed = WeatherSchedules.INSTANCE.start(level, schedule, type);
         long time = ClimateApi.get().calendarTime(level);
         long end = schedule.current(time).orElseThrow().end();
-        source.sendSuccess(() -> Component.translatable(PREFIX + "started", name(type), duration(end - time)), true);
+        source.sendSuccess(() -> Component.translatable(PREFIX + "started", EventTexts.name(type), duration(end - time)), true);
         if (removed > 0) {
             source.sendSuccess(() -> Component.translatable(PREFIX + "removed", removed), true);
         }
@@ -88,7 +99,24 @@ final class WetterCommands {
         PlannedEvent stopped = WeatherSchedules.INSTANCE
                 .stop(source.getLevel(), schedule)
                 .orElseThrow(NOTHING_TO_STOP::create);
-        source.sendSuccess(() -> Component.translatable(PREFIX + "stopped", name(stopped.type())), true);
+        source.sendSuccess(() -> Component.translatable(PREFIX + "stopped", EventTexts.name(stopped.type())), true);
+        return 1;
+    }
+
+    /** Shows the warning and the event to the player who asks. In any dimension, and without changing the plan. */
+    private static int preview(CommandSourceStack source, WeatherEvent type) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            throw NOT_A_PLAYER.create();
+        }
+        if (WeatherSchedules.INSTANCE.notice(player.serverLevel()) != null) {
+            throw REAL_EVENT.create();
+        }
+        EventSync.INSTANCE.preview(player, type);
+        source.sendSuccess(
+                () -> Component.translatable(
+                        PREFIX + "preview", EventTexts.name(type), EventSync.PREVIEW_TICKS / 20),
+                false);
         return 1;
     }
 
@@ -101,7 +129,7 @@ final class WetterCommands {
         long remaining = (phase == PlannedEvent.Phase.ACTIVE ? event.end() : event.start()) - time;
         return Component.translatable(
                 PREFIX + "phase." + phase.name().toLowerCase(Locale.ROOT),
-                name(event.type()),
+                EventTexts.name(event.type()),
                 schedule.dayOfSeason(event.start()),
                 duration(Math.max(0, remaining)));
     }
@@ -121,10 +149,6 @@ final class WetterCommands {
                     duration(next.start() - time));
         }
         return Component.translatable(PREFIX + "rain.active", duration(next.end() - time), left.size() - 1);
-    }
-
-    static Component name(WeatherEvent type) {
-        return Component.translatable("weather_event.raureif_wetter." + type.id());
     }
 
     /** Playing time, rounded up to minutes. */

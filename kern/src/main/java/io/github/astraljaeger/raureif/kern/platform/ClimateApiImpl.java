@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.kern.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
+import io.github.astraljaeger.raureif.kern.api.HudLine;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
 import io.github.astraljaeger.raureif.kern.domain.YearCurve;
@@ -10,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
@@ -113,5 +115,10 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public void registerCondition(ResourceLocation id, ClimateCondition condition) {
         KernMod.CONDITIONS.register(id, condition);
+    }
+
+    @Override
+    public void registerHudLine(ResourceLocation id, Supplier<@Nullable HudLine> line) {
+        KernMod.HUD_LINES.register(id, line);
     }
 }

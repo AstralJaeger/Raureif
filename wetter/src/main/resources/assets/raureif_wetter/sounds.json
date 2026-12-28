@@ -1,0 +1,26 @@
+{
+  "warning.late_frost": {
+    "subtitle": "subtitles.raureif_wetter.warning.late_frost",
+    "sounds": [{ "name": "minecraft:block.amethyst_block.resonate", "type": "event" }]
+  },
+  "warning.early_frost": {
+    "subtitle": "subtitles.raureif_wetter.warning.early_frost",
+    "sounds": [{ "name": "minecraft:block.amethyst_block.resonate", "type": "event" }]
+  },
+  "warning.heatwave": {
+    "subtitle": "subtitles.raureif_wetter.warning.heatwave",
+    "sounds": [{ "name": "minecraft:block.beacon.activate", "type": "event" }]
+  },
+  "warning.blizzard": {
+    "subtitle": "subtitles.raureif_wetter.warning.blizzard",
+    "sounds": [{ "name": "minecraft:entity.breeze.whirl", "type": "event" }]
+  },
+  "warning.hail": {
+    "subtitle": "subtitles.raureif_wetter.warning.hail",
+    "sounds": [{ "name": "minecraft:block.amethyst_cluster.break", "type": "event" }]
+  },
+  "warning.thunderstorm": {
+    "subtitle": "subtitles.raureif_wetter.warning.thunderstorm",
+    "sounds": [{ "name": "minecraft:entity.lightning_bolt.thunder", "type": "event", "volume": 0.4, "pitch": 0.7 }]
+  }
+}

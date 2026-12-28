@@ -84,6 +84,14 @@ public enum WeatherEvent {
         return this == LATE_FROST || this == EARLY_FROST;
     }
 
+    /**
+     * Whether the event does something in the game yet. Only then are players warned, or it would be a false alarm. Each
+     * step that adds effects adds its events here. Once all have some, this method can go.
+     */
+    public boolean hasEffect() {
+        return this == THUNDERSTORM;
+    }
+
     /** What the sky looks like during the event. It decides alone then, so there is no other rain. */
     Sky sky() {
         return this == THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;

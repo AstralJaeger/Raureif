@@ -9,6 +9,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Wetter. */
@@ -16,9 +17,17 @@ import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 public final class WetterMod {
     public static final String ID = "raureif_wetter";
 
+    /** Raise this when a payload changes. Client and server must have the same one to connect. */
+    private static final String NETWORK_VERSION = "1";
+
     public WetterMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, WetterConfig.SPEC);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(CropSpeeds.DATA_MAP));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
+                .playToClient(
+                        EventPayload.TYPE,
+                        EventPayload.STREAM_CODEC,
+                        (payload, context) -> ClientEvents.accept(payload)));
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);

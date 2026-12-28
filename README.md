@@ -9,7 +9,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
-Install the mods on both the server and every client. A client with Kern can only join servers that have it too.
+Install the mods on both the server and every client. This is true for each of them: a client with Wetter can only join servers with Wetter, and a server with Wetter only accepts clients that have it too.
 
 ## For players
 
@@ -21,6 +21,8 @@ The season and day are shown at the top left of the screen, in every dimension. 
 | `hud.position` | `TOP_LEFT`, `TOP_RIGHT` (below the effect icons) or `BOTTOM_LEFT` (below the chat) | `TOP_LEFT` |
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
+
+Other mods, such as Wetter, can show lines of their own below the season. With `BOTTOM_LEFT` there is only room for the season, so theirs are at the top left.
 
 ### The year
 
@@ -114,14 +116,31 @@ With Wetter, the season decides when it rains. Over a year it rains about as oft
 
 ### Weather events
 
-**Only thunderstorms happen in the game so far.** Hail, frosts, heatwaves and blizzards are planned, but do nothing yet except keep the sky dry. Nothing warns you of any event yet.
+**Only thunderstorms happen in the game so far.** Hail, frosts, heatwaves and blizzards are planned, but do nothing yet except keep the sky dry. So for now, you are only warned of thunderstorms.
 
-When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather. Later versions will announce each event before it starts.
+When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather.
 
 - Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
 - In a new world, nothing harmful happens before day 5.
 - A late frost can come until the end of day 6 of spring, and an early frost from day 6 of fall. In between, there are no frosts except in cold biomes.
 - Only dimensions with seasons and a sky have weather events, so there are none in the Nether and the End.
+
+**Warnings** come at least 2 minutes before an event starts:
+
+- **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar.
+- **A sound** tells you once per event, wherever you are in the dimension, also underground. It has a subtitle and follows the volume for weather.
+- **The sky and the horizon** slowly change their colour, and stay that way until the event is over. At night you hardly see it. With night vision, blindness or darkness, under water and in some boss fights, the colours stay as they are.
+- **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning, but it ends a running thunderstorm. If an event is cancelled, its icon disappears at once.
+
+You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter and click Config, or edit `config/raureif_wetter-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `warnings.hud` | Icon and time left, and the text above the hotbar, which the narrator also reads | `true` |
+| `warnings.sound` | A sound once per event | `true` |
+| `warnings.sky` | Another colour for the sky and the fog | `true` |
+
+Shader packs that draw their own sky may ignore the colour.
 
 ### Other season mods
 
@@ -214,6 +233,42 @@ public final class LateHeat implements ClimateCondition {
 - If your condition throws an error, Kern logs it and switches the condition off in that dimension until the world is loaded again.
 - Do not ask for the temperature or the conditions inside your condition. The date is fine.
 - `/raureif climate` shows the translation `condition.yourmod.late_heat`, or the ID if there is none.
+
+### HUD lines
+
+Your mod can show a line with an icon below the season, without having to find a free place on the screen. Kern draws it in the corner that the player has chosen, and hides it with F1 and F3. This part of the API is experimental and can still change.
+
+```java
+@Mod(value = "yourmod", dist = Dist.CLIENT)
+public final class YourModClient {
+    // The file is assets/yourmod/textures/gui/sprites/thirst.png, with 16 x 16 pixels.
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath("yourmod", "thirst");
+
+    private static int shownThirst = -1;
+    private static HudLine line;
+
+    public YourModClient() {
+        ClimateApi.get()
+                .registerHudLine(ResourceLocation.fromNamespaceAndPath("yourmod", "thirst"), YourModClient::line);
+    }
+
+    private static HudLine line() {
+        int thirst = ClientThirst.percent(); // your own value
+        if (thirst == 0) {
+            return null; // nothing to show
+        }
+        if (thirst != shownThirst) {
+            shownThirst = thirst;
+            line = new HudLine(ICON, Component.translatable("hud.yourmod.thirst", thirst));
+        }
+        return line;
+    }
+}
+```
+
+- **Kern asks in every frame.** So keep the line and only build a new one when something has changed, as in the example.
+- Keep the text short, because it is not wrapped. Lines of several mods are sorted by their ID, so those of one mod stay together.
+- If your code throws an error, Kern logs it and hides the line until the game is started again.
 
 ## For pack makers
 
@@ -312,7 +367,7 @@ The plan is made when a season starts, and saved with the world. These numbers a
 - A harmful event never starts on the first day of a season, and all events are over when it ends.
 - **Shorter seasons** have fewer events, and their frosts, heatwaves and blizzards are shorter. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day.
 - **Longer seasons** have the same number of events. The days for the frosts move along with the season.
-- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them.
+- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm.
 - If you change the date or the season length, events whose warning was missed are skipped.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
 
@@ -326,6 +381,26 @@ Rain is planned around the events, with the numbers in [Rain and thunderstorms](
 - **Dimensions with their own seasons,** which a pack can add, have the rain and thunderstorms of the Overworld, as in vanilla. All other events are planned for each of them.
 - Without Wetter, or with `rain.enabled` off, vanilla continues from the current weather. Nothing else is left behind.
 
+Resource packs can replace what players see and hear. `<event>` is `hail`, `late_frost`, `early_frost`, `heatwave`, `blizzard` or `thunderstorm`:
+
+| What | Where |
+| --- | --- |
+| Icon | `assets/raureif_wetter/textures/gui/sprites/event/<event>.png`. It is drawn with 16 × 16 pixels, but the file can be larger. |
+| Sound | The sound event `warning.<event>` in `assets/raureif_wetter/sounds.json` |
+| Subtitle | `subtitles.raureif_wetter.warning.<event>` in the language files |
+
+For example, this `sounds.json` plays `assets/yourpack/sounds/siren.ogg` before hail:
+
+```json
+{
+  "warning.hail": {
+    "replace": true,
+    "subtitle": "subtitles.raureif_wetter.warning.hail",
+    "sounds": ["yourpack:siren"]
+  }
+}
+```
+
 Operators can use these commands, also from the console:
 
 | Command | Effect |
@@ -333,6 +408,7 @@ Operators can use these commands, also from the console:
 | `/raureif event` | Shows the events of this season in the current dimension, and the next rain |
 | `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
+| `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
 
 ### Server settings
 
