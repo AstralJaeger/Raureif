@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.wetter.mixin.snow",
+  "plugin": "io.github.astraljaeger.raureif.wetter.platform.SnowMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LevelMixin",
+    "ServerLevelMixin"
+  ],
+  "client": [
+    "client.BiomeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

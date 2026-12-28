@@ -18,7 +18,7 @@ public final class WetterMod {
     public static final String ID = "raureif_wetter";
 
     /** Raise this when a payload changes. Client and server must have the same one to connect. */
-    private static final String NETWORK_VERSION = "1";
+    private static final String NETWORK_VERSION = "2";
 
     public WetterMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, WetterConfig.SPEC);
@@ -27,7 +27,11 @@ public final class WetterMod {
                 .playToClient(
                         EventPayload.TYPE,
                         EventPayload.STREAM_CODEC,
-                        (payload, context) -> ClientEvents.accept(payload)));
+                        (payload, context) -> ClientEvents.accept(payload))
+                .playToClient(
+                        SnowPayload.TYPE,
+                        SnowPayload.STREAM_CODEC,
+                        (payload, context) -> ClientSnow.accept(payload)));
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);
@@ -37,6 +41,7 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(new BeeListener(HiveRest.INSTANCE, HiveMixinPlugin::isApplied)::onTick);
         // Low, so Kern has moved the calendar before.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, WeatherSchedules.INSTANCE::onServerTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Snowfall.INSTANCE::onServerTick);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {
@@ -46,6 +51,9 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             if (HiveRest.INSTANCE.isOn()) {
                 HiveMixinPlugin.warnIfMissing();
+            }
+            if (ClimateApi.get().isActive() && WetterConfig.SNOW.getAsBoolean()) {
+                SnowMixinPlugin.warnIfMissing();
             }
         });
     }

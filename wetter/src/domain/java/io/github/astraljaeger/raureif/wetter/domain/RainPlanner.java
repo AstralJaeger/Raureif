@@ -5,7 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Plans the rain of a season around its events. The same input always gives the same rain, like the events.
+ * Plans the rain of a season around its events. The same input always gives the same rain, like the events. Where it is
+ * cold, it falls as snow, see {@link SnowRule}.
  *
  * <p>There is no limit and no setting for it. In longer seasons it rains more often, so its share of the time stays the
  * same.
@@ -24,7 +25,7 @@ public final class RainPlanner {
             case SPRING -> plan(worldSeed, dimension, season, 15, 21, 6, 12);
             case SUMMER -> plan(worldSeed, dimension, season, 3, 9, 3, 7);
             case FALL -> plan(worldSeed, dimension, season, 9, 12, 12, 20);
-            case WINTER -> List.of();
+            case WINTER -> plan(worldSeed, dimension, season, 9, 15, 8, 16);
         };
     }
 

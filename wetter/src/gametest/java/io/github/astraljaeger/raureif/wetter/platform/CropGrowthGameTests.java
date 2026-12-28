@@ -521,8 +521,10 @@ public final class CropGrowthGameTests {
             WetterConfig.SLOWDOWN.set(3.0);
             session.setClimate("winter", -10);
             session.assertShare(WHEAT, 0, "too cold");
-            // Loves the cold, in the data map of this source set.
-            session.assertShare(Blocks.FERN.defaultBlockState(), 1.25 * 0.75 / 3, "own temperatures");
+            // Loves the cold, in the data map of this source set. Snow gives no bonus.
+            session.assertShare(Blocks.FERN.defaultBlockState(), 0.75 / 3, "own temperatures, snow");
+            session.setClimate("winter", 8);
+            session.assertShare(Blocks.FERN.defaultBlockState(), 1.25 * 1.5 / 3, "own temperatures, rain");
             session.setClimate("fall", 24);
             session.assertShare(WHEAT, 1.25 * 0.8 / 3, "fall");
             session.setClimate("summer", 24);
@@ -543,15 +545,21 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
-    /** It rains in the dimension, but not here. */
+    /** It rains in the dimension, but not here. Whether it snows depends on the temperature, not on the biome. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void desertAndSnowHaveNoRainBonus(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             session.setRain(true);
             session.setClimate("summer", 24);
-            for (ResourceKey<Biome> biome : List.of(Biomes.DESERT, Biomes.SNOWY_PLAINS)) {
+            session.setBiome(Biomes.DESERT);
+            session.assertShare(WHEAT, 1.0 / 3, "desert");
+            BlockState fern = Blocks.FERN.defaultBlockState(); // grows at -10, in the data map of this source set
+            for (ResourceKey<Biome> biome : List.of(Biomes.SNOWY_PLAINS, Biomes.PLAINS)) {
                 session.setBiome(biome);
-                session.assertShare(WHEAT, 1.0 / 3, biome.location().getPath());
+                session.setClimate("winter", -10);
+                session.assertShare(fern, 0.75 / 3, "snow in " + biome.location().getPath());
+                session.setClimate("summer", 24);
+                session.assertShare(WHEAT, 1.25 / 3, "rain in " + biome.location().getPath());
             }
             session.setBiome(Biomes.SAVANNA);
             session.assertShare(WHEAT, 1.0 / 3, "savanna, which is dry too");

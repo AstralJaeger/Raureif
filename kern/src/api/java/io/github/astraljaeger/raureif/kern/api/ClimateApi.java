@@ -6,12 +6,14 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Season, local temperature, shelter, heat sources and conditions such as rain. Only call it on the server thread,
- * except for {@link #clientSeason()}, {@link #isActive()} and the methods that register something.
+ * except for {@link #clientSeason()}, {@link #clientTemperature}, {@link #isActive()} and the methods that register
+ * something.
  *
  * <p>To integrate optionally, check that the mod {@code raureif_kern} is loaded before touching this class.
  */
@@ -116,6 +118,27 @@ public interface ClimateApi {
      */
     @ApiStatus.Experimental
     float dayTemperature(ServerLevel level, BlockPos pos);
+
+    /**
+     * Outdoor temperature at a position on this client in degrees Celsius, for what the player sees and hears. Anything
+     * that changes the world must ask the server with {@link #temperature}. Only call it on the client thread. New and not
+     * used by other mods yet, so it can still change.
+     *
+     * <p>It includes the same as {@link #temperature}. Biome and height are those of the position, but season, night,
+     * modifiers and conditions are those at the position of the player. So it is made for the surroundings of the player:
+     * there it differs from the server by less than 0.3 degrees, unless a modifier or condition depends on the place. It is
+     * wrong far away from the player if one does.
+     *
+     * <p>It follows the server with a delay. A change, such as nightfall, arrives within a second and then takes 9 seconds
+     * to be complete, evenly and without a jump. After joining and in a new dimension, the first value is complete at once.
+     *
+     * @param level the level of the client
+     * @return the temperature, or {@link Float#NaN} while it is unknown: shortly after joining or changing the dimension,
+     *     always if Raureif is switched off on the server, and for a level that is not on a client. Every comparison with
+     *     NaN is false, so check it with {@link Float#isNaN(float)}.
+     */
+    @ApiStatus.Experimental
+    float clientTemperature(Level level, BlockPos pos);
 
     /**
      * Whether a motion-blocking block or a fluid is anywhere above the position, including glass and leaves. The block

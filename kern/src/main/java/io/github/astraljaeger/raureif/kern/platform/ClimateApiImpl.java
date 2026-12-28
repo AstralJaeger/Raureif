@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
@@ -64,6 +65,11 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public float dayTemperature(ServerLevel level, BlockPos pos) {
         return temperature(level, pos, false);
+    }
+
+    @Override
+    public float clientTemperature(Level level, BlockPos pos) {
+        return level.isClientSide ? ClientClimate.temperature(level, pos) : Float.NaN;
     }
 
     private float temperature(ServerLevel level, BlockPos pos, boolean night) {
