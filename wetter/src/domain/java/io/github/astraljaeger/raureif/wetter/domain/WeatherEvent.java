@@ -3,8 +3,8 @@ package io.github.astraljaeger.raureif.wetter.domain;
 import java.util.Map;
 
 /**
- * The kinds of weather that are planned for a season, with the numbers for a season of 12 days. Rain is not planned,
- * because it has no limit and does no harm.
+ * The kinds of weather that are planned for a season, with the numbers for a season of 12 days. Rain is not one of
+ * them, because it has no limit and does no harm. {@link RainPlanner} plans it around them.
  *
  * <p>They are planned in this order, so those with the shortest window find a place first. All harmful ones have to come
  * before the others, because the planner only looks at the next event when it leaves room for a calm day.
@@ -82,6 +82,11 @@ public enum WeatherEvent {
     /** Whether there can never be more than one in a season, because its window is too short. */
     public boolean isFrost() {
         return this == LATE_FROST || this == EARLY_FROST;
+    }
+
+    /** What the sky looks like during the event. It decides alone then, so there is no other rain. */
+    Sky sky() {
+        return this == THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;
     }
 
     /** An event of average length, for one that is not planned. */

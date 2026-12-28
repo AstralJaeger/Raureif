@@ -13,6 +13,9 @@
   "commands.raureif_wetter.event.phase.active": "%1$s: Tag %2$s, aktiv, endet in %3$s",
   "commands.raureif_wetter.event.phase.over": "%1$s: Tag %2$s, vorbei",
   "commands.raureif_wetter.event.phase.skipped": "%1$s: Tag %2$s, entfällt, weil die Warnung verpasst wurde",
+  "commands.raureif_wetter.event.rain.planned": "Regen: Tag %2$s, beginnt in %3$s. In dieser Jahreszeit noch %1$s Mal",
+  "commands.raureif_wetter.event.rain.active": "Regen: jetzt, endet in %1$s. Danach in dieser Jahreszeit noch %2$s Mal",
+  "commands.raureif_wetter.event.rain.over": "Regen: keiner mehr in dieser Jahreszeit",
   "commands.raureif_wetter.event.minutes": "%s Min.",
   "commands.raureif_wetter.event.hours": "%s Std. %s Min.",
   "commands.raureif_wetter.event.started": "%s gestartet, endet in %s",
@@ -20,6 +23,7 @@
   "commands.raureif_wetter.event.stopped": "%s beendet",
   "commands.raureif_wetter.event.nothing_to_stop": "Kein Wetterereignis ist angekündigt oder aktiv.",
   "commands.raureif_wetter.event.switched_off": "%s ist in den Einstellungen ausgeschaltet.",
+  "commands.raureif_wetter.event.no_own_sky": "%s ist hier nicht möglich, weil in dieser Dimension der Regen der Oberwelt fällt.",
   "commands.raureif_wetter.event.no_weather": "In dieser Dimension gibt es keine Wetterereignisse.",
   "raureif_wetter.configuration.growth": "Pflanzenwachstum",
   "raureif_wetter.configuration.enabled": "Wachstum nach Jahreszeit",
@@ -29,6 +33,9 @@
   "raureif_wetter.configuration.bees": "Bienen",
   "raureif_wetter.configuration.restInWinter": "Winterruhe",
   "raureif_wetter.configuration.restInWinter.tooltip": "Bienen bleiben im Stock, solange die Nächte frostig sind, in Ebenen vom späten Herbst bis zum frühen Frühling. Ausgeschaltet verhalten sich Bienen wieder wie im normalen Spiel.",
+  "raureif_wetter.configuration.rain": "Regen",
+  "raureif_wetter.configuration.rain.enabled": "Regen nach Jahreszeit",
+  "raureif_wetter.configuration.rain.enabled.tooltip": "Wetter entscheidet je nach Jahreszeit, wann es regnet und gewittert. Ausgeschaltet gilt sofort wieder das normale Wetter des Spiels. Dann gibt es auch keine geplanten Gewitter.",
   "raureif_wetter.configuration.events": "Wetterereignisse",
   "raureif_wetter.configuration.warningMinutes": "Vorwarnzeit",
   "raureif_wetter.configuration.warningMinutes.tooltip": "Minuten zwischen der Warnung und dem Beginn eines Ereignisses. Gilt ab der nächsten Jahreszeit.",
@@ -43,5 +50,5 @@
   "raureif_wetter.configuration.maxHail": "Hagelschauer",
   "raureif_wetter.configuration.maxHail.tooltip": "Hagelschauer pro Frühling und pro Sommer, höchstens. 0 schaltet sie sofort aus, andere Änderungen gelten ab der nächsten Jahreszeit.",
   "raureif_wetter.configuration.maxThunderstorms": "Gewitter",
-  "raureif_wetter.configuration.maxThunderstorms.tooltip": "Gewitter pro Sommer und pro Herbst, höchstens. 0 schaltet sie sofort aus, andere Änderungen gelten ab der nächsten Jahreszeit."
+  "raureif_wetter.configuration.maxThunderstorms.tooltip": "Gewitter pro Sommer und pro Herbst, höchstens. 0 schaltet sie sofort aus, und es regnet weiterhin. Andere Änderungen gelten ab der nächsten Jahreszeit. Braucht den Regen nach Jahreszeit."
 }

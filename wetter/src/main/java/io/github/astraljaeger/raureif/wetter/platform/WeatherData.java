@@ -1,10 +1,12 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.RainSpell;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.LongStream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -14,8 +16,8 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Saves the plan of the current season with its dimension. The events themselves are saved, so a plan stays as it is
- * when an update plans differently.
+ * Saves the plan of the current season with its dimension. The events and the rain themselves are saved, so a plan stays
+ * as it is when an update plans differently.
  */
 final class WeatherData extends SavedData {
     static final String FILE = WetterMod.ID + "_weather";
@@ -31,10 +33,18 @@ final class WeatherData extends SavedData {
     private static final String END = "end";
     private static final String ANNOUNCED = "announced";
 
+    /** Start and end of each spell. Missing in files from before there was rain. */
+    private static final String RAIN = "rain";
+
     private static final Factory<WeatherData> FACTORY = new Factory<>(WeatherData::new, WeatherData::load);
+
+    // Not saved, because the game saves its own weather.
+    private final VanillaSky vanillaSky = new VanillaSky();
 
     @Nullable
     private SeasonSchedule schedule;
+
+    private boolean rainMissing;
 
     static WeatherData of(DimensionDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, FILE);
@@ -48,7 +58,18 @@ final class WeatherData extends SavedData {
 
     void setSchedule(SeasonSchedule schedule) {
         this.schedule = schedule;
+        rainMissing = false;
         setDirty();
+    }
+
+    /** Whether the file is from before there was rain, so it still has to be planned around the saved events. */
+    boolean isRainMissing() {
+        return rainMissing;
+    }
+
+    /** Brings the plan into the weather of the game. */
+    VanillaSky vanillaSky() {
+        return vanillaSky;
     }
 
     /** If this throws, the game logs the error and starts with an empty object, so the season is planned again. */
@@ -72,8 +93,22 @@ final class WeatherData extends SavedData {
             }
         }
         WeatherData data = new WeatherData();
-        data.schedule = new SeasonSchedule(tag.getLong(SEASON_INDEX), tag.getInt(SEASON_LENGTH), events);
+        data.rainMissing = !tag.contains(RAIN);
+        data.schedule =
+                new SeasonSchedule(tag.getLong(SEASON_INDEX), tag.getInt(SEASON_LENGTH), events, loadRain(tag));
         return data;
+    }
+
+    private static List<RainSpell> loadRain(CompoundTag tag) {
+        long[] times = tag.getLongArray(RAIN);
+        if (tag.contains(RAIN) && !tag.contains(RAIN, Tag.TAG_LONG_ARRAY) || times.length % 2 != 0) {
+            throw new IllegalArgumentException("Not a list of rain: " + tag.get(RAIN));
+        }
+        List<RainSpell> rain = new ArrayList<>();
+        for (int i = 0; i < times.length; i += 2) {
+            rain.add(new RainSpell(times[i], times[i + 1]));
+        }
+        return rain;
     }
 
     @Nullable
@@ -105,6 +140,13 @@ final class WeatherData extends SavedData {
         tag.putLong(SEASON_INDEX, schedule.seasonIndex());
         tag.putInt(SEASON_LENGTH, schedule.seasonLength());
         tag.put(EVENTS, events);
+        if (!rainMissing) {
+            tag.putLongArray(
+                    RAIN,
+                    schedule.rain().stream()
+                            .flatMapToLong(spell -> LongStream.of(spell.start(), spell.end()))
+                            .toArray());
+        }
         return tag;
     }
 }

@@ -21,6 +21,13 @@ class CropGrowthTest {
         assertEquals(heated, CropGrowth.chance(CropGrowth.heated(season, season.cropSpeed()), 3f), 1e-5f);
     }
 
+    /** Always below 1 at the default slowdown, so rejecting attempts is enough for the bonus. */
+    @ParameterizedTest
+    @CsvSource({"SPRING, 0.5", "SUMMER, 0.416667", "FALL, 0.333333", "WINTER, 0"})
+    void rainBonus(Season season, float chance) {
+        assertEquals(chance, CropGrowth.chance(CropGrowth.inRain(season.cropSpeed()), 3f), 1e-5f);
+    }
+
     /** A crop with its own speed in winter. */
     @ParameterizedTest
     @CsvSource({"0.3, 0.5, 1", "0.7, 0.7, 1", "2, 2, 2"})

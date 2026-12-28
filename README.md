@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the seasons. Weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees, bees and rain that follow the seasons. Dangerous weather comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -36,7 +36,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 
 Spring starts cold: in a new world, the first three nights in plains have frost. With the default of 12 days per season, it returns on day 10 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet. Operators can see it with `/raureif climate`. While it rains or thunders, a second line says so.
+With Wetter, the temperature decides when [bees rest](#bees-in-winter). It has no other effect on the game yet, so cold biomes can still have [rain instead of snow](#rain-and-thunderstorms). Operators can see it with `/raureif climate`. While it rains or thunders, a second line says so.
 
 ### Farming with Wetter
 
@@ -52,8 +52,9 @@ Crops take three times as long as in vanilla, and the season changes their speed
 These are averages for wheat on wet farmland. A season lasts 12 days, which is 4 hours.
 
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
+- **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. See [Rain and thunderstorms](#rain-and-thunderstorms).
 - **In winter, build a greenhouse.** Any roof keeps crops growing at half speed, and glass lets the light in. With a heat source within 8 blocks, such as a lit campfire, they grow at summer speed. Heat without a roof does not help. Water counts as a roof too, so kelp in deeper water keeps growing.
-- **In the other seasons,** a roof or a heat source makes no difference.
+- **In the other seasons,** a roof keeps off the rain and its bonus. Otherwise a roof or a heat source makes no difference.
 - **In dimensions without seasons,** such as the Nether and the End, it is always summer for crops and saplings.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines slow down in the same way.
 - **Not affected:** pitcher plants (except for bone meal in winter, see below), mushrooms, normal vines, bamboo shoots until they become a stalk, propagules that still hang on a mangrove, and grass.
@@ -92,11 +93,30 @@ These dates are for 12 days per season, at y = 80 or below. Higher up, bees rest
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
 - **In dimensions without seasons,** bees never rest.
 
+### Rain and thunderstorms
+
+With Wetter, the season decides when it rains. Over a year it rains about as often as in vanilla, but not evenly:
+
+| Season | How often | Each time | Share of the time, with thunderstorms |
+| --- | --- | --- | --- |
+| Spring | 5 to 7 times | 6 to 12 minutes | 22% |
+| Summer | 1 to 3 times, and 1 to 3 thunderstorms | 3 to 7 minutes, storms 5 to 10 minutes | 10% |
+| Fall | 3 to 4 times, and up to 3 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
+| Winter | Never | | 0% |
+
+- **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
+- **Farmland gets wet** in the rain, as in vanilla. It dries again after about 8 minutes, so a farm still needs water.
+- **Thunderstorms** have the same lightning as in vanilla, but come more often in summer and fall. A lightning rod protects an area of 128 blocks around it, if nothing is above it.
+- **Sleeping** ends the current rain or thunderstorm, as in vanilla. The next one comes as planned.
+- **Heatwaves** and all other [weather events](#weather-events) except thunderstorms are dry.
+- **Bees** stay in their hive while it rains, as in vanilla.
+- **Rain is not yet snow by Raureif's temperature.** It still falls as snow only in biomes where vanilla has snow. So plains can have rain in a frosty night, and there is no fresh snow in winter. A later version will change both.
+
 ### Weather events
 
-**These events are only planned so far. They do nothing in the game yet**, and nothing warns you of them.
+**Only thunderstorms happen in the game so far.** Hail, frosts, heatwaves and blizzards are planned, but do nothing yet except keep the sky dry. Nothing warns you of any event yet.
 
-When a season starts, Wetter plans its weather: hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather. Later versions will announce each event before it starts.
+When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather. Later versions will announce each event before it starts.
 
 - Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
 - In a new world, nothing harmful happens before day 5.
@@ -246,6 +266,7 @@ Every plant that uses NeoForge's `CropGrowEvent` follows the seasons, so most cr
 ```
 
 - `spring`, `summer`, `fall` and `winter` are speeds from 0 to 100, for crops under the open sky and for saplings anywhere. A season you leave out keeps its usual speed: 1.2, 1.0, 0.8, and in winter 0 for crops or 0.25 for saplings.
+- While rain falls on a crop, its speed is multiplied by 1.25.
 - 1 is the normal speed in summer, which is a third of vanilla speed. 100 is always vanilla speed, so the cactus above is not affected by Wetter at all. Nothing can grow faster than in vanilla.
 - In winter, a roof raises the speed of a crop to at least 0.5, and a roof with a heat source to at least 1.0. In the other seasons, and for saplings, they change nothing. For cactus, chorus, kelp and vines, both are measured from the block above the plant, or below it for vines that hang down.
 - `summer` also counts in dimensions without seasons.
@@ -295,11 +316,21 @@ The plan is made when a season starts, and saved with the world. These numbers a
 - If you change the date or the season length, events whose warning was missed are skipped.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
 
+Rain is planned around the events, with the numbers in [Rain and thunderstorms](#rain-and-thunderstorms):
+
+- It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain.
+- In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. Only with 1 or 2 days per season, some of the long rains in fall are cut short or find no room.
+- A season that was planned by a version without rain keeps its events and gets its rain when the world is loaded.
+- **`/weather` works as in vanilla.** It lasts for the time you give, or for a random time without one. The plan goes on in the background and takes over again afterwards. The same is true for other mods that set the weather. If a mod sets it all the time, it always wins.
+- **While the game rule `doWeatherCycle` is off,** the sky stays as it is. The plan goes on without it.
+- **Dimensions with their own seasons,** which a pack can add, have the rain and thunderstorms of the Overworld, as in vanilla. All other events are planned for each of them.
+- Without Wetter, or with `rain.enabled` off, vanilla continues from the current weather. Nothing else is left behind.
+
 Operators can use these commands, also from the console:
 
 | Command | Effect |
 | --- | --- |
-| `/raureif event` | Shows the events of this season in the current dimension |
+| `/raureif event` | Shows the events of this season in the current dimension, and the next rain |
 | `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
 
@@ -322,6 +353,7 @@ Wetter has these:
 | `growth.enabled` | Crops, saplings and bone meal follow the seasons. **Turn it off to restore vanilla growth**, also in winter. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take in summer, from 1 to 100. The season changes this further. At 1, they grow at vanilla speed in spring and summer and slower in fall. In winter, saplings are slower still, and crops do not grow outdoors. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
+| `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. | `true` |
 | `events.warningMinutes` | Minutes between the warning and the start of an event, from 2 to 20 | `2` |
 | `events.maxLateFrosts` | Late frosts per spring, 0 or 1 | `1` |
 | `events.maxEarlyFrosts` | Early frosts per fall, 0 or 1 | `1` |
@@ -331,6 +363,8 @@ Wetter has these:
 | `events.maxThunderstorms` | Thunderstorms per summer and per fall, at most, from 0 to 10 | `3` |
 
 A limit of 0 switches an event off at once. All other changes to `events` count from the next season.
+
+`rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain.
 
 ## Build
 

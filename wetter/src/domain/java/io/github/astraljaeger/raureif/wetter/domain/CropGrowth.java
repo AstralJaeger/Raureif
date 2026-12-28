@@ -8,10 +8,20 @@ public final class CropGrowth {
     /** How far a heat source warms a sheltered crop, in blocks. */
     public static final int HEAT_RADIUS = 8;
 
+    private static final float RAIN_BONUS = 1.25f;
     private static final float SHELTERED_WINTER = 0.5f;
     private static final float HEATED_WINTER = 1f;
 
     private CropGrowth() {}
+
+    /**
+     * Speed while rain falls on the crop.
+     *
+     * @param outdoor speed of this crop under the open sky
+     */
+    public static float inRain(float outdoor) {
+        return outdoor * RAIN_BONUS;
+    }
 
     /** Whether a roof or a heat source can make a difference. */
     public static boolean needsProtection(Season season) {

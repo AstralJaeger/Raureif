@@ -7,8 +7,10 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.RainSpell;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,6 +27,8 @@ final class WetterCommands {
             new SimpleCommandExceptionType(Component.translatable(PREFIX + "nothing_to_stop"));
     private static final DynamicCommandExceptionType SWITCHED_OFF = new DynamicCommandExceptionType(
             event -> Component.translatable(PREFIX + "switched_off", event));
+    private static final DynamicCommandExceptionType NO_OWN_SKY =
+            new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "no_own_sky", event));
 
     private WetterCommands() {}
 
@@ -54,6 +58,9 @@ final class WetterCommands {
         for (PlannedEvent event : schedule.events()) {
             source.sendSuccess(() -> describe(schedule, event, time), false);
         }
+        if (WetterConfig.RAIN.getAsBoolean() && !schedule.rain().isEmpty()) {
+            source.sendSuccess(() -> describeRain(schedule, time), false);
+        }
         return schedule.events().size();
     }
 
@@ -63,6 +70,9 @@ final class WetterCommands {
             throw SWITCHED_OFF.create(name(type));
         }
         ServerLevel level = source.getLevel();
+        if (type == WeatherEvent.THUNDERSTORM && !WeatherSchedules.hasOwnSky(level)) {
+            throw NO_OWN_SKY.create(name(type));
+        }
         int removed = WeatherSchedules.INSTANCE.start(level, schedule, type);
         long time = ClimateApi.get().calendarTime(level);
         long end = schedule.current(time).orElseThrow().end();
@@ -94,6 +104,23 @@ final class WetterCommands {
                 name(event.type()),
                 schedule.dayOfSeason(event.start()),
                 duration(Math.max(0, remaining)));
+    }
+
+    /** One line for the whole season, because there can be many spells. */
+    private static Component describeRain(SeasonSchedule schedule, long time) {
+        List<RainSpell> left = schedule.rainFrom(time);
+        if (left.isEmpty()) {
+            return Component.translatable(PREFIX + "rain.over");
+        }
+        RainSpell next = left.get(0);
+        if (next.start() > time) {
+            return Component.translatable(
+                    PREFIX + "rain.planned",
+                    left.size(),
+                    schedule.dayOfSeason(next.start()),
+                    duration(next.start() - time));
+        }
+        return Component.translatable(PREFIX + "rain.active", duration(next.end() - time), left.size() - 1);
     }
 
     static Component name(WeatherEvent type) {

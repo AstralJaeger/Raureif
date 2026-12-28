@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * The weather events of one season in one dimension, and what has become of them. They never overlap and are over when
- * the season ends.
+ * The weather events and the rain of one season in one dimension, and what has become of them. Events never overlap and
+ * are over when the season ends.
  *
  * <p>An event only takes place if its warning has begun at the planned time. So an event is skipped if a command, a
  * setting or a late installation moves the date past that moment.
@@ -21,30 +21,50 @@ public final class SeasonSchedule {
     private final long seasonIndex;
     private final int seasonLength;
     private final List<PlannedEvent> events;
+    private final List<RainSpell> rain;
 
     // Not saved. After loading, the date counts as unchanged.
     private long lastTime = Long.MIN_VALUE;
 
+    /** A season without rain. */
+    public SeasonSchedule(long seasonIndex, int seasonLength, List<PlannedEvent> events) {
+        this(seasonIndex, seasonLength, events, List.of());
+    }
+
     /**
      * @param seasonIndex seasons since the world was created, starting at 0
      * @param seasonLength days per season
-     * @throws IllegalArgumentException if the events overlap or are not within the season
+     * @param rain in the order of its start
+     * @throws IllegalArgumentException if events or rain overlap among themselves or are not within the season
      */
-    public SeasonSchedule(long seasonIndex, int seasonLength, List<PlannedEvent> events) {
+    public SeasonSchedule(long seasonIndex, int seasonLength, List<PlannedEvent> events, List<RainSpell> rain) {
         if (seasonIndex < 0 || seasonLength < 1) {
             throw new IllegalArgumentException("Not a season: " + seasonIndex + " with " + seasonLength + " days");
         }
         this.seasonIndex = seasonIndex;
         this.seasonLength = seasonLength;
         this.events = new ArrayList<>(events);
+        this.rain = new ArrayList<>(rain);
         sort();
-        long free = seasonStart();
+        long free = start();
         for (PlannedEvent event : this.events) {
-            if (event.warning() < seasonStart() || event.start() < free || event.end() > seasonEnd()) {
+            if (event.warning() < start() || event.start() < free || event.end() > end()) {
                 throw new IllegalArgumentException("Overlaps or is not within the season: " + event);
             }
             free = event.end();
         }
+        free = start();
+        for (RainSpell spell : this.rain) {
+            if (spell.start() < free || spell.end() > end()) {
+                throw new IllegalArgumentException("Overlaps or is not within the season: " + spell);
+            }
+            free = spell.end();
+        }
+    }
+
+    /** The same events with other rain. */
+    public SeasonSchedule withRain(List<RainSpell> other) {
+        return new SeasonSchedule(seasonIndex, seasonLength, events, other);
     }
 
     public long seasonIndex() {
@@ -60,14 +80,19 @@ public final class SeasonSchedule {
         return Collections.unmodifiableList(events);
     }
 
+    /** All rain in the order of its start. An event can keep some of it from falling, see {@link #sky}. */
+    public List<RainSpell> rain() {
+        return Collections.unmodifiableList(rain);
+    }
+
     /** Whether this is the plan for the season at a time. */
     public boolean covers(long time, int currentSeasonLength) {
-        return currentSeasonLength == seasonLength && time >= seasonStart() && time < seasonEnd();
+        return currentSeasonLength == seasonLength && time >= start() && time < end();
     }
 
     /** Day of the season, starting at 1. */
     public long dayOfSeason(long time) {
-        return (time - seasonStart()) / TICKS_PER_DAY + 1;
+        return (time - start()) / TICKS_PER_DAY + 1;
     }
 
     /**
@@ -120,7 +145,7 @@ public final class SeasonSchedule {
      */
     public int start(WeatherEvent type, long time) {
         PlannedEvent started = new PlannedEvent(
-                type, time, time, Math.min(time + type.averageTicks(seasonLength), seasonEnd()), true);
+                type, time, time, Math.min(time + type.averageTicks(seasonLength), end()), true);
         if (current(time).filter(event -> event.phase(time) == PlannedEvent.Phase.ACTIVE).isPresent()) {
             stop(time);
         }
@@ -155,15 +180,120 @@ public final class SeasonSchedule {
         return current;
     }
 
+    /** An active event decides alone. Without one, it rains when that is planned. */
+    public Sky sky(long time) {
+        return sky(time, time);
+    }
+
+    /** @param now current time, which decides what events can still take place */
+    private Sky sky(long time, long now) {
+        for (PlannedEvent event : events) {
+            if (event.start() <= time && time < event.end() && event.phase(now) != PlannedEvent.Phase.SKIPPED) {
+                return event.type().sky();
+            }
+        }
+        for (RainSpell spell : rain) {
+            if (spell.covers(time)) {
+                return Sky.RAIN;
+            }
+        }
+        return Sky.DRY;
+    }
+
+    /**
+     * When something about the sky changes next, if nobody interferes.
+     *
+     * @param property for example whether it rains
+     * @return the time, or the end of the season if it stays the same until then
+     */
+    public long nextChange(long now, Predicate<Sky> property) {
+        boolean current = property.test(sky(now));
+        // Long seasons have hundreds of spells, and this runs in every tick. Rain cannot change whether it thunders.
+        boolean rainMatters = property.test(Sky.RAIN) != property.test(Sky.DRY);
+        long time = now;
+        do {
+            time = nextBorder(time, rainMatters);
+        } while (time < end() && property.test(sky(time, now)) == current);
+        return time;
+    }
+
+    /** The next start or end of an event, or also of rain, or the end of the season. */
+    private long nextBorder(long time, boolean withRain) {
+        long next = end();
+        for (PlannedEvent event : events) {
+            next = earlier(next, event.start(), time);
+            next = earlier(next, event.end(), time);
+        }
+        if (withRain) {
+            for (RainSpell spell : rain) {
+                next = earlier(next, spell.start(), time);
+                next = earlier(next, spell.end(), time);
+            }
+        }
+        return next;
+    }
+
+    private static long earlier(long next, long border, long time) {
+        return border > time && border < next ? border : next;
+    }
+
+    /** The rain that will fall from now on, without thunderstorms and without what an event keeps from falling. */
+    public List<RainSpell> rainFrom(long now) {
+        List<RainSpell> coming = new ArrayList<>();
+        long start = -1;
+        for (long time = now; time < end(); time = nextBorder(time, true)) {
+            boolean falls = sky(time, now) == Sky.RAIN;
+            if (falls && start < 0) {
+                start = time;
+            } else if (!falls && start >= 0) {
+                coming.add(new RainSpell(start, time));
+                start = -1;
+            }
+        }
+        if (start >= 0) {
+            coming.add(new RainSpell(start, end()));
+        }
+        return coming;
+    }
+
+    /**
+     * Ends the rain or thunderstorm that is falling now, for example because the players have slept. Everything later
+     * stays.
+     *
+     * @return whether there was any
+     */
+    public boolean clearSky(long time) {
+        if (!sky(time).isRaining()) {
+            return false;
+        }
+        if (current(time).filter(event -> event.phase(time) == PlannedEvent.Phase.ACTIVE).isPresent()) {
+            stop(time);
+        }
+        for (int i = 0; i < rain.size(); i++) {
+            RainSpell spell = rain.get(i);
+            if (spell.start() == time) {
+                rain.remove(i);
+                break;
+            }
+            if (spell.covers(time)) {
+                rain.set(i, new RainSpell(spell.start(), time));
+                break;
+            }
+        }
+        return true;
+    }
+
     private void sort() {
         events.sort(Comparator.comparingLong(PlannedEvent::start));
     }
 
-    private long seasonStart() {
+    /** First tick of the season. */
+    public long start() {
         return Math.multiplyExact(seasonIndex, seasonLength * TICKS_PER_DAY);
     }
 
-    private long seasonEnd() {
-        return Math.addExact(seasonStart(), seasonLength * TICKS_PER_DAY);
+    /** First tick after the season. */
+    public long end() {
+        return Math.addExact(start(), seasonLength * TICKS_PER_DAY);
     }
 }
