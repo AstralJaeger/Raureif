@@ -14,6 +14,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - The screen shows the season and day at the top left. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config.
+- Mods can show a line with an icon below the season. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
@@ -30,6 +31,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - `/weather` and other mods can still set the weather for a while, and sleeping ends the rain. After that, the planned weather goes on. Servers can restore the weather of the game with the setting `rain.enabled`.
 - Rain does not follow the temperature of Raureif yet. It falls as snow in the same biomes as in vanilla.
 - Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Only thunderstorms have an effect in the game yet. Operators can see the plan with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
+- Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. For now this is only used for thunderstorms, because the other events have no effect yet. Each part can be turned off in the settings of the client.
+- Operators can try out the warning of any event with `/raureif event preview <event>`. Only they notice it.
+- Resource packs can replace the icons and sounds of the warnings.
+- Wetter must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 - Servers can limit each event per season or switch it off, and set the warning time, in the `events` section of the settings.
 - Pack makers can choose which hives rest with the block tag `raureif_wetter:resting_hives`. Servers can turn the rest off with the setting `bees.restInWinter`.
 - Pack makers can set the speed of each crop and sapling in each season with the data map `raureif_wetter:crop_growth`, and choose which crops refuse bone meal in winter with the block tag `raureif_wetter:crops`.

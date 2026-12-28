@@ -56,6 +56,8 @@ public final class KernMod {
     static final ConditionService CONDITIONS =
             new ConditionService(level -> level.getData(DIMENSION_CONDITIONS), NeoForge.EVENT_BUS::post);
 
+    static final HudLines HUD_LINES = new HudLines();
+
     static {
         // Not in the constructor, because mods that load earlier may register theirs before that.
         CONDITIONS.register(ClimateApi.RAIN, VanillaWeather::isRaining);

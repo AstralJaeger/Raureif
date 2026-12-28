@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.RainPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
@@ -15,10 +16,11 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Keeps the plan of weather events and rain in each dimension up to date, and lets it rain in the game. Hail, frosts,
- * heatwaves and blizzards have no effect yet.
+ * Keeps the plan of weather events and rain in each dimension up to date, lets it rain in the game, and tells players
+ * which event is coming. Hail, frosts, heatwaves and blizzards have no effect yet.
  */
 final class WeatherSchedules {
     static final WeatherSchedules INSTANCE = new WeatherSchedules(ClimateApi.get());
@@ -39,6 +41,7 @@ final class WeatherSchedules {
             for (ServerLevel level : event.getServer().getAllLevels()) {
                 tick(level);
             }
+            EventSync.INSTANCE.tick(event.getServer().getPlayerList().getPlayers(), this::notice);
         }
     }
 
@@ -88,6 +91,48 @@ final class WeatherSchedules {
             data.setDirty();
         }
         return Optional.of(schedule);
+    }
+
+    /** The event that players in a dimension are told about, or null. */
+    @Nullable
+    EventNotice notice(ServerLevel level) {
+        EventNotice own = ownNotice(level);
+        if (own != null || hasOwnSky(level) || !climate.isActive() || !hasWeather(level)) {
+            return own;
+        }
+        // Players here also see the thunderstorms of the Overworld.
+        EventNotice overworld = ownNotice(level.getServer().overworld());
+        return overworld != null && overworld.type() == WeatherEvent.THUNDERSTORM ? overworld : null;
+    }
+
+    @Nullable
+    private EventNotice ownNotice(ServerLevel level) {
+        SeasonSchedule schedule = current(level).orElse(null);
+        if (schedule == null) {
+            return null;
+        }
+        long time = climate.calendarTime(level);
+        PlannedEvent event = schedule.current(time).orElse(null);
+        if (event == null || !event.type().hasEffect()) {
+            return null;
+        }
+        if (event.type() == WeatherEvent.THUNDERSTORM && !isInTheSky(level, event, time)) {
+            return null;
+        }
+        // Both clocks run and stop together while a player is online. If one of them jumps, this is a new notice.
+        long difference = level.getGameTime() - time;
+        return new EventNotice(event.type(), event.start() + difference, event.end() + difference);
+    }
+
+    /** Whether a planned thunderstorm takes place. The game rule, a command or another mod can keep it away. */
+    private static boolean isInTheSky(ServerLevel level, PlannedEvent storm, long time) {
+        if (storm.phase(time) == PlannedEvent.Phase.ANNOUNCED) {
+            return level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)
+                    && !data(level)
+                            .vanillaSky()
+                            .keepsThunderAwayFor((ServerLevelData) level.getLevelData(), storm.end() - time);
+        }
+        return level.getLevelData().isRaining() && level.getLevelData().isThundering();
     }
 
     /** Starts an event at once. See {@link SeasonSchedule#start}. */

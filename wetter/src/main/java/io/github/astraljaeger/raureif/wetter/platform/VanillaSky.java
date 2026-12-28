@@ -41,6 +41,17 @@ final class VanillaSky {
     }
 
     /**
+     * Whether weather from outside, such as from a command, will last longer than a planned thunderstorm. If it ends
+     * earlier, the rest of the storm still comes.
+     *
+     * @param ticks time until the end of the storm
+     */
+    boolean keepsThunderAwayFor(ServerLevelData game, long ticks) {
+        int left = Math.max(game.getClearWeatherTime(), game.isRaining() ? game.getRainTime() : 0);
+        return foreign && !game.isThundering() && left > ticks;
+    }
+
+    /**
      * To be called instead of {@link #follow} while the game rule keeps the weather as it is. In a world that is loaded
      * like this, nobody knows any more where the weather came from. Then it counts as planned, so the plan applies as soon
      * as the rule is on again.

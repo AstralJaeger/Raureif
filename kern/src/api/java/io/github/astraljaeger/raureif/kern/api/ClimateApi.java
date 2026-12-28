@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.kern.api;
 
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -151,6 +152,26 @@ public interface ClimateApi {
      * @throws IllegalArgumentException if the ID is already taken
      */
     void registerCondition(ResourceLocation id, ClimateCondition condition);
+
+    /**
+     * Shows a line with an icon next to the season on the player's screen. Kern draws it in the corner that the player has
+     * chosen, below the season, and hides it with F1 and F3. Lines are sorted by the namespace of their
+     * ID and then by its path.
+     *
+     * <p>Register it once during mod setup, from any thread. It is accepted on a dedicated server too, but never asked
+     * there.
+     *
+     * <p>Kern asks for the line <b>in every frame</b>, on the client thread. So the supplier must be fast, and must
+     * return the same {@link HudLine} with the same text as long as nothing changes. A line that counts down creates a new
+     * one once per second, not in every frame.
+     *
+     * <p>If the supplier throws an error, Kern logs it and hides the line until the game is started again.
+     *
+     * @param id use the ID of your mod as namespace
+     * @param line returns null while there is nothing to show
+     * @throws IllegalArgumentException if the ID is already taken
+     */
+    void registerHudLine(ResourceLocation id, Supplier<@Nullable HudLine> line);
 
     /** Loads the implementation on first use. */
     @ApiStatus.Internal
