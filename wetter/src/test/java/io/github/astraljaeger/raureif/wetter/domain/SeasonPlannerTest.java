@@ -1,11 +1,11 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -118,36 +118,107 @@ class SeasonPlannerTest {
     }
 
     /**
-     * WEA-4 for wheat in rows without a roof: 7 stages, each with a chance of 1 in 3 per random tick, which comes every
-     * 4096 / 3 ticks. Walks through the season. Crops grow during warnings, calm days, heatwaves and thunderstorms, stand
-     * still during a frost, and lose one stage in each hailstorm.
+     * WEA-4 for a field of wheat in rows without a roof, over a year, in every place of the harvest table in the README and
+     * with every season length. Hail takes one stage from each plant except from those in their first. Frosts, heatwaves
+     * and blizzards change the temperature. No event helps in this test, although wet soil is planned to do so in a
+     * heatwave.
+     *
+     * <p>Snowy plains are the one exception in the table, with seasons shorter than the usual one. They have so few harvests a
+     * year that a single hailstorm takes a large part of them. The README says so for all places that are as cold.
      */
     @Test
-    void farmLosesAtMostAFifthOfTheSeason() {
-        Map<Integer, double[]> worst = new HashMap<>();
-        forManyYears(WeatherEvent::defaultMaximum, WARNING, 2_000, year -> {
-            for (int season = 0; season < 3; season++) {
-                double stagesPerTick = CropGrowth.chance(Season.values()[season].cropSpeed(), 3f) / 4096;
-                long from = year.start() + season * year.length() * DAY;
-                long end = from + year.length() * DAY;
-                double undisturbed = (end - from) * stagesPerTick;
-                double grown = 0;
-                for (PlannedEvent event : year.seasons().get(season).events()) {
-                    boolean frost = event.type() == WeatherEvent.LATE_FROST || event.type() == WeatherEvent.EARLY_FROST;
-                    grown += ((frost ? event.start() : event.end()) - from) * stagesPerTick;
-                    grown -= event.type() == WeatherEvent.HAIL ? 1 : 0;
-                    from = event.end();
+    void farmLosesAtMostAFifthOfTheYear() {
+        Map<String, Float> places = Map.of(
+                "jungle", 14f, "plains", 11f, "forest", 9f, "high plains", 6f, "river", 5f, "desert", 35f, "taiga", 0f,
+                "snowy plains", -5f);
+        Map<String, Double> worst = new HashMap<>();
+        forManyYears(WeatherEvent::defaultMaximum, WARNING, 300, year -> places.forEach((place, average) -> {
+            double all = new Field(average, year).harvests(false);
+            double lost = 1 - new Field(average, year).harvests(true) / all;
+            worst.merge(place + " " + year.length(), lost, Math::max);
+            boolean exception = place.equals("snowy plains") && year.length() < WeatherEvent.USUAL_SEASON;
+            assertTrue(lost <= (exception ? 0.45 : 0.2), () -> place + " loses " + lost + " in " + year);
+        }));
+        // The worst of these years. They change if the events, the curve or the model of the field do.
+        Map.of(
+                        "jungle 36", 0.117,
+                        "plains 36", 0.118,
+                        "forest 36", 0.112,
+                        "high plains 36", 0.110,
+                        "river 36", 0.114,
+                        "desert 36", 0.044,
+                        "taiga 36", 0.138,
+                        "snowy plains 36", 0.122,
+                        "plains 12", 0.180,
+                        "plains 6", 0.195)
+                .forEach((place, lost) -> assertEquals(lost, worst.get(place), 0.002, place));
+    }
+
+    /** Plants in all stages at once, as in a field that is harvested and planted again all the time. */
+    private static final class Field {
+        private static final int STAGES = 7;
+        private static final double DAYS_PER_HARVEST = 3.6;
+
+        private final float average;
+        private final Year year;
+        private double[] stages = new double[STAGES];
+        private double harvests;
+
+        Field(float average, Year year) {
+            this.average = average;
+            this.year = year;
+            Arrays.fill(stages, 1.0 / STAGES);
+        }
+
+        double harvests(boolean withEvents) {
+            long yearTicks = 4L * year.length() * DAY;
+            double time = 0;
+            for (PlannedEvent event : withEvents ? year.events() : List.<PlannedEvent>of()) {
+                double start = event.start() - year.start();
+                double end = event.end() - year.start();
+                if (start >= yearTicks) {
+                    break;
                 }
-                grown += (end - from) * stagesPerTick;
-                double lost = 1 - grown / undisturbed;
-                assertTrue(lost <= 0.2, () -> lost + " in " + year);
-                double[] seasons = worst.computeIfAbsent(year.length(), length -> new double[3]);
-                seasons[season] = Math.max(seasons[season], lost);
+                float offset =
+                        switch (event.type()) {
+                            case LATE_FROST, EARLY_FROST -> -8f;
+                            case HEATWAVE -> 12f;
+                            case BLIZZARD -> -10f;
+                            case HAIL, THUNDERSTORM -> 0f;
+                        };
+                grow(time, start, 0);
+                if (event.type() == WeatherEvent.HAIL) {
+                    // Each plant that falls back a stage has to grow a seventh of a harvest again.
+                    harvests -= (1 - stages[0]) / STAGES;
+                    double first = stages[0] + stages[1];
+                    System.arraycopy(stages, 1, stages, 0, STAGES - 1);
+                    stages[STAGES - 1] = 0;
+                    stages[0] = first;
+                }
+                grow(start, end, offset);
+                time = end;
             }
-        });
-        assertArrayEquals(new double[] {0.099, 0.085, 0.028}, worst.get(36), 0.002, "6 hailstorms, and a frost");
-        assertArrayEquals(new double[] {0.154, 0.085, 0.083}, worst.get(12), 0.002, "2 hailstorms, and a frost");
-        assertEquals(0.196, worst.get(6)[0], 0.002, "the worst of all");
+            grow(time, yearTicks, 0);
+            return harvests;
+        }
+
+        private void grow(double from, double to, float offset) {
+            double yearTicks = 4.0 * year.length() * DAY;
+            int steps = (int) Math.ceil((to - from) / Math.min(DAY / 4.0, yearTicks / 200));
+            for (int i = 0; i < steps; i++) {
+                double part = (from + (i + 0.5) / steps * (to - from)) / yearTicks;
+                float temperature = average + offset + 13f * (float) Math.cos(2 * Math.PI * (part - 0.375));
+                double grown = CropGrowth.outdoor(PlantClimate.USUAL, temperature, CropGrowth.seasonFactor(part))
+                        * (to - from) / steps / DAY / DAYS_PER_HARVEST;
+                harvests += grown;
+                double share = grown * STAGES;
+                double last = stages[STAGES - 1];
+                for (int stage = STAGES - 1; stage > 0; stage--) {
+                    stages[stage] += (stages[stage - 1] - stages[stage]) * share;
+                }
+                stages[0] += (last - stages[0]) * share;
+            }
+        }
     }
 
     /** The table in the README. The limits are at least five standard errors, and the seeds are always the same. */

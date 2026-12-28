@@ -1,10 +1,12 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
@@ -25,6 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -51,6 +54,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
@@ -80,6 +84,8 @@ public final class SaplingAndBoneMealGameTests {
 
     private static final double SUMMER = 1.0 / 5;
     private static final double FALL = 0.8 / 5.2;
+
+    /** The slowest a sapling ever gets, in cold and in heat. */
     private static final double WINTER = 0.25 / 5.75;
 
     /** Chance that bone meal has an effect on a sapling in vanilla. */
@@ -88,16 +94,20 @@ public final class SaplingAndBoneMealGameTests {
     private SaplingAndBoneMealGameTests() {}
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void saplingsFollowTheSeasons(GameTestHelper helper) {
+    public static void saplingsFollowTheTemperature(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             Runnable oak = session.naturalAttempt(session.level, session.pos, Blocks.OAK_SAPLING);
-            session.setSeason("spring");
+            session.setClimate("spring", 24);
             session.assertTrees(oak, SPRING, "spring");
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             session.assertTrees(oak, SUMMER, "summer");
-            session.setSeason("fall");
+            session.setClimate("fall", 24);
             session.assertTrees(oak, FALL, "fall");
-            session.setSeason("winter");
+            session.setClimate("summer", 12);
+            session.assertTrees(oak, 0.5 / 1.5, "best temperature");
+            session.setClimate("summer", 48);
+            session.assertTrees(oak, WINTER, "desert in summer");
+            session.setClimate("winter", -30);
             session.assertTrees(oak, WINTER, "winter");
             session.set(session.pos.above(8), GLASS);
             session.set(session.pos.east(2), Blocks.CAMPFIRE.defaultBlockState());
@@ -106,11 +116,27 @@ public final class SaplingAndBoneMealGameTests {
         helper.succeed();
     }
 
+    /** At 8 degrees by day, the nights are at 2, which would be too cold. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void nightMakesNoDifference(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setClimate("summer", 8);
+            Runnable oak = session.naturalAttempt(session.level, session.pos, Blocks.OAK_SAPLING);
+            for (int time : new int[] {6_000, 18_000}) {
+                session.level.setDayTime(time);
+                session.set(session.pos, lastStage(Blocks.OAK_SAPLING));
+                session.assertTrees(oak, 0.25 / 1.75, "sapling, time of day " + time); // speed 0.75
+                helper.assertFalse(session.refuses(session.level, Blocks.WHEAT), "bone meal, time of day " + time);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Most of these fire an event for a large tree first, also when they stand alone. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void allSaplingsAreSlowedOnce(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             for (Block sapling : List.of(
                     Blocks.OAK_SAPLING,
                     Blocks.SPRUCE_SAPLING,
@@ -140,10 +166,10 @@ public final class SaplingAndBoneMealGameTests {
     public static void saplingsWithoutStagesAndDataMap(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             Runnable azalea = session.event(Blocks.FLOWERING_AZALEA);
-            session.setSeason("summer");
-            session.assertTrees(azalea, 1.0 / 3, "season that is left out");
-            session.setSeason("winter");
-            session.assertTrees(azalea, 1.5 / 3, "own speed in winter");
+            session.setClimate("summer", 24);
+            session.assertTrees(azalea, 2.0 / 3, "own speed at 24 degrees");
+            session.setClimate("winter", -30);
+            session.assertTrees(azalea, 0.5 / 3, "own speed in winter");
             session.assertTrees(session.event(Blocks.AZALEA), 0.25 / 3, "no entry");
             session.assertTrees(session.event(Blocks.RED_MUSHROOM), 1, "mushroom, which is no sapling");
             session.assertTrees(session.event(Blocks.OAK_SAPLING), 0.25 / 3, "grows in its first stage");
@@ -153,12 +179,12 @@ public final class SaplingAndBoneMealGameTests {
 
     /** It is in no tag, and grows naturally through the method for bone meal. */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void saplingOfAnotherModFollowsTheSeasons(GameTestHelper helper) {
+    public static void saplingOfAnotherModFollowsTheTemperature(GameTestHelper helper) {
         SaplingBlock sapling = TestPlants.SAPLING.get();
         try (Session session = new Session(helper)) {
             ServerLevel level = session.level;
             BlockPos pos = session.pos;
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             Runnable natural = session.naturalAttempt(level, pos, sapling);
             helper.assertFalse(level.getBlockState(pos).is(BlockTags.SAPLINGS), "must not be in the tag");
             session.assertTrees(natural, WINTER, "natural attempt");
@@ -181,15 +207,15 @@ public final class SaplingAndBoneMealGameTests {
     public static void saplingsFollowSettingsAndDimension(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             Runnable oak = session.naturalAttempt(session.level, session.pos, Blocks.OAK_SAPLING);
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             ServerLevel nether = session.level.getServer().getLevel(Level.NETHER);
             session.assertTrees(
                     session.naturalAttempt(nether, session.pos, Blocks.OAK_SAPLING), SUMMER, "winter in the Nether");
             WetterConfig.SLOWDOWN.set(1.0);
             session.assertTrees(oak, 0.25 / 1.75, "slowdown 1 in winter");
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             session.assertTrees(oak, 1, "slowdown 1 in summer");
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             WetterConfig.SLOWDOWN.set(3.0);
             WetterConfig.GROWTH.set(false);
             session.assertTrees(oak, 1, "switched off in winter");
@@ -203,7 +229,7 @@ public final class SaplingAndBoneMealGameTests {
         try (Session session = new Session(helper)) {
             ServerLevel level = session.level;
             BlockPos pos = session.pos;
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             Runnable natural = session.naturalAttempt(level, pos, Blocks.JUNGLE_SAPLING);
             Runnable boneMeal = () -> BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL), level, pos, null);
             session.assertTrees(boneMeal, BONE_MEAL, "bone meal in winter");
@@ -238,9 +264,14 @@ public final class SaplingAndBoneMealGameTests {
     /** A second world in the same game cannot be opened here, but without any memory it cannot matter either. */
     @GameTest(template = TEMPLATE)
     public static void listenersRememberNothing(GameTestHelper helper) {
-        List<Class<?>> unchangeable = List.of(ClimateApi.class, StackWalker.class, TagKey.class, String.class);
+        List<Class<?>> unchangeable =
+                List.of(ClimateApi.class, StackWalker.class, TagKey.class, String.class, long.class, float.class);
         for (Class<?> type : List.of(
-                CropGrowthListener.class, SaplingListener.class, BoneMealListener.class, LocalSeason.class)) {
+                CropGrowthListener.class,
+                SaplingListener.class,
+                BoneMealListener.class,
+                OutdoorGrowth.class,
+                GrowthCommand.class)) {
             for (Field field : type.getDeclaredFields()) {
                 String name = type.getSimpleName() + "." + field.getName();
                 helper.assertTrue(Modifier.isFinal(field.getModifiers()), name + " can change");
@@ -261,7 +292,7 @@ public final class SaplingAndBoneMealGameTests {
             }
             session.set(pos.below(), DIRT);
             session.set(pos, Blocks.BIRCH_SAPLING.defaultBlockState());
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             int ticks = 0;
             while (level.getBlockState(pos).is(Blocks.BIRCH_SAPLING) && ticks < 2_000) {
                 level.getBlockState(pos).randomTick(level, pos, level.random);
@@ -273,34 +304,52 @@ public final class SaplingAndBoneMealGameTests {
     }
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void playerKeepsBoneMealInWinter(GameTestHelper helper) {
+    public static void playerKeepsBoneMealInColdAndHeat(GameTestHelper helper) {
         BlockState ripe = ((CropBlock) Blocks.WHEAT).getStateForAge(CropBlock.MAX_AGE);
-        Component tooCold = Component.translatableWithFallback(BoneMealListener.TOO_COLD_KEY, BoneMealListener.TOO_COLD);
         try (Session session = new Session(helper)) {
-            session.setSeason("winter");
-            session.click(WHEAT, false, List.of(tooCold), "exposed in winter");
-            session.click(ripe, false, List.of(), "ripe and exposed in winter");
-            session.click(Blocks.OAK_SAPLING.defaultBlockState(), true, List.of(), "sapling in winter");
-            session.click(Blocks.GRASS_BLOCK.defaultBlockState(), true, List.of(), "grass block in winter");
-            // Is in the tag and has its own speed in winter, both through files in this source set.
-            session.click(Blocks.FERN.defaultBlockState(), true, List.of(), "crop that grows in winter");
+            BlockState campfire = Blocks.CAMPFIRE.defaultBlockState();
+            session.setClimate("winter", -13);
+            List<Component> needsHeat = List.of(BoneMealListener.message(Remedy.HEATED_ROOF));
+            session.click(WHEAT, false, needsHeat, "exposed at -13");
+            session.click(ripe, false, List.of(), "ripe and exposed at -13");
+            session.click(Blocks.OAK_SAPLING.defaultBlockState(), true, List.of(), "sapling at -13");
+            session.click(Blocks.GRASS_BLOCK.defaultBlockState(), true, List.of(), "grass block at -13");
+            // Is in the tag and loves the cold, both through files in this source set.
+            session.click(Blocks.FERN.defaultBlockState(), true, List.of(), "crop that grows at -13");
+            session.set(session.pos.east(3), campfire);
+            session.click(WHEAT, false, needsHeat, "campfire without a roof at -13");
             session.set(session.pos.above(5), GLASS);
-            session.click(WHEAT, true, List.of(), "below glass in winter");
-            session.click(ripe, false, List.of(), "ripe below glass in winter");
+            session.click(WHEAT, true, List.of(), "greenhouse with heat at -13");
+            session.set(session.pos.east(3), AIR);
+            session.click(WHEAT, false, needsHeat, "greenhouse without heat at -13");
+
+            session.setClimate("winter", 0);
+            session.click(WHEAT, true, List.of(), "below glass at 0");
+            session.click(ripe, false, List.of(), "ripe below glass at 0");
             session.set(session.pos.above(5), AIR);
-            for (String season : List.of("spring", "summer", "fall")) {
-                session.setSeason(season);
-                session.click(WHEAT, true, List.of(), "exposed in " + season);
+            session.click(WHEAT, false, List.of(BoneMealListener.message(Remedy.ROOF)), "exposed at 0");
+
+            session.setClimate("summer", 48);
+            session.click(WHEAT, false, List.of(BoneMealListener.message(Remedy.SHADE)), "exposed at 48");
+            session.set(session.pos.above(5), GLASS);
+            session.click(WHEAT, true, List.of(), "shade at 48");
+            session.setClimate("summer", 80);
+            session.click(WHEAT, false, List.of(BoneMealListener.message(Remedy.HOPELESS)), "shade at 80");
+            session.set(session.pos.above(5), AIR);
+
+            for (String season : List.of("spring", "summer", "fall", "winter")) {
+                session.setClimate(season, 24);
+                session.click(WHEAT, true, List.of(), "exposed at 24 in " + season);
             }
-            session.setSeason("winter");
+            session.setClimate("winter", -13);
             WetterConfig.GROWTH.set(false);
-            session.click(WHEAT, true, List.of(), "switched off in winter");
+            session.click(WHEAT, true, List.of(), "switched off at -13");
         }
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void dispenserKeepsBoneMealInWinter(GameTestHelper helper) {
+    public static void dispenserKeepsBoneMealInTheCold(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             BlockPos crop = session.pos.east();
             session.set(crop.below(), Blocks.FARMLAND.defaultBlockState());
@@ -310,12 +359,12 @@ public final class SaplingAndBoneMealGameTests {
             DispenserBlockEntity dispenser = (DispenserBlockEntity) session.level.getBlockEntity(session.pos);
             session.restore.push(dispenser::clearContent); // or it drops its items when it is removed
             dispenser.setItem(0, new ItemStack(Items.BONE_MEAL, 3));
-            session.setSeason("winter");
-            session.dispense(dispenser, crop, 3, false, "exposed in winter");
+            session.setClimate("winter", 0);
+            session.dispense(dispenser, crop, 3, false, "exposed in the cold");
             session.set(crop.above(4), GLASS);
-            session.dispense(dispenser, crop, 2, true, "below glass in winter");
+            session.dispense(dispenser, crop, 2, true, "below glass in the cold");
             session.set(crop.above(4), AIR);
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             session.dispense(dispenser, crop, 1, true, "exposed in summer");
         }
         helper.succeed();
@@ -346,7 +395,7 @@ public final class SaplingAndBoneMealGameTests {
                 Blocks.RED_MUSHROOM);
         try (Session session = new Session(helper)) {
             session.set(session.pos.below(), Blocks.FARMLAND.defaultBlockState());
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             for (Block crop : crops) {
                 helper.assertTrue(session.refuses(session.level, crop), "must refuse bone meal: " + crop);
             }
@@ -372,7 +421,7 @@ public final class SaplingAndBoneMealGameTests {
                     throw new AssertionError("must not be called while Raureif is off: " + method);
                 });
         try (Session session = new Session(helper)) {
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             session.set(session.pos, lastStage(Blocks.OAK_SAPLING));
             BlockGrowFeatureEvent tree =
                     new BlockGrowFeatureEvent(session.level, session.level.random, session.pos, null);
@@ -396,16 +445,20 @@ public final class SaplingAndBoneMealGameTests {
         helper.succeed();
     }
 
-    /** Players without this mod get the text from the server, so it must not differ from the language file. */
+    /** Players without this mod get the texts from the server, so they must not differ from the language file. */
     @GameTest(template = TEMPLATE)
-    public static void messageMatchesLanguageFile(GameTestHelper helper) throws IOException {
+    public static void messagesMatchLanguageFile(GameTestHelper helper) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(
                 WetterMod.class.getResourceAsStream("/assets/raureif_wetter/lang/en_us.json"), StandardCharsets.UTF_8)) {
-            String text = JsonParser.parseReader(reader)
-                    .getAsJsonObject()
-                    .get(BoneMealListener.TOO_COLD_KEY)
-                    .getAsString();
-            helper.assertValueEqual(BoneMealListener.TOO_COLD, text, "message");
+            JsonObject texts = JsonParser.parseReader(reader).getAsJsonObject();
+            for (Remedy remedy : Remedy.values()) {
+                if (remedy != Remedy.NONE) {
+                    TranslatableContents message =
+                            (TranslatableContents) BoneMealListener.message(remedy).getContents();
+                    helper.assertValueEqual(
+                            message.getFallback(), texts.get(message.getKey()).getAsString(), "message for " + remedy);
+                }
+            }
         }
         helper.succeed();
     }
@@ -419,16 +472,16 @@ public final class SaplingAndBoneMealGameTests {
     public static void saplingsTakeThreeTimesAsLongInSummer(GameTestHelper helper) {
         double vanilla = 14 * 4096 / 3.0 / 20 / 60;
         try (Session session = new Session(helper)) {
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             WetterConfig.GROWTH.set(false);
             assertMinutes(helper, new TreeFarm(session, false).averageMinutes(16), vanilla, 0.05, "vanilla");
             WetterConfig.GROWTH.set(true);
-            assertMinutes(helper, new TreeFarm(session, false).averageMinutes(16), vanilla * 3, 0.05, "summer");
-            session.setSeason("winter");
+            assertMinutes(helper, new TreeFarm(session, false).averageMinutes(16), vanilla * 3, 0.05, "24 degrees");
+            session.setClimate("winter", -30);
             assertMinutes(helper, new TreeFarm(session, false).averageMinutes(4), vanilla * 12, 0.1, "winter");
             // Whichever of four saplings is first grows the tree. The average time of the first of four is the
             // integral of P(one sapling takes longer than t)^4, which gives these numbers.
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             assertMinutes(helper, new TreeFarm(session, true).averageMinutes(80), 16.3, 0.1, "summer, 2x2");
             WetterConfig.GROWTH.set(false);
             assertMinutes(helper, new TreeFarm(session, true).averageMinutes(80), 6.4, 0.1, "vanilla, 2x2");
@@ -582,12 +635,12 @@ public final class SaplingAndBoneMealGameTests {
             this.helper = helper;
             level = helper.getLevel();
             pos = helper.absolutePos(BlockPos.ZERO).atY(150);
-            SeasonInfo date = ClimateApi.get().season(level);
             boolean growth = WetterConfig.GROWTH.getAsBoolean();
             double slowdown = WetterConfig.SLOWDOWN.getAsDouble();
             long dayTime = level.getDayTime();
+            restore.push(KernCalendar.rememberDay(level));
             restore.push(() -> {
-                runSeasonCommand(date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
+                TestClimate.fix(null);
                 WetterConfig.GROWTH.set(growth);
                 WetterConfig.SLOWDOWN.set(slowdown);
                 level.setDayTime(dayTime);
@@ -595,6 +648,7 @@ public final class SaplingAndBoneMealGameTests {
                 level.getServer().getAllLevels().forEach(each -> each.random.setSeed(
                         RandomSource.create().nextLong()));
             });
+            override(KernCalendar.setting("calendar.seasonLengthDays"), 36);
             WetterConfig.GROWTH.set(WetterConfig.GROWTH.getDefault());
             WetterConfig.SLOWDOWN.set(WetterConfig.SLOWDOWN.getDefault());
             // Saplings need light.
@@ -609,18 +663,30 @@ public final class SaplingAndBoneMealGameTests {
             ObfuscationReflectionHelper.setPrivateValue(Level.class, level, (int) SEED, "randValue");
         }
 
-        void setSeason(String season) {
-            runSeasonCommand(season + " 1");
-            helper.assertValueEqual(
-                    ClimateApi.get().season(level).season().name().toLowerCase(Locale.ROOT), season, "season");
+        /**
+         * The middle of a season, and an exact temperature by day everywhere. In the middle of summer and winter, the
+         * date changes nothing else. In spring it adds a fifth, and in fall it takes a fifth away.
+         */
+        void setClimate(String season, float celsius) {
+            setDate(season, 19);
+            TestClimate.fix(celsius);
         }
 
-        private void runSeasonCommand(String arguments) {
+        void setDate(String season, int day) {
             level.getServer()
                     .getCommands()
                     .performPrefixedCommand(
                             level.getServer().createCommandSourceStack().withSuppressedOutput(),
-                            "raureif season set " + arguments);
+                            "raureif season set " + season + " " + day);
+            SeasonInfo date = ClimateApi.get().season(level);
+            helper.assertValueEqual(
+                    date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason(), season + " " + day, "date");
+        }
+
+        <T> void override(ModConfigSpec.ConfigValue<T> setting, T value) {
+            T previous = setting.get();
+            restore.push(() -> setting.set(previous));
+            setting.set(value); // in memory only
         }
 
         void set(BlockPos target, BlockState state) {

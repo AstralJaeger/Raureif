@@ -2,9 +2,11 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -34,7 +36,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -55,62 +59,175 @@ public final class CropGrowthGameTests {
 
     private CropGrowthGameTests() {}
 
+    /** The date only adds its small factor. */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void seasonsSlowOutdoorCrops(GameTestHelper helper) {
+    public static void temperatureDecidesOutdoors(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
-            session.setSeason("spring");
+            float[][] speeds = {
+                {-100, 0}, {-13, 0}, {6, 0}, {8, 0.75f}, {10, 1.5f}, {14, 1.5f}, {24, 1}, {34, 0.5f}, {44, 0}, {100, 0}
+            };
+            for (float[] speed : speeds) {
+                session.setClimate("summer", speed[0]);
+                session.assertShare(WHEAT, speed[1] / 3, speed[0] + " degrees");
+            }
+            session.setClimate("spring", 24);
             session.assertShare(WHEAT, 1.2 / 3, "spring");
-            session.setSeason("summer");
-            session.assertShare(WHEAT, 1.0 / 3, "summer");
-            session.setSeason("fall");
+            session.setClimate("fall", 24);
             session.assertShare(WHEAT, 0.8 / 3, "fall");
-            session.setSeason("winter");
-            session.assertShare(WHEAT, 0, "winter");
+            session.setClimate("winter", 24);
+            session.assertShare(WHEAT, 1.0 / 3, "a warm place in winter");
+        }
+        helper.succeed();
+    }
+
+    /** With the real temperatures, in the middle of each season. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void biomesDifferInTheSameSeason(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            TestClimate.fix(null);
+            session.override(KernCalendar.setting("climate.altitudeCooling"), false);
+            // Speeds in the middle of spring, summer, fall and winter.
+            Map<ResourceKey<Biome>, double[]> biomes = Map.of(
+                    Biomes.PLAINS, new double[] {1.8, 1, 1.2, 0},
+                    Biomes.TAIGA, new double[] {0, 1.5, 0, 0},
+                    Biomes.SNOWY_PLAINS, new double[] {0, 0.75, 0, 0},
+                    Biomes.JUNGLE, new double[] {1.8, 0.85, 1.2, 0},
+                    Biomes.SAVANNA, new double[] {0.54, 0, 0.36, 1.1},
+                    Biomes.DESERT, new double[] {0.54, 0, 0.36, 1.1});
+            biomes.forEach((biome, speeds) -> {
+                session.setBiome(biome);
+                List<String> seasons = List.of("spring", "summer", "fall", "winter");
+                for (int i = 0; i < 4; i++) {
+                    session.setDate(seasons.get(i), 19);
+                    session.assertShare(WHEAT, speeds[i] / 3, biome.location().getPath() + " in " + seasons.get(i));
+                }
+            });
         }
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void glassAndHeatHelpInWinter(GameTestHelper helper) {
+    public static void mountainsAreColder(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            TestClimate.fix(null);
+            session.setBiome(Biomes.PLAINS);
+            helper.assertValueEqual(session.pos.getY(), 150, "height, which makes it 4.375 degrees colder");
+            session.setDate("spring", 19);
+            session.assertShare(WHEAT, 1.5 * (11 - 4.375 - 6) / 4 * 1.2 / 3, "6.6 degrees high up");
+            session.override(KernCalendar.setting("climate.altitudeCooling"), false);
+            session.assertShare(WHEAT, 1.8 / 3, "11 degrees below");
+        }
+        helper.succeed();
+    }
+
+    /** Otherwise crops would stop and go twice a day. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void nightMakesNoDifference(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            TestClimate.fix(null);
+            session.setBiome(Biomes.PLAINS);
+            session.override(KernCalendar.setting("climate.altitudeCooling"), false);
+            session.setDate("spring", 19);
+            for (int time : new int[] {6_000, 18_000}) {
+                session.setDayTime(time);
+                float now = ClimateApi.get().temperature(session.level, session.pos);
+                helper.assertTrue(Math.abs(now - (time == 6_000 ? 11 : 5)) < 0.01, "temperature now: " + now);
+                session.assertShare(WHEAT, 1.8 / 3, "time of day " + time);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** For the frosts and heatwaves of a later version, and for conditions of other mods. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void temperatureOfAnEventCounts(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            TestClimate.fix(null);
+            session.setBiome(Biomes.PLAINS);
+            session.override(KernCalendar.setting("climate.altitudeCooling"), false);
+            session.setDate("spring", 19);
+            session.setEvent(-8f);
+            session.assertShare(WHEAT, 0, "frost in the middle of spring");
+            session.setDate("summer", 19);
+            session.setEvent(12f);
+            session.assertShare(WHEAT, 0.4 / 3, "heatwave in the middle of summer");
+            session.setEvent(null);
+            session.assertShare(WHEAT, 1.0 / 3, "afterwards");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void glassAndHeatHelpInTheCold(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             BlockState campfire = Blocks.CAMPFIRE.defaultBlockState();
-            session.setSeason("winter");
-            session.set(session.pos.east(8), campfire);
-            session.assertShare(WHEAT, 0, "campfire without a roof");
-            session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
-            session.assertShare(WHEAT, 1.0 / 3, "glass and campfire 8 blocks away");
-            session.set(session.pos.east(8), campfire.setValue(BlockStateProperties.LIT, false));
-            session.assertShare(WHEAT, 0.5 / 3, "glass and unlit campfire");
-            session.set(session.pos.east(8), Blocks.AIR.defaultBlockState());
-            session.set(session.pos.east(9), campfire);
-            session.assertShare(WHEAT, 0.5 / 3, "glass and campfire 9 blocks away");
+            // Below glass, 0 degrees feel like 7.5, and -13 like 1.
+            for (float temperature : new float[] {0, -13, -60}) {
+                double glass = temperature == 0 ? 0.5625 / 3 : 0;
+                String at = " at " + temperature;
+                session.setClimate("winter", temperature);
+                session.set(session.pos.east(9), Blocks.AIR.defaultBlockState());
+                session.set(session.pos.above(5), Blocks.AIR.defaultBlockState());
+                session.set(session.pos.east(8), campfire);
+                session.assertShare(WHEAT, 0, "campfire without a roof" + at);
+                session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
+                session.assertShare(WHEAT, 1.0 / 3, "glass and campfire 8 blocks away" + at);
+                session.set(session.pos.east(8), campfire.setValue(BlockStateProperties.LIT, false));
+                session.assertShare(WHEAT, glass, "glass and unlit campfire" + at);
+                session.set(session.pos.east(8), Blocks.AIR.defaultBlockState());
+                session.set(session.pos.east(9), campfire);
+                session.assertShare(WHEAT, glass, "glass and campfire 9 blocks away" + at);
+            }
         }
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void glassAndHeatChangeNothingOutsideWinter(GameTestHelper helper) {
+    public static void shadeHelpsInTheHeat(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setClimate("summer", 48);
+            session.assertShare(WHEAT, 0, "open sky");
+            session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
+            session.assertShare(WHEAT, 0.625 / 3, "glass");
+            session.set(session.pos.east(2), Blocks.CAMPFIRE.defaultBlockState());
+            session.assertShare(WHEAT, 0.625 / 3, "glass and campfire");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void glassAndHeatNeverSlowDown(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
             session.set(session.pos.east(2), Blocks.CAMPFIRE.defaultBlockState());
-            session.setSeason("spring");
-            session.assertShare(WHEAT, 1.2 / 3, "spring");
-            session.setSeason("fall");
-            session.assertShare(WHEAT, 0.8 / 3, "fall");
+            session.setClimate("spring", 12);
+            session.assertShare(WHEAT, 1.8 / 3, "spring, faster than a greenhouse");
+            session.setClimate("summer", 24);
+            session.assertShare(WHEAT, 1.0 / 3, "summer");
+            session.setClimate("fall", 24);
+            session.assertShare(WHEAT, 1.0 / 3, "fall, where a roof makes up for the season");
         }
         helper.succeed();
     }
 
+    /** Neither the date nor the temperature count, or the Nether would be a bad place and chorus would stop. */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void dimensionWithoutSeasonsHasNoWinter(GameTestHelper helper) {
+    public static void dimensionWithoutSeasonsHasOneSpeed(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
-            session.setSeason("winter");
-            ServerLevel nether = session.level.getServer().getLevel(Level.NETHER);
-            helper.assertFalse(ClimateApi.get().hasSeasons(nether), "the Nether must have no seasons");
-            BlockState wart = Blocks.NETHER_WART.defaultBlockState();
-            session.assertShare(nether, session.pos, wart, 1.0 / 3, "nether wart");
-            // Has an entry with speed 100 in the data map of this source set.
-            session.assertShare(nether, session.pos, Blocks.DEAD_BUSH.defaultBlockState(), 1, "speed 100");
+            for (ResourceKey<Level> dimension : List.of(Level.NETHER, Level.END)) {
+                ServerLevel level = session.level.getServer().getLevel(dimension);
+                helper.assertFalse(ClimateApi.get().hasSeasons(level), dimension + " must have no seasons");
+                for (Float temperature : new Float[] {null, -50f, 70f}) {
+                    session.setClimate("winter", -30);
+                    TestClimate.fix(temperature);
+                    String where = " in " + dimension.location() + " at " + temperature;
+                    session.assertShare(
+                            level, session.pos, Blocks.NETHER_WART.defaultBlockState(), 1.0 / 3, "nether wart" + where);
+                    // These have entries in the data map of this source set.
+                    session.assertShare(level, session.pos, Blocks.FERN.defaultBlockState(), 1.0 / 3, "fern" + where);
+                    session.assertShare(level, session.pos, Blocks.DEAD_BUSH.defaultBlockState(), 1, "exempt" + where);
+                }
+            }
         }
         helper.succeed();
     }
@@ -120,11 +237,11 @@ public final class CropGrowthGameTests {
     public static void waterCountsAsRoof(GameTestHelper helper) {
         BlockState kelp = Blocks.KELP.defaultBlockState();
         try (Session session = new Session(helper)) {
-            session.setSeason("winter");
+            session.setClimate("winter", 1);
             session.set(session.pos, Blocks.WATER.defaultBlockState());
             session.assertShare(kelp, 0, "kelp that grows into the top block of water");
             session.set(session.pos.above(), Blocks.WATER.defaultBlockState());
-            session.assertShare(kelp, 0.5 / 3, "kelp in deeper water");
+            session.assertShare(kelp, 0.75 / 3, "kelp in deeper water");
         }
         helper.succeed();
     }
@@ -134,30 +251,76 @@ public final class CropGrowthGameTests {
      * but the event accepts any block, and so no real crop is changed in a development world.
      */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void dataMapReplacesSingleSeasons(GameTestHelper helper) {
+    public static void dataMapSetsTemperatures(GameTestHelper helper) {
         BlockState fern = Blocks.FERN.defaultBlockState();
         BlockState deadBush = Blocks.DEAD_BUSH.defaultBlockState();
         try (Session session = new Session(helper)) {
-            session.setSeason("fall");
-            session.assertShare(fern, 0.8 / 3, "season that is left out");
-            session.setSeason("winter");
-            session.assertShare(fern, 0.6 / 3, "own speed in winter");
-            session.assertShare(deadBush, 1, "speed 100");
+            session.setClimate("winter", -10);
+            session.assertShare(WHEAT, 0, "wheat");
+            session.assertShare(fern, 0.75 / 3, "loves the cold");
+            session.assertShare(deadBush, 1, "exempt in the cold");
             session.set(session.pos.above(2), Blocks.GLASS.defaultBlockState());
-            session.assertShare(fern, 0.6 / 3, "own speed is higher than below glass");
-            session.set(session.pos.east(), Blocks.CAMPFIRE.defaultBlockState());
-            session.assertShare(fern, 1.0 / 3, "own speed is lower than with heat");
+            session.assertShare(fern, 1.0 / 3, "below glass");
+            session.set(session.pos.above(2), Blocks.AIR.defaultBlockState());
+            session.setClimate("summer", 25);
+            session.assertShare(fern, 0.375 / 3, "too warm for it");
+            session.setClimate("summer", 60);
+            session.assertShare(fern, 0, "too hot for it");
+            session.assertShare(deadBush, 1, "exempt in the heat");
         }
+        helper.succeed();
+    }
+
+    /** Whatever is left out keeps its usual value, or moves as little as possible. */
+    @GameTest(template = TEMPLATE)
+    public static void dataMapFillsInMissingParts(GameTestHelper helper) {
+        Map<String, PlantEntry> entries = new HashMap<>();
+        entries.put("{}", new PlantEntry(PlantClimate.USUAL, false));
+        entries.put("{\"field_from_a_later_version\": 1}", new PlantEntry(PlantClimate.USUAL, false));
+        entries.put("{\"speed\": 0}", new PlantEntry(new PlantClimate(6, 10, 14, 44, 0), false));
+        entries.put("{\"grows\": [0, 50]}", new PlantEntry(new PlantClimate(0, 10, 14, 50, 1), false));
+        entries.put("{\"best\": [24, 34], \"speed\": 2}", new PlantEntry(new PlantClimate(6, 24, 34, 44, 2), false));
+        entries.put("{\"best\": [-10, -5]}", new PlantEntry(new PlantClimate(-10, -10, -5, 44, 1), false));
+        entries.put("{\"grows\": [5, 5]}", new PlantEntry(new PlantClimate(5, 5, 5, 5, 1), false));
+        // The examples in the README.
+        entries.put(
+                "{\"grows\": [-5, 35], \"best\": [4, 12]}", new PlantEntry(new PlantClimate(-5, 4, 12, 35, 1), false));
+        entries.put(
+                "{\"grows\": [12, 55], \"best\": [24, 34]}", new PlantEntry(new PlantClimate(12, 24, 34, 55, 1), false));
+        entries.put("{\"exempt\": true}", new PlantEntry(PlantClimate.USUAL, true));
+        entries.forEach((json, expected) -> {
+            PlantEntry entry = parse(json).getOrThrow();
+            helper.assertValueEqual(entry, expected, json);
+            // Other mods can write data maps with code.
+            helper.assertValueEqual(
+                    PlantEntry.CODEC
+                            .encodeStart(JsonOps.INSTANCE, entry)
+                            .flatMap(written -> PlantEntry.CODEC.parse(JsonOps.INSTANCE, written))
+                            .getOrThrow(),
+                    expected,
+                    json + ", written and read again");
+        });
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)
     public static void dataMapRejectsInvalidValues(GameTestHelper helper) {
-        for (String valid : List.of("{}", "{\"winter\": 0}", "{\"spring\": 100}", "{\"field_from_a_later_version\": 1}")) {
-            helper.assertTrue(isValid(valid), "must be accepted: " + valid);
-        }
-        for (String invalid : List.of("{\"winter\": -0.1}", "{\"spring\": 100.1}", "{\"fall\": \"slow\"}", "1")) {
-            helper.assertFalse(isValid(invalid), "must be rejected: " + invalid);
+        for (String invalid : List.of(
+                "1",
+                "{\"grows\": 5}",
+                "{\"grows\": [5]}",
+                "{\"grows\": [5, 6, 7]}",
+                "{\"grows\": [40, 5]}",
+                "{\"grows\": [5, \"warm\"]}",
+                "{\"grows\": [-1001, 5]}",
+                "{\"best\": [14, 10]}",
+                "{\"grows\": [5, 30], \"best\": [4, 20]}",
+                "{\"grows\": [5, 30], \"best\": [10, 31]}",
+                "{\"speed\": -0.1}",
+                "{\"speed\": 100.1}",
+                "{\"speed\": \"slow\"}",
+                "{\"exempt\": \"yes\"}")) {
+            helper.assertTrue(parse(invalid).isError(), "must be rejected: " + invalid);
         }
         helper.succeed();
     }
@@ -167,18 +330,20 @@ public final class CropGrowthGameTests {
         try (Session session = new Session(helper)) {
             helper.assertTrue(WetterConfig.GROWTH.getDefault(), "growth must be on by default");
             helper.assertValueEqual(WetterConfig.SLOWDOWN.getDefault(), 3.0, "default slowdown");
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             WetterConfig.SLOWDOWN.set(6.0);
             session.assertShare(WHEAT, 1.0 / 6, "slowdown 6");
             WetterConfig.SLOWDOWN.set(1.0);
-            session.assertShare(WHEAT, 1, "slowdown 1 in summer");
-            session.setSeason("spring");
+            session.assertShare(WHEAT, 1, "slowdown 1 at 24 degrees");
+            session.setClimate("spring", 12);
             session.assertShare(WHEAT, 1, "slowdown 1 in spring, limited to vanilla speed");
-            session.setSeason("fall");
+            session.setClimate("fall", 24);
             session.assertShare(WHEAT, 0.8, "slowdown 1 in fall");
-            session.setSeason("winter");
             WetterConfig.GROWTH.set(false);
-            session.assertShare(WHEAT, 1, "switched off in winter");
+            for (float temperature : new float[] {-30, 60}) {
+                session.setClimate("winter", temperature);
+                session.assertShare(WHEAT, 1, "switched off at " + temperature);
+            }
         }
         helper.succeed();
     }
@@ -191,7 +356,7 @@ public final class CropGrowthGameTests {
             NeoForge.EVENT_BUS.addListener(CropGrowEvent.Pre.class, otherMod);
             try (Session session = new Session(helper)) {
                 boolean grows = decision == CropGrowEvent.Pre.Result.GROW;
-                session.setSeason(grows ? "winter" : "summer");
+                session.setClimate("summer", grows ? -30 : 24);
                 session.assertShare(WHEAT, grows ? 1 : 0, "another mod says " + decision);
             } finally {
                 NeoForge.EVENT_BUS.unregister(otherMod);
@@ -199,7 +364,7 @@ public final class CropGrowthGameTests {
         }
         // An accepted attempt must leave the decision to the game, and not force the crop to grow.
         try (Session session = new Session(helper)) {
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             for (int i = 0; i < 1000; i++) {
                 helper.assertFalse(
                         CommonHooks.canCropGrow(session.level, session.pos, WHEAT, false), "must not force growth");
@@ -208,9 +373,9 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
-    /** Calls the real random tick of each plant. In winter none may change, and in summer all must grow. */
+    /** Calls the real random tick of each plant. In the cold none may change, and at 24 degrees all must grow. */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void allKindsOfPlantsFollowTheSeasons(GameTestHelper helper) {
+    public static void allKindsOfPlantsFollowTheTemperature(GameTestHelper helper) {
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockState water = Blocks.WATER.defaultBlockState();
         // Each plant with the block below it. Vines that hang down have air below.
@@ -237,13 +402,13 @@ public final class CropGrowthGameTests {
         plants.put(Blocks.CAVE_VINES, air);
         plants.put(Blocks.CHORUS_FLOWER, Blocks.END_STONE.defaultBlockState());
         plants.forEach((plant, below) -> {
-            for (boolean winter : new boolean[] {true, false}) {
+            for (boolean cold : new boolean[] {true, false}) {
                 int[] grown = {0};
                 Consumer<CropGrowEvent.Post> counter = event -> grown[0]++;
                 NeoForge.EVENT_BUS.addListener(CropGrowEvent.Post.class, counter);
                 try (Session session = new Session(helper)) {
                     BlockPos pos = session.pos;
-                    session.setSeason(winter ? "winter" : "summer");
+                    session.setClimate("summer", cold ? -30 : 24);
                     // Remembers the places the plant can grow into, so that they are cleared afterwards.
                     session.set(pos.above(), plant == Blocks.KELP ? water : air);
                     session.set(pos.below(), below);
@@ -251,13 +416,13 @@ public final class CropGrowthGameTests {
                     for (int i = 0; i < 500 && grown[0] == 0; i++) {
                         session.level.getBlockState(pos).randomTick(session.level, pos, session.level.random);
                     }
-                    if (winter) {
-                        helper.assertValueEqual(grown[0], 0, "growth in winter of " + plant);
+                    if (cold) {
+                        helper.assertValueEqual(grown[0], 0, "growth in the cold of " + plant);
                         helper.assertTrue(
                                 session.level.getBlockState(pos) == plant.defaultBlockState(),
-                                "changed in winter: " + plant);
+                                "changed in the cold: " + plant);
                     } else {
-                        helper.assertTrue(grown[0] > 0, "must grow in summer: " + plant);
+                        helper.assertTrue(grown[0] > 0, "must grow at 24 degrees: " + plant);
                     }
                 } finally {
                     NeoForge.EVENT_BUS.unregister(counter);
@@ -278,7 +443,7 @@ public final class CropGrowthGameTests {
                 });
         CropGrowthListener listener = new CropGrowthListener(switchedOff);
         try (Session session = new Session(helper)) {
-            session.setSeason("winter");
+            session.setClimate("winter", -30);
             CropGrowEvent.Pre event = new CropGrowEvent.Pre(session.level, session.pos, WHEAT);
             listener.onCropGrow(event);
             helper.assertValueEqual(event.getResult(), CropGrowEvent.Pre.Result.DEFAULT, "result while off");
@@ -293,7 +458,7 @@ public final class CropGrowthGameTests {
     public static void growthNeverLoadsChunks(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             ServerLevel level = session.level;
-            session.setSeason("winter");
+            session.setClimate("winter", 0);
             ChunkPos unloaded = new ChunkPos(session.pos.offset(30_000, 0, 0));
             assertLoaded(helper, unloaded, false);
             session.assertShare(level, unloaded.getBlockAt(8, 150, 8), WHEAT, 0, "crop in an unloaded chunk");
@@ -304,7 +469,7 @@ public final class CropGrowthGameTests {
             level.getChunk(loaded.x, loaded.z);
             BlockPos corner = loaded.getBlockAt(0, 150, 0);
             session.set(corner.above(), Blocks.GLASS.defaultBlockState());
-            session.assertShare(level, corner, WHEAT, 0.5 / 3, "crop next to unloaded chunks");
+            session.assertShare(level, corner, WHEAT, 0.5625 / 3, "crop next to unloaded chunks");
             session.set(corner.east(), Blocks.CAMPFIRE.defaultBlockState());
             session.assertShare(level, corner, WHEAT, 1.0 / 3, "heat next to unloaded chunks");
             assertLoaded(helper, loaded, true);
@@ -321,15 +486,15 @@ public final class CropGrowthGameTests {
      * of 5%. The fixed seed makes the result the same every time.
      */
     @GameTest(template = TEMPLATE, skyAccess = true)
-    public static void hydratedWheatTakes72MinutesInSummer(GameTestHelper helper) {
+    public static void hydratedWheatTakes72MinutesAt24Degrees(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             WetterConfig.GROWTH.set(false);
             assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 24, "vanilla, rows");
             WetterConfig.GROWTH.set(true);
-            assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72, "summer, rows");
+            assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72, "24 degrees, rows");
             // Vanilla halves the speed if the same crop grows on all sides. The README promises twice the time.
-            assertMinutes(helper, new WheatField(session, 1).averageMinutes(6), 144, "summer, solid field");
+            assertMinutes(helper, new WheatField(session, 1).averageMinutes(6), 144, "24 degrees, solid field");
         }
         helper.succeed();
     }
@@ -338,9 +503,9 @@ public final class CropGrowthGameTests {
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void hydratedWheatIsFasterInConstantRain(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             session.setRain(true);
-            assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72 / 1.25, "summer, rows, rain");
+            assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72 / 1.25, "24 degrees, rows, rain");
         }
         helper.succeed();
     }
@@ -349,18 +514,18 @@ public final class CropGrowthGameTests {
     public static void rainOnTheCropHelps(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             session.setRain(true);
-            session.setSeason("spring");
-            session.assertShare(WHEAT, 1.25 * 1.2 / 3, "spring");
+            session.setClimate("spring", 12);
+            session.assertShare(WHEAT, 1.25 * 1.8 / 3, "spring, as fast as it gets");
             WetterConfig.SLOWDOWN.set(1.0);
             session.assertShare(WHEAT, 1, "slowdown 1 in spring, limited to vanilla speed");
             WetterConfig.SLOWDOWN.set(3.0);
-            session.setSeason("winter");
-            session.assertShare(WHEAT, 0, "winter");
-            // Has a speed of 0.6 in winter, in the data map of this source set.
-            session.assertShare(Blocks.FERN.defaultBlockState(), 1.25 * 0.6 / 3, "own speed in winter");
-            session.setSeason("fall");
+            session.setClimate("winter", -10);
+            session.assertShare(WHEAT, 0, "too cold");
+            // Loves the cold, in the data map of this source set.
+            session.assertShare(Blocks.FERN.defaultBlockState(), 1.25 * 0.75 / 3, "own temperatures");
+            session.setClimate("fall", 24);
             session.assertShare(WHEAT, 1.25 * 0.8 / 3, "fall");
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             session.assertShare(WHEAT, 1.25 / 3, "summer");
             // Bamboo blocks rain, so it does not rain at its own position.
             session.set(session.pos, Blocks.BAMBOO.defaultBlockState());
@@ -383,7 +548,7 @@ public final class CropGrowthGameTests {
     public static void desertAndSnowHaveNoRainBonus(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             session.setRain(true);
-            session.setSeason("summer");
+            session.setClimate("summer", 24);
             for (ResourceKey<Biome> biome : List.of(Biomes.DESERT, Biomes.SNOWY_PLAINS)) {
                 session.setBiome(biome);
                 session.assertShare(WHEAT, 1.0 / 3, biome.location().getPath());
@@ -406,10 +571,8 @@ public final class CropGrowthGameTests {
         helper.assertValueEqual(helper.getLevel().hasChunk(chunk.x, chunk.z), expected, "loaded: " + chunk);
     }
 
-    private static boolean isValid(String json) {
-        return CropSpeeds.CODEC
-                .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
-                .isSuccess();
+    private static DataResult<PlantEntry> parse(String json) {
+        return PlantEntry.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
     }
 
     /** Wheat on hydrated farmland that fills a chunk high above the ground. */
@@ -524,15 +687,17 @@ public final class CropGrowthGameTests {
             this.helper = helper;
             level = helper.getLevel();
             pos = helper.absolutePos(BlockPos.ZERO).atY(150);
-            SeasonInfo date = ClimateApi.get().season(level);
             boolean growth = WetterConfig.GROWTH.getAsBoolean();
             double slowdown = WetterConfig.SLOWDOWN.getAsDouble();
+            restore.push(KernCalendar.rememberDay(level));
             restore.push(() -> {
-                runSeasonCommand(date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
+                TestClimate.fix(null);
                 WetterConfig.GROWTH.set(growth);
                 WetterConfig.SLOWDOWN.set(slowdown);
                 level.random.setSeed(RandomSource.create().nextLong());
             });
+            override(KernCalendar.setting("calendar.seasonLengthDays"), 36);
+            override(KernCalendar.setting("climate.altitudeCooling"), true);
             WetterConfig.GROWTH.set(WetterConfig.GROWTH.getDefault());
             WetterConfig.SLOWDOWN.set(WetterConfig.SLOWDOWN.getDefault());
             setRain(false);
@@ -545,18 +710,46 @@ public final class CropGrowthGameTests {
             ObfuscationReflectionHelper.setPrivateValue(Level.class, level, (int) SEED, "randValue");
         }
 
-        void setSeason(String season) {
-            runSeasonCommand(season + " 1");
-            helper.assertValueEqual(
-                    ClimateApi.get().season(level).season().name().toLowerCase(Locale.ROOT), season, "season");
+        /**
+         * The middle of a season, and an exact temperature by day everywhere. In the middle of summer and winter, the
+         * date changes nothing else. In spring it adds a fifth, and in fall it takes a fifth away.
+         */
+        void setClimate(String season, float celsius) {
+            setDate(season, 19);
+            TestClimate.fix(celsius);
         }
 
-        private void runSeasonCommand(String arguments) {
+        void setDate(String season, int day) {
             level.getServer()
                     .getCommands()
                     .performPrefixedCommand(
                             level.getServer().createCommandSourceStack().withSuppressedOutput(),
-                            "raureif season set " + arguments);
+                            "raureif season set " + season + " " + day);
+            SeasonInfo date = ClimateApi.get().season(level);
+            helper.assertValueEqual(
+                    date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason(), season + " " + day, "date");
+        }
+
+        <T> void override(ModConfigSpec.ConfigValue<T> setting, T value) {
+            T previous = setting.get();
+            restore.push(() -> setting.set(previous));
+            setting.set(value); // in memory only
+        }
+
+        void setDayTime(int time) {
+            long previous = level.getDayTime();
+            restore.push(() -> level.setDayTime(previous));
+            level.setDayTime(time);
+        }
+
+        /** Kern notices an event at the end of a tick. */
+        void setEvent(Float celsius) {
+            restore.push(() -> {
+                TestClimate.startEvent(null);
+                EventHooks.fireServerTickPost(() -> true, level.getServer());
+            });
+            TestClimate.startEvent(celsius);
+            EventHooks.fireServerTickPost(() -> true, level.getServer());
         }
 
         void setRain(boolean rain) {

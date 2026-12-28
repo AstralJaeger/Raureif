@@ -2,7 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
-import io.github.astraljaeger.raureif.wetter.domain.Season;
+import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,10 +32,20 @@ final class CropGrowthListener {
 
     /** Rolls first, and then only asks for what can still change the outcome. The heat source is by far the slowest. */
     private boolean accepts(ServerLevel level, BlockPos pos, BlockState crop) {
-        Season season = LocalSeason.of(climate, level);
-        float outdoor = CropSpeeds.outdoor(crop, season);
+        PlantClimate plant = PlantEntry.climate(crop);
+        if (plant == null) {
+            return true;
+        }
         float slowdown = (float) WetterConfig.SLOWDOWN.getAsDouble();
         float roll = level.getRandom().nextFloat();
+        if (roll >= CropGrowth.chance(CropGrowth.fastest(plant), slowdown)) {
+            return false;
+        }
+        boolean seasonal = climate.hasSeasons(level);
+        float temperature = seasonal ? climate.dayTemperature(level, pos) : 0f;
+        float outdoor = seasonal
+                ? OutdoorGrowth.speed(climate, level, plant, temperature)
+                : CropGrowth.withoutSeasons(plant);
         if (roll < CropGrowth.chance(outdoor, slowdown)) {
             return true;
         }
@@ -45,10 +55,15 @@ final class CropGrowthListener {
                 && level.isRainingAt(pos.above())) {
             return true;
         }
-        if (roll >= CropGrowth.chance(CropGrowth.heated(season, outdoor), slowdown) || !climate.isSheltered(level, pos)) {
+        if (!seasonal) {
             return false;
         }
-        return roll < CropGrowth.chance(CropGrowth.sheltered(season, outdoor), slowdown)
+        float sheltered = CropGrowth.sheltered(plant, temperature, outdoor);
+        if (roll >= CropGrowth.chance(CropGrowth.heated(plant, temperature, sheltered), slowdown)
+                || !climate.isSheltered(level, pos)) {
+            return false;
+        }
+        return roll < CropGrowth.chance(sheltered, slowdown)
                 || climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
     }
 }

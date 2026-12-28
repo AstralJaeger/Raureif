@@ -118,6 +118,11 @@ public final class ConditionGameTests {
             session.tick();
             session.assertConditions(session.level, WARM.id, COLD.id);
             session.assertTemperature(before + 2f, "both");
+            float byDay = ClimateApi.get().dayTemperature(session.level, session.pos);
+            long time = session.level.getDayTime() % 24_000;
+            float now = time >= 13_000 && time < 23_000 ? byDay - 6 : byDay;
+            helper.assertTrue(
+                    Math.abs(now - session.temperature()) < 0.01f, "conditions also count for the temperature by day");
             WARM.reset();
             session.assertConditions(session.level, WARM.id, COLD.id);
             session.assertTemperature(before - 10f, "already over, but Kern has not noticed it");

@@ -2,7 +2,19 @@ package io.github.astraljaeger.raureif.wetter.domain;
 
 /** How the slower growth of a sapling is spread over its stages. */
 public final class SaplingGrowth {
+    /** Trees never stop completely, not even in the coldest winter or in the heat of a desert. */
+    private static final float SLOWEST = 0.25f;
+
     private SaplingGrowth() {}
+
+    /**
+     * Speed of a sapling. It follows the same temperatures as a crop, but a roof or a heat source make no difference.
+     *
+     * @param outdoor speed of a crop with these temperatures under the open sky
+     */
+    public static float speed(PlantClimate sapling, float outdoor) {
+        return Math.max(outdoor, sapling.speed() * SLOWEST);
+    }
 
     /**
      * Chance that the last of two equally long stages is let through, if the first one cannot be slowed down. The

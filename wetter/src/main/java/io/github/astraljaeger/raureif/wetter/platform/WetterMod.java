@@ -22,7 +22,7 @@ public final class WetterMod {
 
     public WetterMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, WetterConfig.SPEC);
-        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(CropSpeeds.DATA_MAP));
+        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         EventPayload.TYPE,

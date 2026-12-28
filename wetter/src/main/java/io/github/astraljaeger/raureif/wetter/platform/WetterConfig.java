@@ -21,15 +21,14 @@ final class WetterConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("growth");
         GROWTH = builder.comment(
-                        "Crops and saplings grow more slowly, depending on the season. In winter, crops without a roof",
-                        "do not grow and refuse bone meal.",
-                        "Turn this off to get back the normal growth of the game, also in winter.")
+                        "Crops and saplings grow more slowly, depending on the temperature by day. Where it is too cold or",
+                        "too hot, crops do not grow and refuse bone meal. A roof helps, and a heat source against the cold.",
+                        "Turn this off to get back the normal growth of the game everywhere.")
                 .define("enabled", true);
         SLOWDOWN = builder.comment(
-                        "How many times as long crops and saplings take in summer. The season changes this further.",
-                        "At 1, they grow at normal speed in spring and summer and slower in fall. In winter, saplings",
-                        "are slower still, and crops do not grow outdoors.")
-                .defineInRange("slowdown", 3.0, 1.0, CropSpeeds.MAX_SPEED);
+                        "How many times as long crops and saplings take at 24 °C, as in plains in the middle of summer.",
+                        "Other temperatures and the season change this further. Nothing grows faster than in the normal game.")
+                .defineInRange("slowdown", 3.0, 1.0, 100.0);
         builder.pop();
         builder.push("bees");
         BEES_REST = builder.comment(

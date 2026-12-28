@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
+import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import io.github.astraljaeger.raureif.wetter.domain.SaplingGrowth;
 import java.util.Iterator;
 import java.util.Optional;
@@ -43,14 +44,20 @@ final class SaplingListener {
         // Rolls before the slow look at the call stack.
         if (isSapling(sapling)
                 && !isFollowedByAnotherEvent(level, pos, sapling, event.getFeature())
-                && level.getRandom().nextFloat() >= chance(level, sapling)
+                && level.getRandom().nextFloat() >= chance(level, pos, sapling)
                 && !isFromBoneMeal(sapling.getBlock())) {
             event.setCanceled(true);
         }
     }
 
-    private float chance(ServerLevel level, BlockState sapling) {
-        float speed = CropSpeeds.sapling(sapling, LocalSeason.of(climate, level));
+    private float chance(ServerLevel level, BlockPos pos, BlockState sapling) {
+        PlantClimate plant = PlantEntry.climate(sapling);
+        if (plant == null) {
+            return 1f;
+        }
+        float speed = climate.hasSeasons(level)
+                ? SaplingGrowth.speed(plant, OutdoorGrowth.speed(climate, level, plant, climate.dayTemperature(level, pos)))
+                : CropGrowth.withoutSeasons(plant);
         float chance = CropGrowth.chance(speed, (float) WetterConfig.SLOWDOWN.getAsDouble());
         // The game fires no event for the first of two stages. Saplings from other mods can also grow in one step, and
         // are then still in the first stage or have none.
@@ -58,7 +65,7 @@ final class SaplingListener {
         return secondStage ? SaplingGrowth.lastStageChance(chance) : chance;
     }
 
-    private static boolean isSapling(BlockState state) {
+    static boolean isSapling(BlockState state) {
         return state.getBlock() instanceof SaplingBlock || state.is(BlockTags.SAPLINGS);
     }
 

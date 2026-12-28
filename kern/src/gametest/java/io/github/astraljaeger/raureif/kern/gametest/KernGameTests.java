@@ -1,5 +1,7 @@
 package io.github.astraljaeger.raureif.kern.gametest;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.tree.CommandNode;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.DayChangedEvent;
 import io.github.astraljaeger.raureif.kern.api.Season;
@@ -8,12 +10,16 @@ import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -85,6 +91,38 @@ public final class KernGameTests {
             helper.assertValueEqual(ClimateApi.get().season(helper.getLevel()), before, "date");
             helper.succeed();
         });
+    }
+
+    /** With Kern alone, there is nothing for other players. Commands of other mods for them would still work. */
+    @GameTest(template = TEMPLATE)
+    public static void commandsAreOnlyForOperators(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        CommandDispatcher<CommandSourceStack> commands = new CommandDispatcher<>();
+        EventHooks.onCommandRegister(
+                commands,
+                Commands.CommandSelection.DEDICATED,
+                CommandBuildContext.simple(
+                        server.registryAccess(), server.getWorldData().enabledFeatures()));
+        CommandNode<CommandSourceStack> raureif = commands.getRoot().getChild("raureif");
+        helper.assertValueEqual(
+                raureif.getChildren().stream().map(CommandNode::getName).sorted().toList(),
+                List.of("climate", "season"),
+                "commands");
+        for (int permission = 0; permission <= 4; permission++) {
+            CommandSourceStack source = server.createCommandSourceStack().withPermission(permission);
+            boolean operator = permission >= 2;
+            helper.assertValueEqual(raureif.canUse(source), operator, "raureif, permission " + permission);
+            for (CommandNode<CommandSourceStack> command : raureif.getChildren()) {
+                helper.assertValueEqual(
+                        command.canUse(source), operator, command.getName() + ", permission " + permission);
+            }
+        }
+        // Another mod adds a command for every player under the same name, as Wetter does.
+        commands.register(Commands.literal("raureif").then(Commands.literal("for_everyone")));
+        CommandSourceStack player = server.createCommandSourceStack().withPermission(0);
+        helper.assertTrue(raureif.canUse(player), "raureif with a command for every player");
+        helper.assertFalse(raureif.getChild("season").canUse(player), "season must stay closed");
+        helper.succeed();
     }
 
     private static void assertClose(GameTestHelper helper, float actual, float expected, String name) {

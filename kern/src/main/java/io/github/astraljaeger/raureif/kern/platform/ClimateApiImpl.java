@@ -58,6 +58,15 @@ public final class ClimateApiImpl implements ClimateApi {
 
     @Override
     public float temperature(ServerLevel level, BlockPos pos) {
+        return temperature(level, pos, LocalClimate.isNight(level.getDayTime()));
+    }
+
+    @Override
+    public float dayTemperature(ServerLevel level, BlockPos pos) {
+        return temperature(level, pos, false);
+    }
+
+    private float temperature(ServerLevel level, BlockPos pos, boolean night) {
         if (!isActive()) {
             return SWITCHED_OFF_TEMPERATURE;
         }
@@ -67,10 +76,9 @@ public final class ClimateApiImpl implements ClimateApi {
                         CalendarData.of(level.getServer()).calendar().elapsedTicks(),
                         KernConfig.SEASON_LENGTH.getAsInt())
                 : 0f;
-        boolean night = seasonal && LocalClimate.isNight(level.getDayTime());
         float biome = BiomeClimate.yearlyAverage(level.getBiome(pos));
         float result = LocalClimate.temperature(
-                biome, season, night, pos.getY(), KernConfig.ALTITUDE_COOLING.getAsBoolean());
+                biome, season, seasonal && night, pos.getY(), KernConfig.ALTITUDE_COOLING.getAsBoolean());
         for (ClimateModifier modifier : active) {
             result += modifier.offset(level, pos);
         }

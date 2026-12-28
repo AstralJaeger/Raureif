@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * {@code /raureif event}, {@code /raureif event start <event>}, {@code /raureif event stop} and
- * {@code /raureif event preview <event>}.
+ * {@code /raureif event preview <event>}, all for operators only. {@link GrowthCommand} is for every player.
  */
 final class WetterCommands {
     private static final String PREFIX = "commands.raureif_wetter.event.";
@@ -51,10 +51,11 @@ final class WetterCommands {
             start.then(Commands.literal(type.id()).executes(context -> start(context.getSource(), type)));
             preview.then(Commands.literal(type.id()).executes(context -> preview(context.getSource(), type)));
         }
-        // The game merges this with Kern's commands. The permission of the one that comes first counts for both.
+        // The game merges this with Kern's commands. Each branch has its own permission.
         dispatcher.register(Commands.literal("raureif")
-                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(GrowthCommand.create())
                 .then(Commands.literal("event")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> list(context.getSource()))
                         .then(start)
                         .then(preview)
