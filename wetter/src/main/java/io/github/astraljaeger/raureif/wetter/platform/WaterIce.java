@@ -198,6 +198,20 @@ public final class WaterIce {
             freezeStream(level, chunk, pos, random, budget);
             return;
         }
+        byte kind = kindToFreeze(level, chunk, pos, true);
+        if (kind != FrozenWater.NONE
+                && mayFreeze(level, pos)
+                && budget.take(level.getGameTime(), 1, random.nextFloat())) {
+            FrozenWater.freeze(level, chunk, pos, kind);
+        }
+    }
+
+    /**
+     * What a source would be as ice, or {@link FrozenWater#NONE} if its surroundings keep it liquid for now.
+     *
+     * @param fromShore whether it only freezes next to land or ice
+     */
+    byte kindToFreeze(ServerLevel level, LevelChunk chunk, BlockPos pos, boolean fromShore) {
         FluidState below = chunk.getFluidState(pos.below());
         boolean feeds = isWater(below) && !below.isSource();
         boolean atEdge = false;
@@ -205,26 +219,24 @@ public final class WaterIce {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState next = look(level, pos.relative(side));
             if (next == null) {
-                return;
+                return FrozenWater.NONE;
             }
             fillsSoon |= next.isAir();
             atEdge |= !isWater(next.getFluidState());
             feeds |= isWater(next.getFluidState()) && !next.getFluidState().isSource();
         }
         if (feeds) {
-            if (!hasLongFrost(level, pos)) {
-                return;
-            }
-        } else if (!atEdge || fillsSoon) {
-            return;
+            return hasLongFrost(level, pos) ? FrozenWater.SPRING : FrozenWater.NONE;
         }
-        if (mayFreeze(level, pos) && budget.take(level.getGameTime(), 1, random.nextFloat())) {
-            FrozenWater.freeze(level, chunk, pos, feeds ? FrozenWater.SPRING : FrozenWater.STILL);
-        }
+        return fillsSoon || fromShore && !atEdge ? FrozenWater.NONE : FrozenWater.STILL;
     }
 
-    /** Freezes flowing water, and what falls below it. */
-    private void freezeStream(
+    /**
+     * Freezes flowing water, and what falls below it.
+     *
+     * @return whether any of it has frozen
+     */
+    boolean freezeStream(
             ServerLevel level, LevelChunk chunk, BlockPos start, RandomSource random, ChangeBudget budget) {
         BlockPos pos = start;
         for (int i = 0; i < MOST_AT_ONCE; i++, pos = pos.below()) {
@@ -234,10 +246,11 @@ public final class WaterIce {
                     || !isCutOff(level, pos, state.getFluidState())
                     || !mayFreeze(level, pos)
                     || !budget.take(level.getGameTime(), 1, random.nextFloat())) {
-                return;
+                return i > 0;
             }
             FrozenWater.freeze(level, chunk, pos, state.getValue(LiquidBlock.LEVEL).byteValue());
         }
+        return true;
     }
 
     /** Whether it was -5 °C or colder by day for some days. The usual temperature, because events are too short. */
@@ -252,7 +265,7 @@ public final class WaterIce {
     }
 
     /** Whether no light, block, creature or heat source keeps this water liquid. The slowest check comes last. */
-    private boolean mayFreeze(ServerLevel level, BlockPos pos) {
+    boolean mayFreeze(ServerLevel level, BlockPos pos) {
         return level.getBrightness(LightLayer.BLOCK, pos) <= BRIGHTEST_LIGHT
                 && !level.getBiome(pos).is(WATER_STAYS_LIQUID)
                 && !isKeptByBlock(level, pos)
@@ -326,7 +339,7 @@ public final class WaterIce {
      * Whether nothing flows into this water any more, so that ice here holds nothing back. Water that does flow in is
      * fine if it cannot go anywhere else, such as in a channel or from a spring in the rock.
      */
-    private static boolean isCutOff(ServerLevel level, BlockPos pos, FluidState water) {
+    static boolean isCutOff(ServerLevel level, BlockPos pos, FluidState water) {
         List<BlockPos> feeding = new ArrayList<>();
         for (Direction side : Direction.values()) {
             if (side == Direction.DOWN) {
@@ -344,7 +357,7 @@ public final class WaterIce {
         return feeding.isEmpty() || isClosed(level, feeding, pos);
     }
 
-    private static boolean feeds(FluidState from, Direction side, FluidState water) {
+    static boolean feeds(FluidState from, Direction side, FluidState water) {
         return isWater(from)
                 && (side == Direction.UP || from.isSource() || from.getAmount() > water.getAmount());
     }
@@ -381,7 +394,7 @@ public final class WaterIce {
     // Thawing
 
     /** Ice that was there before Wetter, or that Wetter has lost sight of. Only where water cannot run away. */
-    private static void thawUnknown(
+    static void thawUnknown(
             ServerLevel level, LevelChunk chunk, BlockPos pos, RandomSource random, ChangeBudget budget) {
         if (!chunk.getBlockState(pos.above()).isAir() || !isSourceOfWater(chunk.getFluidState(pos.below()))) {
             return;
@@ -408,6 +421,20 @@ public final class WaterIce {
         if (budget.take(level.getGameTime(), now.size(), random.nextFloat())) {
             thaw(level, now);
         }
+    }
+
+    /**
+     * Thaws a block and everything that it feeds at once.
+     *
+     * @return whether it was possible. If not, a chunk is not loaded, or something stands on the ice.
+     */
+    static boolean thawAll(ServerLevel level, BlockPos start) {
+        List<BlockPos> stream = frozenBelow(level, List.of(start), true);
+        if (stream == null) {
+            return false;
+        }
+        thaw(level, stream);
+        return true;
     }
 
     private static void thaw(ServerLevel level, List<BlockPos> stream) {
@@ -621,17 +648,17 @@ public final class WaterIce {
 
     /** As the game itself decides it, apart from doors, signs and ladders. */
     @SuppressWarnings("deprecation")
-    private static boolean stopsWater(BlockState state) {
+    static boolean stopsWater(BlockState state) {
         return state.blocksMotion();
     }
 
-    private static boolean isSourceOfWater(FluidState fluid) {
+    static boolean isSourceOfWater(FluidState fluid) {
         return isWater(fluid) && fluid.isSource();
     }
 
     /** Null if the chunk is not loaded. */
     @Nullable
-    private static BlockState look(ServerLevel level, BlockPos pos) {
+    static BlockState look(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         return chunk == null ? null : chunk.getBlockState(pos);
     }

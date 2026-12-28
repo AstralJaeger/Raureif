@@ -155,14 +155,39 @@ public final class SnowLayers {
         int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
         int next = SnowCover.next(
                 layers, WetterConfig.MAX_LAYERS.getAsInt(), climate.temperature(level, pos), falling, random.nextFloat());
-        if (next == layers || !(next > layers ? canBuildUp(level, chunk, pos, before) : canMelt(chunk, pos))) {
-            return;
+        if (next != layers) {
+            change(level, chunk, pos, before, next, random, budget);
+        }
+    }
+
+    /**
+     * Brings the snow in a place to another depth, if it may change there.
+     *
+     * @param before the block there now: snow, air, or something that snow may replace
+     * @param next any number of layers up to the limit
+     * @return whether it has changed
+     */
+    boolean change(
+            ServerLevel level,
+            LevelChunk chunk,
+            BlockPos pos,
+            BlockState before,
+            int next,
+            RandomSource random,
+            ChangeBudget budget) {
+        boolean snow = before.is(Blocks.SNOW);
+        int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
+        if (!(next > layers ? canBuildUp(level, chunk, pos, before) : canMelt(chunk, pos))) {
+            return false;
+        }
+        if (next > 1 && next > layers && !inPlace.test(Part.GRASS)) {
+            next = 1; // only bare ground gets here
         }
         BlockState ground = chunk.getBlockState(pos.below());
         boolean changesGround = ground.hasProperty(BlockStateProperties.SNOWY)
                 && ground.getValue(BlockStateProperties.SNOWY) != next > 0;
         if (!budget.take(level.getGameTime(), changesGround ? 2 : 1, random.nextFloat())) {
-            return;
+            return false;
         }
         BlockState after = next == 0
                 ? Blocks.AIR.defaultBlockState()
@@ -175,6 +200,7 @@ public final class SnowLayers {
         if (changesGround) {
             level.setBlock(pos.below(), ground.setValue(BlockStateProperties.SNOWY, next > 0), QUIETLY);
         }
+        return true;
     }
 
     private boolean canBuildUp(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState before) {

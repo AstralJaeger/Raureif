@@ -2,9 +2,13 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
+import it.unimi.dsi.fastutil.ints.AbstractInt2ByteMap;
 import it.unimi.dsi.fastutil.ints.Int2ByteMap;
 import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntIterator;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -98,6 +102,38 @@ public final class FrozenWater {
             }
         }
         return highest < 0 ? null : new BlockPos(x, (highest >> 8) + LOWEST_Y, z);
+    }
+
+    /** All entries, those at the beginning of a stream first. */
+    static List<BlockPos> positions(LevelChunk chunk) {
+        FrozenWater data = chunk.getExistingDataOrNull(TYPE);
+        if (data == null) {
+            return List.of();
+        }
+        List<Int2ByteMap.Entry> entries = new ArrayList<>();
+        for (Int2ByteMap.Entry entry : data.kinds.int2ByteEntrySet()) {
+            entries.add(new AbstractInt2ByteMap.BasicEntry(entry.getIntKey(), entry.getByteValue()));
+        }
+        entries.sort(Comparator.comparingInt(entry -> orderInStream(entry.getByteValue())));
+        List<BlockPos> positions = new ArrayList<>(entries.size());
+        for (Int2ByteMap.Entry entry : entries) {
+            int key = entry.getIntKey();
+            positions.add(chunk.getPos().getBlockAt(key & 15, (key >> 8) + LOWEST_Y, key >> 4 & 15));
+        }
+        return positions;
+    }
+
+    /** Falling water has the levels from 8. It comes before what runs on the ground. */
+    private static int orderInStream(byte kind) {
+        return kind == SPRING ? 0 : kind >= 8 ? 1 : 1 + kind;
+    }
+
+    /**
+     * Counts ice as water that Wetter has frozen, without changing it. Only for ice that certainly nobody has placed.
+     */
+    static void adopt(LevelChunk chunk, BlockPos pos) {
+        chunk.getData(TYPE).kinds.put(key(pos), STILL);
+        chunk.setUnsaved(true);
     }
 
     /** Turns water into ice, without updates for the blocks around, and remembers what it was. */

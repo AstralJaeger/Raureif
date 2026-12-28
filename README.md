@@ -222,7 +222,16 @@ To check a place, stand there and run `/raureif water`. Every player can use it,
 
 Some water stays liquid: next to sugar cane, below lily pads and frogspawn, and around boats, swimmers and animals that have to breathe. Bubble columns never freeze.
 
-**Your own ice is safe.** Wetter remembers which ice it has made, and only thaws that. Ice that you or the world have placed only thaws where it is part of the surface of deeper water, such as a frozen lake. So roads and bridges of ice stay. Packed ice and blue ice of your own never thaw. If something stands on frozen water, such as a rail or a carpet, it stays frozen until you take that away.
+**Your own ice is safe.** Wetter remembers which ice it has made, and only thaws that. The ice on the water of new places counts too, except near buildings such as igloos and villages. Ice that you or the world have placed only thaws where it is part of the surface of deeper water, such as a frozen lake. So roads and bridges of ice stay. Packed ice and blue ice of your own never thaw. If something stands on frozen water, such as a rail or a carpet, it stays frozen until you take that away.
+
+### Places you leave
+
+When you come back to a place, its snow and ice are as if you had never left. If you leave a white village in winter and return in summer, the snow is gone and the streams run again. If you were away for the first snow, everything is white. New places that you explore fit the season too.
+
+- **Everything else just pauses,** as in vanilla. In places that are not loaded, crops do not grow, farmland does not dry out, machines stand still, and animals and bees wait. Nothing is lost or harmed because you were away.
+- **You should not see it happen.** The ground is made ready before the place appears. A place at the edge of your view can appear up to 2 seconds later than usual because of that.
+- **Far away,** more than 128 blocks from every player, snow and ice change about every 5 minutes and not little by little.
+- **Rules stay the same.** All that protects your builds, water and ice from snow and frost also counts while you are away. Weather events are not made up for.
 
 ### Weather events
 
@@ -295,6 +304,8 @@ Which question to ask:
 | Does rain or snow fall somewhere in the dimension? | `level.isRaining()` |
 | How cold is it, for a rule of the game? | `ClimateApi.get().temperature(level, pos)`, on the server |
 | How cold is it usually by day on another date? | `ClimateApi.get().usualDayTemperature(level, pos, calendarTime)`, on the server. Without events and modifiers. Experimental. |
+| How cold is it usually at night on another date? | `ClimateApi.get().usualNightTemperature(level, pos, calendarTime)`, on the server. Experimental. |
+| Is it night for the temperature now? | `ClimateApi.get().isNight(level)`, on the server. Experimental. |
 | How cold is it, for something the player sees or hears? | `ClimateApi.get().clientTemperature(level, pos)`, on the client |
 
 - **Do not ask the biome** for rain or snow on the server. `Biome.getPrecipitationAt` still gives the answer of vanilla there. On a client, it matches what the player sees, but only on the client thread. Close to 0 °C, that is a mix of rain and snow.
@@ -507,6 +518,8 @@ With the setting `snow.iceDistance`, water stays liquid around everything with a
 
 Wetter stores in each chunk which ice it has made. It forgets ice that anything else replaces, and all ice of a chunk that was saved while Raureif was switched off. Forgotten ice stays until a player breaks it, except in the surface of deeper water.
 
+Each chunk also stores until when its snow and ice are up to date, and each dimension stores when it was night and when it rained in the last 144 days. If this is missing or damaged, Wetter uses the weather that it would have planned from the seed.
+
 ### Snow and blocks
 
 | Block tag | Meaning | Default |
@@ -634,6 +647,10 @@ The limits are for a season of 36 days. If you change `calendar.seasonLengthDays
 The game rule `snowAccumulationHeight` does not count while `snow.enabled` is on, except that 0 stops new snow on the ground. How often snow and ice change depends on `randomTickSpeed`, as in vanilla. At most 64 blocks per tick change in a dimension. That is only reached when several players far apart see the first snow, which then builds up more slowly.
 
 If another mod has changed the same parts of the game, the log says at the start what does not work: snow then lies as in vanilla, is only one layer deep, or keeps mobs from spawning on it, or water freezes as in vanilla.
+
+**Chunks that were not loaded** are brought up to date when a player comes near, the nearest first. No chunk is loaded for it. This takes up to 2 ms per tick, up to 10 ms if the tick has time to spare, and less on a slow server, for all dimensions together. So a profiler shows short bursts when players join or travel fast. After 2 seconds at most, a chunk is sent to the player as it is, and changes later. The same happens after `/raureif season set`, for all chunks around players. With `randomTickSpeed` at 0, nothing changes.
+
+If another mod has changed how chunks are sent, the log says so at the start, and players can see snow and ice change right after they arrive.
 
 `snow.enabled` works on its own, also with vanilla weather. If another mod has changed the same parts of the game, Wetter leaves rain and snow to vanilla, so that players see what really falls. The log of the server then has a warning when the world is loaded. A dedicated server cannot see such a conflict on a client: that player may see rain where it snows, or the other way round.
 

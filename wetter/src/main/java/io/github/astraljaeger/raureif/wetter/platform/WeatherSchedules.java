@@ -3,7 +3,9 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
+import io.github.astraljaeger.raureif.wetter.domain.PastWeather;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.PlannedWeather;
 import io.github.astraljaeger.raureif.wetter.domain.RainPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
@@ -159,6 +161,18 @@ final class WeatherSchedules {
         return hasOwnSky(level)
                 ? schedule.withRain(RainPlanner.plan(level.getSeed(), dimension(level), schedule))
                 : schedule.withRain(List.of());
+    }
+
+    /** The weather as it would be planned for any time, for when nobody has written it down. */
+    PastWeather planned(ServerLevel level, int seasonLength) {
+        // Without an own sky, the game shows the rain of the Overworld.
+        ServerLevel sky = hasOwnSky(level) ? level : level.getServer().overworld();
+        PastWeather planned = new PlannedWeather(
+                sky.getSeed(), dimension(sky), seasonLength, WetterConfig.warningTicks(), WetterConfig::maximum);
+        return hasWeather(level)
+                ? planned
+                : (from, to, visitor) -> planned.visit(
+                        from, to, (start, end, night, wet) -> visitor.accept(start, end, night, false));
     }
 
     private static String dimension(ServerLevel level) {

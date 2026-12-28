@@ -9,7 +9,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
 - Kern tells other mods the exact time of its calendar, and the temperature by day, which leaves out the colder nights.
-- Kern tells other mods the usual temperature by day on another date. This part of the API is experimental.
+- Kern tells other mods the usual temperature by day and at night on another date, and whether it is night now. This part of the API is experimental.
 - Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
@@ -37,6 +37,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Snow builds up to 4 layers and melts gradually above 0 °C, also in snowy biomes. In plains, the ground is white for most of the winter and clear again around day 8 of spring. Snow does not replace plants, rails or redstone, and does not lie on machines or glass. Grass blocks survive below it, and mobs spawn on it.
 - Snow that players place outdoors melts too, unless it is deeper than the limit or lies on a snow block.
 - Still water freezes when it is 0 °C or colder by day, also in farms and next to machines, and thaws again. Flowing water freezes to packed ice after 3 days at -5 °C or colder, and comes back as it was. In plains, still water is frozen from day 6 to day 31 of winter, and streams never. Oceans stay open.
+- Places that were not loaded get the snow and ice that fit the date, as if players had never left, usually before anyone sees them. This also counts for new places, for chunks far away from players, and after `/raureif season set`. Crops, animals and machines there just pause, as in vanilla.
 - A heat source within 8 blocks keeps water liquid and thaws ice. Machines are never damaged. Farmland without crops dries out next to frozen water.
 - Ice that players have placed stays, except for ice in the surface of deeper water.
 - Every player can use `/raureif water` to see whether water freezes in a place, and what helps. A message explains why an empty bucket gets no water from ice.
