@@ -35,7 +35,7 @@ public final class KernMod {
     public static final String ID = "raureif_kern";
 
     /** Raise this when a payload changes. Client and server must have the same one to connect. */
-    private static final String NETWORK_VERSION = "1";
+    private static final String NETWORK_VERSION = "2";
 
     /** Dimension types where the season and the time of day affect the temperature. */
     static final TagKey<DimensionType> HAS_SEASONS =
@@ -72,7 +72,11 @@ public final class KernMod {
                 .playToClient(
                         CalendarPayload.TYPE,
                         CalendarPayload.STREAM_CODEC,
-                        (payload, context) -> ClientCalendar.accept(payload)));
+                        (payload, context) -> ClientCalendar.accept(payload))
+                .playToClient(
+                        TemperaturePayload.TYPE,
+                        TemperaturePayload.STREAM_CODEC,
+                        (payload, context) -> ClientClimate.accept(payload)));
         NeoForge.EVENT_BUS.addListener(KernMod::onServerTick);
         NeoForge.EVENT_BUS.addListener(
                 (PlayerEvent.PlayerLoggedInEvent event) -> onLogin((ServerPlayer) event.getEntity()));
@@ -119,5 +123,7 @@ public final class KernMod {
         CalendarSync.sendIfChanged(server);
         // After the calendar, so a condition can start on the first tick of a new day or season.
         CONDITIONS.tick(server.getAllLevels());
+        // Last, because date and conditions change the temperature.
+        TemperatureSync.INSTANCE.tick(server.getPlayerList().getPlayers());
     }
 }

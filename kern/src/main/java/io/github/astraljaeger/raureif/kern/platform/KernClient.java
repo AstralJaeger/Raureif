@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -10,6 +11,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -28,9 +30,19 @@ public final class KernClient {
                 ResourceLocation.fromNamespaceAndPath(KernMod.ID, "season"),
                 new SeasonHud()));
         modBus.addListener(KernClient::onClientSetup);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientCalendar.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
         // A proxy can move a player to another server without logging out. The date arrives after this event.
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> ClientCalendar.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> clear());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            if (!Minecraft.getInstance().isPaused()) {
+                ClientClimate.tick();
+            }
+        });
+    }
+
+    private static void clear() {
+        ClientCalendar.clear();
+        ClientClimate.clear();
     }
 
     /** Shows the player why Raureif is switched off, on NeoForge's warning screen before the main menu. */

@@ -33,6 +33,7 @@ public final class WetterClient {
 
     private static void clear() {
         ClientEvents.DISPLAY.clear();
+        ClientSnow.clear();
         EventSky.reset();
     }
 

@@ -11,6 +11,7 @@ final class WetterConfig {
     static final ModConfigSpec.DoubleValue SLOWDOWN;
     static final ModConfigSpec.BooleanValue BEES_REST;
     static final ModConfigSpec.BooleanValue RAIN;
+    static final ModConfigSpec.BooleanValue SNOW;
     static final ModConfigSpec.IntValue WARNING_MINUTES;
     static final Map<WeatherEvent, ModConfigSpec.IntValue> MAXIMUM = new EnumMap<>(WeatherEvent.class);
     static final ModConfigSpec SPEC;
@@ -43,6 +44,13 @@ final class WetterConfig {
                         "thunderstorms then either, whatever maxThunderstorms says.")
                 // The name alone would be the same as for growth.
                 .translation(WetterMod.ID + ".configuration.rain.enabled")
+                .define("enabled", true);
+        builder.pop();
+        builder.push("snow");
+        SNOW = builder.comment(
+                        "Rain falls as snow where it is 0 °C or colder, and snow as rain where it is warmer.",
+                        "Turn this off to get back the rule of the normal game, where only the biome and the height count.")
+                .translation(WetterMod.ID + ".configuration.snow.enabled")
                 .define("enabled", true);
         builder.pop();
         builder.comment(

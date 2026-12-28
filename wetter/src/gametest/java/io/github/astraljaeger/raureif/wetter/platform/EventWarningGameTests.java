@@ -96,7 +96,7 @@ public final class EventWarningGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(EventHud|EventSky|WarningSound|WetterClient)(?![A-Za-z])");
+            + "|platform/(EventHud|EventSky|SnowOnScreen|WarningSound|WetterClient)(?![A-Za-z])");
 
     private EventWarningGameTests() {}
 
@@ -726,7 +726,14 @@ public final class EventWarningGameTests {
             }
         }
         helper.assertValueEqual(
-                found, Set.of("ClientLevelMixin", "EventHud", "EventSky", "WarningSound", "WetterClient"), "classes that use the client");
+                found, Set.of(
+                        "BiomeMixin",
+                        "ClientLevelMixin",
+                        "EventHud",
+                        "EventSky",
+                        "SnowOnScreen",
+                        "WarningSound",
+                        "WetterClient"), "classes that use the client");
         helper.succeed();
     }
 

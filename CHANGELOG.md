@@ -9,6 +9,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
 - Kern tells other mods the exact time of its calendar, and the temperature by day, which leaves out the colder nights.
+- Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
@@ -28,10 +29,11 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Crops refuse bone meal where it is too cold or too hot for them. It is not used up, and a message tells you what the crop needs. Otherwise bone meal works as in vanilla.
 - Every player can use `/raureif growth` to see how well crops grow in a place, and what would help.
 - Bees rest in their hive or nest while the nights freeze, in plains from day 28 of fall to day 9 of spring. They then do not pollinate, grow crops or make honey. A hive below a roof with a heat source within 8 blocks stays active all year. Bees without a hive are not harmed.
-- The season decides when it rains: often in spring, rarely in summer, long in fall, and never in winter. Thunderstorms come in summer and fall. This uses the weather of the game, so other mods notice it.
+- The season decides when it rains: often in spring, rarely in summer, long in fall, and regularly in winter. Thunderstorms come in summer and fall. This uses the weather of the game, so other mods notice it.
 - Crops grow 1.25 times as fast while rain falls on them.
 - `/weather` and other mods can still set the weather for a while, and sleeping ends the rain. After that, the planned weather goes on. Servers can restore the weather of the game with the setting `rain.enabled`.
-- Rain does not follow the temperature of Raureif yet. It falls as snow in the same biomes as in vanilla.
+- It snows where it is 0 °C or colder, and rains where it is warmer, on the server and on the screen. So plains have snow in winter and in cold nights, snowy plains have rain in summer, and the snow line on mountains moves with the season. Snow does not water farmland or speed up crops, and fills cauldrons with powder snow. Snow layers and ice still form as in vanilla.
+- Servers can go back to the biomes of vanilla for snow with the setting `snow.enabled`.
 - Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Only thunderstorms have an effect in the game yet. In longer or shorter seasons there are more or fewer of them. Operators can see the next ones with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
 - Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. For now this is only used for thunderstorms, because the other events have no effect yet. Each part can be turned off in the settings of the client.
 - Operators can try out the warning of any event with `/raureif event preview <event>`. Only they notice it.

@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain that follows the seasons. Dangerous weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain and snow that follow season and temperature. Dangerous weather comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -38,7 +38,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 
 Spring starts cold: in a new world, the first nine nights in plains have frost. With the default of 36 days per season, it returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-With Wetter, the temperature by day decides how fast [crops and trees grow](#farming-with-wetter) and when [bees rest](#bees-in-winter). It has no other effect on the game yet, so cold biomes can still have [rain instead of snow](#rain-and-thunderstorms). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
+With Wetter, the temperature by day decides how fast [crops and trees grow](#farming-with-wetter) and when [bees rest](#bees-in-winter). The temperature right now, which is lower at night, decides whether it [rains or snows](#rain-snow-and-thunderstorms). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
 
 ### Farming with Wetter
 
@@ -91,7 +91,7 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 And some more tips:
 
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
-- **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. See [Rain and thunderstorms](#rain-and-thunderstorms).
+- **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. Snow does not help. See [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.
 - **Not affected:** pitcher plants (except for bone meal, see below), mushrooms, normal vines, bamboo shoots until they become a stalk, propagules that still hang on a mangrove, and grass.
@@ -129,24 +129,43 @@ These dates are for 36 days per season, at y = 80 or below. Higher up, bees rest
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
 - **In dimensions without seasons,** bees never rest.
 
-### Rain and thunderstorms
+### Rain, snow and thunderstorms
 
-With Wetter, the season decides when it rains. Over a year it rains about as often as in vanilla, but not evenly. These numbers are for 36 days per season:
+With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 20% of the time, a little more than the 16% of vanilla. These numbers are for 36 days per season:
 
 | Season | How often | Each time | Share of the time, with thunderstorms |
 | --- | --- | --- | --- |
 | Spring | 15 to 21 times | 6 to 12 minutes | 22% |
 | Summer | 3 to 9 times, and 3 to 9 thunderstorms | 3 to 7 minutes, storms 5 to 10 minutes | 10% |
 | Fall | 9 to 12 times, and up to 9 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
-| Winter | Never | | 0% |
+| Winter | 9 to 15 times | 8 to 16 minutes | 20% |
 
+**It snows where it is 0 °C or colder,** and rains where it is warmer. This is when it can snow, at y = 80 or below unless the table says otherwise:
+
+| Biome | By day | At night |
+| --- | --- | --- |
+| Plains | Winter, day 6 to day 31 | Fall, day 28 to spring, day 9 |
+| Plains at y = 160 | Fall, day 30 to spring, day 7 | Fall, day 19 to spring, day 18 |
+| Forest | All winter | Fall, day 24 to spring, day 13 |
+| River, ocean | Fall, day 28 to spring, day 9 | Fall, day 17 to spring, day 20 |
+| Taiga | Fall, day 19 to spring, day 18 | Fall, day 8 to spring, day 29 |
+| Snowy plains | Fall, day 10 to spring, day 27 | Summer, day 32 to summer, day 5 of the next year |
+| Jungle | Never | Fall, day 34 to spring, day 3 |
+| Desert | Never, and no rain either | |
+
+- **Up a mountain,** rain turns into snow at some height, and that height moves with the season and the time of day.
+- **On the screen,** rain and snow mix where it is close to 0 °C. When the temperature changes, for example at nightfall, it takes up to 10 seconds until you see it.
+- **Snow does not settle in new places yet.** Snow layers and ice form where they do in vanilla.
+- **Cauldrons** fill with powder snow while it snows on them, and with water while it rains.
+- **Where it snows, nothing gets wet:** farmland dries out without water nearby, fires keep burning, and Endermen, blazes and striders are not hurt. A trident with Riptide needs rain or water, and fish do not bite faster. Lightning strikes by itself only where it rains, but a trident with Channeling works in snow too.
+- **Snow golems** are hurt by rain, also in snowy plains in summer.
 - **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
 - **Farmland gets wet** in the rain, as in vanilla. It dries again after about 8 minutes, so a farm still needs water.
 - **Thunderstorms** have the same lightning as in vanilla, but come more often in summer and fall. A lightning rod protects an area of 128 blocks around it, if nothing is above it.
 - **Sleeping** ends the current rain or thunderstorm, as in vanilla. The next one comes as planned.
 - **Heatwaves** and all other [weather events](#weather-events) except thunderstorms are dry.
-- **Bees** stay in their hive while it rains, as in vanilla.
-- **Rain is not yet snow by Raureif's temperature.** It still falls as snow only in biomes where vanilla has snow. So plains can have rain in a frosty night, and there is no fresh snow in winter. A later version will change both.
+- **Bees** stay in their hive while it rains or snows anywhere in the dimension, as in vanilla.
+- **Servers** can go back to vanilla's rule for snow with the setting `snow.enabled`. See [Server settings](#server-settings).
 
 ### Weather events
 
@@ -211,6 +230,19 @@ if (ModList.get().isLoaded("raureif_kern")) {
 
 Use `dayTemperature` for anything that should not change twice a day, such as the growth of plants. It is the same without the colder nights. This method is experimental and can still change.
 
+Which question to ask:
+
+| You want to know | Ask |
+| --- | --- |
+| Does rain reach this place? | `level.isRainingAt(pos)`, as without Raureif. With Wetter, it is false where it snows. |
+| Does rain or snow fall somewhere in the dimension? | `level.isRaining()` |
+| How cold is it, for a rule of the game? | `ClimateApi.get().temperature(level, pos)`, on the server |
+| How cold is it, for something the player sees or hears? | `ClimateApi.get().clientTemperature(level, pos)`, on the client |
+
+- **Do not ask the biome** for rain or snow on the server. `Biome.getPrecipitationAt` still gives the answer of vanilla there. On a client, it matches what the player sees, but only on the client thread. Close to 0 °C, that is a mix of rain and snow.
+- **`clientTemperature` is meant for the surroundings of the player.** Modifiers and conditions count at the position of the player, so far away it can be wrong if one of them depends on the place. It follows the server with a delay of up to 10 seconds, and is `NaN` while it is unknown, for example shortly after joining or while Raureif is switched off on the server. It is experimental and can still change.
+- **If your climate modifier asks for rain,** `isRainingAt` gives it the answer of vanilla while Wetter is working out whether it rains or snows. Otherwise the two would ask each other for ever.
+
 Keep code that uses the API in its own class, so your mod still loads without Raureif.
 
 Raureif is switched off next to [another season mod](#other-season-mods). All methods can still be called then: both temperatures are always 15 °C and `season` returns null. If your mod adds something to Raureif, check this on the server before anything it does there:
@@ -263,7 +295,7 @@ public final class LateHeat implements ClimateCondition {
 ```
 
 - To ask instead of waiting for the event, use `ClimateApi.get().conditions(level).contains(ClimateApi.RAIN)`.
-- `RAIN` means that rain or snow falls somewhere in the dimension. Deserts stay dry, and a roof still protects.
+- `RAIN` means that rain or snow falls somewhere in the dimension. Deserts stay dry, and a roof still protects. For a single place, ask `level.isRainingAt(pos)`.
 - There is no event for conditions that are already active when a world is loaded, and none when it is closed.
 - Kern notices at the end of a tick that a condition has ended. Until then it can still ask for the temperature, so `offset` must return 0 then instead of failing.
 - If your condition throws an error, Kern logs it and switches the condition off in that dimension until the world is loaded again.
@@ -340,8 +372,8 @@ Every biome has a yearly average temperature, and the seasons move it up and dow
 - Keys are biomes or biome tags. If several entries match a biome, the last one counts, so put tags first. Packs that load later override earlier ones.
 - `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped. A misspelled biome logs an error and only skips that entry. A misspelled tag is ignored without a message.
 - To check a value, stand in the biome, away from its border, and run `/raureif climate`. It shows the temperature right now, followed by the value of the biome. Date, time and height do not matter for the second number. The command needs operator rights or cheats.
-- With Wetter, it also decides [how well crops grow](#farming-with-wetter) there.
-- Only Raureif uses this value. Where vanilla rain falls as snow does not change.
+- With Wetter, it also decides [how well crops grow](#farming-with-wetter) there, and when it [snows instead of rains](#rain-snow-and-thunderstorms).
+- Only Raureif uses this value. It does not change where snow layers and ice form, or whether a biome has rain at all.
 
 ### Crop and sapling growth
 
@@ -420,10 +452,10 @@ The plan is made when a season starts, and saved with the world. These numbers a
 - With the default limits, a field of wheat in rows without a roof is planned to lose at most a fifth of its harvests in a year, once all events have their effect. The exception is places as cold as snowy plains or colder with fewer than 36 days per season. A farm there has fewer than 4 harvests a year, so a few hailstorms can take almost half of them or more.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
 
-Rain is planned around the events, with the numbers in [Rain and thunderstorms](#rain-and-thunderstorms):
+Rain and snow are planned around the events, with the numbers in [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms). The plan only knows rain. Whether it falls as snow depends on the temperature at each place and moment.
 
 - It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain.
-- In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. With 1 or 2 days per season, some of the long rains in fall are cut short or find no room.
+- In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. With 1 or 2 days per season, some of the long rains are cut short or find no room.
 - A season that was planned by a version without rain keeps its events and gets its rain when the world is loaded.
 - **`/weather` works as in vanilla.** It lasts for the time you give, or for a random time without one. The plan goes on in the background and takes over again afterwards. The same is true for other mods that set the weather. If a mod sets it all the time, it always wins.
 - **While the game rule `doWeatherCycle` is off,** the sky stays as it is. The plan goes on without it.
@@ -454,7 +486,7 @@ Operators can use these commands, also from the console:
 
 | Command | Effect |
 | --- | --- |
-| `/raureif event` | Shows what is coming in the current dimension this season: the running or announced event, the next five, and the next rain |
+| `/raureif event` | Shows what is coming in the current dimension this season: the running or announced event, the next five, and the next rain or snow |
 | `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
 | `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
@@ -485,6 +517,7 @@ Wetter has these:
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
 | `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. | `true` |
+| `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Turn it off to restore vanilla's rule, where only the biome and the height count. | `true` |
 | `events.warningMinutes` | Minutes between the warning and the start of an event, from 2 to 20 | `2` |
 | `events.maxLateFrosts` | Late frosts per spring, 0 or 1 | `1` |
 | `events.maxEarlyFrosts` | Early frosts per fall, 0 or 1 | `1` |
@@ -498,6 +531,8 @@ A limit of 0 switches an event off at once. All other changes to `events` count 
 The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
 `rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain.
+
+`snow.enabled` works on its own, also with vanilla weather. If another mod has changed the same parts of the game, Wetter leaves rain and snow to vanilla, so that players see what really falls. The log of the server then has a warning when the world is loaded. A dedicated server cannot see such a conflict on a client: that player may see rain where it snows, or the other way round.
 
 ## Build
 

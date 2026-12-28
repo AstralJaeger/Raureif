@@ -24,9 +24,10 @@ record BiomeClimate(float temperature) {
                             .forGetter(BiomeClimate::temperature))
             .apply(instance, BiomeClimate::new));
 
-    /** Not synced, because only the server calculates temperatures. */
+    /** Synced for {@link ClientClimate}. Clients without Kern cannot join anyway. */
     static final DataMapType<Biome, BiomeClimate> DATA_MAP = DataMapType.builder(
                     ResourceLocation.fromNamespaceAndPath(KernMod.ID, "climate"), Registries.BIOME, CODEC)
+            .synced(CODEC, false)
             .build();
 
     /**

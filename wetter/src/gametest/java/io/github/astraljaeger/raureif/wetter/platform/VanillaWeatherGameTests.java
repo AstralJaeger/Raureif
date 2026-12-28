@@ -164,7 +164,7 @@ public final class VanillaWeatherGameTests {
             session.step(10);
             session.setDate("spring", 6); // stays dry for the 3 wet ticks
             session.step(10);
-            session.setDate("winter", 3);
+            session.setDate("winter", 1); // always starts with five dry minutes
             session.step(10);
             session.assertFlips("6 rain", "26 dry");
         }

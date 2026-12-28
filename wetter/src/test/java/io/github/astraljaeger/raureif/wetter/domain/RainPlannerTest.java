@@ -73,7 +73,7 @@ class RainPlannerTest {
                             case 0 -> new int[] {15, 21, 6, 12};
                             case 1 -> new int[] {3, 9, 3, 7};
                             case 2 -> new int[] {9, 12, 12, 20};
-                            default -> new int[] {0, 0, 0, 0};
+                            default -> new int[] {9, 15, 8, 16};
                         };
                 List<RainSpell> rain = seasons.get(i).rain();
                 assertTrue(rain.size() <= Math.ceil(limits[1] * length / 36.0), () -> "too many: " + rain);
@@ -91,7 +91,7 @@ class RainPlannerTest {
         "0, 0.224, 0.224, 18, 15, 21", // spring
         "1, 0.041, 0.104, 6, 3, 9", // summer
         "2, 0.234, 0.281, 10.5, 9, 12", // fall
-        "3, 0, 0, 0, 0, 0", // winter
+        "3, 0.201, 0.201, 12, 9, 15", // winter
     })
     void rainIsAsFrequentAsPromised(int season, double rain, double withStorms, double spells, int least, int most) {
         int worlds = 20_000;
@@ -121,10 +121,10 @@ class RainPlannerTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 5, 6, 11, 12, 13, 30, 36, 200, 1000})
     void shareOfRainDoesNotDependOnTheSeasonLength(int length) {
-        double[] expected = {0.225, 0.041, 0.234};
+        double[] expected = {0.225, 0.041, 0.234, 0.201};
         // About the same number of days for each length.
         int worlds = Math.max(8, 60_000 / length);
-        for (int season = 0; season < 3; season++) {
+        for (int season = 0; season < 4; season++) {
             double ticks = 0;
             for (int seed = 0; seed < worlds; seed++) {
                 ticks += ticks(plan(seed, 4 + season, length).rain());
@@ -208,7 +208,10 @@ class RainPlannerTest {
                 "2 | 36 | 1906144-1920779 1933516-1953121 1985227-2003034 2205258-2224549"
                         + " 2237983-2252962 2307358-2323398 2345700-2361557 2405402-2428707 2494883-2513983"
                         + " 2550808-2565332",
-                "3 | 36 | ''",
+                "3 | 36 | 2613284-2627561 2642575-2658544 2755504-2766526 2814672-2827289 2868084-2885828 2905364-2917470"
+                        + " 2971640-2986454 3075602-3094395 3142648-3160084 3202465-3215846 3284199-3302444 3372228-3384706"
+                        + " 3436350-3448330",
+                "3 | 12 | 1054282-1068559 1083449-1095555 1106052-1124297 1134112-1148926",
                 "4 | 36 | 3506561-3520276 3547884-3556373 3581341-3590806 3644038-3653600"
                         + " 3694629-3702417 3745642-3754342 3776255-3786807 3865613-3873904 3917725-3931264"
                         + " 3972600-3982612 4019063-4031732 4069363-4077849 4135536-4143363 4198406-4208007"
