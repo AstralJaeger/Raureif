@@ -14,12 +14,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -329,6 +334,68 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
+    /** The rain bonus is a quarter more speed. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void hydratedWheatIsFasterInConstantRain(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setSeason("summer");
+            session.setRain(true);
+            assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72 / 1.25, "summer, rows, rain");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void rainOnTheCropHelps(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setRain(true);
+            session.setSeason("spring");
+            session.assertShare(WHEAT, 1.25 * 1.2 / 3, "spring");
+            WetterConfig.SLOWDOWN.set(1.0);
+            session.assertShare(WHEAT, 1, "slowdown 1 in spring, limited to vanilla speed");
+            WetterConfig.SLOWDOWN.set(3.0);
+            session.setSeason("winter");
+            session.assertShare(WHEAT, 0, "winter");
+            // Has a speed of 0.6 in winter, in the data map of this source set.
+            session.assertShare(Blocks.FERN.defaultBlockState(), 1.25 * 0.6 / 3, "own speed in winter");
+            session.setSeason("fall");
+            session.assertShare(WHEAT, 1.25 * 0.8 / 3, "fall");
+            session.setSeason("summer");
+            session.assertShare(WHEAT, 1.25 / 3, "summer");
+            // Bamboo blocks rain, so it does not rain at its own position.
+            session.set(session.pos, Blocks.BAMBOO.defaultBlockState());
+            helper.assertFalse(session.level.isRainingAt(session.pos), "this test needs a plant that blocks rain");
+            session.assertShare(Blocks.BAMBOO.defaultBlockState(), 1.25 / 3, "bamboo");
+
+            for (int height : new int[] {1, 20}) {
+                session.set(session.pos.above(height), Blocks.GLASS.defaultBlockState());
+                session.assertShare(WHEAT, 1.0 / 3, "glass " + height + " above");
+                session.set(session.pos.above(height), Blocks.AIR.defaultBlockState());
+            }
+            session.setRain(false);
+            session.assertShare(WHEAT, 1.0 / 3, "after the rain");
+        }
+        helper.succeed();
+    }
+
+    /** It rains in the dimension, but not here. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void desertAndSnowHaveNoRainBonus(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.setRain(true);
+            session.setSeason("summer");
+            for (ResourceKey<Biome> biome : List.of(Biomes.DESERT, Biomes.SNOWY_PLAINS)) {
+                session.setBiome(biome);
+                session.assertShare(WHEAT, 1.0 / 3, biome.location().getPath());
+            }
+            session.setBiome(Biomes.SAVANNA);
+            session.assertShare(WHEAT, 1.0 / 3, "savanna, which is dry too");
+            session.setBiome(Biomes.JUNGLE);
+            session.assertShare(WHEAT, 1.25 / 3, "jungle");
+        }
+        helper.succeed();
+    }
+
     private static void assertMinutes(GameTestHelper helper, double actual, double expected, String name) {
         helper.assertTrue(
                 Math.abs(actual - expected) <= 0.05 * expected,
@@ -468,6 +535,7 @@ public final class CropGrowthGameTests {
             });
             WetterConfig.GROWTH.set(WetterConfig.GROWTH.getDefault());
             WetterConfig.SLOWDOWN.set(WetterConfig.SLOWDOWN.getDefault());
+            setRain(false);
             seedRandom();
         }
 
@@ -489,6 +557,31 @@ public final class CropGrowthGameTests {
                     .performPrefixedCommand(
                             level.getServer().createCommandSourceStack().withSuppressedOutput(),
                             "raureif season set " + arguments);
+        }
+
+        void setRain(boolean rain) {
+            float before = level.getRainLevel(1f);
+            restore.push(() -> level.setRainLevel(before));
+            level.setRainLevel(rain ? 1f : 0f);
+        }
+
+        /** Around the crop. The world of the tests has a single biome. */
+        void setBiome(ResourceKey<Biome> biome) {
+            ResourceKey<Biome> before = level.getBiome(pos).unwrapKey().orElseThrow();
+            restore.push(() -> fillBiome(before));
+            fillBiome(biome);
+            helper.assertTrue(level.getBiome(pos.above()).is(biome), "biome must be " + biome.location());
+        }
+
+        private void fillBiome(ResourceKey<Biome> biome) {
+            FillBiomeCommand.fill(
+                            level,
+                            pos.offset(-8, -8, -8),
+                            pos.offset(8, 8, 8),
+                            level.registryAccess()
+                                    .registryOrThrow(Registries.BIOME)
+                                    .getHolderOrThrow(biome))
+                    .orThrow();
         }
 
         void set(BlockPos target, BlockState state) {

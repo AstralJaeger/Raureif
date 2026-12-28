@@ -39,6 +39,12 @@ final class CropGrowthListener {
         if (roll < CropGrowth.chance(outdoor, slowdown)) {
             return true;
         }
+        // Above the crop, because bamboo itself keeps the rain off its own block. The game does the same for farmland.
+        if (roll < CropGrowth.chance(CropGrowth.inRain(outdoor), slowdown)
+                && level.isRaining()
+                && level.isRainingAt(pos.above())) {
+            return true;
+        }
         if (roll >= CropGrowth.chance(CropGrowth.heated(season, outdoor), slowdown) || !climate.isSheltered(level, pos)) {
             return false;
         }

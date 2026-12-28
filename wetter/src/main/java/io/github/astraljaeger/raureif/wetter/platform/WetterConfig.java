@@ -10,6 +10,7 @@ final class WetterConfig {
     static final ModConfigSpec.BooleanValue GROWTH;
     static final ModConfigSpec.DoubleValue SLOWDOWN;
     static final ModConfigSpec.BooleanValue BEES_REST;
+    static final ModConfigSpec.BooleanValue RAIN;
     static final ModConfigSpec.IntValue WARNING_MINUTES;
     static final Map<WeatherEvent, ModConfigSpec.IntValue> MAXIMUM = new EnumMap<>(WeatherEvent.class);
     static final ModConfigSpec SPEC;
@@ -36,8 +37,17 @@ final class WetterConfig {
                         "Turn this off to get back the normal bees of the game.")
                 .define("restInWinter", true);
         builder.pop();
+        builder.push("rain");
+        RAIN = builder.comment(
+                        "Wetter decides when it rains and thunders, depending on the season.",
+                        "Turn this off to get back the normal weather of the game at once. There are no planned",
+                        "thunderstorms then either, whatever maxThunderstorms says.")
+                // The name alone would be the same as for growth.
+                .translation(WetterMod.ID + ".configuration.rain.enabled")
+                .define("enabled", true);
+        builder.pop();
         builder.comment(
-                        "Weather events are planned when a season starts. They have no effect yet.",
+                        "Weather events are planned when a season starts. Only thunderstorms have an effect so far.",
                         "The limits count from the next season, but 0 switches an event off at once.")
                 .push("events");
         WARNING_MINUTES = builder.comment("Minutes between the warning and the start of an event.")
@@ -63,7 +73,8 @@ final class WetterConfig {
 
     /** Limit per season, 0 if the event is switched off. */
     static int maximum(WeatherEvent type) {
-        return MAXIMUM.get(type).getAsInt();
+        // A thunderstorm needs the rain of Wetter.
+        return type == WeatherEvent.THUNDERSTORM && !RAIN.getAsBoolean() ? 0 : MAXIMUM.get(type).getAsInt();
     }
 
     static int warningTicks() {

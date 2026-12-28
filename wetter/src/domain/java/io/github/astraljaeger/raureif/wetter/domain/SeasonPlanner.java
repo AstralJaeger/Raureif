@@ -89,51 +89,16 @@ public final class SeasonPlanner {
         }
         addRange(free, from, latest);
 
-        long possible = 0;
-        for (long[] range : free) {
-            possible += range[1] - range[0] + 1;
-        }
-        if (possible == 0) {
-            return;
-        }
-        long chosen = random.next(possible);
-        for (long[] range : free) {
-            long size = range[1] - range[0] + 1;
-            if (chosen < size) {
-                long start = range[0] + chosen;
-                plan.add(new PlannedEvent(type, start - warningTicks, start, start + duration, false));
-                plan.sort(Comparator.comparingLong(PlannedEvent::start));
-                return;
-            }
-            chosen -= size;
+        long start = random.pick(free);
+        if (start >= 0) {
+            plan.add(new PlannedEvent(type, start - warningTicks, start, start + duration, false));
+            plan.sort(Comparator.comparingLong(PlannedEvent::start));
         }
     }
 
-    private static void addRange(List<long[]> ranges, long first, long last) {
+    static void addRange(List<long[]> ranges, long first, long last) {
         if (first <= last) {
             ranges.add(new long[] {first, last});
-        }
-    }
-
-    /**
-     * Random numbers that depend on a text: FNV-1a turns it into the first state, and SplitMix64 makes the numbers. Not
-     * a class of Java, so that no other version of it can change the plans.
-     */
-    private static final class Randomness {
-        private long state = 0xCBF29CE484222325L;
-
-        Randomness(String source) {
-            for (int i = 0; i < source.length(); i++) {
-                state = (state ^ source.charAt(i)) * 0x100000001B3L;
-            }
-        }
-
-        /** From 0 to the bound, without the bound itself. */
-        long next(long bound) {
-            state += 0x9E3779B97F4A7C15L;
-            long mixed = (state ^ state >>> 30) * 0xBF58476D1CE4E5B9L;
-            mixed = (mixed ^ mixed >>> 27) * 0x94D049BB133111EBL;
-            return Long.remainderUnsigned(mixed ^ mixed >>> 31, bound);
         }
     }
 }
