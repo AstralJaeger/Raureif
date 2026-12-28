@@ -77,6 +77,16 @@ public final class ClimateApiImpl implements ClimateApi {
         return isActive() ? usualTemperature(level, pos, calendarTime, false) : SWITCHED_OFF_TEMPERATURE;
     }
 
+    @Override
+    public float usualNightTemperature(ServerLevel level, BlockPos pos, long calendarTime) {
+        return isActive() ? usualTemperature(level, pos, calendarTime, true) : SWITCHED_OFF_TEMPERATURE;
+    }
+
+    @Override
+    public boolean isNight(ServerLevel level) {
+        return hasSeasons(level) && LocalClimate.isNight(level.getDayTime());
+    }
+
     /** Without modifiers and conditions. */
     private float usualTemperature(ServerLevel level, BlockPos pos, long calendarTime, boolean night) {
         boolean seasonal = hasSeasons(level);

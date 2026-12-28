@@ -29,6 +29,16 @@ public final class IceCover {
      * @param random from 0 to 1, without 1
      */
     public static boolean thaws(float day, boolean flowing, float random) {
-        return random < (day - (flowing ? FLOWING : STILL)) * SnowCover.MELTING;
+        return random < thawing(day, flowing);
+    }
+
+    /** Chance per turn that ice thaws, from 0 to 1. */
+    static float thawing(float day, boolean flowing) {
+        return Math.clamp((day - (flowing ? FLOWING : STILL)) * SnowCover.MELTING, 0f, 1f);
+    }
+
+    /** Whether it is cold enough at this moment, without the days that flowing water needs. */
+    static boolean isFrost(float day, boolean flowing) {
+        return flowing ? isHardFrost(day) : freezesStill(day);
     }
 }

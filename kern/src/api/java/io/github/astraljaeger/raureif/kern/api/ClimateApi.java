@@ -137,6 +137,23 @@ public interface ClimateApi {
     float usualDayTemperature(ServerLevel level, BlockPos pos, long calendarTime);
 
     /**
+     * The same as {@link #usualDayTemperature}, but at night. Use both to work out what the weather has done while nobody
+     * was there, such as snow that has melted by day. New and not used by other mods yet, so it can still change.
+     *
+     * <p>In dimensions without seasons, where nights are not colder, both are always equal.
+     */
+    @ApiStatus.Experimental
+    float usualNightTemperature(ServerLevel level, BlockPos pos, long calendarTime);
+
+    /**
+     * Whether it is night for {@link #temperature} right now. It depends on the time of day alone, so a dark thunderstorm
+     * is not a night. Also false in dimensions without seasons, where nights are not colder, and while Raureif is switched
+     * off. New and not used by other mods yet, so it can still change.
+     */
+    @ApiStatus.Experimental
+    boolean isNight(ServerLevel level);
+
+    /**
      * Outdoor temperature at a position on this client in degrees Celsius, for what the player sees and hears. Anything
      * that changes the world must ask the server with {@link #temperature}. Only call it on the client thread. New and not
      * used by other mods yet, so it can still change.

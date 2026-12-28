@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.wetter.mixin.sending",
+  "plugin": "io.github.astraljaeger.raureif.wetter.platform.SendingMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerChunkSenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

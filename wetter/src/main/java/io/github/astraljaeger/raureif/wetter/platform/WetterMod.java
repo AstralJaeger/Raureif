@@ -28,6 +28,7 @@ public final class WetterMod {
         DeferredRegister<AttachmentType<?>> attachments =
                 DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ID);
         attachments.register(FrozenWater.NAME, () -> FrozenWater.TYPE);
+        attachments.register(GroundTime.NAME, () -> GroundTime.TYPE);
         attachments.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
@@ -50,6 +51,10 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, WeatherSchedules.INSTANCE::onServerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Snowfall.INSTANCE::onServerTick);
         NeoForge.EVENT_BUS.addListener(WaterIce.INSTANCE::onServerTick);
+        NeoForge.EVENT_BUS.addListener(CatchUp.INSTANCE::onLoad);
+        NeoForge.EVENT_BUS.addListener(CatchUp.INSTANCE::onUnload);
+        NeoForge.EVENT_BUS.addListener(CatchUp.INSTANCE::onWatch);
+        NeoForge.EVENT_BUS.addListener(CatchUp.INSTANCE::onLevelTick);
         NeoForge.EVENT_BUS.addListener(FrozenWater::onSave);
         NeoForge.EVENT_BUS.addListener(FrozenWater::onLoad);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BucketListener::onUse);
@@ -66,6 +71,7 @@ public final class WetterMod {
             if (ClimateApi.get().isActive() && WetterConfig.SNOW.getAsBoolean()) {
                 SnowMixinPlugin.warnIfMissing();
                 GroundMixinPlugin.warnIfMissing();
+                SendingMixinPlugin.warnIfMissing();
             }
         });
     }

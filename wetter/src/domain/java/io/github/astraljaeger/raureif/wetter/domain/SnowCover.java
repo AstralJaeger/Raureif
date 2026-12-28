@@ -30,9 +30,15 @@ public final class SnowCover {
      * @return the new number of layers
      */
     public static int next(int layers, int limit, float temperature, boolean falling, float random) {
+        float chance = chance(layers, limit, temperature, falling);
+        return random < Math.abs(chance) ? layers + (chance > 0 ? 1 : -1) : layers;
+    }
+
+    /** Chance of one layer more in a turn, or of one layer less as a negative number. */
+    static float chance(int layers, int limit, float temperature, boolean falling) {
         if (SnowRule.isSnow(temperature)) {
-            return falling && layers < limit && random < (layers == 0 ? 1 : DEEPER) ? layers + 1 : layers;
+            return falling && layers < limit ? (layers == 0 ? 1 : DEEPER) : 0;
         }
-        return layers > 0 && layers <= limit && random < temperature * MELTING ? layers - 1 : layers;
+        return layers > 0 && layers <= limit ? -Math.min(1, temperature * MELTING) : 0;
     }
 }

@@ -89,6 +89,45 @@ public final class UsualTemperatureGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "usual_temperature")
+    public static void nightsAreColderWhereThereAreSeasons(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+        ClimateApi climate = ClimateApi.get();
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        long dayTime = level.getDayTime();
+        try {
+            long now = climate.calendarTime(level);
+            for (int time : new int[] {0, 12_999, 13_000, 22_999, 23_000, 6 * 24_000 + 18_000}) {
+                level.setDayTime(time);
+                boolean night = time % 24_000 >= 13_000 && time % 24_000 < 23_000;
+                helper.assertValueEqual(climate.isNight(level), night, "night at " + time);
+                // Without an event, the usual temperature is the current one.
+                assertClose(
+                        helper,
+                        climate.temperature(level, pos),
+                        night
+                                ? climate.usualNightTemperature(level, pos, now)
+                                : climate.usualDayTemperature(level, pos, now),
+                        "at " + time);
+                helper.assertFalse(climate.isNight(nether), "night in the Nether at " + time);
+            }
+            assertClose(
+                    helper,
+                    climate.usualNightTemperature(level, pos, now + 50 * DAY),
+                    climate.usualDayTemperature(level, pos, now + 50 * DAY) - 6,
+                    "at night on another date");
+            assertClose(
+                    helper,
+                    climate.usualNightTemperature(nether, pos, now),
+                    climate.usualDayTemperature(nether, pos, now),
+                    "in the Nether");
+        } finally {
+            level.setDayTime(dayTime);
+        }
+        helper.succeed();
+    }
+
     private static void assertClose(GameTestHelper helper, float actual, float expected, String when) {
         helper.assertTrue(Math.abs(actual - expected) < 0.02f, when + ": " + actual + ", not " + expected);
     }
