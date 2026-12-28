@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.wetter.mixin.ground",
+  "plugin": "io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GrassMixin",
+    "LevelChunkMixin",
+    "NaturalSpawnerMixin",
+    "PrecipitationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

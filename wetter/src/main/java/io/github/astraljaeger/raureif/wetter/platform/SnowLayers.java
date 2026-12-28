@@ -1,0 +1,212 @@
+package io.github.astraljaeger.raureif.wetter.platform;
+
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
+import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
+import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * Lets snow build up and melt by temperature, instead of the rule of the game. Public only because the mixins run inside
+ * classes of the game. Only used on the server thread.
+ */
+public final class SnowLayers {
+    /** Blocks that snow may replace. Everything else stays, except for air. */
+    static final TagKey<Block> REPLACEABLE = tag("snow_replaceable");
+
+    /** Blocks that snow never lies on, in addition to those that {@link #carriesSnow} rules out. */
+    static final TagKey<Block> NO_SNOW = tag("no_snow");
+
+    /** Block changes per tick in each dimension, snow and ice together. Only reached if many players see their first snowfall far apart. */
+    static final int CHANGES_PER_TICK = 64;
+
+    /**
+     * Without updates for the blocks around. So snow and ice trigger no observer or piston, let no sand fall, and
+     * break nothing that only stays because nobody has touched it.
+     */
+    static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    /** As in vanilla, where existing snow melts from a light level of 12. */
+    private static final int BRIGHTEST_LIGHT = 9;
+
+    static final SnowLayers INSTANCE = new SnowLayers(ClimateApi.get(), Snowfall.INSTANCE, GroundMixinPlugin::isInPlace);
+
+    private final ClimateApi climate;
+    private final Snowfall snowfall;
+    private final Predicate<Part> inPlace;
+    private final Map<ServerLevel, ChangeBudget> budgets = new WeakHashMap<>();
+
+    /** @param inPlace whether the mixins for a part have found their place */
+    SnowLayers(ClimateApi climate, Snowfall snowfall, Predicate<Part> inPlace) {
+        this.climate = climate;
+        this.snowfall = snowfall;
+        this.inPlace = inPlace;
+    }
+
+    private static TagKey<Block> tag(String name) {
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(WetterMod.ID, name));
+    }
+
+    /** Called by the mixin when the game gives a random column its turn. */
+    public static void onTurn(ServerLevel level, BlockPos column) {
+        INSTANCE.turn(level, column.getX(), column.getZ(), level.random, INSTANCE.budget(level));
+    }
+
+    /** Called by the mixin when the game is about to place snow by its own rule. */
+    public static boolean placesSnowItself(ServerLevel level, boolean vanilla) {
+        return vanilla && !INSTANCE.isOn(level);
+    }
+
+    /**
+     * Called by the mixin when the game thinks that a grass block gets no light. It lets grass die below more than one
+     * layer of snow. This does not depend on the setting for snow, because snow stays when it is switched off.
+     */
+    public static boolean keepsGrass(LevelReader level, BlockPos grass) {
+        if (!INSTANCE.climate.isActive()) {
+            return false;
+        }
+        BlockState above = level.getBlockState(grass.above());
+        return above.is(Blocks.SNOW) && above.getValue(SnowLayerBlock.LAYERS) <= SnowCover.MOST_LAYERS;
+    }
+
+    /**
+     * Called by the mixins when the game wants to spawn a mob. In vanilla, none has room in more than one layer of snow,
+     * so nothing would spawn outdoors in winter. All other rules stay, such as those for light and distance.
+     *
+     * @return how much higher the mob must stand
+     */
+    public static double spawnLift(Level level, double x, double y, double z) {
+        if (!(level instanceof ServerLevel server) || !INSTANCE.inPlace.test(Part.SPAWNING)) {
+            return 0;
+        }
+        BlockPos pos = BlockPos.containing(x, y, z);
+        BlockState snow = server.getBlockState(pos);
+        // Snow that players use below a roof or in a warm dimension still keeps mobs away.
+        return snow.is(Blocks.SNOW)
+                        && snow.getValue(SnowLayerBlock.LAYERS) > 1
+                        && snow.getValue(SnowLayerBlock.LAYERS) <= WetterConfig.MAX_LAYERS.getAsInt()
+                        && INSTANCE.isOn(server)
+                        && server.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) == pos.getY()
+                ? snow.getCollisionShape(server, pos).max(Direction.Axis.Y)
+                : 0;
+    }
+
+    /** Whether Wetter places and melts snow here. Otherwise the game does it by its own rule. */
+    boolean isOn(ServerLevel level) {
+        return inPlace.test(Part.SNOW) && snowfall.isByTemperature(level);
+    }
+
+    ChangeBudget budget(ServerLevel level) {
+        return budgets.computeIfAbsent(level, key -> new ChangeBudget(CHANGES_PER_TICK));
+    }
+
+    /**
+     * One turn of a column: at most one layer more or less. It can be called for any column and any number of times, also
+     * within one tick. It never loads a chunk.
+     */
+    void turn(ServerLevel level, int x, int z, RandomSource random, ChangeBudget budget) {
+        if (!isOn(level)) {
+            return;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) {
+            return;
+        }
+        // Snow does not count for the height, so it lies there and not below.
+        BlockPos top = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z);
+        turn(level, chunk, top, level.isRaining(), random, budget);
+        if (chunk.getBlockState(top.below()).is(BlockTags.LEAVES)) {
+            // Old snow below a tree that has grown since.
+            int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
+            turn(level, chunk, top.atY(ground), false, random, budget);
+        }
+    }
+
+    private void turn(
+            ServerLevel level, LevelChunk chunk, BlockPos pos, boolean falling, RandomSource random, ChangeBudget budget) {
+        BlockState before = chunk.getBlockState(pos);
+        boolean snow = before.is(Blocks.SNOW);
+        // Most columns end here on most days, so this comes before the temperature.
+        if (!snow && !falling || level.isOutsideBuildHeight(pos) || !level.getBiome(pos).value().hasPrecipitation()) {
+            return;
+        }
+        int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
+        int next = SnowCover.next(
+                layers, WetterConfig.MAX_LAYERS.getAsInt(), climate.temperature(level, pos), falling, random.nextFloat());
+        if (next == layers || !(next > layers ? canBuildUp(level, chunk, pos, before) : canMelt(chunk, pos))) {
+            return;
+        }
+        BlockState ground = chunk.getBlockState(pos.below());
+        boolean changesGround = ground.hasProperty(BlockStateProperties.SNOWY)
+                && ground.getValue(BlockStateProperties.SNOWY) != next > 0;
+        if (!budget.take(level.getGameTime(), changesGround ? 2 : 1, random.nextFloat())) {
+            return;
+        }
+        BlockState after = next == 0
+                ? Blocks.AIR.defaultBlockState()
+                : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, next);
+        if (next > layers) {
+            Block.pushEntitiesUp(before, after, level, pos);
+        }
+        // What a pack lets snow replace may consist of two blocks, such as tall grass.
+        level.setBlock(pos, after, snow || before.isAir() ? QUIETLY : Block.UPDATE_ALL);
+        if (changesGround) {
+            level.setBlock(pos.below(), ground.setValue(BlockStateProperties.SNOWY, next > 0), QUIETLY);
+        }
+    }
+
+    private boolean canBuildUp(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState before) {
+        return (before.isAir() || inPlace.test(Part.GRASS))
+                && level.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) > 0
+                && (before.isAir() || before.is(Blocks.SNOW) || isReplaceable(before))
+                && level.getBrightness(LightLayer.BLOCK, pos) <= BRIGHTEST_LIGHT
+                && carriesSnow(chunk.getBlockState(pos.below()))
+                && Blocks.SNOW.defaultBlockState().canSurvive(level, pos);
+    }
+
+    private static boolean isReplaceable(BlockState state) {
+        return state.is(REPLACEABLE) && !state.hasBlockEntity() && state.getFluidState().isEmpty();
+    }
+
+    /**
+     * Snow lets no light through, so it must not lie on glass or anything else that players can use as a window. Crops
+     * below would lose their light and break. The leaves of trees are the exception, but not those of a hedge.
+     */
+    private static boolean carriesSnow(BlockState ground) {
+        return !ground.hasBlockEntity()
+                && !ground.is(NO_SNOW)
+                && (ground.canOcclude()
+                        || ground.is(BlockTags.LEAVES)
+                                && !(ground.hasProperty(LeavesBlock.PERSISTENT)
+                                        && ground.getValue(LeavesBlock.PERSISTENT)));
+    }
+
+    /** Not if something lies on it, such as a carpet, and not on snow blocks, as on high mountains and in builds. */
+    private static boolean canMelt(LevelChunk chunk, BlockPos pos) {
+        BlockState above = chunk.getBlockState(pos.above());
+        return (above.isAir() || above.is(BlockTags.LEAVES))
+                && !chunk.getBlockState(pos.below()).is(BlockTags.SNOW);
+    }
+}

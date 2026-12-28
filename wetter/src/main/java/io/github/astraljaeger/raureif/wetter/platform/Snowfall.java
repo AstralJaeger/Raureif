@@ -54,7 +54,7 @@ public final class Snowfall {
         }
     }
 
-    private boolean isByTemperature(ServerLevel level) {
+    boolean isByTemperature(ServerLevel level) {
         return climate.isActive()
                 && WetterConfig.SNOW.getAsBoolean()
                 && SnowMixinPlugin.isInPlace()

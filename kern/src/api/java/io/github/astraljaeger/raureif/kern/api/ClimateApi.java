@@ -120,6 +120,23 @@ public interface ClimateApi {
     float dayTemperature(ServerLevel level, BlockPos pos);
 
     /**
+     * The usual temperature by day on another date, before or after now. Use it for anything that needs warmth or cold for
+     * several days, such as a river that freezes. New and not used by other mods yet, so it can still change.
+     *
+     * <p>It includes the yearly average of the biome, the season on that date and altitude cooling, with the settings of
+     * now. It does <b>not</b> include modifiers ({@link #registerModifier}) and conditions ({@link #registerCondition}),
+     * such as a heatwave or a blizzard, because nobody knows them for another date. So for now it can differ from
+     * {@link #dayTemperature}. Like that one, it leaves out the colder nights, roofs and heat sources.
+     *
+     * <p>In dimensions without seasons, it is the same on every date. While Raureif is switched off, it is always 15.
+     *
+     * @param calendarTime the date, counted like {@link #calendarTime}. The year repeats, so it may also lie before the
+     *     creation of the world, where it is negative.
+     */
+    @ApiStatus.Experimental
+    float usualDayTemperature(ServerLevel level, BlockPos pos, long calendarTime);
+
+    /**
      * Outdoor temperature at a position on this client in degrees Celsius, for what the player sees and hears. Anything
      * that changes the world must ask the server with {@link #temperature}. Only call it on the client thread. New and not
      * used by other mods yet, so it can still change.
