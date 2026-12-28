@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
 class SkyTest {
@@ -131,6 +132,47 @@ class SkyTest {
         plan.start(WeatherEvent.HAIL, NOW);
         assertEquals(List.of(new RainSpell(END - 10, END)), plan.rainFrom(NOW));
         assertEquals(List.of(), plan(List.of()).rainFrom(NOW));
+    }
+
+    /** Compares the search for the next change with asking for every tick, for real plans with commands and jumps. */
+    @Test
+    void nextChangeMatchesTheSkyOfEveryTick() {
+        for (int season = 0; season < 4; season++) {
+            SeasonSchedule events =
+                    SeasonPlanner.plan(7, "minecraft:overworld", season, 12, 2_400, WeatherEvent::defaultMaximum);
+            SeasonSchedule plan = events.withRain(RainPlanner.plan(7, "minecraft:overworld", events));
+            for (long now = plan.start(); now < plan.end(); now += 6_007) {
+                boolean switchedOff = now > plan.start() + 40 * 6_007;
+                // Jumps, so that some events are skipped.
+                plan.update(now, type -> type != WeatherEvent.HAIL || !switchedOff);
+                switch ((int) ((now - plan.start()) / 6_007)) {
+                    case 10, 20, 30 -> plan.start(WeatherEvent.THUNDERSTORM, now);
+                    case 11 -> plan.stop(now);
+                    case 21 -> plan.clearSky(now);
+                    default -> {}
+                }
+                if (now % 7 == 0) {
+                    plan.clearSky(now); // ends rain early, now and then
+                }
+                for (Predicate<Sky> property : List.<Predicate<Sky>>of(Sky::isRaining, Sky::isThundering)) {
+                    boolean current = property.test(plan.sky(now));
+                    long expected = now + 1;
+                    while (expected < plan.end() && property.test(slowSky(plan, expected, now)) == current) {
+                        expected++;
+                    }
+                    assertEquals(expected, plan.nextChange(now, property), "at " + now + " of " + plan.events());
+                }
+            }
+        }
+    }
+
+    private static Sky slowSky(SeasonSchedule plan, long time, long now) {
+        for (PlannedEvent event : plan.events()) {
+            if (event.start() <= time && time < event.end() && event.phase(now) != PlannedEvent.Phase.SKIPPED) {
+                return event.type() == WeatherEvent.THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;
+            }
+        }
+        return plan.rain().stream().anyMatch(spell -> spell.covers(time)) ? Sky.RAIN : Sky.DRY;
     }
 
     /** Such rain can only come from a damaged file. */

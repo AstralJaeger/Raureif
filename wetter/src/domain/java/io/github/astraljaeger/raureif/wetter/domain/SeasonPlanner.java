@@ -24,7 +24,8 @@ public final class SeasonPlanner {
      * @param seasonIndex seasons since the world was created, starting at 0 for the first spring
      * @param seasonLength days per season
      * @param warningTicks time between the warning and the start of an event
-     * @param maximum limit per season for each event, 0 for none
+     * @param maximum limit for each event in a season of {@link WeatherEvent#USUAL_SEASON} days, 0 for none. It grows and
+     *     shrinks with the season, except for frosts.
      */
     public static SeasonSchedule plan(
             long worldSeed,
@@ -37,12 +38,12 @@ public final class SeasonPlanner {
         long seasonStart = seasonIndex * seasonLength * SeasonSchedule.TICKS_PER_DAY;
         List<PlannedEvent> plan = new ArrayList<>();
         for (WeatherEvent type : WeatherEvent.values()) {
-            int most = type.scaleMaximum(maximum.applyAsInt(type), seasonLength);
-            if (most <= 0 || !type.occursIn(season)) {
+            int limit = maximum.applyAsInt(type);
+            if (limit <= 0 || !type.occursIn(season)) {
                 continue;
             }
             Randomness random = new Randomness(worldSeed + "|" + dimension + "|" + seasonIndex + "|" + type.id());
-            for (int count = count(type, season, most, random); count > 0; count--) {
+            for (long count = count(type, season, limit, seasonLength, random); count > 0; count--) {
                 long leastTicks = type.leastTicks(seasonLength);
                 long duration = leastTicks + random.next(type.mostTicks(seasonLength) - leastTicks + 1);
                 long earliest = seasonStart
@@ -62,12 +63,13 @@ public final class SeasonPlanner {
         return first.isHarmful() && second.isHarmful() ? CALM : 0;
     }
 
-    private static int count(WeatherEvent type, Season season, int most, Randomness random) {
+    private static long count(WeatherEvent type, Season season, int limit, int seasonLength, Randomness random) {
         if (type.isFrost()) {
-            return random.next(100) < 75 ? most : 0;
+            return random.next(100) < 75 ? limit : 0;
         }
-        int least = Math.min(type.least(season), most);
-        return least + (int) random.next(most - least + 1);
+        int least = Math.min(type.least(season), limit);
+        long count = random.scale(least + random.next(limit - least + 1), seasonLength);
+        return Math.min(count, type.scaleMaximum(limit, seasonLength));
     }
 
     /** Every start that keeps the distances is equally likely. Without one, the event is left out. */

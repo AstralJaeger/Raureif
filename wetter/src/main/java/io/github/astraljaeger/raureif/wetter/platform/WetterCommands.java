@@ -12,6 +12,7 @@ import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,9 @@ import net.minecraft.server.level.ServerPlayer;
  */
 final class WetterCommands {
     private static final String PREFIX = "commands.raureif_wetter.event.";
+
+    /** More would fill the chat, because a long season can have dozens of events. */
+    private static final int LISTED_EVENTS = 5;
 
     private static final SimpleCommandExceptionType NO_WEATHER =
             new SimpleCommandExceptionType(Component.translatable(PREFIX + "no_weather"));
@@ -57,22 +61,31 @@ final class WetterCommands {
                         .then(Commands.literal("stop").executes(context -> stop(context.getSource())))));
     }
 
+    /** Shows the running or announced event, the next few that are planned, and the next rain. */
     private static int list(CommandSourceStack source) throws CommandSyntaxException {
         SeasonSchedule schedule = schedule(source);
         long time = ClimateApi.get().calendarTime(source.getLevel());
+        Optional<PlannedEvent> current = schedule.current(time);
+        List<PlannedEvent> planned = schedule.events().stream()
+                .filter(event -> event.phase(time) == PlannedEvent.Phase.PLANNED)
+                .toList();
         source.sendSuccess(
                 () -> Component.translatable(
-                        PREFIX + (schedule.events().isEmpty() ? "none" : "list"),
+                        PREFIX + (current.isEmpty() && planned.isEmpty() ? "none" : "list"),
                         schedule.dayOfSeason(time),
                         schedule.seasonLength()),
                 false);
-        for (PlannedEvent event : schedule.events()) {
-            source.sendSuccess(() -> describe(schedule, event, time), false);
+        current.ifPresent(event -> source.sendSuccess(() -> describe(schedule, event, time), false));
+        planned.stream()
+                .limit(LISTED_EVENTS)
+                .forEach(event -> source.sendSuccess(() -> describe(schedule, event, time), false));
+        if (planned.size() > LISTED_EVENTS) {
+            source.sendSuccess(() -> Component.translatable(PREFIX + "more", planned.size() - LISTED_EVENTS), false);
         }
         if (WetterConfig.RAIN.getAsBoolean() && !schedule.rain().isEmpty()) {
             source.sendSuccess(() -> describeRain(schedule, time), false);
         }
-        return schedule.events().size();
+        return planned.size() + (current.isPresent() ? 1 : 0);
     }
 
     private static int start(CommandSourceStack source, WeatherEvent type) throws CommandSyntaxException {
@@ -131,7 +144,7 @@ final class WetterCommands {
                 PREFIX + "phase." + phase.name().toLowerCase(Locale.ROOT),
                 EventTexts.name(event.type()),
                 schedule.dayOfSeason(event.start()),
-                duration(Math.max(0, remaining)));
+                duration(remaining));
     }
 
     /** One line for the whole season, because there can be many spells. */

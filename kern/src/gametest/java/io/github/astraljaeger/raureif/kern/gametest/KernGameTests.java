@@ -30,21 +30,22 @@ public final class KernGameTests {
         run(helper, "raureif season set spring 1");
         // The test world is kept between runs, so it may be in a later year. The command stays within the year.
         long year = ClimateApi.get().season(helper.getLevel()).year();
+        int length = ClimateApi.get().season(helper.getLevel()).seasonLength();
         List<String> events = new ArrayList<>();
         Consumer<SeasonChangedEvent> onSeason = event -> events.add("season " + event.getCurrent().season());
         Consumer<DayChangedEvent> onDay = event -> events.add("day " + event.getCurrent().dayOfSeason());
         NeoForge.EVENT_BUS.addListener(SeasonChangedEvent.class, onSeason);
         NeoForge.EVENT_BUS.addListener(DayChangedEvent.class, onDay);
         try {
-            run(helper, "raureif season set winter 5");
-            run(helper, "raureif season set winter 99"); // rejected, must change nothing
+            run(helper, "raureif season set winter " + length);
+            run(helper, "raureif season set winter " + (length + 1)); // rejected, must change nothing
         } finally {
             NeoForge.EVENT_BUS.unregister(onSeason);
             NeoForge.EVENT_BUS.unregister(onDay);
         }
         SeasonInfo info = ClimateApi.get().season(helper.getLevel());
-        helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, 5, 12, 41, year), "date");
-        helper.assertValueEqual(events, List.of("season WINTER", "day 5"), "events");
+        helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, length, length, 4 * length, year), "date");
+        helper.assertValueEqual(events, List.of("season WINTER", "day " + length), "events");
         helper.succeed();
     }
 

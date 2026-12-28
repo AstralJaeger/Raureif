@@ -7,6 +7,7 @@ import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.RainPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.RainSpell;
+import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.io.IOException;
@@ -45,8 +46,6 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
@@ -295,7 +294,7 @@ public final class VanillaWeatherGameTests {
             session.step(1_009);
             int timer = session.data.getRainTime();
             // Frozen: the game does not count down either.
-            session.override(Session.kernSetting("calendar.pauseWhenEmpty"), true);
+            session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), true);
             for (int i = 0; i < 50; i++) {
                 EventHooks.fireServerTickPost(() -> true, session.server);
                 session.recordFlip();
@@ -304,7 +303,7 @@ public final class VanillaWeatherGameTests {
             // Paused without players: only the calendar stands still, one tick before the end of the rain.
             session.step(500);
             session.assertFlips("10 rain");
-            session.override(Session.kernSetting("calendar.pauseWhenEmpty"), false);
+            session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
             session.step(1);
             session.assertFlips("10 rain", "1510 dry");
 
@@ -312,7 +311,7 @@ public final class VanillaWeatherGameTests {
             session.install(session.rain(0, 1_000));
             session.flips.clear();
             session.step(5);
-            session.override(Session.kernSetting("calendar.pauseWhenEmpty"), true);
+            session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), true);
             EventHooks.fireServerTickPost(() -> true, session.server);
             session.run(session.level, "raureif event start hail");
             EventHooks.fireServerTickPost(() -> true, session.server);
@@ -362,6 +361,60 @@ public final class VanillaWeatherGameTests {
             helper.assertTrue(storm > 0 && storm < 9_100, "the storm ends in the game by itself: " + storm);
             session.step(storm + 5);
             session.assertFlips("1 thunder", (11 + storm) + " dry");
+        }
+        helper.succeed();
+    }
+
+    /** The date and the plan are both different then, and nothing of the old plan may go on. */
+    @GameTest(template = TEMPLATE)
+    public static void newSeasonLengthReplacesThePlanAndTheWeather(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            ModConfigSpec.ConfigValue<Integer> length = KernCalendar.setting("calendar.seasonLengthDays");
+            session.override(length, 12);
+            // Days 1 to 24 of the year are in spring or summer with all of these lengths, some of them in another season.
+            for (int[] change : new int[][] {{12, 36}, {36, 12}, {12, 5}, {5, 1000}, {1000, 12}}) {
+                for (boolean storm : new boolean[] {true, false}) {
+                    length.set(change[0]);
+                    session.setDate("spring", 5);
+                    long now = session.time();
+                    long season = now / (change[0] * DAY);
+                    long end = (season + 1) * change[0] * DAY;
+                    List<PlannedEvent> events = storm
+                            ? List.of(new PlannedEvent(WeatherEvent.THUNDERSTORM, now, now, end, true))
+                            : List.of();
+                    WeatherData data = WeatherData.of(session.level.getDataStorage());
+                    data.setSchedule(new SeasonSchedule(season, change[0], events, List.of(new RainSpell(now, end))));
+                    session.step(200);
+                    helper.assertTrue(session.data.isRaining(), "rain before");
+                    helper.assertValueEqual(session.data.isThundering(), storm, "thunder before");
+                    data.setDirty(false);
+
+                    length.set(change[1]);
+                    session.step(1);
+                    String name = " after changing " + change[0] + " to " + change[1] + " days";
+                    SeasonSchedule plan = session.schedule();
+                    SeasonSchedule fresh = SeasonPlanner.plan(
+                            session.level.getSeed(),
+                            "minecraft:overworld",
+                            session.time() / (change[1] * DAY),
+                            change[1],
+                            WARNING,
+                            WeatherEvent::defaultMaximum);
+                    helper.assertTrue(plan.covers(session.time(), change[1]), "the plan must fit the date" + name);
+                    helper.assertValueEqual(plan.events(), fresh.events(), "events" + name);
+                    helper.assertValueEqual(
+                            plan.rain(),
+                            RainPlanner.plan(session.level.getSeed(), "minecraft:overworld", fresh),
+                            "rain" + name);
+                    helper.assertTrue(data.isDirty(), "the new plan must be saved" + name);
+                    helper.assertTrue(plan.current(session.time()).isEmpty(), "no event without a warning" + name);
+                    // At most a few seconds later, if the new plan changes right now.
+                    session.step(200);
+                    helper.assertValueEqual(
+                            session.data.isRaining(), session.schedule().sky(session.time()).isRaining(), "rain" + name);
+                    helper.assertFalse(session.data.isThundering(), "old thunder" + name);
+                }
+            }
         }
         helper.succeed();
     }
@@ -512,6 +565,7 @@ public final class VanillaWeatherGameTests {
     public static void oldPlanGetsItsRainOnce(GameTestHelper helper) throws IOException {
         try (Session session = new Session(helper)) {
             long now = session.time();
+            long season = now / (12 * DAY); // the world can be in any year
             PlannedEvent hail = new PlannedEvent(
                     WeatherEvent.HAIL, now + DAY, now + DAY + WARNING, now + DAY + WARNING + 3_000, false);
             session.install(List.of(hail));
@@ -528,7 +582,7 @@ public final class VanillaWeatherGameTests {
             helper.assertValueEqual(
                     rain,
                     RainPlanner.plan(
-                            session.level.getSeed(), "minecraft:overworld", new SeasonSchedule(0, 12, List.of(hail))),
+                            session.level.getSeed(), "minecraft:overworld", new SeasonSchedule(season, 12, List.of(hail))),
                     "rain");
             helper.assertTrue(rain.size() >= 4, "a spring with rain");
             helper.assertTrue(loaded.isDirty(), "the rain must be saved");
@@ -536,7 +590,7 @@ public final class VanillaWeatherGameTests {
             // It stays, also when another algorithm would plan it differently, or when there is none.
             for (List<RainSpell> kept : List.of(rain, List.of(session.rain(50, 60)), List.<RainSpell>of())) {
                 session.replace(new WeatherData());
-                WeatherData.of(session.level.getDataStorage()).setSchedule(new SeasonSchedule(0, 12, List.of(hail), kept));
+                WeatherData.of(session.level.getDataStorage()).setSchedule(new SeasonSchedule(season, 12, List.of(hail), kept));
                 WeatherData again = session.load(session.save());
                 helper.assertFalse(again.isRainMissing(), "rain is known");
                 session.replace(again);
@@ -606,7 +660,7 @@ public final class VanillaWeatherGameTests {
             // From a plan of an older version.
             long now = session.time();
             WeatherData.of(other.getDataStorage())
-                    .setSchedule(new SeasonSchedule(1, 12, List.of(new PlannedEvent(
+                    .setSchedule(new SeasonSchedule(now / (12 * DAY), 12, List.of(new PlannedEvent(
                             WeatherEvent.THUNDERSTORM, now + 10, now + WARNING, now + WARNING + 6_000, false))));
             helper.assertValueEqual(
                     WeatherSchedules.INSTANCE.current(other).orElseThrow().events(), List.of(), "old thunderstorm");
@@ -729,12 +783,10 @@ public final class VanillaWeatherGameTests {
             restore.push(() -> storage.set(WeatherData.FILE, plan));
             storage.set(WeatherData.FILE, new WeatherData());
 
-            SeasonInfo date = ClimateApi.get().season(level);
-            restore.push(() -> runSeasonCommand(
-                    date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason() + " "));
+            restore.push(KernCalendar.rememberDay(level));
             restoreWeather();
-            override(kernSetting("calendar.seasonLengthDays"), 12);
-            override(kernSetting("calendar.pauseWhenEmpty"), false);
+            override(KernCalendar.setting("calendar.seasonLengthDays"), 12);
+            override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
             override(WetterConfig.WARNING_MINUTES, 2);
             override(WetterConfig.RAIN, true);
             WetterConfig.MAXIMUM.forEach((type, setting) -> override(setting, setting.getDefault()));
@@ -777,15 +829,6 @@ public final class VanillaWeatherGameTests {
             T previous = setting.get();
             restore.push(() -> setting.set(previous));
             setting.set(value); // in memory only
-        }
-
-        /** Kern's settings are not part of its API, so this finds them by name. */
-        private static <T> ModConfigSpec.ConfigValue<T> kernSetting(String path) {
-            ModConfig config = ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream()
-                    .filter(each -> each.getModId().equals("raureif_kern"))
-                    .findFirst()
-                    .orElseThrow();
-            return ((ModConfigSpec) config.getSpec()).getValues().get(path);
         }
 
         void setDate(String season, int day) {

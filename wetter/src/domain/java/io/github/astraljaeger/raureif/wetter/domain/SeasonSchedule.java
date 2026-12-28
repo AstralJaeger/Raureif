@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.ToLongFunction;
 
 /**
  * The weather events and the rain of one season in one dimension, and what has become of them. Events never overlap and
@@ -187,17 +188,34 @@ public final class SeasonSchedule {
 
     /** @param now current time, which decides what events can still take place */
     private Sky sky(long time, long now) {
-        for (PlannedEvent event : events) {
-            if (event.start() <= time && time < event.end() && event.phase(now) != PlannedEvent.Phase.SKIPPED) {
+        int index = firstAfter(events, PlannedEvent::end, time);
+        if (index < events.size()) {
+            PlannedEvent event = events.get(index);
+            if (event.start() <= time && event.phase(now) != PlannedEvent.Phase.SKIPPED) {
                 return event.type().sky();
             }
         }
-        for (RainSpell spell : rain) {
-            if (spell.covers(time)) {
-                return Sky.RAIN;
+        index = firstAfter(rain, RainSpell::end, time);
+        return index < rain.size() && rain.get(index).covers(time) ? Sky.RAIN : Sky.DRY;
+    }
+
+    /**
+     * Index of the first entry that is not over yet, or the size of the list. Nothing overlaps, so the ends are in order
+     * too. A binary search, because a very long season has hundreds of entries, and {@link #nextChange} asks for many
+     * times in every tick.
+     */
+    private static <T> int firstAfter(List<T> entries, ToLongFunction<T> end, long time) {
+        int low = 0;
+        int high = entries.size();
+        while (low < high) {
+            int middle = (low + high) >>> 1;
+            if (end.applyAsLong(entries.get(middle)) > time) {
+                high = middle;
+            } else {
+                low = middle + 1;
             }
         }
-        return Sky.DRY;
+        return low;
     }
 
     /**
@@ -208,7 +226,7 @@ public final class SeasonSchedule {
      */
     public long nextChange(long now, Predicate<Sky> property) {
         boolean current = property.test(sky(now));
-        // Long seasons have hundreds of spells, and this runs in every tick. Rain cannot change whether it thunders.
+        // Rain cannot change whether it thunders.
         boolean rainMatters = property.test(Sky.RAIN) != property.test(Sky.DRY);
         long time = now;
         do {
@@ -220,21 +238,17 @@ public final class SeasonSchedule {
     /** The next start or end of an event, or also of rain, or the end of the season. */
     private long nextBorder(long time, boolean withRain) {
         long next = end();
-        for (PlannedEvent event : events) {
-            next = earlier(next, event.start(), time);
-            next = earlier(next, event.end(), time);
+        int index = firstAfter(events, PlannedEvent::end, time);
+        if (index < events.size()) {
+            PlannedEvent event = events.get(index);
+            next = event.start() > time ? event.start() : event.end();
         }
-        if (withRain) {
-            for (RainSpell spell : rain) {
-                next = earlier(next, spell.start(), time);
-                next = earlier(next, spell.end(), time);
-            }
+        index = withRain ? firstAfter(rain, RainSpell::end, time) : rain.size();
+        if (index < rain.size()) {
+            RainSpell spell = rain.get(index);
+            next = Math.min(next, spell.start() > time ? spell.start() : spell.end());
         }
         return next;
-    }
-
-    private static long earlier(long next, long border, long time) {
-        return border > time && border < next ? border : next;
     }
 
     /** The rain that will fall from now on, without thunderstorms and without what an event keeps from falling. */

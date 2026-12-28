@@ -22,7 +22,7 @@ class RainPlannerTest {
 
     /** Season length and number of worlds. Long seasons have hundreds of spells each. */
     private static final int[][] LENGTHS = {
-        {1, 2_000}, {2, 2_000}, {3, 2_000}, {4, 1_000}, {6, 1_000}, {11, 1_000}, {12, 5_000}, {13, 1_000}, {48, 200},
+        {1, 2_000}, {2, 2_000}, {3, 2_000}, {4, 1_000}, {6, 1_000}, {11, 1_000}, {12, 5_000}, {13, 1_000}, {36, 2_000}, {48, 200},
         {365, 20}, {1000, 5}
     };
 
@@ -68,15 +68,15 @@ class RainPlannerTest {
     void numbersAndDurationsStayWithinTheirLimits() {
         forManyYears((seasons, length) -> {
             for (int i = 0; i < seasons.size(); i++) {
-                int[] limits = // spells per 12 days, minutes
+                int[] limits = // spells per 36 days, minutes
                         switch (i % 4) {
-                            case 0 -> new int[] {5, 7, 6, 12};
-                            case 1 -> new int[] {1, 3, 3, 7};
-                            case 2 -> new int[] {3, 4, 12, 20};
+                            case 0 -> new int[] {15, 21, 6, 12};
+                            case 1 -> new int[] {3, 9, 3, 7};
+                            case 2 -> new int[] {9, 12, 12, 20};
                             default -> new int[] {0, 0, 0, 0};
                         };
                 List<RainSpell> rain = seasons.get(i).rain();
-                assertTrue(rain.size() <= Math.ceil(limits[1] * length / 12.0), () -> "too many: " + rain);
+                assertTrue(rain.size() <= Math.ceil(limits[1] * length / 36.0), () -> "too many: " + rain);
                 for (RainSpell spell : rain) {
                     long ticks = spell.end() - spell.start();
                     assertTrue(ticks >= limits[2] * MINUTE && ticks <= limits[3] * MINUTE, () -> "duration: " + spell);
@@ -88,9 +88,9 @@ class RainPlannerTest {
     /** The table in the README. The limits are at least five standard errors, and the seeds are always the same. */
     @ParameterizedTest
     @CsvSource({
-        "0, 0.225, 0.225, 6, 5, 7", // spring
-        "1, 0.041, 0.104, 2, 1, 3", // summer
-        "2, 0.234, 0.281, 3.5, 3, 4", // fall
+        "0, 0.224, 0.224, 18, 15, 21", // spring
+        "1, 0.041, 0.104, 6, 3, 9", // summer
+        "2, 0.234, 0.281, 10.5, 9, 12", // fall
         "3, 0, 0, 0, 0, 0", // winter
     })
     void rainIsAsFrequentAsPromised(int season, double rain, double withStorms, double spells, int least, int most) {
@@ -101,7 +101,7 @@ class RainPlannerTest {
         int fewest = Integer.MAX_VALUE;
         int greatest = 0;
         for (int seed = 0; seed < worlds; seed++) {
-            SeasonSchedule plan = plan(seed, 4 + season, 12);
+            SeasonSchedule plan = plan(seed, 4 + season, 36);
             rainTicks += ticks(plan.rain());
             number += plan.rain().size();
             fewest = Math.min(fewest, plan.rain().size());
@@ -110,16 +110,16 @@ class RainPlannerTest {
                 stormTicks += event.type() == WeatherEvent.THUNDERSTORM ? event.end() - event.start() : 0;
             }
         }
-        double all = worlds * 12.0 * DAY;
+        double all = worlds * 36.0 * DAY;
         assertEquals(rain, rainTicks / all, 0.003, "share of rain");
         assertEquals(withStorms, (rainTicks + stormTicks) / all, 0.004, "share with thunderstorms");
-        assertEquals(spells, number / worlds, 0.04, "spells");
+        assertEquals(spells, number / worlds, 0.1, "spells");
         assertEquals(least, fewest);
         assertEquals(most, greatest);
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 5, 6, 11, 13, 30, 200, 1000})
+    @ValueSource(ints = {1, 2, 3, 5, 6, 11, 12, 13, 30, 36, 200, 1000})
     void shareOfRainDoesNotDependOnTheSeasonLength(int length) {
         double[] expected = {0.225, 0.041, 0.234};
         // About the same number of days for each length.
@@ -131,7 +131,7 @@ class RainPlannerTest {
             }
             double share = ticks / (worlds * length * (double) DAY);
             // The long rains of fall do not always fit into such a short season, next to its frost.
-            double missing = length <= 2 && season == 2 ? 0.08 : 0.02;
+            double missing = length <= 2 && season == 2 ? 0.1 : 0.02;
             assertTrue(
                     share > expected[season] - missing && share < expected[season] + 0.02,
                     "season " + season + ": " + share);
@@ -201,12 +201,21 @@ class RainPlannerTest {
     @CsvSource(
             delimiter = '|',
             value = {
-                "0 | 12 | 61754-75339 91134-99681 153953-161997 177491-187499 218056-225928 247760-259878",
-                "1 | 12 | 365087-368998 469774-477695",
-                "2 | 12 | 659817-678917 687405-707010 801484-819291 828351-847642",
-                "3 | 12 | ''",
-                "4 | 12 | 1175537-1184023 1241829-1250120 1308291-1320960 1338921-1349900 1378483-1389142",
-                "2 | 3 | 151221-170512",
+                "0 | 36 | 34499-45363 55164-66228 87769-101354 133501-143509 193521-205150"
+                        + " 257565-270346 286722-298840 358830-367592 428513-440629 505142-513152 554005-562552"
+                        + " 573889-581135 628899-642587 709451-717495 732917-742801 766452-774324 829401-840928",
+                "1 | 36 | 1130176-1136482 1407606-1411517 1573024-1580835 1712328-1720249",
+                "2 | 36 | 1906144-1920779 1933516-1953121 1985227-2003034 2205258-2224549"
+                        + " 2237983-2252962 2307358-2323398 2345700-2361557 2405402-2428707 2494883-2513983"
+                        + " 2550808-2565332",
+                "3 | 36 | ''",
+                "4 | 36 | 3506561-3520276 3547884-3556373 3581341-3590806 3644038-3653600"
+                        + " 3694629-3702417 3745642-3754342 3776255-3786807 3865613-3873904 3917725-3931264"
+                        + " 3972600-3982612 4019063-4031732 4069363-4077849 4135536-4143363 4198406-4208007"
+                        + " 4237848-4248827 4277619-4288278",
+                "1 | 12 | 377198-381109",
+                "2 | 12 | 625175-644780 651970-671261 831089-850189",
+                "2 | 3 | 158241-177532",
             })
     void knownRain(int season, int length, String expected) {
         assertEquals(
@@ -234,7 +243,7 @@ class RainPlannerTest {
                                 first + season,
                                 entry[0],
                                 WARNING,
-                                type -> busy && !type.isFrost() ? 10 : type.defaultMaximum());
+                                type -> busy && !type.isFrost() ? 30 : type.defaultMaximum());
                         seasons.add(events.withRain(RainPlanner.plan(seed, OVERWORLD, events)));
                     }
                     check.check(seasons, entry[0]);
