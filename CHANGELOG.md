@@ -8,7 +8,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
-- Kern tells other mods the exact time of its calendar.
+- Kern tells other mods the exact time of its calendar, and the temperature by day, which leaves out the colder nights.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
@@ -20,11 +20,13 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## wetter 0.1.0-alpha.1
 
-- Crops take three times as long as in vanilla. They grow fastest in spring, slower in fall, and not at all under the open sky in winter.
-- In winter, crops below a roof such as glass or water grow at half speed, or at summer speed with a heat source within 8 blocks.
-- This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods.
-- Saplings take three times as long to become a tree in summer, and about 12 times as long in winter. Large trees from four saplings slow down a little less.
-- In winter, crops without a roof refuse bone meal. It is not used up, and a message tells you why. Otherwise bone meal works as in vanilla.
+- Crops grow more slowly than in vanilla, depending on the temperature by day. They are fastest at 10 to 14 °C, take three times as long as in vanilla at 24 °C, and do not grow at 6 °C or less or at 44 °C or more. Spring is a little better and fall a little worse.
+- So plains have their harvests from spring to fall, cold biomes and mountains only in a short summer, and deserts from fall to spring. In a new world in plains, nothing grows outdoors before day 10.
+- A roof such as glass or water helps crops against cold and heat. With a heat source within 8 blocks, they grow below it in any cold.
+- This applies to all plants that use the usual growth event, including sugar cane, cactus, bamboo and most crops from other mods. In the Nether and the End, the temperature makes no difference.
+- Saplings follow the same temperatures, but never stop. They take three times as long to become a tree at 24 °C, and about 12 times as long in cold and heat. Large trees from four saplings slow down a little less.
+- Crops refuse bone meal where it is too cold or too hot for them. It is not used up, and a message tells you what the crop needs. Otherwise bone meal works as in vanilla.
+- Every player can use `/raureif growth` to see how well crops grow in a place, and what would help.
 - Bees rest in their hive or nest while the nights freeze, in plains from day 28 of fall to day 9 of spring. They then do not pollinate, grow crops or make honey. A hive below a roof with a heat source within 8 blocks stays active all year. Bees without a hive are not harmed.
 - The season decides when it rains: often in spring, rarely in summer, long in fall, and never in winter. Thunderstorms come in summer and fall. This uses the weather of the game, so other mods notice it.
 - Crops grow 1.25 times as fast while rain falls on them.
@@ -37,7 +39,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Wetter must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 - Servers can limit each event for a season of 36 days or switch it off, and set the warning time, in the `events` section of the settings.
 - Pack makers can choose which hives rest with the block tag `raureif_wetter:resting_hives`. Servers can turn the rest off with the setting `bees.restInWinter`.
-- Pack makers can set the speed of each crop and sapling in each season with the data map `raureif_wetter:crop_growth`, and choose which crops refuse bone meal in winter with the block tag `raureif_wetter:crops`.
+- Pack makers can set the temperatures and the speed of each crop and sapling, or let it grow as in vanilla, with the data map `raureif_wetter:crop_growth`. They can choose which crops refuse bone meal with the block tag `raureif_wetter:crops`.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.
 

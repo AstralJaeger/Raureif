@@ -102,6 +102,22 @@ public interface ClimateApi {
     float temperature(ServerLevel level, BlockPos pos);
 
     /**
+     * The same as {@link #temperature}, but as if it were day. Use it for anything that should not change twice a day or
+     * depend on whether players sleep, such as the growth of plants. New and not used by other mods yet, so it can still
+     * change.
+     *
+     * <p>It includes the yearly average of the biome, the season, altitude cooling, all modifiers
+     * ({@link #registerModifier}) and the temperature of all active conditions ({@link #registerCondition}). A modifier
+     * or condition that looks at the time of day itself still does so. Like {@link #temperature}, it does not consider
+     * roofs or nearby heat sources.
+     *
+     * <p>In dimensions without seasons, where nights are not colder, it is always equal to {@link #temperature}. While
+     * Raureif is switched off, it is always 15 too.
+     */
+    @ApiStatus.Experimental
+    float dayTemperature(ServerLevel level, BlockPos pos);
+
+    /**
      * Whether a motion-blocking block or a fluid is anywhere above the position, including glass and leaves. The block
      * at the position itself does not count. Below the roof of a dimension such as the Nether, everything is sheltered.
      *

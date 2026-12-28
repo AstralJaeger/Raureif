@@ -25,7 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 /**
  * {@code /raureif season}, {@code /raureif season set <season> [day]} and {@code /raureif climate [pos]}.
  *
- * <p>Other Raureif mods register the same {@code raureif} literal, and the game merges their branches.
+ * <p>Other Raureif mods register the same {@code raureif} literal, and the game merges their branches. Some of
+ * those are for every player. So each branch has to ask for its own permission.
  */
 final class KernCommands {
     private static final Dynamic2CommandExceptionType DAY_TOO_HIGH = new Dynamic2CommandExceptionType(
@@ -43,16 +44,24 @@ final class KernCommands {
                                     context.getSource(), season, IntegerArgumentType.getInteger(context, "day")))));
         }
         dispatcher.register(Commands.literal("raureif")
-                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(source -> canUseAny(dispatcher, source))
                 .then(Commands.literal("season")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> showSeason(context.getSource()))
                         .then(set))
                 .then(Commands.literal("climate")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> showClimate(
                                 context.getSource(), BlockPos.containing(context.getSource().getPosition())))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(context -> showClimate(
                                         context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "pos"))))));
+    }
+
+    /** Hides the command from players who could do nothing with it, as is the case with Kern alone. */
+    private static boolean canUseAny(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {
+        return dispatcher.getRoot().getChild("raureif").getChildren().stream()
+                .anyMatch(branch -> branch.canUse(source));
     }
 
     /** Replaces all commands while Raureif is switched off. Every player may ask why. */

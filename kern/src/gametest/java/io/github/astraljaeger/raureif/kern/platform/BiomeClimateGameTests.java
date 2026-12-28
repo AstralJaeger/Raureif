@@ -115,6 +115,39 @@ public final class BiomeClimateGameTests {
         helper.succeed();
     }
 
+    /** The same as the temperature, except for the night. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void dayTemperatureLeavesOutTheNight(GameTestHelper helper) {
+        BlockPos low = belowAltitudeCooling(helper);
+        BlockPos high = low.atY(160);
+        ServerLevel level = helper.getLevel();
+        ClimateApi climate = ClimateApi.get();
+        try (SpringNoon world = new SpringNoon(level)) {
+            world.setBiome(low, Biomes.TAIGA);
+            world.setBiome(high, Biomes.TAIGA);
+            world.setAltitudeCooling(true);
+            for (int time : new int[] {0, 6_000, 12_999, 13_000, 18_000, 22_999, 23_000, 24_000 + 18_000}) {
+                level.setDayTime(time);
+                boolean night = time % 24_000 >= 13_000 && time % 24_000 < 23_000;
+                for (BlockPos pos : List.of(low, high)) {
+                    float day = pos == low ? 0f : -5f;
+                    assertClose(helper, climate.dayTemperature(level, pos), day, "by day, time " + time);
+                    assertClose(helper, climate.temperature(level, pos), night ? day - 6f : day, "now, time " + time);
+                }
+            }
+            world.setMiddleOf(Season.WINTER);
+            assertClose(helper, climate.dayTemperature(level, low), -13f, "middle of winter");
+
+            // There are no colder nights in dimensions without seasons.
+            ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+            nether.getChunkAt(low);
+            nether.setDayTime(18_000);
+            helper.assertValueEqual(climate.dayTemperature(nether, low), 35f, "Nether");
+            helper.assertValueEqual(climate.temperature(nether, low), 35f, "Nether, now");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void altitudeCoolingCanBeTurnedOff(GameTestHelper helper) {
         BlockPos low = helper.absolutePos(BlockPos.ZERO).atY(80);
@@ -208,7 +241,10 @@ public final class BiomeClimateGameTests {
     }
 
     private static void assertTemperature(GameTestHelper helper, BlockPos pos, float expected, String name) {
-        float actual = ClimateApi.get().temperature(helper.getLevel(), pos);
+        assertClose(helper, ClimateApi.get().temperature(helper.getLevel(), pos), expected, name);
+    }
+
+    private static void assertClose(GameTestHelper helper, float actual, float expected, String name) {
         helper.assertTrue(Math.abs(actual - expected) < 1e-4f, name + ": expected " + expected + ", was " + actual);
     }
 

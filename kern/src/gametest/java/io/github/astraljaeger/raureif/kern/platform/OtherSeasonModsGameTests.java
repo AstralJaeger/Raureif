@@ -111,6 +111,7 @@ public final class OtherSeasonModsGameTests {
                 helper.assertTrue(climate.season(dimension) == null, "date" + name);
                 helper.assertFalse(climate.hasSeasons(dimension), "seasons" + name);
                 helper.assertValueEqual(climate.temperature(dimension, pos), 15f, "temperature" + name);
+                helper.assertValueEqual(climate.dayTemperature(dimension, pos), 15f, "temperature by day" + name);
             }
             helper.assertValueEqual(modifierCalls, 0, "modifier calls while off");
             assertBlockQueriesWork(helper, pos);
