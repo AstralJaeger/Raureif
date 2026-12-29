@@ -138,8 +138,7 @@ public final class EventWarningGameTests {
         try (Session session = new Session(helper)) {
             Client player = session.join();
             for (WeatherEvent type : WeatherEvent.values()) {
-                helper.assertValueEqual(type.hasEffect(), 
-                        type != WeatherEvent.HEATWAVE && type != WeatherEvent.BLIZZARD, type + " has an effect");
+                helper.assertValueEqual(type.hasEffect(), type != WeatherEvent.BLIZZARD, type + " has an effect");
                 if (!type.hasEffect()) {
                     session.install(session.event(type, 10));
                     session.step(WARNING + 100);
@@ -267,7 +266,7 @@ public final class EventWarningGameTests {
             session.run(null, "event start thunderstorm");
             session.step(1);
             player.assertReceived("after a second start", "111: thunderstorm 110 to 9110");
-            session.run(null, "event start heatwave");
+            session.run(null, "event start blizzard");
             session.step(1);
             player.assertReceived("after an event without effect", "112: nothing");
         }
@@ -673,6 +672,8 @@ public final class EventWarningGameTests {
                 PREFIX + "preview.real_event",
                 "hud.raureif_wetter.event.announced",
                 "hud.raureif_wetter.event.running",
+                "hud.raureif_wetter.event.with_hint",
+                "hud.raureif_wetter.event.hint.heatwave",
                 "raureif_wetter.configuration.warnings",
                 "raureif_wetter.configuration.warnings.tooltip"));
         for (WeatherEvent type : WeatherEvent.values()) {
@@ -696,6 +697,20 @@ public final class EventWarningGameTests {
                 helper.assertValueEqual(
                         texts.get(key).getAsString().split("%s", -1).length, 3, "event and time in " + key);
             }
+        }
+        // Above the hotbar, a heatwave also says what helps.
+        for (WeatherEvent type : WeatherEvent.values()) {
+            EventNotice notice = new EventNotice(type, 1_000, 2_000);
+            Component line = EventTexts.line(notice, 0);
+            helper.assertValueEqual(
+                    EventTexts.announcement(notice, 0),
+                    type == WeatherEvent.HEATWAVE
+                            ? Component.translatable(
+                                    "hud.raureif_wetter.event.with_hint",
+                                    line,
+                                    Component.translatable("hud.raureif_wetter.event.hint.heatwave"))
+                            : line,
+                    "announcement of " + type);
         }
         EventNotice hail = new EventNotice(WeatherEvent.HAIL, 1_000, 2_000);
         helper.assertValueEqual(

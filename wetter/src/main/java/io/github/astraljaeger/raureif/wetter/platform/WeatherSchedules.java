@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Keeps the plan of weather events and rain in each dimension up to date, lets it rain and hail in the game, and tells
- * players and other mods which event is coming. Heatwaves and blizzards have no effect yet.
+ * players and other mods which event is coming. Blizzards have no effect yet.
  */
 final class WeatherSchedules {
     static final WeatherSchedules INSTANCE = new WeatherSchedules(ClimateApi.get());

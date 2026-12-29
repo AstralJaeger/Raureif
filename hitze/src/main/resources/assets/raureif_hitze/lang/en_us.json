@@ -18,7 +18,7 @@
   "commands.raureif_hitze.warmth.advice.roof": "Too cold. Go below a roof, such as a house, a cave or a tree. A heat source within 8 blocks helps too.",
   "commands.raureif_hitze.warmth.advice.heat": "Too cold. Stay within 8 blocks of a heat source, such as a lit campfire or furnace.",
   "commands.raureif_hitze.warmth.advice.shade": "Too hot. Go below a roof for shade, such as a house, a cave or a tree. Water helps too.",
-  "commands.raureif_hitze.warmth.advice.water": "Too hot, even below a roof. Get into water, or drink a water bottle, which takes away 25%%.",
+  "commands.raureif_hitze.warmth.advice.water": "Too hot, even below a roof. Get into water or into a cellar below y = 40, or drink a water bottle, which takes away 25%%.",
   "commands.raureif_hitze.warmth.advice.drink": "Too hot, and a roof does not help here. Drink a water bottle, which takes away 25%%, or use Fire Resistance.",
   "commands.raureif_hitze.warmth.advice.in_water": "Too hot, but the water cools you. Stay in it for now.",
   "commands.raureif_hitze.warmth.advice.fire_resistance": "Too hot, but Fire Resistance protects you as long as it lasts.",

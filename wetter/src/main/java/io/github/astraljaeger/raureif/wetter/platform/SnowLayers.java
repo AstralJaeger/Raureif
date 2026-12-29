@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
 import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
+import io.github.astraljaeger.raureif.wetter.domain.SnowRule;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -153,8 +154,14 @@ public final class SnowLayers {
             return;
         }
         int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
+        float temperature = climate.temperature(level, pos);
+        // A heatwave melts nothing, as for chunks that are not loaded. Rain that a command brings then is still rain.
         int next = SnowCover.next(
-                layers, WetterConfig.MAX_LAYERS.getAsInt(), climate.temperature(level, pos), falling, random.nextFloat());
+                layers,
+                WetterConfig.MAX_LAYERS.getAsInt(),
+                temperature - Heatwave.heat(climate, level),
+                falling && SnowRule.isSnow(temperature),
+                random.nextFloat());
         if (next != layers) {
             change(level, chunk, pos, before, next, random, budget);
         }

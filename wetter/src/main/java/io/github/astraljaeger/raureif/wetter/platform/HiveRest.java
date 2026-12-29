@@ -97,11 +97,15 @@ public final class HiveRest {
         return isTooCold(level, pos, resting) && !isHeated(level, pos);
     }
 
-    /** Whether it is too cold outdoors. Never while the rest is switched off. */
+    /**
+     * Whether it is too cold outdoors. Never while the rest is switched off. A heatwave does not count, or it could wake bees
+     * up for a few hours.
+     */
     boolean isTooCold(ServerLevel level, BlockPos pos, boolean resting) {
         return isOn()
                 && climate.hasSeasons(level)
-                && BeeRest.isTooCold(climate.temperature(level, pos), level.isNight(), resting);
+                && BeeRest.isTooCold(
+                        climate.temperature(level, pos) - Heatwave.heat(climate, level), level.isNight(), resting);
     }
 
     private boolean isHeated(ServerLevel level, BlockPos pos) {

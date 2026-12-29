@@ -25,7 +25,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 - First version. Players feel heat and cold: they are comfortable from 0 to 32 °C, and otherwise cool down or overheat from 0 to 100%.
 - From 25%, frost or an orange edge appears on the screen. From 50%, cold makes you 10% slower, and heat makes you hungry 1.5 times as fast. From 75%, you mine 20% slower.
-- Everyday heat and cold stop at 75% and never harm you. Beyond that, you lose half a heart every 4 seconds, by the same rules as hunger, but only in dangerous weather. No weather is dangerous yet: heatwaves and blizzards come with a later version of Wetter.
+- Everyday heat and cold stop at 75% and never harm you. Beyond that, you lose half a heart every 4 seconds, by the same rules as hunger, but only in dangerous weather. With Wetter, heatwaves are dangerous. Frosts and hail never are.
 - A roof helps against both, also a tree. A heat source within 8 blocks stops the cold, and water stops the heat. A water bottle takes away 25% heat. Below y = 40, caves are comfortable all year. The Nether is too hot everywhere.
 - In the first 5 minutes in a world and after each respawn, you feel nothing. Players in Creative never do.
 - Animals grow up and can breed again 1.5 times as fast below a roof, at a temperature that they like. A heat source helps in the cold. Goats, foxes and polar bears like it cold, camels, armadillos, striders and hoglins like it hot. Heat and cold never harm or slow down animals, villagers or monsters.
@@ -60,13 +60,15 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Servers can keep water liquid around machines with the setting `snow.iceDistance`. Pack makers can use the block tag `raureif_wetter:keeps_water_liquid` and the biome tag `raureif_wetter:water_stays_liquid`.
 - Servers can go back to the biomes of vanilla for snow and ice with the setting `snow.enabled`, and set the depth of the snow from 1 to 7 layers with `snow.maxLayers`.
 - Pack makers can choose where snow never lies with the block tag `raureif_wetter:no_snow`, and what it may replace with `raureif_wetter:snow_replaceable`.
-- Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Heatwaves and blizzards have no effect in the game yet. In longer or shorter seasons there are more or fewer of them. Operators can see the next ones with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
+- Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Blizzards have no effect in the game yet. In longer or shorter seasons there are more or fewer of them. Operators can see the next ones with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
 - Hail falls for 2 to 4 minutes, up to 6 times each in spring and summer. Every crop under the open sky loses one growth stage per storm, but never its first, and nothing is uprooted or dropped. Any roof protects, also glass. It comes with rain, falls only within 128 blocks of a player, and leaves some ice to collect.
 - Late frosts in spring and early frosts in fall make it 8 °C colder for a day. Crops stand still where it then is too cold, bees fly home, and still water can freeze. Only a roof together with a heat source helps, a roof alone does not.
-- Neither hail nor frosts harm players, animals or buildings.
+- Heatwaves in summer make it 12 °C warmer for 1 to 1.5 days. On wet farmland, the heat does no harm, and crops grow 1.25 times as fast. Without water they suffer, and farmland dries almost twice as fast. Snow, ice and resting bees take no notice.
+- With Hitze, players can lose health in a heatwave. A roof is enough in most places. In a desert, savanna or badlands, only water, a cellar below y = 40 or Fire Resistance is.
+- Neither hail nor frosts harm players. Hail, frosts and heatwaves never harm animals, villagers or buildings.
 - Pack makers can protect crops from hail with the block tag `raureif_wetter:hail_proof`, and add others with `raureif_wetter:crops`. Crops from other mods work without setup if they extend the vanilla class.
 - Wetter has an API of its own, `raureif_wetter-api`. Other mods can see the current and the next weather event, are told when one is announced, starts and ends, and can prevent an event or protect a crop from hail. It is experimental.
-- Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. Heatwaves and blizzards are not announced yet, because they have no effect. Each part can be turned off in the settings of the client.
+- Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. For a heatwave, a text says what helps. Blizzards are not announced yet, because they have no effect. Each part can be turned off in the settings of the client.
 - Operators can try out the warning of any event with `/raureif event preview <event>`. Only they notice it.
 - Resource packs can replace the icons and sounds of the warnings.
 - Wetter must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.

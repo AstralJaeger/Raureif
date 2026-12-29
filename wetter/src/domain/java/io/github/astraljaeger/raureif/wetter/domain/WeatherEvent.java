@@ -16,6 +16,7 @@ public enum WeatherEvent {
     /** Over before the natural frost begins on day 28 of fall. */
     EARLY_FROST("early_frost", true, 1, 15, 27, 1200, 1200, Map.of(Season.FALL, 0)),
 
+    /** Good for watered fields, bad for dry ones, and a danger for players with Hitze. */
     HEATWAVE("heatwave", true, 6, 0, 36, 1200, 1800, Map.of(Season.SUMMER, 3)),
 
     BLIZZARD("blizzard", true, 9, 0, 36, 600, 1200, Map.of(Season.WINTER, 3)),
@@ -34,6 +35,9 @@ public enum WeatherEvent {
 
     /** Degrees Celsius that a frost adds to the temperature. It stops crops in plains in all of both windows. */
     public static final float FROST = -8f;
+
+    /** Degrees Celsius that a heatwave adds to the temperature. */
+    public static final float HEAT = 12f;
 
     /** No event takes more than this part of its season. That only matters for seasons of less than 12 days. */
     private static final int LARGEST_PART = 8;
@@ -96,7 +100,7 @@ public enum WeatherEvent {
      * step that adds effects adds its events here. Once all have some, this method can go.
      */
     public boolean hasEffect() {
-        return this != HEATWAVE && this != BLIZZARD;
+        return this != BLIZZARD;
     }
 
     /** What the sky looks like during the event. It decides alone then, so there is no other rain. Hail comes with rain. */

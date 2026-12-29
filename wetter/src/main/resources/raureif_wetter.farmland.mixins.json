@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.wetter.mixin.farmland",
+  "plugin": "io.github.astraljaeger.raureif.wetter.platform.FarmlandMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FarmBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

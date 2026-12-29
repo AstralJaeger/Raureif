@@ -318,6 +318,11 @@ final class EventSession implements AutoCloseable {
         }
     }
 
+    void assertBlock(BlockPos pos, Block expected, String what) {
+        BlockState state = level.getBlockState(pos);
+        helper.assertTrue(state.is(expected), what + " is " + state);
+    }
+
     void setBiome(ResourceKey<Biome> biome) {
         ResourceKey<Biome> before = level.getBiome(at(8, 0, 8)).unwrapKey().orElseThrow();
         restore.push(() -> fillBiome(before));

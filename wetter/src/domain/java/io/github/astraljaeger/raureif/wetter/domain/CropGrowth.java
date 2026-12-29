@@ -25,6 +25,9 @@ public final class CropGrowth {
 
     private static final float RAIN_BONUS = 1.25f;
 
+    /** On wet farmland in a heatwave. Not more than for rain, or a crop could be faster than {@link #fastest}. */
+    private static final float HEATWAVE_BONUS = 1.25f;
+
     /** A roof brings the temperature halfway to this. It is planned to do the same for players. */
     private static final float SHELTERED_TEMPERATURE = 15f;
 
@@ -66,6 +69,17 @@ public final class CropGrowth {
      */
     public static float inRain(float outdoor) {
         return outdoor * RAIN_BONUS;
+    }
+
+    /**
+     * Speed on wet farmland in a heatwave. The heat does it no harm, and the sun makes it faster. Both speeds are those of the
+     * same place with the same protection.
+     *
+     * @param now with the temperature of the heatwave
+     * @param usual without it
+     */
+    static float onWetSoil(float now, float usual) {
+        return Math.max(now, usual) * HEATWAVE_BONUS;
     }
 
     /**

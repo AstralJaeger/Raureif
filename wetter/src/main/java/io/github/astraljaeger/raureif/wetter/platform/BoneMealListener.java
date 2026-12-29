@@ -15,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 
 /** Refuses bone meal for crops that stand still because it is too cold or too hot, without using it up. */
@@ -42,8 +44,8 @@ final class BoneMealListener {
         if (plant == null) {
             return;
         }
-        Remedy remedy = Remedy.of(
-                plant, climate.dayTemperature(level, event.getPos()), Frost.roofKeepsOutCold(climate, level));
+        Remedy remedy = OutdoorGrowth.place(climate, level, aboveSoil(event), event.getState(), plant)
+                .remedy();
         if (!isInPlace(remedy, level, event.getPos())) {
             event.setSuccessful(false);
             // Null for dispensers and villagers.
@@ -52,6 +54,15 @@ final class BoneMealListener {
                 player.displayClientMessage(message(remedy), true);
             }
         }
+    }
+
+    /** A player can also click the upper half of a pitcher crop. */
+    private static BlockPos aboveSoil(BonemealEvent event) {
+        boolean upper = event.getState()
+                .getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                .filter(half -> half == DoubleBlockHalf.UPPER)
+                .isPresent();
+        return upper ? event.getPos().below() : event.getPos();
     }
 
     private boolean isInPlace(Remedy remedy, ServerLevel level, BlockPos crop) {

@@ -12,6 +12,17 @@ final class EventTexts {
         return Component.translatable("weather_event.raureif_wetter." + type.id());
     }
 
+    /** For the text that appears once above the hotbar. If players can do something about the event, it says what. */
+    static Component announcement(EventNotice notice, long gameTime) {
+        Component line = line(notice, gameTime);
+        return notice.type() == WeatherEvent.HEATWAVE
+                ? Component.translatable(
+                        "hud.raureif_wetter.event.with_hint",
+                        line,
+                        Component.translatable("hud.raureif_wetter.event.hint." + notice.type().id()))
+                : line;
+    }
+
     /** The event and the time until it starts or ends. */
     static Component line(EventNotice notice, long gameTime) {
         return Component.translatable(

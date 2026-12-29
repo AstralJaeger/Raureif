@@ -67,7 +67,7 @@ final class WetterConfig {
                 .defineInRange("iceDistance", 0, 0, 16);
         builder.pop();
         builder.comment(
-                        "Weather events are planned when a season starts. Heatwaves and blizzards have no effect yet.",
+                        "Weather events are planned when a season starts. Blizzards have no effect yet.",
                         "The limits count from the next season, but 0 switches an event off at once.",
                         "They are for a season of " + WeatherEvent.USUAL_SEASON + " days, the default. In longer or shorter seasons",
                         "they grow or shrink with it, so events are about as frequent. Only frosts stay at one per season.")
