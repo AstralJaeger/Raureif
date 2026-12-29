@@ -18,6 +18,7 @@ body:
     id: settings
     attributes:
       label: Changed settings
+      description: "The [server settings](https://github.com/AstralJaeger/Raureif/blob/main/wiki/packs/settings.md) that differ from the defaults"
     validations:
       required: false
   - type: input

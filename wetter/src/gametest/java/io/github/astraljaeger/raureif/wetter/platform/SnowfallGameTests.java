@@ -94,7 +94,7 @@ public final class SnowfallGameTests {
         helper.succeed();
     }
 
-    /** With real temperatures, as in the table of the README. */
+    /** With real temperatures, as in the table of the wiki. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void seasonHeightAndNightCount(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
@@ -754,7 +754,7 @@ public final class SnowfallGameTests {
         }
 
         /**
-         * Compares with the dates in the README, at noon and at midnight.
+         * Compares with the dates in the wiki, at noon and at midnight.
          *
          * @param lastByDay in the season after the coldest one, or in winter itself if it starts there
          */

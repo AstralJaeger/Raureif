@@ -265,7 +265,7 @@ public final class WeatherScheduleGameTests {
                     kern == WeatherEvent.USUAL_SEASON,
                     "Kern's calendar now has " + kern + " days per season by default, but the limits and numbers of Wetter"
                             + " are made for " + WeatherEvent.USUAL_SEASON + " days. Change USUAL_SEASON and all numbers in"
-                            + " WeatherEvent and RainPlanner, the comments and tooltips of the limits, and the README.");
+                            + " WeatherEvent and RainPlanner, the comments and tooltips of the limits, and the wiki.");
             session.setDate("summer", 3);
             session.install(session.hail(0));
             session.tick(WARNING);

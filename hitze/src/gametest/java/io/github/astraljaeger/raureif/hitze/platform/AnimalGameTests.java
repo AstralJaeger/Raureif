@@ -320,7 +320,7 @@ public final class AnimalGameTests {
         helper.succeed();
     }
 
-    /** The places of the README, for all three groups. */
+    /** The places of the wiki, for all three groups. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void placesOfTheGroups(GameTestHelper helper) {
         ComfortRange cold = AnimalClimate.range(EntityType.GOAT);

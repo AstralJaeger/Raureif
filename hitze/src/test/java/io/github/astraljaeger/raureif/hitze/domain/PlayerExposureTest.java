@@ -18,7 +18,7 @@ class PlayerExposureTest {
     }
 
     /**
-     * The table of the README: temperature by day and at night under the open sky, and the seconds until 25. The other
+     * The table of the wiki: temperature by day and at night under the open sky, and the seconds until 25. The other
      * stages take two and three times as long.
      */
     @ParameterizedTest

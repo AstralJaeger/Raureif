@@ -129,7 +129,7 @@ public final class WaterIceGameTests {
         helper.succeed();
     }
 
-    /** The dates of the README, with the real temperatures. */
+    /** The dates of the wiki, with the real temperatures. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void datesAreAsPromised(GameTestHelper helper) {
         try (Session session = new Session(helper)) {

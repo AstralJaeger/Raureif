@@ -85,7 +85,7 @@ class RainPlannerTest {
         });
     }
 
-    /** The table in the README. The limits are at least five standard errors, and the seeds are always the same. */
+    /** The table in the wiki. The limits are at least five standard errors, and the seeds are always the same. */
     @ParameterizedTest
     @CsvSource({
         "0, 0.224, 0.224, 18, 15, 21", // spring

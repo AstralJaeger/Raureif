@@ -169,7 +169,7 @@ public final class AdvancementGameTests {
         helper.succeed();
     }
 
-    /** What is left out does not matter. The last one is the example of the README. */
+    /** What is left out does not matter. The last one is the example of the wiki. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void conditionsOfTheTrigger(GameTestHelper helper) {
         Map<String, List<Integer>> cases = new LinkedHashMap<>();

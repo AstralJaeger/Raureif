@@ -286,6 +286,7 @@ publishing.publications {
             pom {
                 name = "$modName API"
                 description = "Public API of $modName."
+                url = "https://github.com/AstralJaeger/Raureif/blob/main/wiki/api/getting-started.md"
             }
         }
     }

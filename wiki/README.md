@@ -1,0 +1,60 @@
+# Raureif wiki
+
+This wiki has a guide for players, a reference for pack makers and one for mod developers. Every other page names the versions it applies to. To read it for another version, select the tag of that version on GitHub.
+
+## Guide for players
+
+New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather events](guide/weather-events.md). If you have Wetter, read [Farming](guide/farming.md) next.
+
+| Mod | Page | What it is about |
+| --- | --- | --- |
+| Kern | [Seasons and temperature](guide/seasons.md) | How warm it is where and when, and the season on the screen |
+| All | [Other season mods](guide/other-season-mods.md) | Why Raureif can be switched off |
+| Wetter | [Farming](guide/farming.md) | How fast crops and trees grow, roofs, heat and bone meal |
+| Wetter | [Bees in winter](guide/bees.md) | When bees rest, and how to keep a hive active |
+| Wetter | [Rain, snow and thunderstorms](guide/rain-and-snow.md) | When and where it rains or snows |
+| Wetter | [Snow on the ground](guide/snow-on-the-ground.md) | How snow builds up and melts |
+| Wetter | [Ice](guide/ice.md) | When water freezes, and how to keep it liquid |
+| Wetter | [Places you leave](guide/places-you-leave.md) | What happens while you are away |
+| Wetter | [Weather events](guide/weather-events.md) | All events, their warnings, what helps, and what they cost a farm |
+| Wetter | [Hail and frosts](guide/hail-and-frosts.md) | How to protect crops |
+| Wetter, Hitze | [Heatwaves](guide/heatwaves.md) | Good for wet fields, dangerous for players |
+| Wetter, Hitze | [Blizzards](guide/blizzards.md) | Deep snow, and how to survive the cold |
+| Hitze | [Heat and cold](guide/heat-and-cold.md) | What players feel, and what helps |
+| Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
+| Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
+| Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
+| All | [Advancements](guide/advancements.md) | How to earn them |
+
+## Reference for pack makers
+
+| Mod | Page | What it is about |
+| --- | --- | --- |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md) and [Hitze](packs/settings-hitze.md) |
+| All | [Presets](packs/presets.md) | Settings for skyblock and underground packs |
+| All | [Commands](packs/commands.md) | For operators and for players |
+| All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
+| Kern | [Heat sources](packs/heat-sources.md) | Which blocks give warmth |
+| Kern | [Biome temperature](packs/biome-temperature.md) | How warm a biome is |
+| Wetter | [Crop and sapling growth](packs/crop-growth.md) | Temperatures and speed of each plant |
+| Wetter | [Bone meal in cold and heat](packs/bone-meal.md) | Which crops refuse it |
+| Wetter | [Weather events by season](packs/weather-plan.md) | How many events are planned, and how rain fits in |
+| Wetter | [Icons and sounds of weather events](packs/icons-and-sounds.md) | What a resource pack can replace |
+| Wetter | [Hail](packs/hail.md) | Which crops it harms |
+| Wetter | [Resting hives](packs/hives.md) | Which hives rest in winter |
+| Wetter | [Water that stays liquid](packs/ice.md) | Blocks and biomes without ice |
+| Wetter | [Snow and blocks](packs/snow.md) | Where snow lies, and what it replaces |
+| Hitze | [Comfortable animals](packs/animals.md) | What each animal likes |
+| Hitze | [Protection of armour](packs/armour.md) | Values for armour, and linings of your own |
+| Hitze | [Other temperature mods](packs/other-temperature-mods.md) | Which ones Hitze knows, and how to change that |
+
+## Reference for mod developers
+
+| Mod | Page | What it is about |
+| --- | --- | --- |
+| All | [Getting started with the API](api/getting-started.md) | Dependencies, and what to check first |
+| Kern | [Climate](api/climate.md) | Temperature, rain and night |
+| Kern | [Conditions](api/conditions.md) | States of a dimension, such as a heatwave, and how to add one |
+| Kern | [HUD lines](api/hud-lines.md) | A line of your mod below the season |
+| Wetter | [Weather events](api/weather-events.md) | Follow or prevent them, and protect crops from hail |
+| Hitze | [Heat and cold](api/heat-and-cold.md) | What a player feels, and how to protect somebody |

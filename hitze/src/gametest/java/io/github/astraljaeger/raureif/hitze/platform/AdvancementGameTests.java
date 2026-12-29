@@ -63,7 +63,7 @@ public final class AdvancementGameTests {
         return done;
     }
 
-    /** The datapack of the README: no tab, but recipes are still unlocked, and everything goes on. */
+    /** The datapack of the wiki: no tab, but recipes are still unlocked, and everything goes on. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void packCanRemoveTheTab(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
@@ -112,7 +112,7 @@ public final class AdvancementGameTests {
                 }
                 player.inventoryMenu.broadcastChanges();
                 helper.assertValueEqual(done(player), Set.of(), "carried with " + linings);
-                helper.assertFalse(isExampleDone(player, "warm_chest"), "example of the README, carried");
+                helper.assertFalse(isExampleDone(player, "warm_chest"), "example of the wiki, carried");
                 session.wear(player, set);
                 player.inventoryMenu.broadcastChanges();
                 boolean all = linings.equals("wwww") || linings.equals("cccc");
@@ -121,7 +121,7 @@ public final class AdvancementGameTests {
                 helper.assertValueEqual(
                         isExampleDone(player, "warm_chest"),
                         linings.length() > 1 && linings.charAt(1) == 'w',
-                        "example of the README with " + linings);
+                        "example of the wiki with " + linings);
             }
         }
         helper.succeed();
@@ -175,7 +175,7 @@ public final class AdvancementGameTests {
         helper.succeed();
     }
 
-    /** A second can pass several stages. The last part is the example of the README. */
+    /** A second can pass several stages. The last part is the example of the wiki. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void everyStageCounts(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
@@ -191,7 +191,7 @@ public final class AdvancementGameTests {
             session.assertStage(player, ExposureStage.SEVERE, "after a second");
             up.forEach((stage, advancement) ->
                     helper.assertTrue(TestAdvancements.isDone(player, advancement), "passed " + stage));
-            helper.assertTrue(isExampleDone(player, "heatstroke"), "example of the README");
+            helper.assertTrue(isExampleDone(player, "heatstroke"), "example of the wiki");
         }
         helper.succeed();
     }
@@ -270,7 +270,7 @@ public final class AdvancementGameTests {
                     helper.assertValueEqual(
                             done(feeder), first && second ? Set.of("hitze animals") : Set.of(), "of the feeder, " + name);
                     helper.assertValueEqual(
-                            isExampleDone(feeder, "draughty_barn"), !(first && second), "example of the README, " + name);
+                            isExampleDone(feeder, "draughty_barn"), !(first && second), "example of the wiki, " + name);
                     helper.assertValueEqual(done(watcher), Set.of(), "of somebody else, " + name);
                     session.level
                             .getEntitiesOfClass(ExperienceOrb.class, feeder.getBoundingBox().inflate(20))

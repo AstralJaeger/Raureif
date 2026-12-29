@@ -23,7 +23,7 @@ class CropGrowthTest {
 
     /**
      * Harvests of wheat in rows for each season of 36 days, without rain and events, calculated with a second
-     * implementation in another language. The README has the numbers for the open sky.
+     * implementation in another language. The wiki has the numbers for the open sky.
      */
     @ParameterizedTest
     @CsvSource(
@@ -64,7 +64,7 @@ class CropGrowthTest {
         }
     }
 
-    /** The dates in the README, at the start of a new world in plains. */
+    /** The dates in the wiki, at the start of a new world in plains. */
     @Test
     void firstWheatOfANewWorld() {
         assertEquals(15, dayOfFirstWheat(false), "under the open sky");

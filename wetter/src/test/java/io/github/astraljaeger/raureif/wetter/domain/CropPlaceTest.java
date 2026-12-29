@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class CropPlaceTest {
     private static final float HEAT = WeatherEvent.HEAT;
 
-    /** The table of the README, for wheat in the middle of summer: under the open sky, below a roof, with a heat source. */
+    /** The table of the wiki, for wheat in the middle of summer: under the open sky, below a roof, with a heat source. */
     @ParameterizedTest
     @CsvSource({
         // usual temperature | usual speeds | heatwave, dry soil | heatwave, wet farmland

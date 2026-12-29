@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Guide and reference
+    url: https://github.com/AstralJaeger/Raureif/tree/main/wiki
+    about: How everything works, for players, pack makers and mod developers.
   - name: Question
     url: https://github.com/AstralJaeger/Raureif/discussions
     about: Ask in Discussions.

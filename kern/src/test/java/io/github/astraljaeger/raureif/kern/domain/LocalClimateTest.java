@@ -13,7 +13,7 @@ class LocalClimateTest {
     private static final long DAY = WorldCalendar.TICKS_PER_DAY;
 
     /**
-     * The table in the README, by day: start and middle of spring, summer, fall and winter. The reference for all other
+     * The table in the wiki, by day: start and middle of spring, summer, fall and winter. The reference for all other
      * numbers. Rounded to whole degrees, and nights are 6 degrees colder.
      */
     @ParameterizedTest
@@ -34,7 +34,7 @@ class LocalClimateTest {
         }
     }
 
-    /** The dates in the README: frost at night in the last quarter of fall, in winter and in the first quarter of spring. */
+    /** The dates in the wiki: frost at night in the last quarter of fall, in winter and in the first quarter of spring. */
     @ParameterizedTest
     @CsvSource({"36, 28, 9", "12, 10, 3"})
     void plainsFreezeFromLateFallToEarlySpring(int length, int firstInFall, int lastInSpring) {

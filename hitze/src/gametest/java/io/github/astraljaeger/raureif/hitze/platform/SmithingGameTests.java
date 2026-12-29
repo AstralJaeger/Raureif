@@ -468,7 +468,7 @@ public final class SmithingGameTests {
         helper.succeed();
     }
 
-    /** ARM-5 for linings: a datapack alone adds one, with the files of the README. */
+    /** ARM-5 for linings: a datapack alone adds one, with the files of the wiki. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void datapackAddsALining(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {

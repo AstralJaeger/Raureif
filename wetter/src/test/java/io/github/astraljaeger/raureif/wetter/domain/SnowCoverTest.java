@@ -40,7 +40,7 @@ class SnowCoverTest {
         }
     }
 
-    /** Average depth in the README. A blizzard is about twice as fast, and ends at the same limit. */
+    /** Average depth in the wiki. A blizzard is about twice as fast, and ends at the same limit. */
     @ParameterizedTest
     @CsvSource({"10, 1.4, 2.6", "15, 1.8, 3.4", "20, 2.2, 3.7"})
     void blizzardBringsMoreSnow(int minutes, double usual, double heavy) {
@@ -94,7 +94,7 @@ class SnowCoverTest {
     }
 
     /**
-     * The table in the README, for many worlds with their own weather: the day from which at least half of the ground
+     * The table in the wiki, for many worlds with their own weather: the day from which at least half of the ground
      * stays white, and the days in spring or summer on which half and nearly all of it is clear again.
      */
     @ParameterizedTest

@@ -34,7 +34,7 @@ public final class PresetGameTests {
     private static final Path REPOSITORY = Path.of(System.getProperty("raureif.repository"));
 
     /** The name of a file, and what is in it. */
-    private static final Pattern IN_README = Pattern.compile("`(presets/[^`]+)`[^\n]*\n\n```toml\n(.*?)```", Pattern.DOTALL);
+    private static final Pattern IN_WIKI = Pattern.compile("`(presets/[^`]+)`[^\n]*\n\n```toml\n(.*?)```", Pattern.DOTALL);
 
     private PresetGameTests() {}
 
@@ -109,15 +109,15 @@ public final class PresetGameTests {
                 : setting instanceof Enum<?> choice ? choice.name().equalsIgnoreCase(value.toString()) : setting.equals(value);
     }
 
-    /** The README is the way for packs that have settings files already. */
+    /** The wiki is the way for packs that have settings files already. */
     @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE)
-    public static void readmeShowsThePresets(GameTestHelper helper) throws IOException {
+    public static void wikiShowsThePresets(GameTestHelper helper) throws IOException {
         Map<String, String> shown = new TreeMap<>();
-        Matcher matcher = IN_README.matcher(Files.readString(REPOSITORY.resolve("README.md")));
+        Matcher matcher = IN_WIKI.matcher(Files.readString(REPOSITORY.resolve("wiki/packs/presets.md")));
         while (matcher.find()) {
             helper.assertTrue(shown.put(matcher.group(1), matcher.group(2)) == null, "twice: " + matcher.group(1));
         }
-        helper.assertValueEqual(shown, files(), "presets in the README");
+        helper.assertValueEqual(shown, files(), "presets in the wiki");
         helper.succeed();
     }
 

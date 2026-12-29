@@ -19,7 +19,7 @@ final class StrictCodec {
      * there is broken, it tries to read all of that as an entry, which would work without any message where nothing is
      * required.
      *
-     * @param names all fields that exist, in the order of the README
+     * @param names all fields that exist, in the order of the wiki
      */
     static <E> Codec<E> of(Codec<E> fields, List<String> names) {
         return Codec.of(fields, new Decoder<>() {
