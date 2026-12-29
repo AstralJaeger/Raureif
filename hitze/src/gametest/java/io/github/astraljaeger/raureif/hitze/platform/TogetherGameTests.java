@@ -37,47 +37,24 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ServerLevelData;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Hitze next to the other feature mods. These tests are only registered in the run that has them, and only use Kern and
+ * Hitze next to the other feature mods. These tests only run in the project {@code together}, and only use Kern and
  * commands, because Hitze must not depend on another feature mod.
  */
+@GameTestHolder("raureif_together")
 @PrefixGameTestTemplate(false)
-@EventBusSubscriber(modid = HitzeMod.ID, bus = EventBusSubscriber.Bus.MOD)
 public final class TogetherGameTests {
     private static final String TEMPLATE = "empty";
     private static final String BATCH = "together";
 
-    /** The names of the projects, separated by commas. Set by the build for this run. */
-    private static final String OTHERS = System.getProperty("raureif.testedTogetherWith");
-
     private TogetherGameTests() {}
 
-    @SubscribeEvent
-    static void onRegister(RegisterGameTestsEvent event) {
-        if (OTHERS != null) {
-            event.register(TogetherGameTests.class);
-        }
-    }
-
-    /** Otherwise this run would prove nothing. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH)
-    public static void otherModsAreThere(GameTestHelper helper) {
-        helper.assertTrue(!OTHERS.isBlank(), "no other mods");
-        for (String other : OTHERS.split(",")) {
-            helper.assertTrue(ModList.get().isLoaded("raureif_" + other), other + " is missing");
-        }
-        helper.succeed();
-    }
-
     /** A frost of Wetter reaches players through Kern, but never harms them. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void frostMakesPlayersCold(GameTestHelper helper) {
         ClimateApi climate = ClimateApi.get();
         try (PlayerSession session = new PlayerSession(helper)) {
@@ -120,7 +97,7 @@ public final class TogetherGameTests {
     }
 
     /** A frost can only pause the bonus, and bees get nothing from Hitze, whether Wetter lets them rest or not. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void frostPausesTheComfortOfAnimals(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
             long dayTime = session.level.getDayTime();
@@ -255,7 +232,7 @@ public final class TogetherGameTests {
     }
 
     /** The times of the wiki, and the limits of hunger. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void heatwaveCostsHealth(GameTestHelper helper) {
         // Biome, seconds until 100% under the open sky, and below a roof, or 0 if it is comfortable there
         Object[][] places = {{Biomes.PLAINS, 500, 0}, {Biomes.DESERT, 72, 364}, {Biomes.SNOWY_PLAINS, 0, 0}};
@@ -304,7 +281,7 @@ public final class TogetherGameTests {
     }
 
     /** In a desert, where a roof alone is not enough. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whatHelpsInAHeatwave(GameTestHelper helper) {
         List<BiConsumer<PlayerSession, ServerPlayer>> remedies = List.of(
                 (session, player) -> {
@@ -346,7 +323,7 @@ public final class TogetherGameTests {
     }
 
     /** By a command and by its own time. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void damageEndsWithTheHeatwave(GameTestHelper helper) {
         for (boolean command : new boolean[] {true, false}) {
             // It is 48 degrees in this desert afterwards, which is still too hot.
@@ -377,7 +354,7 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whoIsSafeInAHeatwave(GameTestHelper helper) {
         try (PlayerSession session = heatwave(helper, Biomes.DESERT)) {
             session.override(HitzeConfig.DAMAGE, false);
@@ -404,13 +381,13 @@ public final class TogetherGameTests {
     }
 
     /** Neither the heat nor the extra time of comfortable animals costs a mob anything. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void mobsNeverSufferInAHeatwave(GameTestHelper helper) {
         assertMobsAreUnharmed(heatwave(helper, Biomes.DESERT));
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void mobsNeverSufferInABlizzard(GameTestHelper helper) {
         assertMobsAreUnharmed(blizzard(helper, Biomes.SNOWY_PLAINS));
         helper.succeed();
@@ -452,7 +429,7 @@ public final class TogetherGameTests {
     }
 
     /** The times of the wiki, by day and at night. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void blizzardCostsHealth(GameTestHelper helper) {
         // Biome, seconds until 100% under the open sky by day and at night, and below a roof, or 0 if that never happens
         Object[][] places = {
@@ -516,7 +493,7 @@ public final class TogetherGameTests {
     }
 
     /** In snowy plains at night, the coldest place that people settle in. On each difficulty, because fire must always do. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whatHelpsInABlizzard(GameTestHelper helper) {
         BlockState campfire = Blocks.CAMPFIRE.defaultBlockState();
         for (Difficulty difficulty : Difficulty.values()) {
@@ -561,7 +538,7 @@ public final class TogetherGameTests {
     }
 
     /** By its command, by sleeping, by clear weather, by switching it off, and by its own time. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void damageEndsWithTheBlizzard(GameTestHelper helper) {
         Map<String, Consumer<PlayerSession>> ends = Map.of(
                 "command", session -> session.run(null, "raureif event stop"),
@@ -597,7 +574,7 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whoIsSafeInABlizzard(GameTestHelper helper) {
         try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
             session.override(HitzeConfig.DAMAGE, false);
@@ -626,7 +603,7 @@ public final class TogetherGameTests {
     }
 
     /** Another mod already lets players freeze, so Hitze must not take health for the same reason. Everything else goes on. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void blizzardNextToAnotherTemperatureMod(GameTestHelper helper) {
         try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
             ServerPlayer player = session.join();
@@ -649,7 +626,7 @@ public final class TogetherGameTests {
     }
 
     /** Get cold first, and then warm up outdoors while it is still going on. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void campfireInABlizzard(GameTestHelper helper) {
         for (String place : List.of("open", "roof", "no blizzard", "never cold")) {
             try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
@@ -734,7 +711,7 @@ public final class TogetherGameTests {
             List.of(Biomes.PLAINS, Biomes.TAIGA, Biomes.SNOWY_PLAINS, Biomes.FROZEN_PEAKS, Biomes.DESERT);
 
     /** Gear replaces the fire, but not the house. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void gearInABlizzard(GameTestHelper helper) {
         List<Row> rows = List.of(
                 row(Biomes.PLAINS, "day", "", 2, 47), row(Biomes.PLAINS, "day", "w", 3, 43),
@@ -763,7 +740,7 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void gearInAHeatwave(GameTestHelper helper) {
         List<Row> rows = List.of(
                 row(Biomes.PLAINS, "day", "", 8, 20), row(Biomes.PLAINS, "day", "c", 33, 20),
@@ -783,7 +760,7 @@ public final class TogetherGameTests {
     }
 
     /** All in one place, and all for every player. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void commandsOfAllModsWork(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
             ServerPlayer player = session.join();

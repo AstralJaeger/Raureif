@@ -16,12 +16,13 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - New worlds can start on another day than the first of spring, with the setting `startDay`. A world that already has a calendar keeps its date.
-- There are short settings files for skyblock and underground packs, which come as a zip with each release of Kern. Copy them into `defaultconfigs`.
+- There are short settings files for skyblock and underground packs, and for strict water with Wasser, which come as a zip with each release of Kern. Copy them into `defaultconfigs`.
 - The void is as warm as plains, for skyblock worlds that consist of it.
 - The screen shows the season and day at the top left. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config.
 - The game has a tab for Raureif among the advancements, with one for each season. Quest mods can use them. Packs can remove the tab with a datapack, and use the trigger `raureif_kern:season` in advancements of their own.
 - A mod can mark its conditions as a danger for players, and ask how much of the temperature comes from such conditions. This part of the API is experimental.
 - Mods can show a line with an icon below the season. This part of the API is experimental.
+- Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
@@ -46,6 +47,22 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage or protect a player, for example with a suit that has energy. It is experimental.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
+
+## wasser 0.1.0-alpha.1
+
+- First version. Small water only renews as long as its chunk has water left: 200 sources, of which 1 comes back per minute, and 10 per minute in rain. Then a hole stays where you take water, and fills by itself when there is some again.
+- Rivers, oceans and lakes with 512 connected sources or more are endless, as in vanilla.
+- No water that is there ever disappears because of Wasser. Fields, streams, cauldrons, dripstone and melting ice cost nothing.
+- Deserts, savannas and badlands have less water, swamps and jungles have more. Pack makers can change that for each biome with the data map `raureif_wasser:water`.
+- In summer, a drought starts once it has not rained for 4 days. Nothing comes back until the next rain, or the end of the summer. With Wetter, a heatwave starts one at once. An icon below the season shows it.
+- Most pumps of other mods never take water away, so they work as before. Machines that do need a river, an ocean or a large lake.
+- Every player can use `/raureif water` to see how much is left and what helps. A message tells players who fill a bucket when the water runs low.
+- Servers can change all numbers, switch off droughts or limited water, and choose a strict preset.
+- There are advancements for a pond that has run dry and for the rain after a drought. Packs can use the triggers `raureif_wasser:water_used_up` and `raureif_wasser:rain_after_drought`.
+- Next to Flowing Fluids, that mod decides about all water, and the rules of Wasser are off.
+- Wasser has an API of its own, `raureif_wasser-api`. Other mods can ask whether a source would come back, protect water, and prevent a drought. It is experimental.
+- Wasser adds no blocks or items, so you can remove it from a world at any time.
+- Wasser must be installed on both the server and every client. It works with Kern alone, and together with Wetter and Hitze.
 
 ## wetter 0.1.0-alpha.1
 

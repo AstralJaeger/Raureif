@@ -7,6 +7,7 @@ import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -76,7 +78,10 @@ public final class HeatwaveGameTests {
             assertHeat(session, pos, 0, "during the warning");
             session.step(1);
             assertHeat(session, pos, 12, "at the start");
-            helper.assertValueEqual(ClimateApi.get().conditions(session.level), Set.of(Heatwave.ID), "conditions");
+            // In the run with all mods, there is a drought too.
+            Set<ResourceLocation> conditions = new HashSet<>(ClimateApi.get().conditions(session.level));
+            conditions.removeIf(id -> id.getNamespace().equals("raureif_wasser"));
+            helper.assertValueEqual(conditions, Set.of(Heatwave.ID), "conditions");
             helper.assertFalse(session.level.getLevelData().isRaining(), "a heatwave is dry");
             session.restart();
             assertHeat(session, pos, 12, "right after a restart");

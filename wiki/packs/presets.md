@@ -1,8 +1,8 @@
-# Presets for skyblock and underground packs
+# Presets for packs
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
 
-A usual pack needs no settings files, because the defaults are made for it. For two other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
+A usual pack needs no settings files, because the defaults are made for it. For other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
 
 - **New pack:** copy the files of one preset into the folder `defaultconfigs` of the pack. The game copies them into `config` when a world is loaded for the first time, and adds all other settings with their defaults.
 - **Existing pack:** if `config` already has a file with the same name, the game does not look into `defaultconfigs` any more. Change the lines below in that file.
@@ -22,6 +22,19 @@ altitudeCooling = false
 - **With another season length,** change `startDay` too: the middle of spring is half of `seasonLengthDays`, plus 1.
 - **Many skyblock worlds consist of the biome `minecraft:the_void`.** It is as warm as plains in Raureif, but as in vanilla, nothing ever falls there. So farms get no bonus from rain and are never hit by hail, no snow lies on the islands, and a [blizzard](../guide/blizzards.md) brings no cold. Water still freezes in winter, and frosts and heatwaves come as in plains.
 - **If your islands have other biomes,** such as plains, all weather is as usual there.
+
+`presets/skyblock/raureif_wasser-server.toml`:
+
+```toml
+[drought]
+enabled = false
+
+[water]
+smallestPool = 4
+```
+
+- **A pool of 2 x 2 is as in vanilla,** so a new player with two buckets of water can never lose their last water. Larger ponds are [limited](../guide/water.md) until fewer than four sources are connected.
+- **There are no droughts,** because rain does not reach many islands.
 
 **Underground:** for packs without a surface, such as caves or bunkers. Snow and ice follow the rule of vanilla again, and there are no weather events, because nobody could see them coming. The seasons go on, and so does the rain. Below y = 40 and below a roof, it is always comfortable with Hitze.
 
@@ -47,4 +60,28 @@ maxHail = 0
 maxThunderstorms = 0
 ```
 
-Leave out the second file if the pack does not have Wetter.
+`presets/underground/raureif_wasser-server.toml`:
+
+```toml
+[drought]
+enabled = false
+```
+
+Without a view of the sky, nobody could know when a drought ends.
+
+**Strict water:** for packs in which water should be precious. A chunk has a third of the usual water, it comes back slowly, only very large lakes are endless, and in a drought, small water does not renew at all. On an island in the sky, this can leave players without water, so do not combine it with the first preset.
+
+`presets/strict/raureif_wasser-server.toml`:
+
+```toml
+[water]
+reserve = 64
+refillPerMinute = 0.25
+rainPerMinute = 4.0
+largeFrom = 2048
+
+[drought]
+stopsNewSources = true
+```
+
+Leave out the files of mods that the pack does not have.

@@ -1,6 +1,6 @@
 # Commands
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Operators can use these commands, also from the console:
 
@@ -20,4 +20,4 @@ Every player can use these:
 | --- | --- | --- |
 | Wetter | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
 | Hitze | `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. The last line says whether ordinary animals are comfortable there. |
-| Wetter | `/raureif water` | Shows whether still and flowing water freeze where you stand, and what would help. |
+| Kern, with Wetter or Wasser | `/raureif water` | Shows what the mods know about the water where you stand, and what would help. Wasser: how much the chunk can still renew, and how fast it comes back. Wetter: whether still and flowing water freeze. |

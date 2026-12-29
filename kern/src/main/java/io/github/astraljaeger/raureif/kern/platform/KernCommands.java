@@ -23,7 +23,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * {@code /raureif season}, {@code /raureif season set <season> [day]} and {@code /raureif climate [pos]}.
+ * {@code /raureif season}, {@code /raureif season set <season> [day]} and {@code /raureif climate [pos]}, and also
+ * {@link WaterCommand} if a mod has something to say there.
  *
  * <p>Other Raureif mods register the same {@code raureif} literal, and the game merges their branches. Some of
  * those are for every player. So each branch has to ask for its own permission.
@@ -42,6 +43,9 @@ final class KernCommands {
                     .then(Commands.argument("day", IntegerArgumentType.integer(1))
                             .executes(context -> setSeason(
                                     context.getSource(), season, IntegerArgumentType.getInteger(context, "day")))));
+        }
+        if (!KernMod.WATER.isEmpty()) {
+            dispatcher.register(Commands.literal("raureif").then(KernMod.WATER.create()));
         }
         dispatcher.register(Commands.literal("raureif")
                 .requires(source -> canUseAny(dispatcher, source))

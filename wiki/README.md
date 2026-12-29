@@ -24,14 +24,16 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
 | Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
 | Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
+| Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
+| Wasser | [Droughts](guide/droughts.md) | When no water comes back |
 | All | [Advancements](guide/advancements.md) | How to earn them |
 
 ## Reference for pack makers
 
 | Mod | Page | What it is about |
 | --- | --- | --- |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md) and [Hitze](packs/settings-hitze.md) |
-| All | [Presets](packs/presets.md) | Settings for skyblock and underground packs |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md) and [Wasser](packs/settings-wasser.md) |
+| All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water |
 | All | [Commands](packs/commands.md) | For operators and for players |
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
 | Kern | [Heat sources](packs/heat-sources.md) | Which blocks give warmth |
@@ -47,6 +49,8 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Comfortable animals](packs/animals.md) | What each animal likes |
 | Hitze | [Protection of armour](packs/armour.md) | Values for armour, and linings of your own |
 | Hitze | [Other temperature mods](packs/other-temperature-mods.md) | Which ones Hitze knows, and how to change that |
+| Wasser | [Water by biome](packs/limited-water.md) | How much water a biome has, and which fluids are limited |
+| Wasser | [Pumps and other machines](packs/pumps.md) | What limited water means for the machines of other mods |
 
 ## Reference for mod developers
 
@@ -56,5 +60,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Kern | [Climate](api/climate.md) | Temperature, rain and night |
 | Kern | [Conditions](api/conditions.md) | States of a dimension, such as a heatwave, and how to add one |
 | Kern | [HUD lines](api/hud-lines.md) | A line of your mod below the season |
+| Kern | [The water command](api/water-command.md) | Lines of your mod in `/raureif water` |
 | Wetter | [Weather events](api/weather-events.md) | Follow or prevent them, and protect crops from hail |
 | Hitze | [Heat and cold](api/heat-and-cold.md) | What a player feels, and how to protect somebody |
+| Wasser | [Limited water](api/limited-water.md) | Whether water renews, and how to protect it |

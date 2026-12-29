@@ -1,0 +1,20 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bucket"
+    },
+    "title": {
+      "translate": "advancements.raureif_wasser.last_drop.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wasser.last_drop.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "last_drop": {
+      "trigger": "raureif_wasser:water_used_up"
+    }
+  }
+}

@@ -19,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -104,17 +105,21 @@ public final class KernGameTests {
                 CommandBuildContext.simple(
                         server.registryAccess(), server.getWorldData().enabledFeatures()));
         CommandNode<CommandSourceStack> raureif = commands.getRoot().getChild("raureif");
-        helper.assertValueEqual(
-                raureif.getChildren().stream().map(CommandNode::getName).sorted().toList(),
-                List.of("climate", "season"),
-                "commands");
+        // In the run with all mods, there are more, and some of those are for every player.
+        boolean alone = ModList.get().getMods().stream()
+                        .filter(mod -> mod.getModId().startsWith("raureif_"))
+                        .count()
+                == 1;
+        List<String> names =
+                raureif.getChildren().stream().map(CommandNode::getName).sorted().toList();
+        helper.assertTrue(alone ? names.equals(List.of("climate", "season")) : names.size() > 2, "commands " + names);
         for (int permission = 0; permission <= 4; permission++) {
             CommandSourceStack source = server.createCommandSourceStack().withPermission(permission);
             boolean operator = permission >= 2;
-            helper.assertValueEqual(raureif.canUse(source), operator, "raureif, permission " + permission);
-            for (CommandNode<CommandSourceStack> command : raureif.getChildren()) {
+            helper.assertValueEqual(raureif.canUse(source), operator || !alone, "raureif, permission " + permission);
+            for (String name : List.of("climate", "season")) {
                 helper.assertValueEqual(
-                        command.canUse(source), operator, command.getName() + ", permission " + permission);
+                        raureif.getChild(name).canUse(source), operator, name + ", permission " + permission);
             }
         }
         // Another mod adds a command for every player under the same name, as Wetter does.

@@ -8,4 +8,6 @@ rootProject.name = "raureif"
 include("bom")
 include("hitze")
 include("kern")
+include("wasser")
 include("wetter")
+include("together")

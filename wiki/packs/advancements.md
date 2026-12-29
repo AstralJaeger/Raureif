@@ -1,6 +1,6 @@
 # Advancements and quests
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Quest mods can use these advancements, and your own ones can use the same triggers. All IDs begin with the mod, such as `raureif_kern:raureif/spring`:
 
@@ -9,6 +9,7 @@ Quest mods can use these advancements, and your own ones can use the same trigge
 | `raureif_kern` | `raureif/root`, `raureif/spring`, `raureif/summer`, `raureif/fall`, `raureif/winter` |
 | `raureif_wetter` | `raureif/hail`, `raureif/late_frost`, `raureif/early_frost`, `raureif/heatwave`, `raureif/blizzard`, `raureif/thunderstorm`, `raureif/greenhouse` |
 | `raureif_hitze` | `raureif/animals`, `raureif/linings`, and `raureif/campfire` together with Wetter |
+| `raureif_wasser` | `raureif/last_drop`, `raureif/rain_at_last` |
 
 - **Chat:** only greenhouse, animals, linings and campfire are announced to everybody, because all players get a season at once. The game rule `announceAdvancements` turns that off too.
 - **In a world that is older than these advancements,** players get the current season when they join, and the others when they come.
@@ -154,6 +155,8 @@ This one is for a baby in a place that does not suit its parents:
   }
 }
 ```
+
+**`raureif_wasser:water_used_up`** fires when a player uses an empty bucket on small water of a chunk that has none left. **`raureif_wasser:rain_after_drought`** fires for players who stand in the rain in the first minute after it has ended a drought. Both have no conditions except `player`.
 
 **Linings need no trigger of their own,** because vanilla can look at the data component of an item. It must be exactly this lining. Raureif cannot stop this one while it is switched off. This one is for wearing a warm one on the chest:
 

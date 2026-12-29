@@ -5,6 +5,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.api.HudLine;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import io.github.astraljaeger.raureif.kern.api.WaterReport;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
 import io.github.astraljaeger.raureif.kern.domain.YearCurve;
 import java.util.LinkedHashMap;
@@ -163,5 +164,10 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public void registerHudLine(ResourceLocation id, Supplier<@Nullable HudLine> line) {
         KernMod.HUD_LINES.register(id, line);
+    }
+
+    @Override
+    public void registerWaterReport(ResourceLocation id, WaterReport report) {
+        KernMod.WATER.register(id, report);
     }
 }
