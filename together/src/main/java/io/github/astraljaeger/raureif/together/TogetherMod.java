@@ -51,7 +51,7 @@ public final class TogetherMod {
                 found++;
             }
         }
-        helper.assertValueEqual(found, 3, "examples");
+        helper.assertValueEqual(found, 4, "examples");
         helper.succeed();
     }
 }

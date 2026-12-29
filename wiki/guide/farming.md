@@ -54,7 +54,7 @@ And some more tips:
 - **Hail and frosts** cost you part of a harvest if a field has no protection. See [Hail and frosts](hail-and-frosts.md).
 - **A heatwave** is good for watered fields and bad for dry ones. See [Heatwaves](heatwaves.md).
 - **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. Below a roof alone, they stop too. In dry biomes such as deserts, crops do not notice it. See [Blizzards](blizzards.md).
-- **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. Snow does not help. See [Rain, snow and thunderstorms](rain-and-snow.md).
+- **Rain helps.** While it rains on a crop, it grows 1.25 times as fast, but with Dunst not in [smog](acid-rain.md). Snow does not help. See [Rain, snow and thunderstorms](rain-and-snow.md).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.
 - **Not affected:** pitcher plants (except for bone meal, see below), mushrooms, normal vines, bamboo shoots until they become a stalk, propagules that still hang on a mangrove, and grass.

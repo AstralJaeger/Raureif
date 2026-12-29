@@ -721,9 +721,10 @@ public final class SnowLayersGameTests {
         }
 
         void clear() {
-            for (BlockPos place : box()) {
-                set(place, Blocks.AIR.defaultBlockState());
-            }
+            List<BlockPos> places = new ArrayList<>();
+            box().forEach(place -> places.add(place.immutable()));
+            // From above, or rails would lose their floor and drop.
+            places.reversed().forEach(place -> set(place, Blocks.AIR.defaultBlockState()));
         }
 
         void floor(BlockState state) {

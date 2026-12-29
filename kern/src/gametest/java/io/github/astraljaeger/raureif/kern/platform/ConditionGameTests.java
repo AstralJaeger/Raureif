@@ -141,6 +141,32 @@ public final class ConditionGameTests {
         helper.succeed();
     }
 
+    /** For modifiers that take away a part of one condition, such as smoke in a frost. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void offsetOfOneCondition(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            ClimateApi climate = ClimateApi.get();
+            WARM.start(12f);
+            COLD.start(-10f);
+            helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, WARM.id), 0f, "before Kern has noticed it");
+            session.tick();
+            helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, WARM.id), 12f, "warm");
+            helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, COLD.id), -10f, "cold");
+            helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, ClimateApi.RAIN), 0f, "no rain");
+            helper.assertValueEqual(
+                    climate.conditionOffset(session.level, session.pos, ResourceLocation.parse("yourmod:nothing")), 0f, "unknown");
+            WARM.reset();
+            helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, WARM.id), 0f, "already over");
+            OtherSeasonMods.setInstalled(List.of("sereneseasons"));
+            try {
+                helper.assertValueEqual(climate.conditionOffset(session.level, session.pos, COLD.id), 0f, "switched off");
+            } finally {
+                OtherSeasonMods.setInstalled(List.of());
+            }
+        }
+        helper.succeed();
+    }
+
     /** A mod can change its plan when a new season starts, and its condition follows in the same tick. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void eventsComeInOrder(GameTestHelper helper) {

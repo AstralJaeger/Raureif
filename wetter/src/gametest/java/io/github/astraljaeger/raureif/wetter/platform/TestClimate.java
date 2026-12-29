@@ -73,6 +73,14 @@ public final class TestClimate {
         Snowfall.INSTANCE.forget();
     }
 
+    static String fixed() {
+        return String.valueOf(fixed);
+    }
+
+    static String event() {
+        return String.valueOf(event);
+    }
+
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(WetterMod.ID, name);
     }

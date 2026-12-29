@@ -1,6 +1,6 @@
 # Server settings
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
 
 The settings are in `config/raureif_<mod>-server.toml`, such as `config/raureif_kern-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
 
@@ -12,3 +12,4 @@ The settings of each mod:
 - [Raureif: Wetter](settings-wetter.md)
 - [Raureif: Hitze](settings-hitze.md)
 - [Raureif: Wasser](settings-wasser.md)
+- [Raureif: Dunst](settings-dunst.md)

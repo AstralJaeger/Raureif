@@ -956,6 +956,11 @@ public final class EventWarningGameTests {
             for (String setting : List.of("calendar.seasonLengthDays", "calendar.pauseWhenEmpty")) {
                 restoreLater(KernCalendar.setting(setting));
             }
+            // Otherwise, hail would leave ice around the players, who are far away from the test.
+            GameRules.BooleanValue loot = level.getGameRules().getRule(GameRules.RULE_DOMOBLOOT);
+            boolean drops = loot.get();
+            restore.push(() -> loot.set(drops, server));
+            loot.set(false, server);
             restoreLater(WetterConfig.WARNING_MINUTES);
             restoreLater(WetterConfig.RAIN);
             WetterConfig.MAXIMUM.values().forEach(this::restoreLater);

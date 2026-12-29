@@ -34,6 +34,7 @@ Both are announced, and both only slow your farm down. **They never harm players
 - **Still water** can freeze from the shore inwards where it is 0 °C or colder by day, in plains in about four of ten frosts. Farmland without crops can then dry out. Flowing water stays liquid. A heat source helps here too. See [Ice](ice.md).
 - **Bees** fly home where it gets below 6 °C, unless their hive has a roof and a heat source.
 - **Players** with Hitze feel the cold too, but it never costs them health, and any roof is enough in most places. See [Heat and cold with Hitze](heat-and-cold.md).
+- **Smoke** keeps out a frost with Dunst. In smog, it is as if there were none, also below a roof. See [Smoke against frost](smoke.md#smoke-against-frost).
 - **Sleeping** does not make a frost shorter.
 
 **How much does it cost?** Together with heatwaves, a watered field in plains loses about 2 to 5% of the harvests of a year. See [What it costs a farm](weather-events.md#what-it-costs-a-farm). In places as cold as snowy plains, which have fewer than 4 harvests a year, hail can take more than a quarter in a bad year.

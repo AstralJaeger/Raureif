@@ -1,0 +1,6 @@
+[smoke]
+amount = 2.0
+
+[acidRain]
+growthInSmog = 0.25
+growthInHeavySmog = 0.0

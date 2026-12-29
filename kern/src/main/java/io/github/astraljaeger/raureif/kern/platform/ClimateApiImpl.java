@@ -157,6 +157,23 @@ public final class ClimateApiImpl implements ClimateApi {
     }
 
     @Override
+    public float conditionOffset(ServerLevel level, BlockPos pos, ResourceLocation condition) {
+        return isActive() ? KernMod.CONDITIONS.offset(level, pos, condition) : 0f;
+    }
+
+    /** What each modifier adds at a position, without those that add nothing. For commands. */
+    synchronized Map<ResourceLocation, Float> modifiersAt(ServerLevel level, BlockPos pos) {
+        Map<ResourceLocation, Float> result = new LinkedHashMap<>();
+        modifiers.forEach((id, modifier) -> {
+            float offset = modifier.offset(level, pos);
+            if (Math.abs(offset) >= 0.05f) {
+                result.put(id, offset);
+            }
+        });
+        return result;
+    }
+
+    @Override
     public void registerCondition(ResourceLocation id, ClimateCondition condition) {
         KernMod.CONDITIONS.register(id, condition);
     }

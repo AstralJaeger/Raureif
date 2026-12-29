@@ -14,6 +14,8 @@
   "commands.raureif_kern.climate.show": "Climate at %s, %s, %s: %s °C. Yearly average of this biome by day: %s °C",
   "commands.raureif_kern.climate.show_without_seasons": "Climate at %s, %s, %s: %s °C. This dimension has no seasons. Value of this biome: %s °C",
   "commands.raureif_kern.climate.conditions": "Active conditions: %s",
+  "commands.raureif_kern.climate.modifiers": "Also changes the temperature here: %s",
+  "commands.raureif_kern.climate.modifier": "%1$s (%2$s °C)",
   "advancements.raureif_kern.root.title": "Raureif",
   "advancements.raureif_kern.root.description": "The year has four seasons now.",
   "advancements.raureif_kern.spring.title": "Still Cold",
