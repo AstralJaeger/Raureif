@@ -42,6 +42,8 @@ final class WetterCommands {
             event -> Component.translatable(PREFIX + "switched_off", event));
     private static final DynamicCommandExceptionType CANCELLED =
             new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "cancelled", event));
+    private static final DynamicCommandExceptionType SKY_HELD =
+            new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "sky_held", event));
     private static final DynamicCommandExceptionType NO_OWN_SKY =
             new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "no_own_sky", event));
 
@@ -99,8 +101,12 @@ final class WetterCommands {
             throw SWITCHED_OFF.create(EventTexts.name(type));
         }
         ServerLevel level = source.getLevel();
-        if (type == WeatherEvent.THUNDERSTORM && !WeatherSchedules.hasOwnSky(level)) {
+        if (type.needsSky() && !WeatherSchedules.hasOwnSky(level)) {
             throw NO_OWN_SKY.create(EventTexts.name(type));
+        }
+        if (type == WeatherEvent.BLIZZARD && WeatherSchedules.isSkyHeld(level)) {
+            // It would be called off at once, but the events that it replaces would be gone.
+            throw SKY_HELD.create(EventTexts.name(type));
         }
         int removed = WeatherSchedules.INSTANCE
                 .start(level, schedule, type)

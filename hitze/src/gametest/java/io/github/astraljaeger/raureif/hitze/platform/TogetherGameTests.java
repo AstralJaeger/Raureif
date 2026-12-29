@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,10 +29,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -159,12 +163,50 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
-    // The heatwave of Wetter is the first weather that costs health.
+    // Heatwaves and blizzards of Wetter are the weather that costs health.
 
     private static final ResourceLocation HEATWAVE = ResourceLocation.fromNamespaceAndPath("raureif_wetter", "heatwave");
+    private static final ResourceLocation BLIZZARD = ResourceLocation.fromNamespaceAndPath("raureif_wetter", "blizzard");
 
     /** The middle of summer at noon, with 24 °C in plains and 48 °C in a desert, and 12 more in the heatwave. */
     private static PlayerSession heatwave(GameTestHelper helper, ResourceKey<Biome> biome) {
+        PlayerSession session = middleOf(helper, "summer", biome);
+        session.run(null, "raureif event start heatwave");
+        serverTick(session);
+        helper.assertTrue(isActive(session, HEATWAVE), "the heatwave must be active");
+        helper.assertValueEqual(
+                ClimateApi.get().dangerousOffset(session.level, session.at(8, 0, 8)), 12f, "degrees that are dangerous");
+        return session;
+    }
+
+    /** The middle of winter at noon: -2 °C in plains, -13 in a taiga, -18 in snowy plains, 22 in a desert, and 10 less in it. */
+    private static PlayerSession blizzard(GameTestHelper helper, ResourceKey<Biome> biome) {
+        PlayerSession session = middleOf(helper, "winter", biome);
+        ServerLevelData data = (ServerLevelData) session.level.getLevelData();
+        int clear = data.getClearWeatherTime();
+        int rain = data.getRainTime();
+        int thunder = data.getThunderTime();
+        boolean raining = data.isRaining();
+        boolean thundering = data.isThundering();
+        session.later(() -> {
+            session.level.setWeatherParameters(clear, rain, raining, thundering);
+            data.setThunderTime(thunder);
+        });
+        session.level.setWeatherParameters(0, 0, false, false); // the server of the tests keeps the sky clear
+        session.rule(GameRules.RULE_WEATHER_CYCLE, true);
+        serverTick(session);
+        session.run(null, "raureif event start blizzard");
+        // First comes the snow, and Kern then notices the cold.
+        serverTick(session);
+        serverTick(session);
+        helper.assertTrue(isActive(session, BLIZZARD), "the blizzard must be active");
+        helper.assertTrue(data.isRaining(), "it must snow");
+        helper.assertValueEqual(
+                ClimateApi.get().dangerousOffset(session.level, session.at(8, 0, 8)), -10f, "degrees that are dangerous");
+        return session;
+    }
+
+    private static PlayerSession middleOf(GameTestHelper helper, String season, ResourceKey<Biome> biome) {
         PlayerSession session = new PlayerSession(helper);
         long dayTime = session.level.getDayTime();
         session.later(() -> session.level.setDayTime(dayTime));
@@ -181,14 +223,9 @@ public final class TogetherGameTests {
         ResourceKey<Biome> before = session.level.getBiome(center).unwrapKey().orElseThrow();
         session.later(() -> fillBiome(session, before));
         fillBiome(session, biome);
-        session.run(null, "raureif season set summer 19");
+        session.run(null, "raureif season set " + season + " 19");
         session.level.setDayTime(6_000);
         TestClimate.fix(null);
-        session.run(null, "raureif event start heatwave");
-        serverTick(session);
-        helper.assertTrue(isHeatwave(session), "the heatwave must be active");
-        helper.assertValueEqual(
-                ClimateApi.get().dangerousOffset(session.level, center), 12f, "degrees that are dangerous");
         return session;
     }
 
@@ -209,8 +246,8 @@ public final class TogetherGameTests {
         EventHooks.fireServerTickPost(() -> true, session.server);
     }
 
-    private static boolean isHeatwave(PlayerSession session) {
-        return ClimateApi.get().conditions(session.level).contains(HEATWAVE);
+    private static boolean isActive(PlayerSession session, ResourceLocation condition) {
+        return ClimateApi.get().conditions(session.level).contains(condition);
     }
 
     /** The times of the README, and the limits of hunger. */
@@ -319,13 +356,13 @@ public final class TogetherGameTests {
                     serverTick(session);
                 } else {
                     int ticks = 0;
-                    while (isHeatwave(session)) {
+                    while (isActive(session, HEATWAVE)) {
                         serverTick(session);
                         helper.assertTrue(++ticks <= 36_000, "must end within a day and a half");
                     }
                     helper.assertTrue(ticks > 20_000, "must last a day: " + ticks);
                 }
-                helper.assertFalse(isHeatwave(session), "over");
+                helper.assertFalse(isActive(session, HEATWAVE), "over");
                 session.seconds(player, 1);
                 session.assertExposure(player, 98, "a second later");
                 session.seconds(player, 300);
@@ -365,7 +402,19 @@ public final class TogetherGameTests {
     /** Neither the heat nor the extra time of comfortable animals costs a mob anything. */
     @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void mobsNeverSufferInAHeatwave(GameTestHelper helper) {
-        try (PlayerSession session = heatwave(helper, Biomes.DESERT)) {
+        assertMobsAreUnharmed(heatwave(helper, Biomes.DESERT));
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void mobsNeverSufferInABlizzard(GameTestHelper helper) {
+        assertMobsAreUnharmed(blizzard(helper, Biomes.SNOWY_PLAINS));
+        helper.succeed();
+    }
+
+    private static void assertMobsAreUnharmed(PlayerSession extreme) {
+        try (PlayerSession session = extreme) {
+            GameTestHelper helper = session.helper;
             session.override(HitzeConfig.ANIMALS, true);
             BlockPos pos = session.at(8, 0, 8);
             for (EntityType<? extends Mob> type : List.of(
@@ -395,6 +444,177 @@ public final class TogetherGameTests {
                     helper.assertValueEqual(young.getAge(), -21_600, "age of " + type + " under the open sky");
                 }
             }
+        }
+    }
+
+    /** The times of the README, by day and at night. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void blizzardCostsHealth(GameTestHelper helper) {
+        // Biome, seconds until 100% under the open sky by day and at night, and below a roof, or 0 if that never happens
+        Object[][] places = {
+            {Biomes.PLAINS, 167, 112, 0, 1_334},
+            {Biomes.TAIGA, 87, 69, 500, 286},
+            {Biomes.SNOWY_PLAINS, 72, 59, 308, 211},
+            {Biomes.DESERT, 0, 0, 0, 0},
+        };
+        for (Object[] place : places) {
+            @SuppressWarnings("unchecked")
+            ResourceKey<Biome> biome = (ResourceKey<Biome>) place[0];
+            for (int i = 0; i < 4; i++) {
+                try (PlayerSession session = blizzard(helper, biome)) {
+                    String name = biome.location().getPath() + (i < 2 ? ", open sky" : ", roof") + (i % 2 == 0 ? "" : ", night");
+                    session.level.setDayTime(i % 2 == 0 ? 6_000 : 18_000);
+                    if (i >= 2) {
+                        session.set(session.at(8, 20, 8), Blocks.GLASS.defaultBlockState());
+                    }
+                    ServerPlayer player = session.join();
+                    int expected = (int) place[1 + i];
+                    if (expected == 0) {
+                        session.seconds(player, 2_000);
+                        helper.assertTrue(ExposureApi.get().exposure(player) > -100, name + " must be survivable");
+                        helper.assertValueEqual(player.getHealth(), 20f, "health, " + name);
+                        continue;
+                    }
+                    int seconds = 0;
+                    while (ExposureApi.get().exposure(player) > -100 && seconds < 2_000) {
+                        helper.assertValueEqual(player.getHealth(), 20f, "health before 100%, " + name);
+                        session.seconds(player, 1);
+                        seconds++;
+                    }
+                    helper.assertTrue(Math.abs(seconds - expected) <= 1, name + ", seconds until 100%: " + seconds);
+                    session.seconds(player, 40);
+                    helper.assertValueEqual(player.getHealth(), 10f, "health 40 seconds later, " + name);
+                }
+            }
+        }
+        // A roof alone is not enough here, so both cost health on each difficulty.
+        Map<Difficulty, Float> left =
+                Map.of(Difficulty.PEACEFUL, 20f, Difficulty.EASY, 10f, Difficulty.NORMAL, 1f, Difficulty.HARD, 0f);
+        for (boolean roof : new boolean[] {false, true}) {
+            left.forEach((difficulty, health) -> {
+                try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+                    if (roof) {
+                        session.set(session.at(8, 20, 8), Blocks.GLASS.defaultBlockState());
+                    }
+                    ServerPlayer player = session.join();
+                    session.server.setDifficulty(difficulty, true);
+                    session.seconds(player, 500);
+                    String where = " on " + difficulty + (roof ? " below a roof" : " under the open sky");
+                    helper.assertValueEqual(player.getHealth(), health, "health" + where);
+                    helper.assertValueEqual(player.isDeadOrDying(), health == 0, "dead" + where);
+                    session.removeItems();
+                }
+            });
+        }
+        helper.succeed();
+    }
+
+    /** In snowy plains at night, the coldest place that people settle in. On each difficulty, because fire must always do. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void whatHelpsInABlizzard(GameTestHelper helper) {
+        BlockState campfire = Blocks.CAMPFIRE.defaultBlockState();
+        for (Difficulty difficulty : Difficulty.values()) {
+            for (boolean roof : new boolean[] {true, false}) {
+                try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+                    session.level.setDayTime(18_000);
+                    session.set(session.at(8, 0, 0), campfire); // 8 blocks away
+                    if (roof) {
+                        session.set(session.at(8, 20, 8), Blocks.GLASS.defaultBlockState());
+                    }
+                    ServerPlayer player = session.join();
+                    session.server.setDifficulty(difficulty, true);
+                    session.seconds(player, 1_500);
+                    String name = "at a campfire on " + difficulty + (roof ? " below a roof" : " under the open sky");
+                    session.assertExposure(player, 0, name);
+                    session.expose(player, -100);
+                    session.seconds(player, 30);
+                    session.assertExposure(player, -40, "30 seconds later " + name);
+                    helper.assertValueEqual(player.getHealth(), 20f, "health " + name);
+                    // Snow puts out no campfire, or this would only help for a while.
+                    helper.assertTrue(
+                            session.level.getBlockState(session.at(8, 0, 0)) == campfire, "the campfire must burn");
+                }
+            }
+        }
+        // Water and Fire Resistance only help against heat.
+        try (PlayerSession session = blizzard(helper, Biomes.PLAINS)) {
+            ServerPlayer player = session.join();
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100_000));
+            session.seconds(player, 200);
+            helper.assertTrue(player.getHealth() < 20, "the cold counts with Fire Resistance");
+        }
+        // A cellar is as warm as always.
+        try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+            ServerPlayer player = session.join();
+            session.set(session.at(8, 20, 8), Blocks.GLASS.defaultBlockState());
+            player.moveTo(player.getX(), 39, player.getZ());
+            session.seconds(player, 1_000);
+            session.assertExposure(player, 0, "in a cellar");
+        }
+        helper.succeed();
+    }
+
+    /** By its command, by sleeping, by clear weather, by switching it off, and by its own time. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void damageEndsWithTheBlizzard(GameTestHelper helper) {
+        Map<String, Consumer<PlayerSession>> ends = Map.of(
+                "command", session -> session.run(null, "raureif event stop"),
+                // What the game does when enough players have slept
+                "sleep", session -> session.level.resetWeatherCycle(),
+                "clear weather", session -> session.run(null, "weather clear 1000000"),
+                "time", session -> {
+                    int ticks = 0;
+                    while (isActive(session, BLIZZARD)) {
+                        serverTick(session);
+                        helper.assertTrue(++ticks <= 24_000, "must end within a day");
+                    }
+                    helper.assertTrue(ticks > 10_000, "must last half a day: " + ticks);
+                });
+        ends.forEach((name, end) -> {
+            // It is -18 degrees here afterwards, which is still far too cold.
+            try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+                ServerPlayer player = session.join();
+                session.expose(player, -100);
+                session.seconds(player, 4);
+                helper.assertValueEqual(player.getHealth(), 19f, "health in the blizzard");
+                end.accept(session);
+                serverTick(session);
+                serverTick(session);
+                helper.assertFalse(isActive(session, BLIZZARD), "over by " + name);
+                session.seconds(player, 1);
+                session.assertExposure(player, -98, "a second later, by " + name);
+                session.seconds(player, 300);
+                session.assertExposure(player, -75, "5 minutes later, by " + name);
+                helper.assertValueEqual(player.getHealth(), 19f, "health 5 minutes later, by " + name);
+            }
+        });
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void whoIsSafeInABlizzard(GameTestHelper helper) {
+        try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+            session.override(HitzeConfig.DAMAGE, false);
+            ServerPlayer player = session.join();
+            session.seconds(player, 300);
+            session.assertExposure(player, -100, "without damage");
+            helper.assertValueEqual(player.getHealth(), 20f, "health without damage");
+            session.override(HitzeConfig.DAMAGE, true);
+            for (GameType mode : List.of(GameType.CREATIVE, GameType.SPECTATOR)) {
+                player.setGameMode(mode);
+                session.seconds(player, 300);
+                session.assertExposure(player, 0, "in " + mode);
+                helper.assertValueEqual(player.getHealth(), 20f, "health in " + mode);
+            }
+        }
+        try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+            ServerPlayer player = session.joinForTheFirstTime(true);
+            session.seconds(player, 300);
+            session.assertExposure(player, 0, "in the first 5 minutes");
+            session.seconds(player, 71);
+            helper.assertValueEqual(player.getHealth(), 20f, "health 71 seconds later");
+            session.seconds(player, 10);
+            helper.assertTrue(player.getHealth() < 20, "after them, the cold counts");
         }
         helper.succeed();
     }

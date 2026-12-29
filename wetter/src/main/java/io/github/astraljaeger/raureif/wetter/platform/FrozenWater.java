@@ -82,6 +82,12 @@ public final class FrozenWater {
         return kind;
     }
 
+    /** Whether Wetter has made any ice in a chunk that is still there. */
+    static boolean isAnyIn(LevelChunk chunk) {
+        FrozenWater data = chunk.getExistingDataOrNull(TYPE);
+        return data != null && !data.kinds.isEmpty();
+    }
+
     static boolean isSource(byte kind) {
         return kind == STILL || kind == SPRING;
     }

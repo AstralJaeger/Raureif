@@ -7,6 +7,7 @@ final class WetterClientConfig {
     static final ModConfigSpec.BooleanValue HUD;
     static final ModConfigSpec.BooleanValue SOUND;
     static final ModConfigSpec.BooleanValue SKY;
+    static final ModConfigSpec.IntValue BLIZZARD_FOG;
     static final ModConfigSpec SPEC;
 
     static {
@@ -17,6 +18,11 @@ final class WetterClientConfig {
                 .define("hud", true);
         SOUND = builder.comment("Plays a sound once per event.").define("sound", true);
         SKY = builder.comment("Changes the colour of the sky and the fog.").define("sky", true);
+        builder.pop();
+        builder.push("blizzard");
+        BLIZZARD_FOG = builder.comment(
+                        "How thick the fog of a blizzard is, in percent. With 100, players see 32 blocks far. 0 turns it off.")
+                .defineInRange("fog", 100, 0, 100);
         builder.pop();
         SPEC = builder.build();
     }

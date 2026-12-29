@@ -213,11 +213,11 @@ public final class WeatherApiGameTests {
             session.run("raureif event start thunderstorm");
             session.step(10);
             mod.assertHeard("of a storm", "2530 announced thunderstorm", "2531 started thunderstorm");
-            // These have no effect yet, so nobody hears of them.
+            // It replaces the storm, and the sky already has what it needs.
             session.run("raureif event start blizzard");
             session.step(10);
-            mod.assertHeard("of a blizzard", "2541 ended thunderstorm");
-            helper.assertTrue(WeatherApi.get().currentEvent(session.level) == null, "current event");
+            mod.assertHeard(
+                    "of a blizzard", "2540 announced blizzard", "2541 ended thunderstorm", "2541 started blizzard");
         }
         helper.succeed();
     }
@@ -320,8 +320,10 @@ public final class WeatherApiGameTests {
                     "12 called off hail",
                     "12 started late_frost",
                     "12 announced late_frost",
+                    "12 announced blizzard",
                     "13 ended late_frost",
-                    "13 called off late_frost");
+                    "13 called off late_frost",
+                    "13 started blizzard");
         }
         try (EventSession session = new EventSession(helper)) {
             // The same kind of event at the same time as the one that has just started.

@@ -11,6 +11,14 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Rain does not reach a place where it falls as snow. Almost everything in the game asks this method. */
 @Mixin(Level.class)
 abstract class LevelMixin {
+    /** Ends most questions in snowfall before the game looks for the sky, the highest block and the biome. */
+    @ModifyExpressionValue(
+            method = "isRainingAt",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isRaining()Z"))
+    private boolean raureif_wetter$notWhereItSnows(boolean raining, BlockPos pos) {
+        return raining && !Snowfall.isKnownToSnow((Level) (Object) this, pos);
+    }
+
     @ModifyExpressionValue(
             method = "isRainingAt",
             at =

@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.Sky;
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import net.minecraft.world.level.storage.ServerLevelData;
 
 /**
@@ -41,14 +42,15 @@ final class VanillaSky {
     }
 
     /**
-     * Whether weather from outside, such as from a command, will last longer than a planned thunderstorm. If it ends
-     * earlier, the rest of the storm still comes.
+     * Whether weather from outside, such as from a command, keeps a planned thunderstorm or blizzard away, because it is
+     * something else and lasts too long.
      *
-     * @param ticks time until the end of the storm
+     * @param ticks time until the storm can begin at the latest
      */
-    boolean keepsThunderAwayFor(ServerLevelData game, long ticks) {
+    boolean keepsAway(WeatherEvent storm, ServerLevelData game, long ticks) {
+        boolean there = storm == WeatherEvent.THUNDERSTORM ? game.isThundering() : game.isRaining();
         int left = Math.max(game.getClearWeatherTime(), game.isRaining() ? game.getRainTime() : 0);
-        return foreign && !game.isThundering() && left > ticks;
+        return foreign && !there && left > ticks;
     }
 
     /**

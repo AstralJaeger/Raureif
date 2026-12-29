@@ -52,10 +52,12 @@ public final class TestClimate {
 
     static void fix(Float celsius) {
         fixed = celsius;
+        Snowfall.INSTANCE.forget();
     }
 
     static void startEvent(Float celsius) {
         event = celsius;
+        Snowfall.INSTANCE.forget();
     }
 
     private static ResourceLocation id(String name) {

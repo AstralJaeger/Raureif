@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
+import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PastWeather;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedWeather;
@@ -22,15 +23,15 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Keeps the plan of weather events and rain in each dimension up to date, lets it rain and hail in the game, and tells
- * players and other mods which event is coming. Blizzards have no effect yet.
+ * Keeps the plan of weather events and rain in each dimension up to date, lets it rain, snow and hail in the game, and tells
+ * players and other mods which event is coming.
  */
 final class WeatherSchedules {
     static final WeatherSchedules INSTANCE = new WeatherSchedules(ClimateApi.get());
 
     private static final Predicate<WeatherEvent> SWITCHED_ON = type -> WetterConfig.maximum(type) > 0;
     private static final Predicate<WeatherEvent> SWITCHED_ON_WITHOUT_OWN_SKY =
-            type -> type != WeatherEvent.THUNDERSTORM && SWITCHED_ON.test(type);
+            type -> !type.needsSky() && SWITCHED_ON.test(type);
 
     private final ClimateApi climate;
 
@@ -56,8 +57,11 @@ final class WeatherSchedules {
         long time = climate.calendarTime(level);
         if (hasOwnSky(level)) {
             bringToTheSky(level, schedule, time);
+            if (callOffBlizzard(level, schedule, time)) {
+                data(level).setDirty();
+            }
         }
-        // After the sky, because a thunderstorm only counts if it is there.
+        // After the sky, because a thunderstorm or a blizzard only counts if it is there.
         tellOtherMods(level, schedule, time);
         HailStorm.INSTANCE.tick(
                 level,
@@ -79,6 +83,18 @@ final class WeatherSchedules {
         } else if (sky.follow(game, schedule, time)) {
             data.setDirty();
         }
+    }
+
+    /**
+     * A blizzard that is not in the sky for a moment, or that nobody can be warned of, is over for good. If it came back,
+     * the cold would hit players who believe that they are safe.
+     */
+    private static boolean callOffBlizzard(ServerLevel level, SeasonSchedule schedule, long time) {
+        PlannedEvent event = schedule.current(time).orElse(null);
+        return event != null
+                && event.type() == WeatherEvent.BLIZZARD
+                && !isInTheSky(level, event, time)
+                && schedule.stop(time).isPresent();
     }
 
     private static void tellOtherMods(ServerLevel level, SeasonSchedule schedule, long time) {
@@ -157,39 +173,50 @@ final class WeatherSchedules {
     @Nullable
     private static PlannedEvent visible(ServerLevel level, SeasonSchedule schedule, long time) {
         PlannedEvent event = schedule.current(time).orElse(null);
-        return event == null
-                        || !event.type().hasEffect()
-                        || event.type() == WeatherEvent.THUNDERSTORM && !isInTheSky(level, event, time)
-                ? null
-                : event;
+        return event == null || !isInTheSky(level, event, time) ? null : event;
     }
 
     /** The next event of this season that is not announced yet, or null. */
     @Nullable
     PlannedEvent nextEvent(ServerLevel level) {
         return current(level)
-                .flatMap(schedule -> schedule.next(climate.calendarTime(level), WeatherEvent::hasEffect))
+                .flatMap(schedule -> schedule.next(climate.calendarTime(level)))
                 .orElse(null);
     }
 
-    /** Whether an event is running now, and not only announced. */
+    /** Whether an event is running now, and not only announced or kept away. */
     boolean isRunning(ServerLevel level, WeatherEvent type) {
         long time = climate.calendarTime(level);
         return current(level)
                 .flatMap(schedule -> schedule.current(time))
-                .filter(event -> event.type() == type && event.phase(time) == PlannedEvent.Phase.ACTIVE)
+                .filter(event -> event.type() == type
+                        && event.phase(time) == PlannedEvent.Phase.ACTIVE
+                        && isInTheSky(level, event, time))
                 .isPresent();
     }
 
-    /** Whether a planned thunderstorm takes place. The game rule, a command or another mod can keep it away. */
-    private static boolean isInTheSky(ServerLevel level, PlannedEvent storm, long time) {
-        if (storm.phase(time) == PlannedEvent.Phase.ANNOUNCED) {
-            return level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)
+    /**
+     * Whether an announced or running event takes place, if it needs the sky for that. The game rule, a command or another
+     * mod can keep a thunderstorm or a blizzard away.
+     */
+    private static boolean isInTheSky(ServerLevel level, PlannedEvent event, long time) {
+        if (!event.type().needsSky()) {
+            return true;
+        }
+        boolean changes = level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
+        if (event.phase(time) == PlannedEvent.Phase.ANNOUNCED) {
+            // A thunderstorm can still begin later, but a blizzard only at the time that players have been told.
+            long latest = event.type() == WeatherEvent.THUNDERSTORM ? event.end() : event.start();
+            return changes
                     && !data(level)
                             .vanillaSky()
-                            .keepsThunderAwayFor((ServerLevelData) level.getLevelData(), storm.end() - time);
+                            .keepsAway(event.type(), (ServerLevelData) level.getLevelData(), latest - time);
         }
-        return level.getLevelData().isRaining() && level.getLevelData().isThundering();
+        if (event.type() == WeatherEvent.THUNDERSTORM) {
+            return level.getLevelData().isRaining() && level.getLevelData().isThundering();
+        }
+        // Without the game rule, nobody has been warned of a blizzard, even if it happens to rain.
+        return changes && level.getLevelData().isRaining();
     }
 
     /**
@@ -232,10 +259,18 @@ final class WeatherSchedules {
         ServerLevel sky = hasOwnSky(level) ? level : level.getServer().overworld();
         PastWeather planned = new PlannedWeather(
                 sky.getSeed(), dimension(sky), seasonLength, WetterConfig.warningTicks(), WetterConfig::maximum);
+        if (hasWeather(level) && sky != level) {
+            // The snow of its blizzards arrives here as usual snowfall.
+            return (from, to, visitor) -> planned.visit(
+                    from,
+                    to,
+                    (start, end, night, falling) -> visitor.accept(
+                            start, end, night, falling == Falling.HEAVY ? Falling.USUAL : falling));
+        }
         return hasWeather(level)
                 ? planned
                 : (from, to, visitor) -> planned.visit(
-                        from, to, (start, end, night, wet) -> visitor.accept(start, end, night, false));
+                        from, to, (start, end, night, falling) -> visitor.accept(start, end, night, Falling.NOTHING));
     }
 
     private static String dimension(ServerLevel level) {
@@ -252,6 +287,12 @@ final class WeatherSchedules {
      */
     static boolean hasOwnSky(ServerLevel level) {
         return level.getLevelData() instanceof ServerLevelData data && !(data instanceof DerivedLevelData);
+    }
+
+    /** Whether a command, another mod or the game rule keeps the sky clear now, so that no blizzard can begin. */
+    static boolean isSkyHeld(ServerLevel level) {
+        return !level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)
+                || ((ServerLevelData) level.getLevelData()).getClearWeatherTime() > 1;
     }
 
     /** The game itself has rain in the same dimensions. */

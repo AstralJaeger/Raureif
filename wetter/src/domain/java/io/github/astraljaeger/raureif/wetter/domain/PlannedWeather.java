@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.function.ToIntFunction;
 
 /**
- * The weather as it is planned from the seed, for times that nobody has written down. It takes every rain and
- * thunderstorm as planned and every night at its usual time. Before the world was created, the weather of its first year
+ * The weather as it is planned from the seed, for times that nobody has written down. It takes every rain, thunderstorm
+ * and blizzard as planned and every night at its usual time. Before the world was created, the weather of its first year
  * repeats.
  */
 public final class PlannedWeather implements PastWeather {
@@ -28,8 +28,11 @@ public final class PlannedWeather implements PastWeather {
     private final int warningTicks;
     private final ToIntFunction<WeatherEvent> maximum;
 
-    /** Start and end of everything wet in a season, in ticks since its start. By the index of the season. */
-    private final Map<Long, List<long[]>> seasons = new HashMap<>();
+    /** Something wet, in ticks since the start of its season. */
+    private record Spell(long start, long end, Falling falling) {}
+
+    /** By the index of the season, in the order of their start. */
+    private final Map<Long, List<Spell>> seasons = new HashMap<>();
 
     /** The same as for {@link SeasonPlanner#plan}. */
     public PlannedWeather(
@@ -56,37 +59,39 @@ public final class PlannedWeather implements PastWeather {
             boolean night = inDay >= NIGHT_START && inDay < NIGHT_END;
             long next = Math.min(
                     start + length, time - inDay + (night ? NIGHT_END : inDay < NIGHT_START ? NIGHT_START : DAY));
-            boolean wet = false;
-            for (long[] spell : wet(index)) {
-                if (spell[1] > inSeason) {
-                    wet = spell[0] <= inSeason;
-                    next = Math.min(next, start + spell[wet ? 1 : 0]);
+            Falling falling = Falling.NOTHING;
+            for (Spell spell : wet(index)) {
+                if (spell.end() > inSeason) {
+                    boolean now = spell.start() <= inSeason;
+                    falling = now ? spell.falling() : Falling.NOTHING;
+                    next = Math.min(next, start + (now ? spell.end() : spell.start()));
                     break;
                 }
             }
             next = Math.min(next, to);
-            visitor.accept(time, next, night, wet);
+            visitor.accept(time, next, night, falling);
             time = next;
         }
     }
 
-    private List<long[]> wet(long index) {
+    private List<Spell> wet(long index) {
         return seasons.computeIfAbsent(index < 0 ? Math.floorMod(index, YEAR) : index, this::plan);
     }
 
-    private List<long[]> plan(long index) {
+    private List<Spell> plan(long index) {
         SeasonSchedule season =
                 SeasonPlanner.plan(worldSeed, dimension, index, seasonLength, warningTicks, maximum);
-        List<long[]> wet = new ArrayList<>();
+        List<Spell> wet = new ArrayList<>();
         for (RainSpell spell : RainPlanner.plan(worldSeed, dimension, season)) {
-            wet.add(new long[] {spell.start() - season.start(), spell.end() - season.start()});
+            wet.add(new Spell(spell.start() - season.start(), spell.end() - season.start(), Falling.USUAL));
         }
         for (PlannedEvent event : season.events()) {
-            if (event.type().sky().isRaining()) {
-                wet.add(new long[] {event.start() - season.start(), event.end() - season.start()});
+            Falling falling = event.type().sky().falling();
+            if (falling != Falling.NOTHING) {
+                wet.add(new Spell(event.start() - season.start(), event.end() - season.start(), falling));
             }
         }
-        wet.sort(Comparator.comparingLong(spell -> spell[0]));
+        wet.sort(Comparator.comparingLong(Spell::start));
         return wet;
     }
 }

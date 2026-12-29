@@ -5,6 +5,7 @@ import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -24,8 +25,12 @@ public final class WetterClient {
                 .registerHudLine(ResourceLocation.fromNamespaceAndPath(WetterMod.ID, "event"), new EventHud());
         NeoForge.EVENT_BUS.addListener(WetterClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(EventSky::onFogColour);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlizzardOnScreen::onFog);
         // After respawning or travelling.
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone event) -> EventSky.reset());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone event) -> {
+            EventSky.reset();
+            BlizzardOnScreen.onNewPlace();
+        });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
         // A proxy can move a player to another server without logging out. The event arrives after this.
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> clear());
@@ -35,6 +40,7 @@ public final class WetterClient {
         ClientEvents.DISPLAY.clear();
         ClientSnow.clear();
         EventSky.reset();
+        BlizzardOnScreen.clear();
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -46,12 +52,13 @@ public final class WetterClient {
         EventNotice notice = ClientEvents.DISPLAY.current(time);
         EventSky.tick(notice == null ? null : notice.type());
         HailOnScreen.tick(minecraft, minecraft.level, notice, time);
+        BlizzardOnScreen.tick(minecraft, minecraft.level, minecraft.player, notice, time);
         EventNotice first = ClientEvents.DISPLAY.takeNew(time);
         if (first == null) {
             return;
         }
         if (WetterClientConfig.SOUND.getAsBoolean()) {
-            minecraft.getSoundManager().play(new WarningSound(minecraft.player, first.type()));
+            minecraft.getSoundManager().play(new CameraSound(minecraft.player, "warning." + first.type().id()));
         }
         if (WetterClientConfig.HUD.getAsBoolean()) {
             // Above the hotbar. The game also passes it to the narrator.

@@ -97,6 +97,18 @@ class SkyTest {
     }
 
     @Test
+    void sleepingEndsABlizzard() {
+        SeasonSchedule plan = plan(List.of());
+        plan.update(NOW, type -> true);
+        plan.start(WeatherEvent.BLIZZARD, NOW);
+        assertEquals(Sky.BLIZZARD, plan.sky(NOW));
+        assertFalse(plan.sky(NOW).isThundering());
+        assertTrue(plan.clearSky(NOW + 5));
+        assertTrue(plan.current(NOW + 5).isEmpty());
+        assertEquals(Sky.DRY, plan.sky(NOW + 5));
+    }
+
+    @Test
     void sleepingKeepsOtherEvents() {
         SeasonSchedule plan = plan(List.of(), new RainSpell(NOW - 10, NOW + 100_000));
         plan.update(NOW, type -> true);
@@ -170,6 +182,7 @@ class SkyTest {
         return switch (type) {
             case THUNDERSTORM -> Sky.THUNDERSTORM;
             case HAIL -> Sky.HAIL;
+            case BLIZZARD -> Sky.BLIZZARD;
             default -> Sky.DRY;
         };
     }

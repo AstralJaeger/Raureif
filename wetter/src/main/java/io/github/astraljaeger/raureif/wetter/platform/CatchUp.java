@@ -285,7 +285,10 @@ public final class CatchUp {
         }
         Dimension dimension = dimension(level);
         dimension.log.record(
-                climate.calendarTime(level), date.seasonLength(), climate.isNight(level), level.isRaining());
+                climate.calendarTime(level),
+                date.seasonLength(),
+                climate.isNight(level),
+                Blizzard.falling(climate, level));
         dimension.data.setDirty();
 
         int tick = level.getServer().getTickCount();

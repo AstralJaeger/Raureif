@@ -7,8 +7,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
-import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent.Phase;
+import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
@@ -37,9 +37,11 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -290,6 +292,7 @@ public final class WeatherScheduleGameTests {
     @GameTest(template = TEMPLATE)
     public static void commandsShowStartAndStop(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
+            session.allowRain();
             session.setDate("summer", 3);
             long now = session.time();
             session.install(
@@ -534,6 +537,8 @@ public final class WeatherScheduleGameTests {
             long dayTime = level.getDayTime();
             WeatherData data = WeatherData.of(level.getDataStorage());
             SeasonSchedule schedule = data.schedule();
+            // Kern notices the end of a frost at the end of a tick. Runs last.
+            restore.push(() -> EventHooks.fireServerTickPost(() -> true, server));
             restore.push(() -> {
                 day.run();
                 level.setDayTime(dayTime);
@@ -568,6 +573,26 @@ public final class WeatherScheduleGameTests {
             server.getCommands()
                     .performPrefixedCommand(
                             server.createCommandSourceStack().withSuppressedOutput(), "raureif season set " + arguments);
+        }
+
+        /** The server of the tests keeps the sky clear, which would call off a blizzard. */
+        void allowRain() {
+            ServerLevelData data = (ServerLevelData) level.getLevelData();
+            int clear = data.getClearWeatherTime();
+            int rain = data.getRainTime();
+            int thunder = data.getThunderTime();
+            boolean raining = data.isRaining();
+            boolean thundering = data.isThundering();
+            GameRules.BooleanValue rule = level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE);
+            boolean cycle = rule.get();
+            restore.push(() -> {
+                level.setWeatherParameters(clear, rain, raining, thundering);
+                data.setThunderTime(thunder);
+                rule.set(cycle, server);
+            });
+            rule.set(true, server);
+            level.setWeatherParameters(0, 0, false, false);
+            tick(1);
         }
 
         /** Fires the end of server ticks, which is when the calendar moves on. */

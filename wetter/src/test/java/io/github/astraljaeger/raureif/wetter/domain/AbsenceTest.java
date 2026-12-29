@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -59,7 +61,7 @@ class AbsenceTest {
         PlannedWeather weather = weather(42);
         SnowOdds odds = new Absence(weather, AbsenceTest::curve, NIGHT, USUAL).snow(from, to, average, true, limit);
         List<Part> parts = new ArrayList<>();
-        weather.visit(from, to, (start, end, night, wet) -> parts.add(new Part(start, end, night, wet)));
+        weather.visit(from, to, (start, end, night, falling) -> parts.add(new Part(start, end, night, falling)));
         SplittableRandom random = new SplittableRandom(1);
         for (int before = 0; before <= limit; before++) {
             int[] after = new int[limit + 1];
@@ -76,7 +78,7 @@ class AbsenceTest {
         }
     }
 
-    private record Part(long start, long end, boolean night, boolean wet) {}
+    private record Part(long start, long end, boolean night, Falling falling) {}
 
     private static int turns(int layers, List<Part> parts, float average, int limit, SplittableRandom random) {
         for (Part part : parts) {
@@ -87,11 +89,14 @@ class AbsenceTest {
                 if (time >= part.end()) {
                     break;
                 }
-                if (layers == 0 && !part.wet()) {
+                if (layers == 0 && part.falling() == Falling.NOTHING) {
                     break; // nothing falls and nothing melts until the next part
                 }
-                float temperature = average + CURVE[(int) (time / CURVE_STEP)] + (part.night() ? NIGHT : 0);
-                layers = SnowCover.next(layers, limit, temperature, part.wet(), (float) random.nextDouble());
+                float temperature = average
+                        + CURVE[(int) (time / CURVE_STEP)]
+                        + (part.night() ? NIGHT : 0)
+                        + (part.falling() == Falling.HEAVY ? WeatherEvent.COLD : 0);
+                layers = SnowCover.next(layers, limit, temperature, part.falling(), (float) random.nextDouble());
             }
         }
         return layers;
@@ -154,7 +159,7 @@ class AbsenceTest {
     @Test
     void drawFollowsTheChances() {
         SnowOdds odds = new SnowOdds(4);
-        odds.pass(3, -5, true);
+        odds.pass(3, -5, Falling.USUAL);
         Random random = new Random(5);
         int[] drawn = new int[5];
         for (int i = 0; i < 100_000; i++) {
@@ -217,18 +222,21 @@ class AbsenceTest {
                     worldSeed, "minecraft:overworld", index, LENGTH, 2_400, WeatherEvent::defaultMaximum);
             SeasonSchedule season = events.withRain(RainPlanner.plan(worldSeed, "minecraft:overworld", events));
             long[] next = {season.start()};
-            weather(worldSeed).visit(season.start(), season.end(), (from, to, night, wet) -> {
+            weather(worldSeed).visit(season.start(), season.end(), (from, to, night, falling) -> {
                 assertEquals(next[0], from);
                 assertTrue(to > from);
                 next[0] = to;
                 for (long time : new long[] {from, (from + to) / 2, to - 1}) {
-                    boolean storm = season.events().stream()
-                            .anyMatch(event -> (event.type() == WeatherEvent.THUNDERSTORM
-                                            || event.type() == WeatherEvent.HAIL)
-                                    && event.start() <= time
-                                    && time < event.end());
+                    Set<WeatherEvent> now = season.events().stream()
+                            .filter(event -> event.start() <= time && time < event.end())
+                            .map(PlannedEvent::type)
+                            .collect(Collectors.toSet());
                     boolean rain = season.rain().stream().anyMatch(spell -> spell.covers(time));
-                    assertEquals(storm || rain, wet, "wet at " + time);
+                    boolean storm = now.contains(WeatherEvent.THUNDERSTORM) || now.contains(WeatherEvent.HAIL);
+                    Falling expected = now.contains(WeatherEvent.BLIZZARD)
+                            ? Falling.HEAVY
+                            : storm || rain ? Falling.USUAL : Falling.NOTHING;
+                    assertEquals(expected, falling, "at " + time);
                     assertEquals(time % DAY >= 13_000 && time % DAY < 23_000, night, "night at " + time);
                 }
             });
@@ -241,13 +249,13 @@ class AbsenceTest {
     void thereWasWeatherBeforeTheWorld() {
         long[] wet = new long[1];
         long[] next = {-YEAR * DAY - 50};
-        weather(42).visit(next[0], 10, (from, to, night, isWet) -> {
+        weather(42).visit(next[0], 10, (from, to, night, falling) -> {
             assertEquals(next[0], from);
             next[0] = to;
-            wet[0] += isWet ? to - from : 0;
+            wet[0] += falling != Falling.NOTHING ? to - from : 0;
         });
         assertEquals(10, next[0]);
-        assertEquals(0.2, wet[0] / (double) (YEAR * DAY), 0.05);
+        assertEquals(0.24, wet[0] / (double) (YEAR * DAY), 0.05);
     }
 
     @ParameterizedTest

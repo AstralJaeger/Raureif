@@ -19,6 +19,7 @@ public enum WeatherEvent {
     /** Good for watered fields, bad for dry ones, and a danger for players with Hitze. */
     HEATWAVE("heatwave", true, 6, 0, 36, 1200, 1800, Map.of(Season.SUMMER, 3)),
 
+    /** Cold, little to see, and fast snow. A danger for players with Hitze. */
     BLIZZARD("blizzard", true, 9, 0, 36, 600, 1200, Map.of(Season.WINTER, 3)),
 
     /** Takes one growth stage from each crop under the open sky, wherever rain would fall. */
@@ -38,6 +39,9 @@ public enum WeatherEvent {
 
     /** Degrees Celsius that a heatwave adds to the temperature. */
     public static final float HEAT = 12f;
+
+    /** Degrees Celsius that a blizzard adds to the temperature. */
+    public static final float COLD = -10f;
 
     /** No event takes more than this part of its season. That only matters for seasons of less than 12 days. */
     private static final int LARGEST_PART = 8;
@@ -96,18 +100,19 @@ public enum WeatherEvent {
     }
 
     /**
-     * Whether the event does something in the game yet. Only then are players warned, or it would be a false alarm. Each
-     * step that adds effects adds its events here. Once all have some, this method can go.
+     * Whether the event only exists while players can see it in the sky. A command, a setting or sleeping players can keep
+     * it away, and then nothing of it may stay.
      */
-    public boolean hasEffect() {
-        return this != BLIZZARD;
+    public boolean needsSky() {
+        return this == THUNDERSTORM || this == BLIZZARD;
     }
 
-    /** What the sky looks like during the event. It decides alone then, so there is no other rain. Hail comes with rain. */
+    /** What the sky looks like during the event. It decides alone then, so there is no other rain. */
     Sky sky() {
         return switch (this) {
             case THUNDERSTORM -> Sky.THUNDERSTORM;
             case HAIL -> Sky.HAIL;
+            case BLIZZARD -> Sky.BLIZZARD;
             default -> Sky.DRY;
         };
     }

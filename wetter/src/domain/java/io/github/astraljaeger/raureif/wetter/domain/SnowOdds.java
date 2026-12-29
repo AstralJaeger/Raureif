@@ -43,11 +43,11 @@ public final class SnowOdds {
      * Lets time go on, with the same weather all the time.
      *
      * @param turns that a column gets in this time on average
-     * @param falling whether rain or snow falls there
+     * @param falling what falls there
      */
-    public void pass(double turns, float temperature, boolean falling) {
+    public void pass(double turns, float temperature, Falling falling) {
         boolean cold = SnowRule.isSnow(temperature);
-        if (turns <= 0 || cold && !falling || !cold && isBare()) {
+        if (turns <= 0 || cold && falling == Falling.NOTHING || !cold && isBare()) {
             return;
         }
         for (int layers = 0; layers <= limit; layers++) {
