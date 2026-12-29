@@ -284,6 +284,69 @@ public final class ConditionGameTests {
         helper.succeed();
     }
 
+    /** What Hitze needs to know, and nothing else. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void onlyDangerousConditionsAreReported(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            float before = session.temperature();
+            session.assertDangerous(0f, "without conditions");
+            session.level.setRainLevel(1f);
+            WARM.start(12f);
+            session.tick();
+            session.assertDangerous(0f, "usual conditions are not dangerous");
+            WARM.start(12f, true);
+            session.assertDangerous(12f, "heat");
+            COLD.start(-10f);
+            session.tick();
+            session.assertDangerous(12f, "heat, and a cold that is not dangerous");
+            session.assertTemperature(before + 2f, "of both");
+            COLD.start(-20f, true);
+            session.assertDangerous(-8f, "both");
+            helper.assertValueEqual(
+                    ClimateApi.get().dangerousOffset(session.nether, session.pos), 0f, "in another dimension");
+            WARM.reset();
+            COLD.reset();
+            session.tick();
+            session.assertDangerous(0f, "afterwards");
+
+            // One that fails is switched off, and the other one stays.
+            for (Throwable error : List.of(
+                    new IllegalStateException("Thrown on purpose by a test"),
+                    new AbstractMethodError("Thrown on purpose by a test"))) {
+                WARM.start(12f, true);
+                COLD.behaviour = new ClimateCondition() {
+                    @Override
+                    public boolean isActive(ServerLevel level) {
+                        return level.dimension() == Level.OVERWORLD;
+                    }
+
+                    @Override
+                    public float offset(ServerLevel level, BlockPos pos) {
+                        return -20f;
+                    }
+
+                    @Override
+                    public boolean isDangerous() {
+                        throwUnchecked(error);
+                        return true;
+                    }
+                };
+                session.dropState();
+                session.tick();
+                session.assertTemperature(before - 8f, "before it is asked about the danger");
+                session.assertDangerous(12f, "with a broken condition");
+                session.assertTemperature(before + 12f, "after it has failed");
+                session.tick();
+                session.assertConditions(session.level, ClimateApi.RAIN, WARM.id);
+            }
+
+            session.restore.push(() -> OtherSeasonMods.setInstalled(List.of()));
+            OtherSeasonMods.setInstalled(List.of("sereneseasons"));
+            session.assertDangerous(0f, "while Raureif is off");
+        }
+        helper.succeed();
+    }
+
     private static ClimateCondition brokenOffset(Throwable error) {
         return new ClimateCondition() {
             @Override
@@ -596,6 +659,12 @@ public final class ConditionGameTests {
             float actual = temperature();
             helper.assertTrue(
                     Math.abs(actual - expected) < 1e-3f, "temperature " + name + ": " + actual + ", not " + expected);
+        }
+
+        void assertDangerous(float expected, String name) {
+            float actual = ClimateApi.get().dangerousOffset(level, pos);
+            helper.assertTrue(
+                    Math.abs(actual - expected) < 1e-3f, "danger " + name + ": " + actual + ", not " + expected);
         }
 
         void assertConditions(ServerLevel where, ResourceLocation... expected) {

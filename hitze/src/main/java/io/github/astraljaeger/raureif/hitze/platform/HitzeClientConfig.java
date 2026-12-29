@@ -1,0 +1,24 @@
+package io.github.astraljaeger.raureif.hitze.platform;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Settings of each player, stored in the config folder of the client. */
+final class HitzeClientConfig {
+    static final ModConfigSpec.BooleanValue HUD;
+    static final ModConfigSpec.IntValue SCREEN_EDGE;
+    static final ModConfigSpec SPEC;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.push("display");
+        HUD = builder.comment("Shows how far you have cooled down or overheated, with an icon next to the season.")
+                .define("hud", true);
+        SCREEN_EDGE = builder.comment(
+                        "Strength of the frost and the warm colour at the edge of the screen, in percent. 0 turns it off.")
+                .defineInRange("screenEdge", 100, 0, 100);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private HitzeClientConfig() {}
+}

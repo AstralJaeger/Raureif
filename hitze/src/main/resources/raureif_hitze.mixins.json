@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.hitze.mixin",
+  "plugin": "io.github.astraljaeger.raureif.hitze.platform.HungerMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

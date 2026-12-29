@@ -6,5 +6,6 @@ rootProject.name = "raureif"
 
 // A mod is included once work on it starts, so the repository never shows empty mods.
 include("bom")
+include("hitze")
 include("kern")
 include("wetter")

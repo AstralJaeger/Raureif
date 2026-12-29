@@ -227,6 +227,19 @@ public interface ClimateApi {
     void registerCondition(ResourceLocation id, ClimateCondition condition);
 
     /**
+     * The part of the temperature at a position that comes from active conditions which are a danger for players, see
+     * {@link ClimateCondition#isDangerous}. {@link #temperature} already includes it. New and not used by other mods yet,
+     * so it can still change.
+     *
+     * <p>Use it to tell everyday cold and heat from an event that may do harm.
+     *
+     * @return degrees Celsius: below 0 while a dangerous cold reaches this position, above 0 for heat, and 0 if there is no
+     *     such condition or while Raureif is switched off
+     */
+    @ApiStatus.Experimental
+    float dangerousOffset(ServerLevel level, BlockPos pos);
+
+    /**
      * Shows a line with an icon next to the season on the player's screen. Kern draws it in the corner that the player has
      * chosen, below the season, and hides it with F1 and F3. Lines are sorted by the namespace of their
      * ID and then by its path.

@@ -16,9 +16,23 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - The screen shows the season and day at the top left. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config.
+- A mod can mark its conditions as a danger for players, and ask how much of the temperature comes from such conditions. This part of the API is experimental.
 - Mods can show a line with an icon below the season. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
+
+## hitze 0.1.0-alpha.1
+
+- First version. Players feel heat and cold: they are comfortable from 0 to 32 °C, and otherwise cool down or overheat from 0 to 100%.
+- From 25%, frost or an orange edge appears on the screen. From 50%, cold makes you 10% slower, and heat makes you hungry 1.5 times as fast. From 75%, you mine 20% slower.
+- Everyday heat and cold stop at 75% and never harm you. Beyond that, you lose half a heart every 4 seconds, by the same rules as hunger, but only in dangerous weather. No weather is dangerous yet: heatwaves and blizzards come with a later version of Wetter.
+- A roof helps against both, also a tree. A heat source within 8 blocks stops the cold, and water stops the heat. A water bottle takes away 25% heat. Below y = 40, caves are comfortable all year. The Nether is too hot everywhere.
+- In the first 5 minutes in a world and after each respawn, you feel nothing. Animals, villagers and monsters never do, and neither do players in Creative.
+- Every player can use `/raureif warmth` to see how warm a place feels, and what would help first.
+- An icon below the season shows how cold or hot you are. You can hide it, and make the edge of the screen weaker or turn it off.
+- Servers can switch everything off with `exposure.enabled`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
+- Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage. It is experimental.
+- Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
 
 ## wetter 0.1.0-alpha.1
 

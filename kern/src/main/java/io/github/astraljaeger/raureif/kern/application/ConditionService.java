@@ -73,6 +73,15 @@ public final class ConditionService {
 
     /** Adds the offsets of all active conditions to a temperature. */
     public float addOffsets(ServerLevel level, BlockPos pos, float temperature) {
+        return addOffsets(level, pos, temperature, false);
+    }
+
+    /** The sum of the offsets of all active conditions that are a danger for players. */
+    public float dangerousOffset(ServerLevel level, BlockPos pos) {
+        return addOffsets(level, pos, 0f, true);
+    }
+
+    private float addOffsets(ServerLevel level, BlockPos pos, float temperature, boolean onlyDangerous) {
         DimensionConditions dimension = known(level);
         if (dimension.active.length == 0 || dimension.asking) {
             return temperature;
@@ -81,7 +90,7 @@ public final class ConditionService {
         dimension.asking = true;
         try {
             for (int number : dimension.active) {
-                result += offset(level, pos, dimension, number);
+                result += offset(level, pos, dimension, number, onlyDangerous);
             }
         } finally {
             dimension.asking = false;
@@ -137,13 +146,15 @@ public final class ConditionService {
         }
     }
 
-    private float offset(ServerLevel level, BlockPos pos, DimensionConditions dimension, int number) {
+    private float offset(
+            ServerLevel level, BlockPos pos, DimensionConditions dimension, int number, boolean onlyDangerous) {
         if (dimension.state.hasFailed(number)) {
             return 0f;
         }
         Registration registration = registered[number];
         try {
-            return registration.condition().offset(level, pos);
+            ClimateCondition condition = registration.condition();
+            return onlyDangerous && !condition.isDangerous() ? 0f : condition.offset(level, pos);
         } catch (Throwable e) {
             switchOff(level, dimension, number, registration, e);
             return 0f;

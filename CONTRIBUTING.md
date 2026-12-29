@@ -20,6 +20,8 @@ Next to another season mod, every Raureif mod must have no effect. Always regist
 
 To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. An API artifact is only published if the mod has a `src/api` folder.
 
+`runGameTestServer` of a feature mod runs its tests with Kern alone. With `tested_together_with=<projects>` in its `gradle.properties`, separated by commas, it first runs them next to these mods too (`runGameTestServerTogether`). Their jars are only there when the game runs. A test for both mods together must only use Kern and commands, and is registered as in `TogetherGameTests` of Hitze, so that it only runs there. When you add a feature mod, list all others there.
+
 ## Releasing
 
 1. Set `mod_version` in `<mod>/gradle.properties` and add a changelog entry.

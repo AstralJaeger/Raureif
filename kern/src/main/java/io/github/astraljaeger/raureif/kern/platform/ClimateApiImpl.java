@@ -146,6 +146,11 @@ public final class ClimateApiImpl implements ClimateApi {
     }
 
     @Override
+    public float dangerousOffset(ServerLevel level, BlockPos pos) {
+        return isActive() ? KernMod.CONDITIONS.dangerousOffset(level, pos) : 0f;
+    }
+
+    @Override
     public void registerCondition(ResourceLocation id, ClimateCondition condition) {
         KernMod.CONDITIONS.register(id, condition);
     }

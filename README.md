@@ -6,10 +6,11 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail and frosts are the first dangerous weather, more comes later. Needs Kern. | In development |
+| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Armour linings come later. Needs Kern. | In development |
 
-Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
+Wetter and Hitze work without each other. Target: Minecraft 1.21.1 on NeoForge.
 
-Install the mods on both the server and every client. This is true for each of them: a client with Wetter can only join servers with Wetter, and a server with Wetter only accepts clients that have it too.
+Install the mods on both the server and every client. This is true for each of them: a client with Wetter or Hitze can only join servers with the same mod, and such a server only accepts clients that have it too.
 
 ## For players
 
@@ -22,7 +23,7 @@ The season and day are shown at the top left of the screen, in every dimension. 
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
 
-Other mods, such as Wetter, can show lines of their own below the season. With `BOTTOM_LEFT` there is only room for the season, so theirs are at the top left.
+Other mods, such as Hitze and Wetter, can show lines of their own below the season, in this order. With `BOTTOM_LEFT` there is only room for the season, so theirs are at the top left.
 
 ### The year
 
@@ -38,7 +39,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 
 Spring starts cold: in a new world, the first nine nights in plains have frost. With the default of 36 days per season, it returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-With Wetter, the temperature by day decides how fast [crops and trees grow](#farming-with-wetter) and when [bees rest](#bees-in-winter). The temperature right now, which is lower at night, decides whether it [rains or snows](#rain-snow-and-thunderstorms). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
+With Hitze, the temperature right now decides whether [you feel comfortable](#heat-and-cold-with-hitze). With Wetter, the temperature by day decides how fast [crops and trees grow](#farming-with-wetter) and when [bees rest](#bees-in-winter). The temperature right now, which is lower at night, decides whether it [rains or snows](#rain-snow-and-thunderstorms). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
 
 ### Farming with Wetter
 
@@ -296,9 +297,67 @@ Both are announced, and both only slow your farm down. **They never harm players
 - **Crops only pause.** They lose no stage, and go on when the frost is over. They refuse bone meal while they stand still. To see how it is in a place, run `/raureif growth`.
 - **Still water** can freeze from the shore inwards where it is 0 °C or colder by day, in plains in about four of ten frosts. Farmland without crops can then dry out. Flowing water stays liquid. A heat source helps here too. See [Ice](#ice).
 - **Bees** fly home where it gets below 6 °C, unless their hive has a roof and a heat source.
+- **Players** with Hitze feel the cold too, but any roof is enough in most places. See [Heat and cold with Hitze](#heat-and-cold-with-hitze).
 - **Sleeping** does not make a frost shorter.
 
 **How much does it cost?** With 36 days per season, a field of wheat in rows without any protection loses about 4% of the harvests of a year in plains, and 8% in a bad one. Without gaps between the rows, it is 6% and 13%. In places as cold as snowy plains, which have fewer than 4 harvests a year, hail can take more than a quarter.
+
+### Heat and cold with Hitze
+
+Without any gear, you are comfortable from 0 to 32 °C. Where it is colder or hotter, your exposure rises from 0 to 100%, the faster the further it is from that range. Once you are comfortable, it falls again, from 75% to 0 in 38 seconds. **Everyday cold and heat are only a nuisance and stop at 75%.** To check a place, stand there and run `/raureif warmth`. Every player can use it, and it tells you what helps first.
+
+| From | Too hot | Too cold |
+| --- | --- | --- |
+| 25% | The edge of the screen turns orange | Frost at the edge of the screen |
+| 50% | You get hungry 1.5 times as fast from what you do | You walk 10% slower |
+| 75% | You also mine 20% slower | You also mine 20% slower |
+| 100%, only in dangerous weather | You also lose half a heart every 4 seconds | You also lose half a heart every 4 seconds |
+
+The slower walking and mining and the hunger end when you are 5% below their start. The edge of the screen clears below 25%, and the damage ends below 100%.
+
+**What helps**
+
+| | Against cold | Against heat |
+| --- | --- | --- |
+| **A roof**, such as a house, glass or a tree | Brings the temperature halfway to 15 °C. Enough down to -15 °C outside. | The same. Enough up to 49 °C outside. |
+| **Underground**, below y = 40 with a roof | Always 12 °C | Always 12 °C |
+| **A heat source** within 8 blocks, such as a lit campfire or furnace, fire, lava or magma | Enough in any cold, also without a roof and through walls | No |
+| **Touching water** | No, but it does not make you colder | Enough in any heat |
+| **Drinking a water bottle** | No | Takes away 25% at once |
+| **Fire Resistance** | No | Enough in any heat |
+
+So build a roof first, and light a fire where that is not enough. Torches and lava buckets in your hand do nothing. In a late or early frost, any roof is enough in plains and warmer places. In snowy plains, and at night in a taiga, light a fire too.
+
+**How long you can stay outside**, by day and at night, until 25%. It takes twice as long until 50%, and three times as long until 75%:
+
+| Place | First day of a new world | Middle of spring and fall | Middle of summer | Middle of winter |
+| --- | --- | --- | --- | --- |
+| Plains | No limit / 2:05 | No limit | No limit | 4:10 / 1:03 |
+| Taiga | 0:56 / 0:34 | No limit / 1:24 | No limit | 0:39 / 0:27 |
+| Snowy plains | 0:36 / 0:25 | 1:40 / 0:46 | No limit | 0:28 / 0:21 |
+| Desert | No limit | 2:47 / no limit | 0:32 / 0:50 | No limit |
+| Jungle | No limit | No limit | No limit | No limit / 1:40 |
+| Frozen peaks | 0:18 / 0:15 | 0:27 / 0:20 | 1:24 / 0:42 | 0:16 / 0:14 |
+| Nether | 2:47 | 2:47 | 2:47 | 2:47 |
+
+The times are in minutes and seconds, at y = 80 or below. Higher up it gets colder.
+
+- **The first 5 minutes** in a world and after each respawn, you feel nothing. Only time in the game counts.
+- **In plains, jungles and deserts, any roof is enough all year.** In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights. In frozen peaks, you need one for most of the year.
+- **In the Nether,** it is too hot everywhere, and a roof does not help. Bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
+- **Dangerous weather** means heatwaves and blizzards. They are planned, but do not happen in the game yet, so for now heat and cold cost you no health. Frosts and hail never do.
+- **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. Armour and enchantments do not help against it, but a totem works.
+- **In Creative and Spectator,** you feel nothing. Animals, villagers and monsters never do.
+- **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.
+
+An icon below the season shows how cold or hot you are, and whether it gets worse. To change what you see, open Mods in the pause menu, select Raureif: Hitze and click Config, or edit `config/raureif_hitze-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `display.hud` | Shows the icon and the text | `true` |
+| `display.screenEdge` | Strength of the frost and the orange edge, from 0 to 100. 0 turns it off. | `100` |
+
+The edge does not move or flicker, and it is below all texts and menus. The setting Distortion Effects of the game does not change it.
 
 ### Other season mods
 
@@ -323,6 +382,7 @@ dependencies {
     compileOnly(platform("io.github.astraljaeger.raureif:raureif-bom:<version>"))
     compileOnly("io.github.astraljaeger.raureif:raureif_kern-api")
     compileOnly("io.github.astraljaeger.raureif:raureif_wetter-api") // only for weather events
+    compileOnly("io.github.astraljaeger.raureif:raureif_hitze-api") // only for heat and cold that players feel
 }
 ```
 
@@ -410,6 +470,7 @@ public final class LateHeat implements ClimateCondition {
 - If your condition throws an error, Kern logs it and switches the condition off in that dimension until the world is loaded again.
 - Do not ask for the temperature or the conditions inside your condition. The date is fine.
 - `/raureif climate` shows the translation `condition.yourmod.late_heat`, or the ID if there is none.
+- If your condition is a danger for players, such as a heatwave, also override `isDangerous()` and return true. With Hitze, they can then lose health in it, so warn them some minutes before. `ClimateApi.get().dangerousOffset(level, pos)` tells how many degrees come from such conditions. Both are experimental.
 
 ### HUD lines
 
@@ -503,6 +564,54 @@ public final class WeatherExample {
 - All times are ticks of `ClimateApi.get().calendarTime(level)`.
 - Heatwaves and blizzards are not reported yet, because they have no effect.
 - Everything is on the server only. While Raureif is [switched off](#other-season-mods), there are no events and both queries return null.
+
+### Heat and cold
+
+Hitze has an API of its own, `raureif_hitze-api`. It tells you how cold or hot a player is. It is experimental and can still change. Check that `raureif_hitze` is loaded before you use it.
+
+| You want to | Use |
+| --- | --- |
+| Know how cold or hot a player is | `ExposureApi.get().exposure(player)`, from -100 for cold to 100 for heat |
+| Know which effects a player has | `ExposureApi.get().stage(player)` |
+| Know what a player can stand | `ExposureApi.get().comfortRange(player)` |
+| Hear when a stage begins or ends | `ExposureStageChangedEvent` |
+| Prevent a loss of health | `ExposureDamageEvent`, which can be cancelled |
+| Show it on a client | `ExposureApi.get().clientExposure()`, in steps of 5 |
+| Make a place warmer or colder | `ClimateApi.get().registerModifier` of Kern, or the block tag `raureif_kern:heat_sources` |
+
+```java
+// In the constructor of your mod, if Hitze is loaded: NeoForge.EVENT_BUS.register(ExposureExample.class);
+public final class ExposureExample {
+    /** A hint above the hotbar when the cold begins to slow a player down. */
+    @SubscribeEvent
+    public static void onStageChanged(ExposureStageChangedEvent event) {
+        if (!event.isHot()
+                && event.getPrevious() == ExposureStage.NOTICEABLE
+                && event.getCurrent() == ExposureStage.STRONG) {
+            event.getPlayer().displayClientMessage(Component.literal("Find some warmth!"), true);
+        }
+    }
+
+    /** Somebody who holds a blaze rod loses no health to the cold. */
+    @SubscribeEvent
+    public static void onDamage(ExposureDamageEvent event) {
+        if (!event.isHot() && event.getPlayer().isHolding(Items.BLAZE_ROD)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** For a thermometer: how far a player is from comfort, from 0 to 15. */
+    public static int needle(ServerPlayer player) {
+        return Math.round(Math.abs(ExposureApi.get().exposure(player)) / 100 * 15);
+    }
+}
+```
+
+- **All methods are fast** enough for every tick. The exposure changes once per second.
+- **`ExposureStageChangedEvent`** also comes when a player dies, changes to Creative, or a server switches Hitze off. It does not come when a player joins, so ask `stage` then.
+- **`ExposureDamageEvent`** comes before each half heart, every 4 seconds. NeoForge's events for damage follow as usual, with the damage types `raureif_hitze:heat` and `raureif_hitze:cold`.
+- **The effects are attribute modifiers** with the IDs `raureif_hitze:cold` for walking and `raureif_hitze:exposure` for mining. They multiply the value, so yours and theirs add up. They are never saved.
+- Everything except `clientExposure` is on the server only. While Raureif is [switched off](#other-season-mods), there are no events, and everybody is comfortable.
 
 ## For pack makers
 
@@ -714,11 +823,12 @@ Every player can use these:
 | Command | Effect |
 | --- | --- |
 | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
+| `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. |
 | `/raureif water` | Shows whether still and flowing water freeze where you stand, and what would help. |
 
 ### Server settings
 
-The settings are in `config/raureif_kern-server.toml` and `config/raureif_wetter-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
+The settings are in `config/raureif_kern-server.toml`, `config/raureif_wetter-server.toml` and `config/raureif_hitze-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
 
 To use other values in a single world, put a copy of the file into the `serverconfig` folder of that world. Then load the world again, or restart the server. From then on, only the copy counts for that world.
 
@@ -765,6 +875,16 @@ If another mod has changed how chunks are sent, the log says so at the start, an
 
 `snow.enabled` works on its own, also with vanilla weather. If another mod has changed the same parts of the game, Wetter leaves rain and snow to vanilla, so that players see what really falls. The log of the server then has a warning when the world is loaded. A dedicated server cannot see such a conflict on a client: that player may see rain where it snows, or the other way round.
 
+Hitze has these:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `exposure.enabled` | Players feel heat and cold. **Turn it off to remove all effects** at once. | `true` |
+| `exposure.rate` | How many times as fast as usual players cool down and overheat, from 0.1 to 10. They recover as usual. | `1.0` |
+| `exposure.damage` | Heat and cold cost health in dangerous weather. Without it, only the other effects stay. | `true` |
+
+Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. You can remove Hitze from a world at any time, and nothing of its effects stays.
+
 ## Build
 
 You need a Java 21 JDK.
@@ -774,6 +894,7 @@ You need a Java 21 JDK.
 ./gradlew runGameTestServer         # tests inside the game
 ./gradlew :kern:runClient           # start the game with Kern only
 ./gradlew :wetter:runClient         # start the game with Kern and Wetter
+./gradlew :hitze:runClient          # start the game with Kern and Hitze
 ```
 
 ## License
