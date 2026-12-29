@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +21,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -48,7 +51,7 @@ public final class DisplayGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(HitzeClient|ExposureHud|ScreenEdge)(?![A-Za-z])");
+            + "|platform/(HitzeClient|ExposureHud|InventoryRange|ScreenEdge)(?![A-Za-z])");
 
     private DisplayGameTests() {}
 
@@ -153,12 +156,21 @@ public final class DisplayGameTests {
         for (AnimalPlace place : AnimalPlace.values()) {
             needed.add(PREFIX + "animals." + place.key());
         }
-        for (String setting : List.of("exposure", "display", "animals", "enabled", "rate", "damage", "hud", "screenEdge", "animals.enabled", "speed")) {
+        for (String setting : List.of("exposure", "display", "animals", "enabled", "rate", "damage", "hud", "screenEdge", "protectionTooltip",
+                "inventoryRange", "animals.enabled", "speed")) {
             needed.add("raureif_hitze.configuration." + setting);
             if (!Set.of("exposure", "display", "animals").contains(setting)) {
                 needed.add("raureif_hitze.configuration." + setting + ".tooltip");
             }
         }
+        needed.addAll(Set.of(
+                "item.raureif_hitze.warm_lining",
+                "item.raureif_hitze.cool_lining",
+                "item.raureif_hitze.lining.hint",
+                "protection.raureif_hitze.cold",
+                "protection.raureif_hitze.heat",
+                "comfort.raureif_hitze.limit",
+                "comfort.raureif_hitze.range"));
         JsonObject english = json("/assets/raureif_hitze/lang/en_us.json");
         Pattern argument = Pattern.compile("%\\d\\$s|%%|%");
         for (String language : LANGUAGES) {
@@ -194,8 +206,20 @@ public final class DisplayGameTests {
 
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void iconsExist(GameTestHelper helper) throws IOException {
+        List<String> paths = new ArrayList<>();
         for (int value : new int[] {-50, 50}) {
-            String path = "/assets/raureif_hitze/textures/gui/sprites/exposure/" + WarmthTexts.name(value) + ".png";
+            paths.add("/assets/raureif_hitze/textures/gui/sprites/exposure/" + WarmthTexts.name(value) + ".png");
+        }
+        for (var lining : List.of(Linings.WARM, Linings.COOL)) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(lining.get());
+            String texture = json("/assets/raureif_hitze/models/item/" + id.getPath() + ".json")
+                    .getAsJsonObject("textures")
+                    .get("layer0")
+                    .getAsString();
+            helper.assertValueEqual(texture, "raureif_hitze:item/" + id.getPath(), "texture of " + id);
+            paths.add("/assets/raureif_hitze/textures/item/" + id.getPath() + ".png");
+        }
+        for (String path : paths) {
             try (InputStream file = HitzeMod.class.getResourceAsStream(path)) {
                 BufferedImage icon = ImageIO.read(file);
                 helper.assertValueEqual(icon.getWidth() + " x " + icon.getHeight(), "16 x 16", "size of " + path);
@@ -252,7 +276,7 @@ public final class DisplayGameTests {
                 }
             }
         }
-        helper.assertValueEqual(found, Set.of("ExposureHud", "HitzeClient", "ScreenEdge"), "classes that use the client");
+        helper.assertValueEqual(found, Set.of("ExposureHud", "HitzeClient", "InventoryRange", "ScreenEdge"), "classes that use the client");
         helper.succeed();
     }
 

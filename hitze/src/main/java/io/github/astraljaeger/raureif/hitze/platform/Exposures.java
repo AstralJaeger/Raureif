@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
+import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStageChangedEvent;
 import io.github.astraljaeger.raureif.hitze.domain.PlayerExposure;
@@ -64,18 +65,22 @@ final class Exposures {
         }
         if (!affects(player)) {
             clear(player);
-        } else if ((player.tickCount + player.getId()) % PlayerExposure.TICKS_PER_STEP == 0
-                && player.serverLevel().tickRateManager().runsNormally()) {
-            advance(player);
+            ExposureSync.INSTANCE.update(player, ComfortPayload.NONE);
+        } else if ((player.tickCount + player.getId()) % PlayerExposure.TICKS_PER_STEP == 0) {
+            ComfortRange range = Surroundings.comfortRange(player);
+            ExposureSync.INSTANCE.update(player, ComfortPayload.of(range));
+            if (player.serverLevel().tickRateManager().runsNormally()) {
+                advance(player, range);
+            }
         }
         ExposureSync.INSTANCE.update(player);
     }
 
-    private void advance(ServerPlayer player) {
+    private void advance(ServerPlayer player, ComfortRange range) {
         PlayerExposure exposure = player.getData(ExposureData.TYPE);
         Stage before = exposure.stage();
         boolean hot = exposure.isHot();
-        float discomfort = exposure.protectedTicks() > 0 ? 0f : surroundings.discomfort(player);
+        float discomfort = exposure.protectedTicks() > 0 ? 0f : surroundings.discomfort(player, range);
         float danger = discomfort == 0
                 ? 0f
                 : climate.dangerousOffset(player.serverLevel(), player.blockPosition());

@@ -6,6 +6,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 final class HitzeClientConfig {
     static final ModConfigSpec.BooleanValue HUD;
     static final ModConfigSpec.IntValue SCREEN_EDGE;
+    static final ModConfigSpec.BooleanValue PROTECTION_TOOLTIP;
+    static final ModConfigSpec.BooleanValue INVENTORY_RANGE;
     static final ModConfigSpec SPEC;
 
     static {
@@ -16,6 +18,11 @@ final class HitzeClientConfig {
         SCREEN_EDGE = builder.comment(
                         "Strength of the frost and the warm colour at the edge of the screen, in percent. 0 turns it off.")
                 .defineInRange("screenEdge", 100, 0, 100);
+        PROTECTION_TOOLTIP = builder.comment(
+                        "Tooltips show the lining of armour, and how much an item protects from cold and heat.")
+                .define("protectionTooltip", true);
+        INVENTORY_RANGE = builder.comment("The inventory shows the coldest and the hottest that you can stand.")
+                .define("inventoryRange", true);
         builder.pop();
         SPEC = builder.build();
     }

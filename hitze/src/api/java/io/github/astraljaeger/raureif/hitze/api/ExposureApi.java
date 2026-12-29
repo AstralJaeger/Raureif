@@ -40,7 +40,11 @@ public interface ExposureApi {
      */
     ExposureStage stage(ServerPlayer player);
 
-    /** The temperatures that a player can stand. For now they are the same for everybody. */
+    /**
+     * The temperatures that a player can stand right now, with everything that protects them: armour, linings and
+     * {@link ComfortRangeEvent}, which this fires. From 0 to 32 without any gear, and while Hitze or Raureif is switched off.
+     * It is always at least 15 at the upper end and at most 15 at the lower end.
+     */
     ComfortRange comfortRange(ServerPlayer player);
 
     /**

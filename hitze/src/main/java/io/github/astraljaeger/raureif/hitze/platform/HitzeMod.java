@@ -21,7 +21,7 @@ public final class HitzeMod {
     public static final String ID = "raureif_hitze";
 
     /** Raise this when a payload changes. Client and server must have the same one to connect. */
-    private static final String NETWORK_VERSION = "1";
+    private static final String NETWORK_VERSION = "2";
 
     public HitzeMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, HitzeConfig.SPEC);
@@ -33,8 +33,16 @@ public final class HitzeMod {
                 .playToClient(
                         ExposurePayload.TYPE,
                         ExposurePayload.STREAM_CODEC,
-                        (payload, context) -> ClientExposure.accept(payload)));
-        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(AnimalClimate.DATA_MAP));
+                        (payload, context) -> ClientExposure.accept(payload))
+                .playToClient(
+                        ComfortPayload.TYPE,
+                        ComfortPayload.STREAM_CODEC,
+                        (payload, context) -> ClientComfort.accept(payload)));
+        modBus.addListener((RegisterDataMapTypesEvent event) -> {
+            event.register(AnimalClimate.DATA_MAP);
+            event.register(Protection.DATA_MAP);
+        });
+        Linings.register(modBus);
         Exposures exposures = Exposures.INSTANCE;
         NeoForge.EVENT_BUS.addListener(exposures::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, exposures::onDeath);

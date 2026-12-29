@@ -60,7 +60,7 @@ final class WarmthCommand {
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
         int result = degrees(felt, range);
 
-        send(source, "here", result, result, degrees(outside, range), Math.round(range.coldest()), Math.round(range.hottest()));
+        send(source, "here", result, result, degrees(outside, range), WarmthTexts.coldest(range), WarmthTexts.hottest(range));
         boolean roofsHelp = surroundings.roofsHelp(level);
         float roof = Comfort.felt(outside, true, pos.getY());
         if (roofsHelp) {
@@ -106,7 +106,9 @@ final class WarmthCommand {
         if (celsius < range.coldest()) {
             return (int) Math.floor(celsius);
         }
-        return celsius > range.hottest() ? (int) Math.ceil(celsius) : Math.round(celsius);
+        return celsius > range.hottest()
+                ? (int) Math.ceil(celsius)
+                : Math.clamp(Math.round(celsius), WarmthTexts.coldest(range), WarmthTexts.hottest(range));
     }
 
     private static int send(CommandSourceStack source, String key, int result, Object... arguments) {

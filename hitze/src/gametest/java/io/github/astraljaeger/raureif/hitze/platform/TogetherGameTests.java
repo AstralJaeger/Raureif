@@ -619,6 +619,103 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
+    /** Seconds until 100% in the tables of the README, or 0 for no limit. */
+    private record Row(ResourceKey<Biome> biome, boolean night, boolean roof, String armour, int seconds) {}
+
+    private static Row row(ResourceKey<Biome> biome, String place, String armour, int minutes, int seconds) {
+        return new Row(biome, place.contains("night"), place.contains("roof"), armour, 60 * minutes + seconds);
+    }
+
+    /** "L" for leather, otherwise iron, and then one letter for each lining. */
+    private static ItemStack[] armour(String name) {
+        return name.startsWith("L")
+                ? TestGear.set(TestGear.LEATHER, name.substring(1))
+                : TestGear.set(TestGear.IRON, name);
+    }
+
+    private static void checkTable(PlayerSession session, ResourceKey<Biome> biome, List<Row> rows) {
+        GameTestHelper helper = session.helper;
+        ServerPlayer player = session.join();
+        for (Row row : rows) {
+            if (row.biome != biome) {
+                continue;
+            }
+            session.level.setDayTime(row.night ? 18_000 : 6_000);
+            session.set(
+                    session.at(8, 20, 8),
+                    row.roof ? Blocks.GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            session.expose(player, 0);
+            player.setHealth(20);
+            player.getFoodData().setFoodLevel(10); // too hungry to heal
+            session.wear(player, armour(row.armour));
+            int seconds = 0;
+            int limit = row.seconds == 0 ? 600 : row.seconds + 10;
+            while (Math.abs(ExposureApi.get().exposure(player)) < 100 && seconds < limit) {
+                session.seconds(player, 1);
+                seconds++;
+            }
+            if (row.seconds == 0) {
+                session.assertExposure(player, 0, "of " + row);
+            } else {
+                helper.assertTrue(Math.abs(seconds - row.seconds) <= 1, row + ": " + seconds);
+                session.seconds(player, 8);
+                helper.assertTrue(player.getHealth() <= 19, "gear is no protection from the damage: " + row);
+            }
+        }
+    }
+
+    private static final List<ResourceKey<Biome>> PLACES =
+            List.of(Biomes.PLAINS, Biomes.TAIGA, Biomes.SNOWY_PLAINS, Biomes.FROZEN_PEAKS, Biomes.DESERT);
+
+    /** Gear replaces the fire, but not the house. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void gearInABlizzard(GameTestHelper helper) {
+        List<Row> rows = List.of(
+                row(Biomes.PLAINS, "day", "", 2, 47), row(Biomes.PLAINS, "day", "w", 3, 43),
+                row(Biomes.PLAINS, "day", "ww", 5, 34), row(Biomes.PLAINS, "day", "wwww", 0, 0),
+                row(Biomes.PLAINS, "day", "L", 4, 10), row(Biomes.PLAINS, "day", "wwcc", 4, 10),
+                row(Biomes.PLAINS, "night", "wwww", 5, 34), row(Biomes.PLAINS, "night", "Lwwww", 16, 40),
+                row(Biomes.PLAINS, "night, roof", "", 22, 14), row(Biomes.PLAINS, "night, roof", "w", 0, 0),
+                row(Biomes.TAIGA, "day", "wwww", 3, 2), row(Biomes.TAIGA, "night", "wwww", 1, 58),
+                row(Biomes.TAIGA, "day", "Lwwww", 4, 46), row(Biomes.TAIGA, "night", "Lwwww", 2, 34),
+                row(Biomes.TAIGA, "day, roof", "ww", 0, 0), row(Biomes.TAIGA, "night, roof", "ww", 33, 20),
+                row(Biomes.TAIGA, "night, roof", "L", 11, 7), row(Biomes.TAIGA, "night, roof", "wwww", 0, 0),
+                row(Biomes.SNOWY_PLAINS, "day", "wwww", 2, 5), row(Biomes.SNOWY_PLAINS, "night", "wwww", 1, 31),
+                row(Biomes.SNOWY_PLAINS, "day", "Lwwww", 2, 47), row(Biomes.SNOWY_PLAINS, "night", "Lwwww", 1, 52),
+                row(Biomes.SNOWY_PLAINS, "night, roof", "ww", 9, 32),
+                row(Biomes.SNOWY_PLAINS, "night, roof", "wwww", 0, 0),
+                row(Biomes.FROZEN_PEAKS, "day", "wwww", 1, 7), row(Biomes.FROZEN_PEAKS, "night", "Lwwww", 1, 3),
+                row(Biomes.FROZEN_PEAKS, "day, roof", "wwww", 22, 14),
+                row(Biomes.FROZEN_PEAKS, "night, roof", "wwww", 7, 25),
+                row(Biomes.FROZEN_PEAKS, "day, roof", "Lwwww", 0, 0),
+                row(Biomes.DESERT, "day", "", 0, 0), row(Biomes.DESERT, "night", "cccc", 0, 0));
+        for (ResourceKey<Biome> biome : PLACES) {
+            try (PlayerSession session = blizzard(helper, biome)) {
+                checkTable(session, biome, rows);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void gearInAHeatwave(GameTestHelper helper) {
+        List<Row> rows = List.of(
+                row(Biomes.PLAINS, "day", "", 8, 20), row(Biomes.PLAINS, "day", "c", 33, 20),
+                row(Biomes.PLAINS, "day", "cc", 0, 0), row(Biomes.PLAINS, "day", "wwcc", 0, 0),
+                row(Biomes.PLAINS, "day", "wwww", 4, 10), row(Biomes.PLAINS, "day", "L", 8, 20),
+                row(Biomes.DESERT, "day", "c", 1, 20), row(Biomes.DESERT, "day", "cc", 1, 31),
+                row(Biomes.DESERT, "day", "cccc", 2, 5), row(Biomes.DESERT, "night", "cccc", 3, 20),
+                row(Biomes.DESERT, "day, roof", "", 6, 4), row(Biomes.DESERT, "day, roof", "c", 13, 20),
+                row(Biomes.DESERT, "day, roof", "cc", 0, 0), row(Biomes.DESERT, "night, roof", "c", 0, 0),
+                row(Biomes.TAIGA, "day", "cccc", 0, 0), row(Biomes.TAIGA, "day", "wwww", 0, 0));
+        for (ResourceKey<Biome> biome : PLACES) {
+            try (PlayerSession session = heatwave(helper, biome)) {
+                checkTable(session, biome, rows);
+            }
+        }
+        helper.succeed();
+    }
+
     /** All in one place, and all for every player. */
     @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void commandsOfAllModsWork(GameTestHelper helper) {

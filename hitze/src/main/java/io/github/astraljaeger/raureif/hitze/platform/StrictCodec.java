@@ -1,0 +1,35 @@
+package io.github.astraljaeger.raureif.hitze.platform;
+
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapLike;
+import java.util.List;
+
+/**
+ * Rejects unknown fields in the entries of a data map. NeoForge also allows {@code {"value": {...}, "replace": true}}. If the
+ * value in there is broken, it tries to read all of that as an entry, which would work without any message where nothing is
+ * required.
+ */
+final class StrictCodec {
+    private StrictCodec() {}
+
+    /** @param names all fields that exist, in the order of the README */
+    static <E> Codec<E> of(Codec<E> fields, List<String> names) {
+        return Codec.of(fields, new Decoder<>() {
+            @Override
+            public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> ops, T input) {
+                List<String> unknown = ops.getMap(input).result().stream()
+                        .flatMap(MapLike::entries)
+                        .map(entry -> ops.getStringValue(entry.getFirst()).result().orElse("?"))
+                        .filter(name -> !names.contains(name))
+                        .toList();
+                return unknown.isEmpty()
+                        ? fields.decode(ops, input)
+                        : DataResult.error(() -> "Unknown fields " + unknown + ", only " + names + " exist");
+            }
+        });
+    }
+}

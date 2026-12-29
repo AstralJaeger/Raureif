@@ -31,6 +31,24 @@ class ComfortTest {
         assertEquals(35, Comfort.nearHeat(35));
     }
 
+    /** Whatever a mod or a datapack says, there is a range, and 15 degrees are always in it. */
+    @ParameterizedTest
+    @CsvSource({
+        "0, 0, 0, 32",
+        "12, -4, -12, 28", // four warm linings
+        "-4, 12, 4, 44", // four cool ones
+        "16, -4, -16, 28", // in leather
+        "0.5, 0.25, -0.5, 32.25",
+        "36, 28, -36, 60",
+        "1000, 1000, -100, 100",
+        "-1000, -1000, 15, 15",
+        "1e300, -1e300, -100, 15",
+    })
+    void protectionMovesTheLimits(double cold, double heat, float coldest, float hottest) {
+        assertEquals(coldest, Comfort.coldest(cold));
+        assertEquals(hottest, Comfort.hottest(heat));
+    }
+
     @ParameterizedTest
     @CsvSource({"0, 0", "32, 0", "15, 0", "-0.5, -0.5", "-20, -20", "32.5, 0.5", "48, 16"})
     void bothLimitsAreComfortable(float felt, float expected) {

@@ -1,15 +1,10 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Decoder;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapLike;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -43,25 +38,7 @@ record AnimalClimate(ComfortRange comfortable, boolean exempt) {
                     Codec.BOOL.optionalFieldOf("exempt", false).forGetter(AnimalClimate::exempt))
             .apply(instance, AnimalClimate::new));
 
-    private static final Set<String> NAMES = Set.of("comfortable", "exempt");
-
-    /**
-     * Rejects unknown fields. NeoForge also allows {@code {"value": {...}, "replace": true}}. If the value in there is
-     * broken, it tries to read all of that as an entry, which would work without any message, because nothing is required.
-     */
-    static final Codec<AnimalClimate> CODEC = Codec.of(FIELDS, new Decoder<>() {
-        @Override
-        public <T> DataResult<Pair<AnimalClimate, T>> decode(DynamicOps<T> ops, T input) {
-            List<String> unknown = ops.getMap(input).result().stream()
-                    .flatMap(MapLike::entries)
-                    .map(entry -> ops.getStringValue(entry.getFirst()).result().orElse("?"))
-                    .filter(name -> !NAMES.contains(name))
-                    .toList();
-            return unknown.isEmpty()
-                    ? FIELDS.decode(ops, input)
-                    : DataResult.error(() -> "Unknown fields " + unknown + ", only \"comfortable\" and \"exempt\" exist");
-        }
-    });
+    static final Codec<AnimalClimate> CODEC = StrictCodec.of(FIELDS, List.of("comfortable", "exempt"));
 
     /** Not synced, because only the server lets animals grow up. */
     static final DataMapType<EntityType<?>, AnimalClimate> DATA_MAP = DataMapType.builder(

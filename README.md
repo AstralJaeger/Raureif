@@ -6,7 +6,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
-| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Animals grow up sooner in a comfortable barn. Armour linings come later. Needs Kern. | In development |
+| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 
 Wetter and Hitze work without each other. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -340,7 +340,7 @@ A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minut
 From 100% on, you lose half a heart every 4 seconds. See [Heat and cold with Hitze](#heat-and-cold-with-hitze). So when the warning comes:
 
 - **In most places, go below a roof.** A house, a cave or a tree is enough. At night, it is mild in plains.
-- **In a desert, savanna or badlands, a house is not enough.** Get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
+- **In a desert, savanna or badlands, a house is only enough with two [cool linings](#warm-and-cool-clothes-with-hitze).** Without them, get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
 - **On the way,** each water bottle takes away 25%, and Fire Resistance protects you as long as it lasts.
 
 **How much does weather cost a farm?** With 36 days per season, wheat in rows without a roof in plains loses this share of its harvests in a year to all weather events together:
@@ -393,6 +393,7 @@ The times are in minutes and seconds, at y = 80 or below. From 100% on, you lose
 - **Go home and light a fire.** Below a roof with a lit campfire, furnace or another heat source within 8 blocks, you can wait as long as you like, in every place.
 - **On the way, a campfire is enough,** also without a roof. Snow does not put it out. So carry one in winter.
 - **Water and Fire Resistance do not help** against cold. A cellar below y = 40 does.
+- **Warm clothes** give you more time, and below a roof you often need no fire then. See [Warm and cool clothes](#warm-and-cool-clothes-with-hitze).
 - **Sleeping** ends it, if you have a bed in a safe place and it is night. Bring your fire: two minutes of warning are enough for that.
 
 ### Heat and cold with Hitze
@@ -418,6 +419,7 @@ The slower walking and mining and the hunger end when you are 5% below their sta
 | **Touching water** | No, but it does not make you colder | Enough in any heat |
 | **Drinking a water bottle** | No | Takes away 25% at once |
 | **Fire Resistance** | No | Enough in any heat |
+| **[Linings](#warm-and-cool-clothes-with-hitze)** in your armour | Warm ones, and leather armour | Cool ones |
 
 So build a roof first, and light a fire where that is not enough. Torches and lava buckets in your hand do nothing. In a late or early frost, any roof is enough in plains and warmer places. In snowy plains, and at night in a taiga, light a fire too.
 
@@ -436,10 +438,10 @@ So build a roof first, and light a fire where that is not enough. Torches and la
 The times are in minutes and seconds, at y = 80 or below. Higher up it gets colder.
 
 - **The first 5 minutes** in a world and after each respawn, you feel nothing. Only time in the game counts.
-- **In plains, jungles and deserts, any roof is enough all year,** except in a desert, savanna or badlands during a [heatwave](#heatwaves), and in plains in the night of a [blizzard](#blizzards). In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights, also by day during a blizzard. In frozen peaks, you need one for most of the year.
-- **In the Nether,** it is too hot everywhere, and a roof does not help. Bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
+- **In plains, jungles and deserts, any roof is enough all year** without special clothes, except in a desert, savanna or badlands during a [heatwave](#heatwaves), and in plains in the night of a [blizzard](#blizzards). In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights, also by day during a blizzard. In frozen peaks, you need one for most of the year.
+- **In the Nether,** it is too hot everywhere, and a roof does not help. Wear one [cool lining](#warm-and-cool-clothes-with-hitze), bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
 - **Dangerous weather** means [heatwaves](#heatwaves) and [blizzards](#blizzards). A heatwave only makes heat dangerous, and a blizzard only cold. Frosts and hail never cost you health.
-- **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. Armour and enchantments do not help against it, but a totem works.
+- **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. The armour value and enchantments do not help against it, but a totem works. [Linings](#warm-and-cool-clothes-with-hitze) only delay or prevent that it comes so far.
 - **In Creative and Spectator,** you feel nothing. Heat and cold never harm animals, villagers and monsters. Animals can only gain from a [comfortable barn](#comfortable-animals-with-hitze).
 - **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.
 
@@ -449,8 +451,52 @@ An icon below the season shows how cold or hot you are, and whether it gets wors
 | --- | --- | --- |
 | `display.hud` | Shows the icon and the text | `true` |
 | `display.screenEdge` | Strength of the frost and the orange edge, from 0 to 100. 0 turns it off. | `100` |
+| `display.protectionTooltip` | Tooltips show the lining of armour, and how much an item protects | `true` |
+| `display.inventoryRange` | The inventory shows the coldest and the hottest that you can stand | `true` |
 
 The edge does not move or flicker, and it is below all texts and menus. The setting Distortion Effects of the game does not change it.
+
+### Warm and cool clothes with Hitze
+
+You can put a lining into any armour for players, one per piece. **It replaces the fire, not the house:** with four warm linings, a roof alone is enough in a blizzard nearly everywhere. But outside, where it is really cold, you only win a minute or two.
+
+| Worn | Comfortable from | Up to |
+| --- | --- | --- |
+| Nothing, or most armour without linings | 0 °C | 32 °C |
+| Each **warm lining**: 2 wool, and 1 rabbit hide or leather between them | 3 °C lower | 1 °C lower |
+| Each **cool lining**: 2 string, and 1 paper between them | 1 °C higher | 3 °C higher |
+| Each piece of leather armour | 1 °C lower | No change |
+| Four warm linings | -12 °C | 28 °C |
+| Four warm linings in leather armour | -16 °C | 28 °C |
+| Four cool linings | 4 °C | 44 °C |
+| Two of each | -4 °C | 36 °C |
+
+**To put one in,** use a smithing table: the armour in the middle, the lining on the right, and nothing in the place for the template. A new lining replaces the old one, which is lost. You cannot take one out.
+
+This is how long you can stay in dangerous weather until 100%, by day and at night, at y = 80 or below:
+
+| Blizzard, middle of winter | No gear | Four warm linings | The same, below a roof |
+| --- | --- | --- | --- |
+| Plains | 2:47 / 1:52 | No limit / 5:34 | No limit |
+| Taiga | 1:27 / 1:09 | 3:02 / 1:58 | No limit |
+| Snowy plains | 1:12 / 0:59 | 2:05 / 1:31 | No limit |
+| Frozen peaks | 0:48 / 0:42 | 1:07 / 0:56 | 22:14 / 7:25 |
+
+| Heatwave, middle of summer | No gear | Four cool linings | The same, below a roof |
+| --- | --- | --- | --- |
+| Plains | 8:20 / no limit | No limit | No limit |
+| Desert, savanna, badlands | 1:12 / 1:31 | 2:05 / 3:20 | No limit |
+
+- **In a desert,** two cool linings and a roof are enough in every heatwave. **In the Nether,** one cool lining is enough everywhere.
+- **Wear what fits the season.** Four warm linings halve your time in a heatwave in plains, to 4:10, and make a house in a desert too hot in summer.
+- **The inventory shows** what you can stand, to the right of the button for the recipe book. Tooltips show what each piece does. Neither shows any degrees in Creative, or if a server has switched heat and cold off. With that switched off, the smithing table does not use up linings.
+- **Elytra, pumpkins and heads** cannot have a lining. Animals and monsters gain nothing from one.
+
+| What you do with the armour | The lining |
+| --- | --- |
+| Upgrade to netherite, trim, dye, enchant, repair with material or Mending, trade | Stays |
+| Combine two pieces in an anvil or a grindstone | The one of the first piece stays |
+| Combine two pieces in the crafting grid | Is lost, like enchantments and trims |
 
 ### Comfortable animals with Hitze
 
@@ -704,6 +750,7 @@ Hitze has an API of its own, `raureif_hitze-api`. It tells you how cold or hot a
 | Know what a player can stand | `ExposureApi.get().comfortRange(player)` |
 | Hear when a stage begins or ends | `ExposureStageChangedEvent` |
 | Prevent a loss of health | `ExposureDamageEvent`, which can be cancelled |
+| Protect a player from cold and heat | `ComfortRangeEvent`, or the data map [`raureif_hitze:protection`](#protection-of-armour) |
 | Show it on a client | `ExposureApi.get().clientExposure()`, in steps of 5 |
 | Make a place warmer or colder | `ClimateApi.get().registerModifier` of Kern, or the block tag `raureif_kern:heat_sources` |
 
@@ -728,6 +775,17 @@ public final class ExposureExample {
         }
     }
 
+    /** A suit that protects from cold and heat, but only while it has energy. */
+    @SubscribeEvent
+    public static void onComfortRange(ComfortRangeEvent event) {
+        ItemStack suit = event.getPlayer().getItemBySlot(EquipmentSlot.CHEST);
+        IEnergyStorage energy = suit.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (energy != null && energy.getEnergyStored() > 0) {
+            event.addColdProtection(34);
+            event.addHeatProtection(28);
+        }
+    }
+
     /** For a thermometer: how far a player is from comfort, from 0 to 15. */
     public static int needle(ServerPlayer player) {
         return Math.round(Math.abs(ExposureApi.get().exposure(player)) / 100 * 15);
@@ -738,6 +796,7 @@ public final class ExposureExample {
 - **All methods are fast** enough for every tick. The exposure changes once per second.
 - **`ExposureStageChangedEvent`** also comes when a player dies, changes to Creative, or a server switches Hitze off. It does not come when a player joins, so ask `stage` then.
 - **`ExposureDamageEvent`** comes before each half heart, every 4 seconds. NeoForge's events for damage follow as usual, with the damage types `raureif_hitze:heat` and `raureif_hitze:cold`.
+- **`ComfortRangeEvent`** comes once per second for each player who feels heat and cold, so a listener must be fast. It only comes on the server. All parts add up: your degrees, armour and linings. With it, a mod can also count what is worn in slots of other mods, such as those of Curios. Hitze itself only looks at the four usual ones. Degrees that are infinite or not a number are ignored.
 - **The effects are attribute modifiers** with the IDs `raureif_hitze:cold` for walking and `raureif_hitze:exposure` for mining. They multiply the value, so yours and theirs add up. They are never saved.
 - Everything except `clientExposure` is on the server only. While Raureif is [switched off](#other-season-mods), there are no events, and everybody is comfortable.
 
@@ -890,6 +949,58 @@ Hitze lets every animal that extends the vanilla class `Animal` [grow up sooner 
 - Bees, and all animals from other mods that extend them, are always left out.
 - Animals that do not use the age of the vanilla class are not affected.
 
+### Protection of armour
+
+Hitze lets players stand more cold or heat with [linings and leather armour](#warm-and-cool-clothes-with-hitze). To give any other armour protection of its own, put a file at `data/raureif_hitze/data_maps/item/protection.json` in a datapack. Four pieces like these are enough for a blizzard in snowy plains and a heatwave in a desert:
+
+```json
+{
+  "values": {
+    "yourmod:power_helmet": { "cold": 9, "heat": 7 }
+  }
+}
+```
+
+| Field | Meaning | If you leave it out |
+| --- | --- | --- |
+| `cold` | How many °C lower the temperatures are that the player can stand, from -100 to 100. Below 0, it makes cold worse. | 0 |
+| `heat` | How many °C higher they are, from -100 to 100. Below 0, it makes heat worse. | 0 |
+
+- It counts while the item is worn in one of the four usual armour slots. For other slots, or for armour that needs energy, a mod can use [`ComfortRangeEvent`](#heat-and-cold).
+- Everything adds up. Without gear, a player stands 0 to 32 °C. Whatever you set, the lower end stays between -100 and 15 °C, and the upper one between 15 and 100 °C.
+- To change the two linings or leather armour, use their IDs, such as `raureif_hitze:warm_lining`. That also counts for linings that are in armour already.
+- Packs that load later override earlier ones. `/reload` applies changes. If a value is invalid or a field is misspelled, the log shows an error and the whole file is skipped.
+
+**Which armour can have a lining** is in the item tag `raureif_hitze:can_be_lined`. It contains `#c:armors`, and with it all armour in the usual tags. To add an elytra, put a file at `data/raureif_hitze/tags/item/can_be_lined.json`:
+
+```json
+{
+  "values": ["minecraft:elytra"]
+}
+```
+
+**To add a lining of your own,** any item will do. Give it values with the data map:
+
+```json
+{
+  "values": {
+    "minecraft:phantom_membrane": { "cold": 2, "heat": 2 }
+  }
+}
+```
+
+Then add a recipe, for example at `data/yourpack/recipe/membrane_lining.json`:
+
+```json
+{
+  "type": "raureif_hitze:lining",
+  "base": { "tag": "raureif_hitze:can_be_lined" },
+  "addition": { "item": "minecraft:phantom_membrane" }
+}
+```
+
+Armour only remembers the ID of its lining, in the data component `raureif_hitze:lining`. If the item or its values are gone, the lining does nothing until they are back, and players can replace it.
+
 ### Snow and blocks
 
 | Block tag | Meaning | Default |
@@ -1041,7 +1152,7 @@ Hitze has these:
 | `animals.enabled` | Comfortable animals grow up and can breed again sooner. Does not depend on `exposure.enabled`. | `true` |
 | `animals.speed` | About how many times as fast as usual they do so, from 1 to 4. With 1, nothing changes. | `1.5` |
 
-Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. It looks at each animal every 40 seconds, and only if it is growing up or waiting to breed. You can remove Hitze from a world at any time, and nothing of its effects stays.
+Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. It looks at each animal every 40 seconds, and only if it is growing up or waiting to breed. You can remove Hitze from a world at any time, and nothing of its effects stays. Armour stays as it is, only without its lining, and loose linings are gone.
 
 ## Build
 

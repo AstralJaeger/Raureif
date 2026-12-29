@@ -50,6 +50,32 @@ public final class ExposureGameTests {
 
     private ExposureGameTests() {}
 
+    /** The other tests rely on it: a temperature that a test sets is exact on every date. The last digit can matter. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void testsSetExactTemperatures(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            session.later(KernCalendar.rememberDay(session.level));
+            session.override(KernCalendar.setting("calendar.seasonLengthDays"), 36);
+            BlockPos pos = session.at(8, 0, 8);
+            for (float danger : new float[] {0, -10, 12}) {
+                session.setDanger(danger);
+                for (String season : List.of("spring", "summer", "fall", "winter")) {
+                    for (int day = 1; day <= 36; day++) {
+                        session.run(null, "raureif season set " + season + " " + day);
+                        for (float celsius : new float[] {-60, -12, 0, 5, 15, 28, 32, 35}) {
+                            TestClimate.fix(celsius);
+                            helper.assertValueEqual(
+                                    ClimateApi.get().temperature(session.level, pos),
+                                    celsius,
+                                    "temperature on day " + day + " of " + season + " with " + danger);
+                        }
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
     /** Once per second, at the speed of the spec, and TMP-1. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void onlyAnEventGoesBeyond75(GameTestHelper helper) {

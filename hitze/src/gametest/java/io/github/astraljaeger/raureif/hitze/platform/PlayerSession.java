@@ -32,7 +32,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -244,6 +246,27 @@ final class PlayerSession implements AutoCloseable {
             }
         }
         return result;
+    }
+
+    /** What was sent since the last call about the temperatures that a player can stand. "none" if they do not matter. */
+    List<String> sentComfort(ServerPlayer player) {
+        List<String> result = new ArrayList<>();
+        for (Object message : packets(player)) {
+            if (message instanceof ClientboundCustomPayloadPacket packet
+                    && packet.payload() instanceof ComfortPayload payload) {
+                result.add(payload.counts() ? payload.coldest() + " to " + payload.hottest() : "none");
+            }
+        }
+        return result;
+    }
+
+    /** From head to feet. Without any, the player takes off everything. */
+    void wear(ServerPlayer player, ItemStack... armour) {
+        List<EquipmentSlot> slots =
+                List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < slots.size(); i++) {
+            player.setItemSlot(slots.get(i), i < armour.length ? armour[i] : ItemStack.EMPTY);
+        }
     }
 
     /** Everything that was sent since the last call. */
