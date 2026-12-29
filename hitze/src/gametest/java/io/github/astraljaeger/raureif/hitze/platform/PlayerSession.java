@@ -171,8 +171,12 @@ final class PlayerSession implements AutoCloseable {
         return player;
     }
 
-    /** Puts a new player into place, without the protection against all damage that the game gives for 3 seconds. */
+    /**
+     * Puts a new player into place, without the protection against all damage that the game gives for 3 seconds. A second
+     * begins now. Otherwise the next step could come in any tick, depending on how many creatures there were before.
+     */
     void prepare(ServerPlayer player) {
+        player.tickCount = PlayerExposure.TICKS_PER_STEP - player.getId() % PlayerExposure.TICKS_PER_STEP;
         BlockPos pos = at(8, 0, 8);
         player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, player, 0, "spawnInvulnerableTime");

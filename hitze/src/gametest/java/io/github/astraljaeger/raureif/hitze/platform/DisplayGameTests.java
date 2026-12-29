@@ -164,6 +164,10 @@ public final class DisplayGameTests {
                 needed.add("raureif_hitze.configuration." + setting + ".tooltip");
             }
         }
+        for (String advancement : List.of("animals", "linings", "campfire")) {
+            needed.add("advancements.raureif_hitze." + advancement + ".title");
+            needed.add("advancements.raureif_hitze." + advancement + ".description");
+        }
         for (HitzeConfig.Mode mode : HitzeConfig.Mode.values()) {
             needed.add(((TranslatableContents) mode.getTranslatedName().getContents()).getKey());
         }

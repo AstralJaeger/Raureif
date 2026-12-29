@@ -89,14 +89,17 @@ public final class ChunkSendingGameTests {
 
     private static final int SUMMER = 2 * 144 + 54;
 
-    /** A chunk waits for 40 ticks at most, and the game itself also needs some to load and send all of them. */
-    private static final int ENOUGH = 2_000;
-
     /**
      * Milliseconds. The test server does not wait between its ticks, but other threads need real time to load chunks and
      * to calculate light.
      */
     private static final long SHORTEST_TICK = 3;
+
+    /**
+     * As on a real server. A step that takes longer than two seconds goes on like this, so the limit of the framework, which
+     * counts ticks, is more than ten minutes. {@link Session} ends a test much earlier if nothing moves on any more.
+     */
+    private static final long USUAL_TICK = 50;
 
     private ChunkSendingGameTests() {}
 
@@ -141,7 +144,7 @@ public final class ChunkSendingGameTests {
                     session.read.clear();
                     session.setDay(SUMMER);
                     // As on a real server. Otherwise the 40 ticks are over before the files are read.
-                    session.tickLength = 50;
+                    session.tickLength = USUAL_TICK;
                     session.join(center);
                 })
                 .then("the player has it", () -> session.sent.containsKey(center.toLong()))
@@ -626,7 +629,8 @@ public final class ChunkSendingGameTests {
         private int sentCount;
         private int sentTooEarly;
         private String waitingFor;
-        private int waited;
+        private TestChunks.Patience patience = new TestChunks.Patience();
+        private long stepStart = System.nanoTime();
         private ServerGamePacketListenerImpl connection;
         private EmbeddedChannel channel;
 
@@ -675,16 +679,18 @@ public final class ChunkSendingGameTests {
                 return;
             }
             try {
-                Thread.sleep(tickLength);
+                boolean isSlow = System.nanoTime() - stepStart > 2_000_000_000L;
+                Thread.sleep(isSlow ? USUAL_TICK : tickLength);
                 acknowledge();
                 while (!steps.isEmpty() && steps.peek().condition().getAsBoolean()) {
                     steps.poll().action().run();
-                    waited = 0;
+                    patience = new TestChunks.Patience();
+                    stepStart = System.nanoTime();
                 }
                 if (steps.isEmpty()) {
                     close();
                     helper.succeed();
-                } else if (++waited > ENOUGH) {
+                } else if (patience.isOver(List.of(sent.size(), level.getChunkSource().getLoadedChunksCount()))) {
                     helper.fail("still waiting for: " + steps.peek().name() + missing());
                 }
             } catch (RuntimeException | Error e) {
@@ -773,7 +779,8 @@ public final class ChunkSendingGameTests {
             CountDownLatch end = new CountDownLatch(1);
             ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
             try {
-                for (int i = 0; i < 1_000; i++) {
+                TestChunks.Patience patience = new TestChunks.Patience();
+                while (!patience.isOver("")) {
                     light.waitForPendingTasks(center.x, center.z).thenRun(() -> {
                         if (!server.isSameThread()) {
                             stopped.countDown();

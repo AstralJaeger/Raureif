@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "advancements.raureif_kern.root.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_kern.root.description"
+    },
+    "background": "minecraft:textures/block/packed_ice.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "any_season": {
+      "trigger": "raureif_kern:season"
+    }
+  }
+}

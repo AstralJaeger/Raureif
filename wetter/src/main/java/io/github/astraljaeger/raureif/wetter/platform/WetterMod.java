@@ -2,6 +2,8 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -31,6 +33,10 @@ public final class WetterMod {
         attachments.register(FrozenWater.NAME, () -> FrozenWater.TYPE);
         attachments.register(GroundTime.NAME, () -> GroundTime.TYPE);
         attachments.register(modBus);
+        DeferredRegister<CriterionTrigger<?>> triggers = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
+        triggers.register("weather_event", () -> WeatherEventTrigger.INSTANCE);
+        triggers.register("crop_planted", () -> CropPlantedTrigger.INSTANCE);
+        triggers.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
@@ -62,6 +68,7 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(FrozenWater::onSave);
         NeoForge.EVENT_BUS.addListener(FrozenWater::onLoad);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BucketListener::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CropPlantedTrigger.INSTANCE::onPlace);
         NeoForge.EVENT_BUS.addListener(AnimalsNearIce::onDamage);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.

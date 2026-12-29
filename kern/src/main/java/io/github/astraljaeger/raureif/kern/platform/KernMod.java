@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.application.CalendarService;
 import io.github.astraljaeger.raureif.kern.application.ConditionService;
 import io.github.astraljaeger.raureif.kern.application.DimensionConditions;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -67,6 +68,9 @@ public final class KernMod {
     public KernMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, KernConfig.SPEC);
         ATTACHMENTS.register(modBus);
+        DeferredRegister<CriterionTrigger<?>> triggers = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
+        triggers.register("season", () -> SeasonTrigger.INSTANCE);
+        triggers.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(BiomeClimate.DATA_MAP));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
@@ -121,6 +125,7 @@ public final class KernMod {
         }
         // Also while the calendar stands still, because a command or a setting can still change the date.
         CalendarSync.sendIfChanged(server);
+        CalendarSync.welcome(server);
         // After the calendar, so a condition can start on the first tick of a new day or season.
         CONDITIONS.tick(server.getAllLevels());
         // Last, because date and conditions change the temperature.

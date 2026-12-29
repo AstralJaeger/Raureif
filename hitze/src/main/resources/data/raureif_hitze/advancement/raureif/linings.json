@@ -1,0 +1,81 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "raureif_hitze:warm_lining"
+    },
+    "title": {
+      "translate": "advancements.raureif_hitze.linings.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_hitze.linings.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "four_warm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:warm_lining"
+              }
+            },
+            "chest": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:warm_lining"
+              }
+            },
+            "legs": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:warm_lining"
+              }
+            },
+            "feet": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:warm_lining"
+              }
+            }
+          }
+        }
+      }
+    },
+    "four_cool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:cool_lining"
+              }
+            },
+            "chest": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:cool_lining"
+              }
+            },
+            "legs": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:cool_lining"
+              }
+            },
+            "feet": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:cool_lining"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "four_warm",
+      "four_cool"
+    ]
+  ]
+}

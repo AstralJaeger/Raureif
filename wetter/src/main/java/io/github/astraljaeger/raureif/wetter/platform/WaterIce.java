@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -71,6 +72,9 @@ public final class WaterIce {
 
     /** Blocks around swimmers and boats that stay liquid. */
     private static final int ROOM_TO_SWIM = 4;
+
+    /** Blocks from the middle of a creature to its side at most, as the game assumes when it searches for creatures. */
+    private static final int WIDEST_CREATURE = 2;
 
     /** Blocks of water above a diver, up to which the way up stays open. */
     private static final int DEEPEST_DIVER = 32;
@@ -334,6 +338,15 @@ public final class WaterIce {
      * block deep would have no room left.
      */
     private static boolean isInUse(ServerLevel level, BlockPos pos) {
+        // The game gives a chunk its turns before it has loaded the creatures. Until then, there could be any.
+        int reach = ROOM_TO_SWIM + WIDEST_CREATURE;
+        for (int x = pos.getX() - reach >> 4; x <= pos.getX() + 1 + reach >> 4; x++) {
+            for (int z = pos.getZ() - reach >> 4; z <= pos.getZ() + 1 + reach >> 4; z++) {
+                if (!level.areEntitiesLoaded(ChunkPos.asLong(x, z))) {
+                    return true;
+                }
+            }
+        }
         AABB block = new AABB(pos);
         if (!level.getEntities((Entity) null, block, entity -> !entity.isSpectator()).isEmpty()) {
             return true;

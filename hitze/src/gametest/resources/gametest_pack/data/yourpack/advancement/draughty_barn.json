@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "draughty_barn": {
+      "trigger": "raureif_hitze:animal_bred",
+      "conditions": {
+        "comfortable": false
+      }
+    }
+  }
+}

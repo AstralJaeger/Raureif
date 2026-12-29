@@ -28,7 +28,6 @@ import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -67,7 +66,7 @@ public final class BeeGameTests {
     private BeeGameTests() {}
 
     /** The dates in the README. They change during a day, and this looks at the start of each day. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void restFollowsTheTemperature(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -110,7 +109,7 @@ public final class BeeGameTests {
         session.helper.assertValueEqual(resting, expected, "days of rest in " + biome.location());
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void hiveKeepsBeesInWhileTheyRest(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -128,7 +127,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void honeyWaitsUntilSpring(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -147,7 +146,7 @@ public final class BeeGameTests {
     }
 
     /** A bee that may leave does so in the same tick as in vanilla. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void warmHiveIsNotDelayed(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -161,7 +160,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beesLeaveInAnEmergency(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -198,7 +197,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void explosionLosesNoBees(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -216,7 +215,7 @@ public final class BeeGameTests {
     }
 
     /** Like a chunk that is unloaded in summer and loaded in winter, or a mod that moves the hive with its data. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void savedHiveKeepsItsBees(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -252,7 +251,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void heatedHiveStaysActive(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -284,7 +283,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beesFlyHomeAndStay(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -322,7 +321,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void restingBeesGrowNoCrops(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             for (boolean winter : new boolean[] {true, false}) {
@@ -351,7 +350,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beesWithoutAFreeHiveAreUnharmed(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -381,7 +380,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beeOnALeadStays(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -411,7 +410,7 @@ public final class BeeGameTests {
     }
 
     /** The game ticks passengers in a different way, but with the same event. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beeInABoatRestsToo(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -439,7 +438,7 @@ public final class BeeGameTests {
     }
 
     /** Bees outside wake up when it gets warm or the rest is switched off, and cold nights alone do not matter. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beesOutsideRestOnlyWhileNightsFreeze(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -469,7 +468,7 @@ public final class BeeGameTests {
     }
 
     /** It must notice the campfire although it has been resting, and must not fall back into its rest. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beeWithoutHiveWakesUpAtACampfire(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -490,7 +489,7 @@ public final class BeeGameTests {
     }
 
     /** From the middle of fall to the middle of spring. Hive and bees tick all the time, by day and at night. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void noBeeIsLostOverTheWinter(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -539,7 +538,7 @@ public final class BeeGameTests {
     }
 
     /** Lets the calendar run through the exact moments when the rest begins and ends. */
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void beesDoNotGoInAndOutWhenTheRestBeginsOrEnds(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -582,7 +581,7 @@ public final class BeeGameTests {
         return moves;
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void hivesOutsideTheTagNeverRest(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -598,7 +597,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void switchedOffIsVanilla(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             try (Session session = new Session(helper)) {
@@ -617,7 +616,7 @@ public final class BeeGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 400)
+    @GameTest(template = TEMPLATE, skyAccess = true)
     public static void nothingHappensWhileRaureifIsOff(GameTestHelper helper) {
         whenLoaded(helper, () -> {
             ClimateApi switchedOff = (ClimateApi) Proxy.newProxyInstance(
@@ -671,23 +670,11 @@ public final class BeeGameTests {
         helper.succeed();
     }
 
-    /**
-     * Waits until the entities of all chunks around the hive are loaded, and then runs the test in one tick. Before
-     * that, bees there cannot be found. The framework only waits for the chunk of the test itself. It also releases the
-     * chunks afterwards.
-     */
+    /** Runs the test in one tick. Bees in a chunk around the hive can only be found once its creatures are loaded. */
     private static void whenLoaded(GameTestHelper helper, Runnable test) {
-        ServerLevel level = helper.getLevel();
-        List<ChunkPos> chunks = ChunkPos.rangeClosed(new ChunkPos(helper.absolutePos(BlockPos.ZERO)), 2)
-                .toList();
-        chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
-        helper.startSequence()
-                .thenWaitUntil(() -> chunks.forEach(chunk -> helper.assertTrue(
-                        level.areEntitiesLoaded(chunk.toLong())
-                                && level.isPositionEntityTicking(chunk.getWorldPosition()),
-                        "chunk " + chunk + " is not ready")))
-                .thenExecute(test)
-                .thenSucceed();
+        TestChunks.loadAround(helper, 2);
+        test.run();
+        helper.succeed();
     }
 
     private static void setNectar(Bee bee) {
@@ -728,8 +715,7 @@ public final class BeeGameTests {
             long dayTime = level.getDayTime();
             restore.push(() -> {
                 day.run();
-                level.setDayTime(dayTime);
-                level.updateSkyBrightness();
+                KernCalendar.setDayTime(level, dayTime);
                 level.random.setSeed(RandomSource.create().nextLong());
             });
             setSeasonLength(12);
@@ -753,8 +739,7 @@ public final class BeeGameTests {
         }
 
         void setTime(int dayTime) {
-            level.setDayTime(dayTime);
-            level.updateSkyBrightness();
+            KernCalendar.setDayTime(level, dayTime);
         }
 
         void setDate(String season, int day) {

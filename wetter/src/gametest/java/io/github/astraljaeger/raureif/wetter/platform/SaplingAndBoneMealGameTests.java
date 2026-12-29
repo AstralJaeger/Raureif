@@ -123,7 +123,7 @@ public final class SaplingAndBoneMealGameTests {
             session.setClimate("summer", 8);
             Runnable oak = session.naturalAttempt(session.level, session.pos, Blocks.OAK_SAPLING);
             for (int time : new int[] {6_000, 18_000}) {
-                session.level.setDayTime(time);
+                KernCalendar.setDayTime(session.level, time);
                 session.set(session.pos, lastStage(Blocks.OAK_SAPLING));
                 session.assertTrees(oak, 0.25 / 1.75, "sapling, time of day " + time); // speed 0.75
                 helper.assertFalse(session.refuses(session.level, Blocks.WHEAT), "bone meal, time of day " + time);
@@ -635,6 +635,7 @@ public final class SaplingAndBoneMealGameTests {
             this.helper = helper;
             level = helper.getLevel();
             pos = helper.absolutePos(BlockPos.ZERO).atY(150);
+            TestChunks.settle(helper, pos.offset(-8, 0, -8), pos.offset(8, 0, 8));
             boolean growth = WetterConfig.GROWTH.getAsBoolean();
             double slowdown = WetterConfig.SLOWDOWN.getAsDouble();
             long dayTime = level.getDayTime();
@@ -643,8 +644,7 @@ public final class SaplingAndBoneMealGameTests {
                 TestClimate.fix(null);
                 WetterConfig.GROWTH.set(growth);
                 WetterConfig.SLOWDOWN.set(slowdown);
-                level.setDayTime(dayTime);
-                level.updateSkyBrightness();
+                KernCalendar.setDayTime(level, dayTime);
                 level.getServer().getAllLevels().forEach(each -> each.random.setSeed(
                         RandomSource.create().nextLong()));
             });
@@ -652,8 +652,7 @@ public final class SaplingAndBoneMealGameTests {
             WetterConfig.GROWTH.set(WetterConfig.GROWTH.getDefault());
             WetterConfig.SLOWDOWN.set(WetterConfig.SLOWDOWN.getDefault());
             // Saplings need light.
-            level.setDayTime(6_000);
-            level.updateSkyBrightness();
+            KernCalendar.setDayTime(level, 6_000);
             seedRandom();
         }
 

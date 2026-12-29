@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lightning_rod"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.thunderstorm.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.thunderstorm.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "thunderstorm": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "thunderstorm",
+        "sheltered": false
+      }
+    }
+  }
+}

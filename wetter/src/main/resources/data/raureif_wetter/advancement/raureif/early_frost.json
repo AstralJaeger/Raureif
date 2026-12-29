@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.early_frost.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.early_frost.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "early_frost": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "early_frost",
+        "sheltered": false
+      }
+    }
+  }
+}

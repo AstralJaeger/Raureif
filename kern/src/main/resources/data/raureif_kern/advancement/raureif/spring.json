@@ -1,0 +1,23 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_tulip"
+    },
+    "title": {
+      "translate": "advancements.raureif_kern.spring.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_kern.spring.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "spring": {
+      "trigger": "raureif_kern:season",
+      "conditions": {
+        "season": "spring"
+      }
+    }
+  }
+}

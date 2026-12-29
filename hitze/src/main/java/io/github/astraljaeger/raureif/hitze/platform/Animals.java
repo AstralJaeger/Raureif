@@ -45,12 +45,7 @@ final class Animals {
             return;
         }
         int age = animal.getAge();
-        // Bees have rules of their own in Wetter, and most of their time passes in a hive.
-        if (age == 0 || animal instanceof Bee || !animal.isAlive() || !isOn()) {
-            return;
-        }
-        ComfortRange range = AnimalClimate.range(animal.getType());
-        if (range == null || !surroundings.isComfortable(level, animal.blockPosition(), range)) {
+        if (age == 0 || !animal.isAlive() || !isComfortable(level, animal)) {
             return;
         }
         int ticks = AnimalAge.extraTicks(time / AnimalAge.INTERVAL, HitzeConfig.ANIMAL_SPEED.getAsDouble());
@@ -59,6 +54,16 @@ final class Animals {
             animal.setAge(AnimalAge.closerToZero(age, ticks));
             showParticles(level, animal);
         }
+    }
+
+    /** Whether an animal grows up or can breed again sooner where it is. */
+    boolean isComfortable(ServerLevel level, Animal animal) {
+        // Bees have rules of their own in Wetter, and most of their time passes in a hive.
+        if (animal instanceof Bee || !isOn()) {
+            return false;
+        }
+        ComfortRange range = AnimalClimate.range(animal.getType());
+        return range != null && surroundings.isComfortable(level, animal.blockPosition(), range);
     }
 
     /** The same as after feeding a baby. The game would build the packet even if nobody is near. */

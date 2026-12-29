@@ -3,9 +3,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapLike;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.util.List;
@@ -94,26 +92,7 @@ record PlantEntry(PlantClimate climate, boolean exempt) {
 
     private static final Codec<PlantEntry> FIELDS = Json.CODEC.comapFlatMap(Json::read, Json::write);
 
-    /** In the order of the README. */
-    private static final List<String> NAMES = List.of("grows", "best", "speed", "exempt");
-
-    /**
-     * Rejects unknown fields. NeoForge also allows {@code {"value": {...}, "replace": true}}. If the value in there is
-     * broken, it tries to read all of that as an entry, which would work without any message, because nothing is required.
-     */
-    static final Codec<PlantEntry> CODEC = Codec.of(FIELDS, new Decoder<>() {
-        @Override
-        public <T> DataResult<Pair<PlantEntry, T>> decode(DynamicOps<T> ops, T input) {
-            List<String> unknown = ops.getMap(input).result().stream()
-                    .flatMap(MapLike::entries)
-                    .map(entry -> ops.getStringValue(entry.getFirst()).result().orElse("?"))
-                    .filter(name -> !NAMES.contains(name))
-                    .toList();
-            return unknown.isEmpty()
-                    ? FIELDS.decode(ops, input)
-                    : DataResult.error(() -> "Unknown fields " + unknown + ", only " + NAMES + " exist");
-        }
-    });
+    static final Codec<PlantEntry> CODEC = StrictCodec.of(FIELDS, List.of("grows", "best", "speed", "exempt"));
 
     /** Not synced, because only the server lets plants grow. */
     static final DataMapType<Block, PlantEntry> DATA_MAP = DataMapType.builder(

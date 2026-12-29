@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -33,7 +33,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -43,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -56,6 +56,7 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -64,6 +65,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
@@ -202,6 +204,35 @@ public final class WaterIceGameTests {
             session.assertFreezes(false, "in an ocean", () -> {});
             session.setBiome(Biomes.FROZEN_OCEAN);
             session.assertFreezes(true, "in a frozen ocean", () -> {});
+        }
+        helper.succeed();
+    }
+
+    /** The game gives a chunk its turns as soon as its blocks are loaded, and its creatures can follow much later. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void waterWaitsUntilCreaturesAreLoaded(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            ChunkPos chunk = new ChunkPos(session.pos);
+            // Towards the border of the chunk that is nearer. A creature in the next chunk can reach 2 blocks out of it, and
+            // 4 more stay liquid.
+            boolean west = (session.pos.getX() & 15) < 8;
+            BlockPos start = new BlockPos(chunk.getBlockX(west ? 0 : 15), session.pos.getY(), session.pos.getZ());
+            BlockPos near = start.relative(west ? Direction.EAST : Direction.WEST, west ? 5 : 6);
+            BlockPos far = near.relative(west ? Direction.EAST : Direction.WEST);
+            ChunkPos neighbour = new ChunkPos(chunk.x + (west ? -1 : 1), chunk.z);
+            session.setTemperature(-10);
+            session.floor();
+            session.set(near, WATER);
+            session.withoutCreatures(chunk, () -> session.turnsAt(near, MANY));
+            session.assertBlock(near, Blocks.WATER, "without the creatures of its chunk");
+            session.withoutCreatures(neighbour, () -> session.turnsAt(near, MANY));
+            session.assertBlock(near, Blocks.WATER, "without the creatures of the next chunk");
+            session.turnsAt(near, MANY);
+            session.assertBlock(near, Blocks.ICE, "with all creatures");
+            session.set(near, STONE);
+            session.set(far, WATER);
+            session.withoutCreatures(neighbour, () -> session.turnsAt(far, MANY));
+            session.assertBlock(far, Blocks.ICE, "too far away from the next chunk");
         }
         helper.succeed();
     }
@@ -1040,6 +1071,8 @@ public final class WaterIceGameTests {
             level = helper.getLevel();
             server = level.getServer();
             pos = helper.absolutePos(BlockPos.ZERO).atY(200);
+            // Also the chunks in which water looks for swimmers and boats before it freezes
+            TestChunks.settle(helper, pos.offset(-RADIUS - 7, 0, -RADIUS - 7), pos.offset(RADIUS + 7, 0, RADIUS + 7));
             fluidTime = level.getGameTime();
             float rain = level.getRainLevel(1f);
             long dayTime = level.getDayTime();
@@ -1049,7 +1082,7 @@ public final class WaterIceGameTests {
                 setEvent(null);
                 TestClimate.fix(null);
                 level.setRainLevel(rain);
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
                 clear();
                 freeze(frozen);
             });
@@ -1058,11 +1091,10 @@ public final class WaterIceGameTests {
             override(WetterConfig.SNOW, true);
             override(WetterConfig.ICE_DISTANCE, 0);
             level.setRainLevel(0f);
-            level.setDayTime(6_000);
+            KernCalendar.setDayTime(level, 6_000);
             freeze(true); // the calendar must not run on
             setBiome(Biomes.PLAINS);
             clear();
-            TestChunks.waitForEntities(helper, pos.offset(-RADIUS - 1, 0, -RADIUS - 1), pos.offset(RADIUS + 1, 0, RADIUS + 1));
         }
 
         private void freeze(boolean frozen) {
@@ -1337,17 +1369,22 @@ public final class WaterIceGameTests {
             spawned.add(entity);
         }
 
-        /** The light is calculated on another thread. */
         void updateLight() {
-            ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
-            for (int x = pos.getX() - RADIUS >> 4; x <= pos.getX() + RADIUS >> 4; x++) {
-                for (int z = pos.getZ() - RADIUS >> 4; z <= pos.getZ() + RADIUS >> 4; z++) {
-                    CompletableFuture<?> done = light.waitForPendingTasks(x, z);
-                    server.managedBlock(() -> {
-                        light.tryScheduleUpdate(); // the task may only arrive now
-                        return done.isDone();
-                    });
-                }
+            TestChunks.waitForLight(helper, pos.offset(-RADIUS, 0, -RADIUS), pos.offset(RADIUS, 0, RADIUS));
+        }
+
+        /** Until the action is over, nobody knows which creatures there are in a chunk, as right after loading it. */
+        void withoutCreatures(ChunkPos chunk, Runnable action) {
+            PersistentEntitySectionManager<?> entities =
+                    ObfuscationReflectionHelper.getPrivateValue(ServerLevel.class, level, "entityManager");
+            Long2ObjectMap<Object> states = ObfuscationReflectionHelper.getPrivateValue(
+                    PersistentEntitySectionManager.class, entities, "chunkLoadStatuses");
+            Object loaded = states.remove(chunk.toLong());
+            try {
+                helper.assertFalse(level.areEntitiesLoaded(chunk.toLong()), "the creatures must be missing");
+                action.run();
+            } finally {
+                states.put(chunk.toLong(), loaded);
             }
         }
 

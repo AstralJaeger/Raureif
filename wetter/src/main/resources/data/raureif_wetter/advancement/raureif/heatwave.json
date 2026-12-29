@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_cream"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.heatwave.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.heatwave.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "heatwave": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "heatwave",
+        "sheltered": false
+      }
+    }
+  }
+}

@@ -89,6 +89,7 @@ final class EventSession implements AutoCloseable {
         server = level.getServer();
         chunk = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
         helper.assertTrue(level.shouldTickBlocksAt(chunk.toLong()), "the chunk of a test must tick");
+        TestChunks.settle(helper, at(-1, 0, -1), at(16, 0, 16));
 
         restore.push(() -> items().forEach(ItemEntity::discard));
         DimensionDataStorage storage = level.getDataStorage();
@@ -111,7 +112,7 @@ final class EventSession implements AutoCloseable {
         restore.push(() -> {
             freeze(frozen);
             data.setGameTime(gameTime);
-            level.setDayTime(dayTime);
+            KernCalendar.setDayTime(level, dayTime);
             level.setWeatherParameters(clear, rain, raining, thundering);
             data.setThunderTime(thunder);
             level.setRainLevel(rainLevel);
@@ -136,7 +137,7 @@ final class EventSession implements AutoCloseable {
         level.setWeatherParameters(0, 0, false, false);
         level.setRainLevel(0f);
         level.setThunderLevel(0f);
-        level.setDayTime(6_000);
+        KernCalendar.setDayTime(level, 6_000);
         TestClimate.fix(15f);
         setDate("spring", 14);
         install();

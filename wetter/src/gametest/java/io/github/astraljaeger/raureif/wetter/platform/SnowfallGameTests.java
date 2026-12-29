@@ -584,7 +584,7 @@ public final class SnowfallGameTests {
             restore.push(() -> {
                 TestClimate.fix(null);
                 level.setRainLevel(rain);
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
                 level.setBlock(pos, block, FLAGS);
                 freeze(frozen);
             });
@@ -592,7 +592,7 @@ public final class SnowfallGameTests {
             override(KernCalendar.setting("climate.altitudeCooling"), true);
             override(WetterConfig.SNOW, true);
             level.setRainLevel(1f);
-            level.setDayTime(6_000);
+            KernCalendar.setDayTime(level, 6_000);
             freeze(true); // the calendar must not run on
         }
 
@@ -688,11 +688,11 @@ public final class SnowfallGameTests {
             String lastSeason = firstSeason.equals("winter") ? "winter" : "spring";
             assertBorder(place + " by day", 6_000, firstSeason, firstByDay, lastSeason, lastByDay);
             assertBorder(place + " at night", 18_000, firstAtNight, nightFrom, lastAtNight, nightUntil);
-            level.setDayTime(6_000);
+            KernCalendar.setDayTime(level, 6_000);
         }
 
         private void assertBorder(String name, int time, String from, int first, String until, int last) {
-            level.setDayTime(time);
+            KernCalendar.setDayTime(level, time);
             int firstDay = SEASONS.indexOf(from) * LENGTH + first;
             int lastDay = SEASONS.indexOf(until) * LENGTH + last;
             // The day before and after must have at least one moment without snow, and those in between none.

@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -45,7 +44,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -579,7 +577,7 @@ public final class SnowLayersGameTests {
                 int date = (day + 54) % 144;
                 session.setDate(List.of("spring", "summer", "fall", "winter").get(date / 36), date % 36 + 1);
                 for (int turn = 0; turn < 6; turn++) {
-                    session.level.setDayTime(turn * 4_096L);
+                    KernCalendar.setDayTime(session.level, turn * 4_096L);
                     session.level.setRainLevel((day + turn) % 5 == 0 ? 1f : 0f);
                     session.turns(1);
                     for (BlockPos pos : session.places()) {
@@ -638,6 +636,8 @@ public final class SnowLayersGameTests {
             level = helper.getLevel();
             server = level.getServer();
             pos = helper.absolutePos(BlockPos.ZERO).atY(150);
+            // Also the chunks in which water looks for swimmers and boats before it freezes
+            TestChunks.settle(helper, pos.offset(-RADIUS - 7, 0, -RADIUS - 7), pos.offset(RADIUS + 7, 0, RADIUS + 7));
             float rain = level.getRainLevel(1f);
             long dayTime = level.getDayTime();
             boolean frozen = server.tickRateManager().isFrozen();
@@ -647,7 +647,7 @@ public final class SnowLayersGameTests {
             restore.push(() -> {
                 TestClimate.fix(null);
                 level.setRainLevel(rain);
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
                 rule.set(height, server);
                 clear();
                 freeze(frozen);
@@ -657,7 +657,7 @@ public final class SnowLayersGameTests {
             override(WetterConfig.ICE_DISTANCE, 0);
             rule.set(1, server);
             level.setRainLevel(1f);
-            level.setDayTime(6_000);
+            KernCalendar.setDayTime(level, 6_000);
             freeze(true); // the calendar must not run on
             setBiome(Biomes.PLAINS);
             clear();
@@ -832,18 +832,8 @@ public final class SnowLayersGameTests {
             }
         }
 
-        /** The light is calculated on another thread. */
         void updateLight() {
-            ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
-            for (int x = pos.getX() - RADIUS >> 4; x <= pos.getX() + RADIUS >> 4; x++) {
-                for (int z = pos.getZ() - RADIUS >> 4; z <= pos.getZ() + RADIUS >> 4; z++) {
-                    CompletableFuture<?> done = light.waitForPendingTasks(x, z);
-                    server.managedBlock(() -> {
-                        light.tryScheduleUpdate(); // the task may only arrive now
-                        return done.isDone();
-                    });
-                }
-            }
+            TestChunks.waitForLight(helper, pos.offset(-RADIUS, 0, -RADIUS), pos.offset(RADIUS, 0, RADIUS));
         }
 
         CompoundTag data(BlockPos place) {

@@ -20,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -33,7 +32,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
@@ -144,7 +142,7 @@ public final class ChunkCatchUpGameTests {
                     for (long time = from; time < to; time += 1_024) {
                         long ticks = Math.min(1_024, to - time);
                         session.setDay((int) (time / DAY));
-                        session.level.setDayTime(night ? 18_000 : 6_000);
+                        KernCalendar.setDayTime(session.level, night ? 18_000 : 6_000);
                         if (falling == Falling.HEAVY) {
                             session.startBlizzard();
                             blizzard[0] = true;
@@ -882,6 +880,7 @@ public final class ChunkCatchUpGameTests {
                     level.getChunk((corner.getX() >> 4) + x, (corner.getZ() >> 4) + z);
                 }
             }
+            TestChunks.settle(helper, corner.offset(-1, 0, -1), corner.offset(32, 0, 16));
             fluidTime = level.getGameTime();
             float rain = level.getRainLevel(1f);
             long dayTime = level.getDayTime();
@@ -889,7 +888,7 @@ public final class ChunkCatchUpGameTests {
             restore.push(KernCalendar.rememberDay(level));
             restore.push(() -> {
                 level.setRainLevel(rain);
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
                 clear();
                 chunk(0).removeData(GroundTime.TYPE);
                 chunk(1).removeData(GroundTime.TYPE);
@@ -903,12 +902,10 @@ public final class ChunkCatchUpGameTests {
             rule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT, 1);
             rule(GameRules.RULE_RANDOMTICKING, 3);
             level.setRainLevel(0f);
-            level.setDayTime(6_000);
+            KernCalendar.setDayTime(level, 6_000);
             freeze(true); // the calendar must not run on
             setBiome(Biomes.PLAINS);
             clear();
-            updateLight(); // of the torches in a test before this one
-            TestChunks.waitForEntities(helper, corner, corner.offset(31, 0, 15));
         }
 
         private void freeze(boolean frozen) {
@@ -1288,15 +1285,7 @@ public final class ChunkCatchUpGameTests {
 
         /** The light is calculated on another thread. */
         void updateLight() {
-            ThreadedLevelLightEngine light = level.getChunkSource().getLightEngine();
-            for (int index = 0; index < 2; index++) {
-                CompletableFuture<?> done =
-                        light.waitForPendingTasks(chunk(index).getPos().x, chunk(index).getPos().z);
-                server.managedBlock(() -> {
-                    light.tryScheduleUpdate(); // the task may only arrive now
-                    return done.isDone();
-                });
-            }
+            TestChunks.waitForLight(helper, corner, corner.offset(31, 0, 15));
         }
 
         @Override

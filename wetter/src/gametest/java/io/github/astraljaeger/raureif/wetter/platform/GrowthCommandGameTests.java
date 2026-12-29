@@ -160,8 +160,8 @@ public final class GrowthCommandGameTests {
     public static void showsTheTemperatureByDayAlsoAtNight(GameTestHelper helper) {
         long time = helper.getLevel().getDayTime();
         try (Session session = new Session(helper)) {
-            session.restore.push(() -> session.level.setDayTime(time));
-            session.level.setDayTime(18_000);
+            session.restore.push(() -> KernCalendar.setDayTime(session.level, time));
+            KernCalendar.setDayTime(session.level, 18_000);
             session.setClimate("summer", 8);
             session.assertAnswer(75, here("0.8", "8"), options("0.8", "1.0", "1.0"), text("advice.faster_with_roof"));
         }

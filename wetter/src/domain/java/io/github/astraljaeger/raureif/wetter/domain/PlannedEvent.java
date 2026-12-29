@@ -39,7 +39,7 @@ public record PlannedEvent(WeatherEvent type, long warning, long start, long end
     }
 
     /** Started by an operator, without a warning. */
-    boolean isManual() {
+    public boolean isManual() {
         return warning == start;
     }
 

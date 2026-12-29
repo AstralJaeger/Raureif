@@ -1,0 +1,14 @@
+{
+  "pack": {
+    "description": "Raureif without a tab",
+    "pack_format": 48
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "raureif_.*",
+        "path": "advancement/raureif/.*"
+      }
+    ]
+  }
+}

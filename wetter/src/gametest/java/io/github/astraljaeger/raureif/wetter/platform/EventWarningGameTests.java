@@ -470,7 +470,7 @@ public final class EventWarningGameTests {
             session.freeze(false);
 
             // Sleeping changes the time of day only.
-            session.level.setDayTime(session.level.getDayTime() + 10_000);
+            KernCalendar.setDayTime(session.level, session.level.getDayTime() + 10_000);
             helper.assertValueEqual(notice.secondsLeft(session.gameTime()), 100L, "seconds left after sleeping");
             session.step(20);
             helper.assertValueEqual(notice.secondsLeft(session.gameTime()), 99L, "seconds left");
@@ -950,7 +950,7 @@ public final class EventWarningGameTests {
             long dayTime = level.getDayTime();
             restore.push(() -> {
                 data.setGameTime(gameTime);
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
             });
             restoreWeather();
             for (String setting : List.of("calendar.seasonLengthDays", "calendar.pauseWhenEmpty")) {

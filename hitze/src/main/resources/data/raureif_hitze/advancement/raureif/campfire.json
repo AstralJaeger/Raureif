@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "raureif_wetter"
+    }
+  ],
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "advancements.raureif_hitze.campfire.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_hitze.campfire.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "warmed_up": {
+      "trigger": "raureif_hitze:exposure",
+      "conditions": {
+        "stage": "comfortable",
+        "kind": "cold",
+        "condition": "raureif_wetter:blizzard",
+        "sheltered": false,
+        "near_heat_source": true
+      }
+    }
+  }
+}

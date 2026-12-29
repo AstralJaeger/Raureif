@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "heatstroke": {
+      "trigger": "raureif_hitze:exposure",
+      "conditions": {
+        "stage": "severe",
+        "kind": "heat"
+      }
+    }
+  }
+}

@@ -160,8 +160,12 @@ public final class Snowfall {
 
     /** Whether it would be rain that falls here, if there is any. Without looking for a roof. */
     boolean isRainy(ServerLevel level, BlockPos pos) {
-        Precipitation vanilla = level.getBiome(pos).value().getPrecipitationAt(pos);
-        return change(level, pos, vanilla) == Precipitation.RAIN;
+        return falling(level, pos) == Precipitation.RAIN;
+    }
+
+    /** What falls here when it rains in the dimension. Without looking for a roof. */
+    Precipitation falling(ServerLevel level, BlockPos pos) {
+        return change(level, pos, level.getBiome(pos).value().getPrecipitationAt(pos));
     }
 
     boolean isByTemperature(ServerLevel level) {

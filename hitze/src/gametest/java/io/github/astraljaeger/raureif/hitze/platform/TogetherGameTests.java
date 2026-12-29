@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
 import io.github.astraljaeger.raureif.hitze.api.ExposureApi;
+import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import java.util.List;
 import java.util.Map;
@@ -638,6 +639,43 @@ public final class TogetherGameTests {
             helper.assertValueEqual(player.getHealth(), 19f, "it begins from the start again");
             session.seconds(player, 60);
             helper.assertTrue(player.getHealth() < 19, "with ON, both can harm");
+        }
+        helper.succeed();
+    }
+
+    /** Get cold first, and then warm up outdoors while it is still going on. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void campfireInABlizzard(GameTestHelper helper) {
+        for (String place : List.of("open", "roof", "no blizzard", "never cold")) {
+            try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+                ServerPlayer player = session.join();
+                if (!place.equals("never cold")) {
+                    session.seconds(player, 30);
+                    session.assertStage(player, ExposureStage.NOTICEABLE, "without a fire");
+                }
+                session.set(session.at(5, 0, 8), Blocks.CAMPFIRE.defaultBlockState());
+                if (place.equals("roof")) {
+                    session.set(session.at(8, 5, 8), Blocks.GLASS.defaultBlockState());
+                }
+                if (place.equals("no blizzard")) {
+                    session.run(null, "raureif event stop");
+                    serverTick(session);
+                    serverTick(session);
+                }
+                session.seconds(player, 60);
+                session.assertExposure(player, 0, "at the fire, " + place);
+                helper.assertValueEqual(
+                        TestAdvancements.done(player).contains("hitze campfire"), place.equals("open"), "earned: " + place);
+            }
+        }
+        // Next to another temperature mod, nobody gets cold in the way that counts here.
+        try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+            session.installOtherMods("cold_sweat");
+            ServerPlayer player = session.join();
+            session.seconds(player, 60);
+            session.set(session.at(5, 0, 8), Blocks.CAMPFIRE.defaultBlockState());
+            session.seconds(player, 60);
+            helper.assertFalse(TestAdvancements.done(player).contains("hitze campfire"), "next to Cold Sweat");
         }
         helper.succeed();
     }

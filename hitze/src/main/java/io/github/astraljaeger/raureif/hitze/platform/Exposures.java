@@ -101,7 +101,7 @@ final class Exposures {
                 : climate.dangerousOffset(player.serverLevel(), player.blockPosition());
         exposure.advance(discomfort, danger, (float) HitzeConfig.RATE.getAsDouble());
         ExposureEffects.apply(player, exposure);
-        report(player, before, exposure, hot);
+        reach(player, before, exposure, hot);
         // Last, because it can end everything. A listener may have done so already.
         if (exposure.isHarmDue()) {
             ExposureDamage.hurt(player, exposure.isHot());
@@ -121,12 +121,25 @@ final class Exposures {
         report(player, before, exposure, hot);
     }
 
+    /** By heat, cold or what helps against them. Only that counts for advancements. */
+    private static void reach(ServerPlayer player, Stage before, PlayerExposure exposure, boolean wasHot) {
+        Stage now = exposure.stage();
+        boolean hot = isHot(now, exposure, wasHot);
+        report(player, before, exposure, wasHot);
+        ExposureTrigger.INSTANCE.trigger(player, publicStage(before), publicStage(now), hot);
+    }
+
     private static void report(ServerPlayer player, Stage before, PlayerExposure exposure, boolean wasHot) {
         Stage now = exposure.stage();
         if (now != before) {
-            boolean hot = now == Stage.COMFORTABLE ? wasHot : exposure.isHot();
-            NeoForge.EVENT_BUS.post(new ExposureStageChangedEvent(player, publicStage(before), publicStage(now), hot));
+            NeoForge.EVENT_BUS.post(new ExposureStageChangedEvent(
+                    player, publicStage(before), publicStage(now), isHot(now, exposure, wasHot)));
         }
+    }
+
+    /** Somebody who is comfortable again is neither hot nor cold, so what was before counts. */
+    private static boolean isHot(Stage now, PlayerExposure exposure, boolean wasHot) {
+        return now == Stage.COMFORTABLE ? wasHot : exposure.isHot();
     }
 
     static ExposureStage publicStage(Stage stage) {
@@ -160,7 +173,7 @@ final class Exposures {
             Stage before = exposure.stage();
             exposure.coolDown(WATER_BOTTLE);
             ExposureEffects.apply(player, exposure);
-            report(player, before, exposure, true);
+            reach(player, before, exposure, true);
         }
     }
 

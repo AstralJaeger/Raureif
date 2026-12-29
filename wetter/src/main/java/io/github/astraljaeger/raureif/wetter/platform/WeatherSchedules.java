@@ -46,6 +46,7 @@ final class WeatherSchedules {
                 tick(level);
             }
             EventSync.INSTANCE.tick(event.getServer().getPlayerList().getPlayers(), this::notice);
+            WeatherEventTrigger.INSTANCE.onServerTick(event.getServer());
         }
     }
 
@@ -140,27 +141,28 @@ final class WeatherSchedules {
         return Optional.of(schedule);
     }
 
-    /** The event that players in a dimension are told about, or null. */
+    /** What players in a dimension are told about, or null. */
     @Nullable
     EventNotice notice(ServerLevel level) {
-        EventNotice own = ownNotice(level);
-        if (own != null || hasOwnSky(level) || !climate.isActive() || !hasWeather(level)) {
-            return own;
-        }
-        // Players here also see the thunderstorms of the Overworld.
-        EventNotice overworld = ownNotice(level.getServer().overworld());
-        return overworld != null && overworld.type() == WeatherEvent.THUNDERSTORM ? overworld : null;
-    }
-
-    @Nullable
-    private EventNotice ownNotice(ServerLevel level) {
-        PlannedEvent event = visibleEvent(level);
+        PlannedEvent event = shownEvent(level);
         if (event == null) {
             return null;
         }
         // Both clocks run and stop together while a player is online. If one of them jumps, this is a new notice.
         long difference = level.getGameTime() - climate.calendarTime(level);
         return new EventNotice(event.type(), event.start() + difference, event.end() + difference);
+    }
+
+    /** The event that players in a dimension can see, announced or running, or null. */
+    @Nullable
+    PlannedEvent shownEvent(ServerLevel level) {
+        PlannedEvent own = visibleEvent(level);
+        if (own != null || hasOwnSky(level) || !climate.isActive() || !hasWeather(level)) {
+            return own;
+        }
+        // Players here also see the thunderstorms of the Overworld.
+        PlannedEvent overworld = visibleEvent(level.getServer().overworld());
+        return overworld != null && overworld.type() == WeatherEvent.THUNDERSTORM ? overworld : null;
     }
 
     /** The event of this dimension that is announced or running and that players can notice, or null. */
