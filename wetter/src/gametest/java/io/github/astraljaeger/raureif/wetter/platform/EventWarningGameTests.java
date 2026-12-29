@@ -96,7 +96,7 @@ public final class EventWarningGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(EventHud|EventSky|SnowOnScreen|WarningSound|WetterClient)(?![A-Za-z])");
+            + "|platform/(EventHud|EventSky|HailOnScreen|SnowOnScreen|WarningSound|WetterClient)(?![A-Za-z])");
 
     private EventWarningGameTests() {}
 
@@ -138,7 +138,8 @@ public final class EventWarningGameTests {
         try (Session session = new Session(helper)) {
             Client player = session.join();
             for (WeatherEvent type : WeatherEvent.values()) {
-                helper.assertValueEqual(type.hasEffect(), type == WeatherEvent.THUNDERSTORM, type + " has an effect");
+                helper.assertValueEqual(type.hasEffect(), 
+                        type != WeatherEvent.HEATWAVE && type != WeatherEvent.BLIZZARD, type + " has an effect");
                 if (!type.hasEffect()) {
                     session.install(session.event(type, 10));
                     session.step(WARNING + 100);
@@ -266,7 +267,7 @@ public final class EventWarningGameTests {
             session.run(null, "event start thunderstorm");
             session.step(1);
             player.assertReceived("after a second start", "111: thunderstorm 110 to 9110");
-            session.run(null, "event start hail");
+            session.run(null, "event start heatwave");
             session.step(1);
             player.assertReceived("after an event without effect", "112: nothing");
         }
@@ -644,7 +645,7 @@ public final class EventWarningGameTests {
     @GameTest(template = TEMPLATE)
     public static void eachEventHasASoundWithSubtitle(GameTestHelper helper) throws IOException {
         JsonObject sounds = json("sounds.json");
-        helper.assertValueEqual(sounds.size(), WeatherEvent.values().length, "sounds");
+        helper.assertValueEqual(sounds.size(), WeatherEvent.values().length + 1, "sounds, with that of falling hail");
         for (WeatherEvent type : WeatherEvent.values()) {
             JsonObject sound = sounds.getAsJsonObject("warning." + type.id());
             helper.assertValueEqual(
@@ -731,6 +732,7 @@ public final class EventWarningGameTests {
                         "ClientLevelMixin",
                         "EventHud",
                         "EventSky",
+                        "HailOnScreen",
                         "SnowOnScreen",
                         "WarningSound",
                         "WetterClient"), "classes that use the client");

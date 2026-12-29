@@ -39,12 +39,12 @@ class SkyTest {
             plan.update(NOW, event -> true);
             plan.start(type, NOW);
             long end = plan.current(NOW).orElseThrow().end();
-            Sky expected = type == WeatherEvent.THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;
+            Sky expected = skyOf(type);
             assertEquals(expected, plan.sky(NOW), type.id());
             assertEquals(expected, plan.sky(end - 1), type.id());
             assertEquals(Sky.RAIN, plan.sky(end), "after " + type);
             boolean storm = type == WeatherEvent.THUNDERSTORM;
-            assertEquals(storm ? NOW + 100_000 : end, plan.nextChange(NOW, Sky::isRaining), type.id());
+            assertEquals(expected.isRaining() ? NOW + 100_000 : end, plan.nextChange(NOW, Sky::isRaining), type.id());
             assertEquals(storm ? end : END, plan.nextChange(NOW, Sky::isThundering), type.id());
         }
     }
@@ -166,10 +166,18 @@ class SkyTest {
         }
     }
 
+    private static Sky skyOf(WeatherEvent type) {
+        return switch (type) {
+            case THUNDERSTORM -> Sky.THUNDERSTORM;
+            case HAIL -> Sky.HAIL;
+            default -> Sky.DRY;
+        };
+    }
+
     private static Sky slowSky(SeasonSchedule plan, long time, long now) {
         for (PlannedEvent event : plan.events()) {
             if (event.start() <= time && time < event.end() && event.phase(now) != PlannedEvent.Phase.SKIPPED) {
-                return event.type() == WeatherEvent.THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;
+                return skyOf(event.type());
             }
         }
         return plan.rain().stream().anyMatch(spell -> spell.covers(time)) ? Sky.RAIN : Sky.DRY;

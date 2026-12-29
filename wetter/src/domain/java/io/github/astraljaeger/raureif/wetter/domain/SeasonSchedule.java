@@ -138,6 +138,21 @@ public final class SeasonSchedule {
         return Optional.empty();
     }
 
+    /** The next event that has not been announced yet, if any is left in this season. */
+    public Optional<PlannedEvent> next(long time, Predicate<WeatherEvent> wanted) {
+        for (PlannedEvent event : events) {
+            if (event.phase(time) == PlannedEvent.Phase.PLANNED && wanted.test(event.type())) {
+                return Optional.of(event);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The event that {@link #start} would add. */
+    public PlannedEvent manual(WeatherEvent type, long time) {
+        return new PlannedEvent(type, time, time, Math.min(time + type.averageTicks(seasonLength), end()), true);
+    }
+
     /**
      * Starts an event now, without a warning, and ends it with the season at the latest. An active event ends first.
      * Events that would now be too close are removed.
@@ -145,8 +160,7 @@ public final class SeasonSchedule {
      * @return number of removed events that would still have taken place
      */
     public int start(WeatherEvent type, long time) {
-        PlannedEvent started = new PlannedEvent(
-                type, time, time, Math.min(time + type.averageTicks(seasonLength), end()), true);
+        PlannedEvent started = manual(type, time);
         if (current(time).filter(event -> event.phase(time) == PlannedEvent.Phase.ACTIVE).isPresent()) {
             stop(time);
         }

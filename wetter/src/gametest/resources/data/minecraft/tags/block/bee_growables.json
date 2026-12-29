@@ -1,5 +1,8 @@
 {
   "values": [
-    "minecraft:fern"
+    "minecraft:fern",
+    "raureif_wetter:gametest_offset_plant",
+    "raureif_wetter:gametest_gappy_plant",
+    "raureif_wetter:gametest_tall_plant"
   ]
 }

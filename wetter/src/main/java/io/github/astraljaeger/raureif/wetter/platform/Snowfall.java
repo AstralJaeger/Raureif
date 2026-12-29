@@ -54,6 +54,12 @@ public final class Snowfall {
         }
     }
 
+    /** Whether it would be rain that falls here, if there is any. Without looking for a roof. */
+    boolean isRainy(ServerLevel level, BlockPos pos) {
+        Precipitation vanilla = level.getBiome(pos).value().getPrecipitationAt(pos);
+        return change(level, pos, vanilla) == Precipitation.RAIN;
+    }
+
     boolean isByTemperature(ServerLevel level) {
         return climate.isActive()
                 && WetterConfig.SNOW.getAsBoolean()

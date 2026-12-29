@@ -223,7 +223,8 @@ class AbsenceTest {
                 next[0] = to;
                 for (long time : new long[] {from, (from + to) / 2, to - 1}) {
                     boolean storm = season.events().stream()
-                            .anyMatch(event -> event.type() == WeatherEvent.THUNDERSTORM
+                            .anyMatch(event -> (event.type() == WeatherEvent.THUNDERSTORM
+                                            || event.type() == WeatherEvent.HAIL)
                                     && event.start() <= time
                                     && time < event.end());
                     boolean rain = season.rain().stream().anyMatch(spell -> spell.covers(time));

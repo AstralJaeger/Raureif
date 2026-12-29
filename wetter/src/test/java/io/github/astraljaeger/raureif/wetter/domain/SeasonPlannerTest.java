@@ -119,7 +119,8 @@ class SeasonPlannerTest {
 
     /**
      * WEA-4 for a field of wheat in rows without a roof, over a year, in every place of the harvest table in the README and
-     * with every season length. Hail takes one stage from each plant except from those in their first. Frosts, heatwaves
+     * with every season length. Hail takes one stage from each plant except from those in their first, but only where it
+     * could rain: not in a desert, and not at 0 °C or colder. Frosts, heatwaves
      * and blizzards change the temperature. No event helps in this test, although wet soil is planned to do so in a
      * heatwave.
      *
@@ -139,17 +140,17 @@ class SeasonPlannerTest {
             boolean exception = place.equals("snowy plains") && year.length() < WeatherEvent.USUAL_SEASON;
             assertTrue(lost <= (exception ? 0.45 : 0.2), () -> place + " loses " + lost + " in " + year);
         }));
-        // The worst of these years. They change if the events, the curve or the model of the field do.
+        // The worst of these years. A desert only gains, from cooler days. They change if the events, the curve or the model of the field do.
         Map.of(
-                        "jungle 36", 0.117,
+                        "jungle 36", 0.116,
                         "plains 36", 0.118,
                         "forest 36", 0.112,
                         "high plains 36", 0.110,
                         "river 36", 0.114,
-                        "desert 36", 0.044,
-                        "taiga 36", 0.138,
-                        "snowy plains 36", 0.122,
-                        "plains 12", 0.180,
+                        "desert 36", -0.012,
+                        "taiga 36", 0.126,
+                        "snowy plains 36", 0.053,
+                        "plains 12", 0.169,
                         "plains 6", 0.195)
                 .forEach((place, lost) -> assertEquals(lost, worst.get(place), 0.002, place));
     }
@@ -187,7 +188,7 @@ class SeasonPlannerTest {
                             case HAIL, THUNDERSTORM -> 0f;
                         };
                 grow(time, start, 0);
-                if (event.type() == WeatherEvent.HAIL) {
+                if (event.type() == WeatherEvent.HAIL && isRainy(event.start())) {
                     // Each plant that falls back a stage has to grow a seventh of a harvest again.
                     harvests -= (1 - stages[0]) / STAGES;
                     double first = stages[0] + stages[1];
@@ -200,6 +201,14 @@ class SeasonPlannerTest {
             }
             grow(time, yearTicks, 0);
             return harvests;
+        }
+
+        private boolean isRainy(long time) {
+            long inDay = time % DAY;
+            boolean night = inDay >= 13_000 && inDay < 23_000; // as long as nobody sleeps
+            double part = (double) (time - year.start()) / (4L * year.length() * DAY);
+            double temperature = average + 13 * Math.cos(2 * Math.PI * (part - 0.375)) - (night ? 6 : 0);
+            return average < 30 && temperature > 0;
         }
 
         private void grow(double from, double to, float offset) {

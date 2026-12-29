@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Dangerous weather comes later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail and frosts are the first dangerous weather, more comes later. Needs Kern. | In development |
 
 Hitze (heat, cold and climate gear) comes next. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -91,6 +91,7 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 And some more tips:
 
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
+- **Hail and frosts** cost you part of a harvest if a field has no protection. See [Hail and frosts](#hail-and-frosts).
 - **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. Snow does not help. See [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.
@@ -127,16 +128,17 @@ These dates are for 36 days per season, at y = 80 or below. Higher up, bees rest
 - **Resting bees** do not pollinate flowers, grow crops or make honey. Bees that are outside when it gets cold fly home. You can still take honey that is already there, but use a campfire: without smoke the bees come out and are angry, as always.
 - **A heated hive stays active all year.** It needs a roof above it and a heat source within 8 blocks, such as a lit campfire. A roof alone is not enough.
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
+- **A late or early frost** sends bees home for a day where it then is too cold for them, for example in plains. It does not harm them.
 - **In dimensions without seasons,** bees never rest.
 
 ### Rain, snow and thunderstorms
 
-With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 20% of the time, a little more than the 16% of vanilla. These numbers are for 36 days per season:
+With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 21% of the time, a little more than the 16% of vanilla. These numbers are for 36 days per season:
 
-| Season | How often | Each time | Share of the time, with thunderstorms |
+| Season | How often | Each time | Share of the time, with thunderstorms and hail |
 | --- | --- | --- | --- |
-| Spring | 15 to 21 times | 6 to 12 minutes | 22% |
-| Summer | 3 to 9 times, and 3 to 9 thunderstorms | 3 to 7 minutes, storms 5 to 10 minutes | 10% |
+| Spring | 15 to 21 times, and up to 6 hailstorms | 6 to 12 minutes, hail 2 to 4 minutes | 24% |
+| Summer | 3 to 9 times, 3 to 9 thunderstorms, and up to 6 hailstorms | 3 to 7 minutes, storms 5 to 10 minutes, hail 2 to 4 minutes | 12% |
 | Fall | 9 to 12 times, and up to 9 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
 | Winter | 9 to 15 times | 8 to 16 minutes | 20% |
 
@@ -162,8 +164,8 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 - **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
 - **Farmland gets wet** in the rain, as in vanilla. It dries again after about 8 minutes, so a farm still needs water.
 - **Thunderstorms** have the same lightning as in vanilla, but come more often in summer and fall. A lightning rod protects an area of 128 blocks around it, if nothing is above it.
-- **Sleeping** ends the current rain or thunderstorm, as in vanilla. The next one comes as planned.
-- **Heatwaves** and all other [weather events](#weather-events) except thunderstorms are dry.
+- **Sleeping** ends the current rain, thunderstorm or hail, as in vanilla. The next one comes as planned.
+- **Hail** comes with rain. Frosts, heatwaves and blizzards are dry.
 - **Bees** stay in their hive while it rains or snows anywhere in the dimension, as in vanilla.
 - **Servers** can go back to vanilla's rule for snow with the setting `snow.enabled`. See [Server settings](#server-settings).
 
@@ -231,17 +233,17 @@ When you come back to a place, its snow and ice are as if you had never left. If
 - **Everything else just pauses,** as in vanilla. In places that are not loaded, crops do not grow, farmland does not dry out, machines stand still, and animals and bees wait. Nothing is lost or harmed because you were away.
 - **You should not see it happen.** The ground is made ready before the place appears. A place at the edge of your view can appear up to 2 seconds later than usual because of that.
 - **Far away,** more than 128 blocks from every player, snow and ice change about every 5 minutes and not little by little.
-- **Rules stay the same.** All that protects your builds, water and ice from snow and frost also counts while you are away. Weather events are not made up for.
+- **Rules stay the same.** All that protects your builds, water and ice from snow and frost also counts while you are away. [Weather events](#weather-events) are not made up for: hail does not hit crops while nobody is near, and water in distant places does not freeze in a late or early frost.
 
 ### Weather events
 
-**Only thunderstorms happen in the game so far.** Hail, frosts, heatwaves and blizzards are planned, but do nothing yet except keep the sky dry. So for now, you are only warned of thunderstorms.
+**Thunderstorms, hail and frosts happen in the game so far.** Heatwaves and blizzards are planned, but do nothing yet except keep the sky dry, so you are not warned of them.
 
 When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather.
 
 - Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
 - In a new world, nothing harmful happens before day 5.
-- With 36 days per season, a late frost can come until the end of day 18 of spring, and an early frost from day 16 of fall. In between, there are no frosts except in cold biomes.
+- With 36 days per season, a late frost can come until the end of day 18 of spring, and an early frost from day 16 of fall. Outside of these days, only the season brings frost.
 - Only dimensions with seasons and a sky have weather events, so there are none in the Nether and the End.
 
 **Warnings** come at least 2 minutes before an event starts:
@@ -249,7 +251,7 @@ When a season starts, Wetter plans its weather: rain, hail, late and early frost
 - **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar.
 - **A sound** tells you once per event, wherever you are in the dimension, also underground. It has a subtitle and follows the volume for weather.
 - **The sky and the horizon** slowly change their colour, and stay that way until the event is over. At night you hardly see it. With night vision, blindness or darkness, under water and in some boss fights, the colours stay as they are.
-- **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning, but it ends a running thunderstorm. If an event is cancelled, its icon disappears at once.
+- **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning or a frost, but it ends a running thunderstorm or hail. If an event is cancelled, its icon disappears at once.
 
 You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter and click Config, or edit `config/raureif_wetter-client.toml`:
 
@@ -259,7 +261,44 @@ You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter 
 | `warnings.sound` | A sound once per event | `true` |
 | `warnings.sky` | Another colour for the sky and the fog | `true` |
 
-Shader packs that draw their own sky may ignore the colour.
+Shader packs that draw their own sky may ignore the colour. Falling grains of hail are only drawn with the video setting Particles at All.
+
+### Hail and frosts
+
+Both are announced, and both only slow your farm down. **They never harm players, animals or buildings.** This is what protects your crops:
+
+| Protection | Hail | Late or early frost | Usual cold | Heat |
+| --- | --- | --- | --- | --- |
+| Open sky | No | No | No | No |
+| Heat source alone | No | No | No | No |
+| Roof, for example of glass | **Yes** | No | A little | A little |
+| Roof and a heat source within 8 blocks | **Yes** | **Yes** | **Yes** | A little |
+
+**Hail** lasts 2 to 4 minutes, in spring and summer.
+
+- **Each crop under the open sky loses one growth stage,** once per storm. A crop in its first stage stays as it is, and none is ever uprooted. So harvest what is ripe when the warning comes.
+- **Hit are** wheat, carrots, potatoes, beetroot, melon and pumpkin stems, torchflowers and pitcher plants while they grow, sweet berries, cocoa, and most crops from other mods. **Not hit are** melons, pumpkins and stems that carry one, saplings, sugar cane, cactus, bamboo and nether wart.
+- **As a roof counts** everything that keeps off rain: glass, panes, leaves, slabs, trapdoors, also open ones, and water. Carpets, snow, rails and torches do not count. Glass never breaks.
+- **It only falls where it would rain:** not in deserts, and not where it is 0 °C or colder.
+- **It leaves ice,** about 12 pieces around each player per storm. They lie on firm ground, not on fields, in water or on machines, and vanish after 5 minutes like all items.
+- **Only near you:** within 128 blocks of a player. Fields that nobody is near lose nothing, and nothing is made up for later.
+
+**Late and early frosts** last one day, which is 20 minutes of play, and make it 8 °C colder. What stops depends on the place:
+
+| Place | By day during a frost | Crops under the open sky |
+| --- | --- | --- |
+| Plains | -2 to 5 °C | Stop |
+| Jungle | 1 to 8 °C | Stop, or nearly so in early fall |
+| Taiga | -13 to -6 °C | Have not started yet, or are done for the year |
+| Desert | 22 to 29 °C | Grow even faster |
+
+- **A roof alone does not keep out a frost.** It needs a heat source too, such as a lit campfire. In a desert, a roof still gives shade during a frost.
+- **Crops only pause.** They lose no stage, and go on when the frost is over. They refuse bone meal while they stand still. To see how it is in a place, run `/raureif growth`.
+- **Still water** can freeze from the shore inwards where it is 0 °C or colder by day, in plains in about four of ten frosts. Farmland without crops can then dry out. Flowing water stays liquid. A heat source helps here too. See [Ice](#ice).
+- **Bees** fly home where it gets below 6 °C, unless their hive has a roof and a heat source.
+- **Sleeping** does not make a frost shorter.
+
+**How much does it cost?** With 36 days per season, a field of wheat in rows without any protection loses about 4% of the harvests of a year in plains, and 8% in a bad one. Without gaps between the rows, it is 6% and 13%. In places as cold as snowy plains, which have fewer than 4 harvests a year, hail can take more than a quarter.
 
 ### Other season mods
 
@@ -283,6 +322,7 @@ The BOM keeps the versions of all Raureif artifacts aligned:
 dependencies {
     compileOnly(platform("io.github.astraljaeger.raureif:raureif-bom:<version>"))
     compileOnly("io.github.astraljaeger.raureif:raureif_kern-api")
+    compileOnly("io.github.astraljaeger.raureif:raureif_wetter-api") // only for weather events
 }
 ```
 
@@ -407,6 +447,63 @@ public final class YourModClient {
 - Keep the text short, because it is not wrapped. Lines of several mods are sorted by their ID, so those of one mod stay together.
 - If your code throws an error, Kern logs it and hides the line until the game is started again.
 
+### Weather events
+
+Wetter has an API of its own, `raureif_wetter-api`. It tells you which weather event is announced or running, and lets you prevent it. It is experimental and can still change. Check that `raureif_wetter` is loaded before you use it.
+
+| You want to | Use |
+| --- | --- |
+| Know what is announced or running | `WeatherApi.get().currentEvent(level)`, fast enough for every tick |
+| Know what comes next this season | `WeatherApi.get().nextEvent(level)`. **Please do not show it to players for free:** in Raureif, a forecast has to be earned, for example with a weather station. |
+| Hear of an event right before players are warned, or prevent it | `WeatherAnnouncedEvent`, which can be cancelled |
+| Hear that it starts or ends | `WeatherStartedEvent`, `WeatherEndedEvent` |
+| Protect a crop from hail | `HailDamageCropEvent`, which can be cancelled |
+| Know how cold a frost makes a place | `ClimateApi.get().temperature(level, pos)` of Kern, which includes it |
+| Know in Kern's terms that a frost is active | `ClimateApi.get().conditions(level)` contains `raureif_wetter:late_frost` or `raureif_wetter:early_frost` |
+
+```java
+// In the constructor of your mod, if Wetter is loaded: NeoForge.EVENT_BUS.register(WeatherExample.class);
+public final class WeatherExample {
+    /** No early frost in the first year of a world. */
+    @SubscribeEvent
+    public static void onAnnounced(WeatherAnnouncedEvent event) {
+        if (event.getEvent().type() == WeatherEventType.EARLY_FROST
+                && ClimateApi.get().season(event.getLevel()).year() == 1) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Moss below the soil keeps a crop safe from hail. */
+    @SubscribeEvent
+    public static void onHail(HailDamageCropEvent event) {
+        if (event.getLevel().getBlockState(event.getPos().below(2)).is(Blocks.MOSS_BLOCK)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * For a weather station that players have to build: the redstone signal while an event is announced or running, and a
+     * weaker one if the next event starts within a day.
+     */
+    public static int signal(ServerLevel level) {
+        if (WeatherApi.get().currentEvent(level) != null) {
+            return 15;
+        }
+        WeatherEventInfo next = WeatherApi.get().nextEvent(level);
+        long now = ClimateApi.get().calendarTime(level);
+        return next != null && next.start() - now <= 24_000 ? 7 : 0;
+    }
+}
+```
+
+- **The order** is always announced, started, ended. If an event is called off after the warning, `WeatherEndedEvent` follows at once, and its `hasStarted()` is false. Only if an operator starts an event while another one runs, the new one is announced before the old one ends. Your listener may use these commands too. What it starts or stops then counts from the next tick on.
+- **If you cancel `WeatherAnnouncedEvent`,** the event is removed from the saved plan. Nobody is warned, nothing takes its place, and the sky stays dry for that time. If an operator has started it with the command, the command says that a mod does not allow it, and nothing else changes.
+- **After a restart,** nothing is announced or started twice. Ask `currentEvent` for an event that is already running.
+- **`HailDamageCropEvent`** has the position and the crop before and after. You can only cancel it. To do something else, change the block yourself: Wetter then leaves it alone.
+- All times are ticks of `ClimateApi.get().calendarTime(level)`.
+- Heatwaves and blizzards are not reported yet, because they have no effect.
+- Everything is on the server only. While Raureif is [switched off](#other-season-mods), there are no events and both queries return null.
+
 ## For pack makers
 
 ### Heat sources
@@ -489,6 +586,18 @@ A crop refuses bone meal where it would not grow because of the temperature: out
 
 The tag has no influence on how fast a plant grows. Fertilisers from other mods follow the rule if they fire NeoForge's `BonemealEvent`, as bone meal does. Bees grow crops without asking for this rule, but they rest while nights freeze. In hot biomes and from heated hives, they can still grow crops where it is too cold or too hot.
 
+### Hail
+
+| Block tag | Meaning | Default |
+| --- | --- | --- |
+| `raureif_wetter:hail_proof` | Crops that hail does not harm | Glow berries |
+
+Hail takes a stage from every crop that extends the vanilla crop class or is in the tag `raureif_wetter:crops`, and is not in `raureif_wetter:hail_proof`. To protect one, put a file at `data/raureif_wetter/tags/block/hail_proof.json` in a datapack. To add one, put it into `raureif_wetter:crops`, which also makes it refuse bone meal in the cold.
+
+- The stage is the property `age` of the block, or whatever a crop of the vanilla class uses for it. Hail lowers it to the next value that exists, and never below the first. All other properties stay.
+- **If in doubt, a crop is left alone:** without such a property, with a block entity, if it is two blocks high and not the vanilla pitcher plant, or if it counts its age in its own way. Mods can listen to an [event](#weather-events-1) to protect more crops.
+- Nothing is dropped, and nothing next to the crop is updated, so observers do not notice it.
+
 ### Resting hives
 
 | Block tag | Meaning | Default |
@@ -556,14 +665,14 @@ The plan is made when a season starts, and saved with the world. These numbers a
 - **Longer or shorter seasons** have more or fewer events, so the weather per day stays about the same. Limits are rounded down for other lengths. With the default limits, that costs up to 7% of the events of a year with 12 to 35 days, up to 17% with 6 to 11 days, and at most 3% in longer seasons. With other limits, lower or higher, it can be up to half.
 - **Frosts are different.** There is at most one late and one early frost per year, however long a season is, and their days move along with it.
 - **Very short seasons** have less weather. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day. No event takes more than an eighth of its season, so below 12 days heatwaves are shorter, and below 8 days also frosts and blizzards.
-- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm.
+- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm or hail.
 - If you change the date or the season length, events whose warning was missed are skipped.
-- With the default limits, a field of wheat in rows without a roof is planned to lose at most a fifth of its harvests in a year, once all events have their effect. The exception is places as cold as snowy plains or colder with fewer than 36 days per season. A farm there has fewer than 4 harvests a year, so a few hailstorms can take almost half of them or more.
+- With the default limits, a field of wheat in rows without a roof is planned to lose at most a fifth of its harvests in a year, once all events have their effect. The exception is places as cold as snowy plains or colder. A farm there has fewer than 4 harvests a year, so a few hailstorms can take a quarter of them, and more in short seasons. Later, warm days in heatwaves will make up for some of that.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
 
 Rain and snow are planned around the events, with the numbers in [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms). The plan only knows rain. Whether it falls as snow depends on the temperature at each place and moment.
 
-- It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain.
+- It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain. Hail brings rain of its own.
 - In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. With 1 or 2 days per season, some of the long rains are cut short or find no room.
 - A season that was planned by a version without rain keeps its events and gets its rain when the world is loaded.
 - **`/weather` works as in vanilla.** It lasts for the time you give, or for a random time without one. The plan goes on in the background and takes over again afterwards. The same is true for other mods that set the weather. If a mod sets it all the time, it always wins.
@@ -576,7 +685,7 @@ Resource packs can replace what players see and hear. `<event>` is `hail`, `late
 | What | Where |
 | --- | --- |
 | Icon | `assets/raureif_wetter/textures/gui/sprites/event/<event>.png`. It is drawn with 16 × 16 pixels, but the file can be larger. |
-| Sound | The sound event `warning.<event>` in `assets/raureif_wetter/sounds.json` |
+| Sound | The sound event `warning.<event>` in `assets/raureif_wetter/sounds.json`, and `weather.hail` for falling hail |
 | Subtitle | `subtitles.raureif_wetter.warning.<event>` in the language files |
 
 For example, this `sounds.json` plays `assets/yourpack/sounds/siren.ogg` before hail:
@@ -642,7 +751,9 @@ A limit of 0 switches an event off at once. All other changes to `events` count 
 
 The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
-`rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain.
+`rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain. Hail does not depend on the rain: it also falls with `rain.enabled` off, while the game rule `doWeatherCycle` is off, and after `/weather clear`, only without rain around it. Sleeping does not end it then. To end it, use `/raureif event stop`.
+
+**Hail** costs a server little. It looks at about 21 columns of blocks per tick for each player who is far from the others, and never at more than 512 in a dimension. It loads no chunks. Its ice appears once every 15 seconds per player, but not where 16 pieces already lie, and not while the game rule `doMobLoot` is off.
 
 The game rule `snowAccumulationHeight` does not count while `snow.enabled` is on, except that 0 stops new snow on the ground. How often snow and ice change depends on `randomTickSpeed`, as in vanilla. At most 64 blocks per tick change in a dimension. That is only reached when several players far apart see the first snow, which then builds up more slowly.
 

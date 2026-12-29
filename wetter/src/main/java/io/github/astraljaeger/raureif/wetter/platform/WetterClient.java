@@ -45,6 +45,7 @@ public final class WetterClient {
         long time = ClientEvents.DISPLAY.now(minecraft.level.getGameTime());
         EventNotice notice = ClientEvents.DISPLAY.current(time);
         EventSky.tick(notice == null ? null : notice.type());
+        HailOnScreen.tick(minecraft, minecraft.level, notice, time);
         EventNotice first = ClientEvents.DISPLAY.takeNew(time);
         if (first == null) {
             return;
