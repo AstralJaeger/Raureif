@@ -38,6 +38,10 @@ public final class TestConditions {
 
         /** Only in the overworld. */
         void start(float offset) {
+            start(offset, false);
+        }
+
+        void start(float offset, boolean dangerous) {
             behaviour = new ClimateCondition() {
                 @Override
                 public boolean isActive(ServerLevel level) {
@@ -47,6 +51,11 @@ public final class TestConditions {
                 @Override
                 public float offset(ServerLevel level, BlockPos pos) {
                     return offset;
+                }
+
+                @Override
+                public boolean isDangerous() {
+                    return dangerous;
                 }
             };
         }
@@ -60,6 +69,11 @@ public final class TestConditions {
         @Override
         public float offset(ServerLevel level, BlockPos pos) {
             return behaviour.offset(level, pos);
+        }
+
+        @Override
+        public boolean isDangerous() {
+            return behaviour.isDangerous();
         }
     }
 }

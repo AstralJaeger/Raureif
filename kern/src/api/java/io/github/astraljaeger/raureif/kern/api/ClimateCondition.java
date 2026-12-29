@@ -30,4 +30,17 @@ public interface ClimateCondition {
     default float offset(ServerLevel level, BlockPos pos) {
         return 0f;
     }
+
+    /**
+     * Whether its temperature is a danger for players, as in a heatwave or a blizzard. Asked only while the condition is
+     * active, together with {@link #offset}. See {@link ClimateApi#dangerousOffset}.
+     *
+     * <p>Return true only if players are warned some minutes before it begins, because with Raureif: Hitze they can then
+     * lose health and, on Hard, die. Cold and heat that nobody can prepare for should only be a nuisance. New and not used
+     * by other mods yet, so it can still change.
+     */
+    @ApiStatus.Experimental
+    default boolean isDangerous() {
+        return false;
+    }
 }

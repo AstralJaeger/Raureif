@@ -110,6 +110,33 @@ public final class HudLineGameTests {
         helper.succeed();
     }
 
+    /** The exposure of Hitze comes first, then the event of Wetter. Both together stay within the corner. */
+    @GameTest(template = TEMPLATE)
+    public static void linesOfHitzeAndWetterFit(GameTestHelper helper) {
+        HudLines lines = new HudLines();
+        lines.register(ResourceLocation.fromNamespaceAndPath("raureif_wetter", "event"), () -> line("event"));
+        lines.register(ResourceLocation.fromNamespaceAndPath("raureif_hitze", "exposure"), () -> line("exposure"));
+        helper.assertValueEqual(texts(lines), List.of("exposure", "event"), "order");
+        for (HudPosition position : HudPosition.values()) {
+            for (int width : WIDTHS) {
+                for (int season : new int[] {0, 101, 180}) {
+                    String where = position + " with season " + season + " on " + width;
+                    int first = HudLayout.linesY(position, width, season);
+                    int end = first + 2 * HudLayout.LINE_HEIGHT;
+                    // The effect icons end at 51 at the right. Hearts and chat only begin in the lower half.
+                    helper.assertTrue(position != HudPosition.TOP_RIGHT || first > 51, "below the effects: " + where);
+                    helper.assertTrue(end <= 240 / 2, "in the upper half: " + where);
+                    // About as wide as the longest text. A single letter is 6 wide at most.
+                    int content = HudLayout.ICON_WIDTH + 20 * 6;
+                    int x = HudLayout.x(position, width, content);
+                    helper.assertTrue(
+                            x + content < width / 2 - 8 || x > width / 2 + 8, "beside the crosshair: " + where);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void brokenLineIsHidden(GameTestHelper helper) {
         for (Supplier<Throwable> error : List.<Supplier<Throwable>>of(
