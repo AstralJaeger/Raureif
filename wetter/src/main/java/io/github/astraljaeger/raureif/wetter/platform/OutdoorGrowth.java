@@ -22,11 +22,12 @@ final class OutdoorGrowth {
      */
     static CropPlace place(ClimateApi climate, ServerLevel level, BlockPos pos, BlockState crop, PlantClimate plant) {
         float heat = Heatwave.heat(climate, level);
+        float temperature = climate.dayTemperature(level, pos);
         return new CropPlace(
                 plant,
-                climate.dayTemperature(level, pos),
+                temperature,
                 seasonFactor(climate, level),
-                Frost.roofKeepsOutCold(climate, level),
+                Frost.roofKeepsOutCold(climate, level, pos, temperature),
                 heat > 0 && Heatwave.isOnWetFarmland(level, pos, crop) ? heat : 0f);
     }
 

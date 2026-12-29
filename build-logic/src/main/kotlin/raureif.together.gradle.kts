@@ -27,6 +27,8 @@ neoForge {
             gameDirectory = layout.buildDirectory.dir("gameTestRuns/$name")
             // An IDE would start the game without Gradle, and so without a fresh directory.
             disableIdeRun()
+            // Tests in a random order and at random dates: -PtestSeed=random, or the number that such a run has logged.
+            providers.gradleProperty("testSeed").orNull?.let { systemProperty("raureif.testSeed", it) }
         }
         register("client") { client() }
         configureEach {

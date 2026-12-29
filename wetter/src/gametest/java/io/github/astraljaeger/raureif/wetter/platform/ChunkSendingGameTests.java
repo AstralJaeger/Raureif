@@ -902,8 +902,10 @@ public final class ChunkSendingGameTests {
             connection.player.serverLevel().getChunkSource().move(connection.player);
         }
 
+        /** Where the player is. At the spawn of the world, it would snow on chunks that other tests can use. */
         void respawn() {
             ServerPlayer before = connection.player;
+            before.setRespawnPosition(level.dimension(), before.blockPosition(), 0f, true, false);
             connection.player = server.getPlayerList().respawn(before, false, Entity.RemovalReason.KILLED);
             helper.assertTrue(connection.player != before, "respawn must create a new player");
             sent.clear();

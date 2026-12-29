@@ -11,6 +11,7 @@ Which question to ask:
 | Does rain reach this place? | `level.isRainingAt(pos)`, as without Raureif. With Wetter, it is false where it snows. |
 | Does rain or snow fall somewhere in the dimension? | `level.isRaining()` |
 | How cold is it, for a rule of the game? | `ClimateApi.get().temperature(level, pos)`, on the server |
+| How much of the temperature comes from one condition? | `ClimateApi.get().conditionOffset(level, pos, condition)`, on the server. Also from a climate modifier, which must not ask for the temperature. Experimental. |
 | How cold is it usually by day on another date? | `ClimateApi.get().usualDayTemperature(level, pos, calendarTime)`, on the server. Without events and modifiers. Experimental. |
 | How cold is it usually at night on another date? | `ClimateApi.get().usualNightTemperature(level, pos, calendarTime)`, on the server. Experimental. |
 | Is it night for the temperature now? | `ClimateApi.get().isNight(level)`, on the server. Experimental. |

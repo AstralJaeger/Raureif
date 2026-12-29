@@ -26,14 +26,16 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
 | Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
 | Wasser | [Droughts](guide/droughts.md) | When no water comes back |
+| Dunst | [Smoke and smog](guide/smoke.md) | Where smoke comes from, where it goes, and what helps |
+| Dunst | [Acid rain](guide/acid-rain.md) | What it does to crops, and how to protect them |
 | All | [Advancements](guide/advancements.md) | How to earn them |
 
 ## Reference for pack makers
 
 | Mod | Page | What it is about |
 | --- | --- | --- |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md) and [Wasser](packs/settings-wasser.md) |
-| All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md) and [Dunst](packs/settings-dunst.md) |
+| All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
 | All | [Commands](packs/commands.md) | For operators and for players |
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
 | Kern | [Heat sources](packs/heat-sources.md) | Which blocks give warmth |
@@ -51,6 +53,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Other temperature mods](packs/other-temperature-mods.md) | Which ones Hitze knows, and how to change that |
 | Wasser | [Water by biome](packs/limited-water.md) | How much water a biome has, and which fluids are limited |
 | Wasser | [Pumps and other machines](packs/pumps.md) | What limited water means for the machines of other mods |
+| Dunst | [Machines that give off smoke](packs/emissions.md) | How much smoke a block gives off, and which crops do not mind acid rain |
 
 ## Reference for mod developers
 
@@ -64,3 +67,4 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Wetter | [Weather events](api/weather-events.md) | Follow or prevent them, and protect crops from hail |
 | Hitze | [Heat and cold](api/heat-and-cold.md) | What a player feels, and how to protect somebody |
 | Wasser | [Limited water](api/limited-water.md) | Whether water renews, and how to protect it |
+| Dunst | [Smoke and air](api/air.md) | How the air is, and machines and filters of your mod |

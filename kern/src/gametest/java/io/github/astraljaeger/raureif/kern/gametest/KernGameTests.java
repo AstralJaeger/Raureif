@@ -9,6 +9,7 @@ import io.github.astraljaeger.raureif.kern.api.SeasonChangedEvent;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -34,6 +35,7 @@ public final class KernGameTests {
 
     @GameTest(template = TEMPLATE, batch = "command")
     public static void commandSetsSeasonAndFiresEvents(GameTestHelper helper) {
+        Runnable restore = rememberDate(helper);
         run(helper, "raureif season set spring 1");
         // The test world is kept between runs, so it may be in a later year. The command stays within the year.
         long year = ClimateApi.get().season(helper.getLevel()).year();
@@ -51,6 +53,7 @@ public final class KernGameTests {
             NeoForge.EVENT_BUS.unregister(onDay);
         }
         SeasonInfo info = ClimateApi.get().season(helper.getLevel());
+        restore.run();
         helper.assertValueEqual(info, new SeasonInfo(Season.WINTER, length, length, 4 * length, year), "date");
         helper.assertValueEqual(events, List.of("season WINTER", "day " + length), "events");
         helper.succeed();
@@ -65,6 +68,7 @@ public final class KernGameTests {
 
         // The warmest and the coldest day of the year. If a season has an odd number of days, the day starts just
         // before the middle of the season.
+        Runnable restore = rememberDate(helper);
         int length = climate.season(level).seasonLength();
         int middle = length / 2 + 1;
         double partOfYear = (middle - 1 - length / 2.0) / (4 * length);
@@ -80,16 +84,20 @@ public final class KernGameTests {
                 (modifierLevel, modifierPos) -> active[0] ? 7f : 0f);
         assertClose(helper, climate.temperature(level, pos), summer - difference + 7f, "winter with modifier");
         active[0] = false;
+        restore.run();
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, batch = "pause")
     public static void calendarPausesWithoutPlayers(GameTestHelper helper) {
         // The game test server has no players, so a day set by command must not move on.
+        Runnable restore = rememberDate(helper);
         run(helper, "raureif season set fall 2");
         SeasonInfo before = ClimateApi.get().season(helper.getLevel());
         helper.runAfterDelay(40, () -> {
-            helper.assertValueEqual(ClimateApi.get().season(helper.getLevel()), before, "date");
+            SeasonInfo after = ClimateApi.get().season(helper.getLevel());
+            restore.run();
+            helper.assertValueEqual(after, before, "date");
             helper.succeed();
         });
     }
@@ -128,6 +136,14 @@ public final class KernGameTests {
         helper.assertTrue(raureif.canUse(player), "raureif with a command for every player");
         helper.assertFalse(raureif.getChild("season").canUse(player), "season must stay closed");
         helper.succeed();
+    }
+
+    /** The command stays within the year, so this is exact. */
+    private static Runnable rememberDate(GameTestHelper helper) {
+        SeasonInfo date = ClimateApi.get().season(helper.getLevel());
+        return () -> run(
+                helper,
+                "raureif season set " + date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
     }
 
     private static void assertClose(GameTestHelper helper, float actual, float expected, String name) {

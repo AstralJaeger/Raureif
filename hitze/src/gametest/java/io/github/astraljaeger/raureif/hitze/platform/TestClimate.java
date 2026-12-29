@@ -78,6 +78,14 @@ public final class TestClimate {
         danger = celsius;
     }
 
+    static String fixed() {
+        return String.valueOf(fixed);
+    }
+
+    static float danger() {
+        return danger;
+    }
+
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(HitzeMod.ID, name);
     }

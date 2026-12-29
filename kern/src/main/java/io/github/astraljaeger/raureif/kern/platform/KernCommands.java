@@ -12,6 +12,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -116,7 +117,26 @@ final class KernCommands {
                             ComponentUtils.formatList(conditions, KernCommands::conditionName)),
                     false);
         }
+        if (ClimateApi.get() instanceof ClimateApiImpl climate) {
+            Map<ResourceLocation, Float> modifiers = climate.modifiersAt(level, pos);
+            if (!modifiers.isEmpty()) {
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                "commands.raureif_kern.climate.modifiers",
+                                ComponentUtils.formatList(modifiers.entrySet(), KernCommands::describeModifier)),
+                        false);
+            }
+        }
         return Math.round(temperature);
+    }
+
+    private static Component describeModifier(Map.Entry<ResourceLocation, Float> modifier) {
+        ResourceLocation id = modifier.getKey();
+        String degrees = formatDegrees(modifier.getValue());
+        return Component.translatable(
+                "commands.raureif_kern.climate.modifier",
+                Component.translatableWithFallback(id.toLanguageKey("modifier"), id.toString()),
+                degrees.startsWith("-") ? degrees : "+" + degrees);
     }
 
     /** One decimal place. Rounds first, because the format alone would turn small negative numbers into "-0.0". */

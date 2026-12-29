@@ -81,6 +81,25 @@ public final class ConditionService {
         return addOffsets(level, pos, 0f, true);
     }
 
+    /** The offset of one condition, or 0 if it is not active. */
+    public float offset(ServerLevel level, BlockPos pos, ResourceLocation id) {
+        DimensionConditions dimension = known(level);
+        if (dimension.asking) {
+            return 0f;
+        }
+        for (int number : dimension.active) {
+            if (registered[number].id().equals(id)) {
+                dimension.asking = true;
+                try {
+                    return offset(level, pos, dimension, number, false);
+                } finally {
+                    dimension.asking = false;
+                }
+            }
+        }
+        return 0f;
+    }
+
     private float addOffsets(ServerLevel level, BlockPos pos, float temperature, boolean onlyDangerous) {
         DimensionConditions dimension = known(level);
         if (dimension.active.length == 0 || dimension.asking) {

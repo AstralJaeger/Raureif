@@ -7,9 +7,10 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
 | Raureif: Wasser | Small ponds and pools only renew as long as there is water left, and rain fills them up. Rivers, oceans and large lakes are endless. In summer, there can be a drought. Needs Kern. | In development |
+| Raureif: Dunst | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. Needs Kern. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 
-Wetter, Hitze and Wasser work without each other. Target: Minecraft 1.21.1 on NeoForge.
+Wetter, Hitze, Wasser and Dunst work without each other. Target: Minecraft 1.21.1 on NeoForge.
 
 ## Install
 
@@ -39,6 +40,7 @@ You need a Java 21 JDK.
 ./gradlew :wetter:runClient         # start the game with Kern and Wetter
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
 ./gradlew :wasser:runClient         # start the game with Kern and Wasser
+./gradlew :dunst:runClient          # start the game with Kern and Dunst
 ./gradlew :together:runClient       # start the game with all mods
 ```
 

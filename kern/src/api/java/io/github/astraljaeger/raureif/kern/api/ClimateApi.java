@@ -210,6 +210,9 @@ public interface ClimateApi {
      * Adds a permanent part to the temperature. Register it once during mod setup and return 0 while it is inactive.
      * It is accepted but never called while Raureif is switched off.
      *
+     * <p>{@code /raureif climate} shows it while it has an effect, with the translation {@code modifier.<namespace>.<path>},
+     * or with its ID if there is none.
+     *
      * <p>If the temperature belongs to a state of the whole dimension, such as a heatwave, use
      * {@link #registerCondition} instead.
      *
@@ -250,6 +253,17 @@ public interface ClimateApi {
      */
     @ApiStatus.Experimental
     float dangerousOffset(ServerLevel level, BlockPos pos);
+
+    /**
+     * The part of the temperature at a position that one active condition brings. {@link #temperature} already includes it.
+     * Unlike that one, this can be asked from a {@link ClimateModifier}, for example to take away a part of the cold of a
+     * frost and never more than that. New and not used by other mods yet, so it can still change.
+     *
+     * @return degrees Celsius, or 0 if the condition is not active or not known, while Raureif is switched off, or if a
+     *     {@link ClimateCondition} asks for it
+     */
+    @ApiStatus.Experimental
+    float conditionOffset(ServerLevel level, BlockPos pos, ResourceLocation condition);
 
     /**
      * Shows a line with an icon next to the season on the player's screen. Kern draws it in the corner that the player has

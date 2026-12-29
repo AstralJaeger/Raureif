@@ -16,15 +16,33 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - New worlds can start on another day than the first of spring, with the setting `startDay`. A world that already has a calendar keeps its date.
-- There are short settings files for skyblock and underground packs, and for strict water with Wasser, which come as a zip with each release of Kern. Copy them into `defaultconfigs`.
+- There are short settings files for skyblock and underground packs, and for strict water and air with Wasser and Dunst, which come as a zip with each release of Kern. Copy them into `defaultconfigs`.
 - The void is as warm as plains, for skyblock worlds that consist of it.
 - The screen shows the season and day at the top left. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config.
 - The game has a tab for Raureif among the advancements, with one for each season. Quest mods can use them. Packs can remove the tab with a datapack, and use the trigger `raureif_kern:season` in advancements of their own.
 - A mod can mark its conditions as a danger for players, and ask how much of the temperature comes from such conditions. This part of the API is experimental.
 - Mods can show a line with an icon below the season. This part of the API is experimental.
+- `/raureif climate` also shows what else changes the temperature in a place, such as smoke in a frost. Mods can ask how much of the temperature comes from a single condition. This part of the API is experimental.
 - Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
+
+## dunst 0.1.0-alpha.1
+
+- First version. Burning fuel gives off smoke: a furnace 1 per minute, smokers and blast furnaces 2, a campfire 0.2. Each chunk has one amount. It spreads to the chunks around and clears by 1% per minute, by 8% in rain, by 4% in snow, and up to three times as fast below trees.
+- From 40 on there is haze, from 120 smog, and from 360 heavy smog. You see a grey-brown horizon and less far, but always at least 64 blocks. Caves stay clear. A usual base never gets that far, a large coal plant does.
+- Rain through smog is acid after a minute. Crops under the open sky then grow half as fast, and a quarter as fast in heavy smog. Any roof protects, and three chunks away from a factory there is hardly any. Players are warned at the start of the rain.
+- Smoke never harms players, villagers, animals, saplings, machines or buildings.
+- Smoke keeps out the late and early frosts of Wetter: haze half of the cold, smog all of it.
+- Every player can use `/raureif air` to see how the air is, what burns, and what helps. Operators can change the smoke with `/raureif air set` and find machines without an entry with `/raureif air sources`.
+- An icon below the season shows smog and acid rain. You can hide it, make the haze weaker or turn it off, and turn off the warning.
+- Machines from other mods that are built on the furnace of the game give off smoke without setup, and so does the Stirling Generator of EnderIO. Pack makers can add others with the data map `raureif_dunst:emissions`, and protect crops with the block tag `raureif_dunst:acid_resistant`.
+- Servers can change all numbers, switch off smoke, acid rain or the help against frost, and choose a strict preset.
+- There are advancements for acid rain and for clear air after heavy smog. Packs can use the triggers `raureif_dunst:acid_rain` and `raureif_dunst:air_cleared`.
+- Next to Pollution of the Realms, that mod decides about the air, and Dunst makes no smoke.
+- Dunst has an API of its own, `raureif_dunst-api`. Other mods can ask how the air is, give off smoke, hold it back with a filter, and prevent acid rain. It is experimental.
+- Dunst adds no blocks or items, so you can remove it from a world at any time.
+- Dunst must be installed on both the server and every client. It works with Kern alone, and together with Wetter, Hitze and Wasser.
 
 ## hitze 0.1.0-alpha.1
 

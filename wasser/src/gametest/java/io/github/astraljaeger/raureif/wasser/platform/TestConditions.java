@@ -33,6 +33,12 @@ public final class TestConditions {
         });
     }
 
+    static void reset() {
+        hot = false;
+        protectedWater = null;
+        protectionFails = false;
+    }
+
     private static ResourceLocation id(String name) {
         return ResourceLocation.fromNamespaceAndPath(WasserMod.ID, name);
     }

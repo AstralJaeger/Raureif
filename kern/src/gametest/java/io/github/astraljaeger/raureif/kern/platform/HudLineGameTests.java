@@ -177,7 +177,7 @@ public final class HudLineGameTests {
     }
 
     /** The line stays registered until the game is closed, so it is only registered once. */
-    @GameTest(template = TEMPLATE)
+    @GameTest(template = TEMPLATE, batch = "hud_line")
     public static void serverAcceptsLinesButNeverAsks(GameTestHelper helper) {
         ResourceLocation id = id("gametest_server");
         if (!registeredOnServer) {

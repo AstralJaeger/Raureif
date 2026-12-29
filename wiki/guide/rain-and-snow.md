@@ -30,7 +30,7 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 - **Cauldrons** fill with powder snow while it snows on them, and with water while it rains.
 - **Where it snows, nothing gets wet:** farmland dries out without water nearby, fires keep burning, and Endermen, blazes and striders are not hurt. A trident with Riptide needs rain or water, and fish do not bite faster. Lightning strikes by itself only where it rains, but a trident with Channeling works in snow too.
 - **Snow golems** are hurt by rain, also in snowy plains in summer.
-- **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
+- **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either. With Dunst, rain through smog is [acid](acid-rain.md) and slows them down.
 - **Farmland gets wet** in the rain, as in vanilla. It dries again after about 8 minutes, or 4.5 in a [heatwave](heatwaves.md), so a farm still needs water.
 - **Thunderstorms** have the same lightning as in vanilla, but come more often in summer and fall. A lightning rod protects an area of 128 blocks around it, if nothing is above it.
 - **Sleeping** ends the current rain, thunderstorm, hail or blizzard, as in vanilla. The next one comes as planned.

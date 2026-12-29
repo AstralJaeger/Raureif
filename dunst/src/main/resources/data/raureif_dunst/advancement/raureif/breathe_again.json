@@ -1,0 +1,20 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.raureif_dunst.breathe_again.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_dunst.breathe_again.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "breathe_again": {
+      "trigger": "raureif_dunst:air_cleared"
+    }
+  }
+}

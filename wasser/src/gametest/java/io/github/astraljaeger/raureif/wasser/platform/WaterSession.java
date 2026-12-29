@@ -101,6 +101,12 @@ final class WaterSession implements AutoCloseable {
         server = level.getServer();
         chunk = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
         TestChunks.loadAround(helper, 2);
+        // Water flows, so more can be left than what a test has placed. From the edge of the area, it goes one block further.
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(at(-4, DEEPEST - 1, -4), at(19, HIGHEST + 1, 19))) {
+            before.put(pos.immutable(), level.getBlockState(pos));
+        }
+        restore.push(() -> before.forEach((pos, state) -> level.setBlock(pos, state, FLAGS)));
 
         restore.push(() -> level.getEntitiesOfClass(ItemEntity.class, new AABB(at(8, 0, 8)).inflate(60, 300, 60))
                 .forEach(ItemEntity::discard));
@@ -137,9 +143,7 @@ final class WaterSession implements AutoCloseable {
             EventHooks.fireServerTickPost(() -> true, server);
         });
         restore.push(() -> {
-            TestConditions.hot = false;
-            TestConditions.protectedWater = null;
-            TestConditions.protectionFails = false;
+            TestConditions.reset();
             WaterRules.setCounting(true);
             WaterRules.setFlowingFluids(false);
         });
