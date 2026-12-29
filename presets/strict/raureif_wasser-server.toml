@@ -1,0 +1,8 @@
+[water]
+reserve = 64
+refillPerMinute = 0.25
+rainPerMinute = 4.0
+largeFrom = 2048
+
+[drought]
+stopsNewSources = true

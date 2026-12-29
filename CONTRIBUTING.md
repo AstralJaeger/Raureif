@@ -22,11 +22,11 @@ Next to another mod with a body temperature, only the player part of Hitze is of
 
 To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. Add it to the table in the README, to the start page of the wiki and to the form for bugs. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. An API artifact is only published if the mod has a `src/api` folder.
 
-`runGameTestServer` of a feature mod runs its tests with Kern alone. With `tested_together_with=<projects>` in its `gradle.properties`, separated by commas, it first runs them next to these mods too (`runGameTestServerTogether`). Their jars are only there when the game runs. A test for both mods together must only use Kern and commands, and is registered as in `TogetherGameTests` of Hitze, so that it only runs there. When you add a feature mod, list all others there.
+`runGameTestServer` of a mod runs its tests with Kern alone. The project `together` then runs the tests of all mods once more, with all of them installed, so each test must also pass next to the others. Tests that need two mods or more only run there. They stay beside the tests of the mod whose helpers they use, with `@GameTestHolder("raureif_together")` as in `TogetherGameTests` of Hitze and Wasser, and only use Kern, commands and public classes of the others. `together` finds a new mod by itself, and `:together:runClient` starts the game with all of them.
 
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
-The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of Hitze checks both next to all mods. The build adds them to Kern as a zip.
+The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of `together` checks both. The build adds them to Kern as a zip.
 
 ## Wiki
 

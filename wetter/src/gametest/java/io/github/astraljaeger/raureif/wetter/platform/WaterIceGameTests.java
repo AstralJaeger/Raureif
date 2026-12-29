@@ -1428,9 +1428,11 @@ public final class WaterIceGameTests {
             CommandSource chat = new CommandSource() {
                 @Override
                 public void sendSystemMessage(Component message) {
-                    lines.add(((TranslatableContents) message.getContents())
-                            .getKey()
-                            .replace("commands.raureif_wetter.water.", ""));
+                    String key = ((TranslatableContents) message.getContents()).getKey();
+                    // Other mods have their own lines, in the run with all mods.
+                    if (!key.startsWith("commands.raureif_") || key.startsWith("commands.raureif_wetter.")) {
+                        lines.add(key.replace("commands.raureif_wetter.water.", ""));
+                    }
                 }
 
                 @Override

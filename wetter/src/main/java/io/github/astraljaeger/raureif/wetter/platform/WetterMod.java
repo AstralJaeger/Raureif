@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -38,6 +39,7 @@ public final class WetterMod {
         triggers.register("crop_planted", () -> CropPlantedTrigger.INSTANCE);
         triggers.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
+        ClimateApi.get().registerWaterReport(ResourceLocation.fromNamespaceAndPath(ID, "ice"), new IceReport());
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         EventPayload.TYPE,

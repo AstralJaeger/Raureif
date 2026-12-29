@@ -271,6 +271,18 @@ public interface ClimateApi {
      */
     void registerHudLine(ResourceLocation id, Supplier<@Nullable HudLine> line);
 
+    /**
+     * Adds lines to the command {@code /raureif water}, which every player can use to find out about the water in a place.
+     * Two mods must not register that command themselves, because the game would only keep one of them. Lines are sorted
+     * like those of {@link #registerHudLine}.
+     *
+     * <p>Register it once during mod setup, from any thread. It is accepted but never asked while Raureif is switched off.
+     *
+     * @param id use the ID of your mod as namespace
+     * @throws IllegalArgumentException if the ID is already taken
+     */
+    void registerWaterReport(ResourceLocation id, WaterReport report);
+
     /** Loads the implementation on first use. */
     @ApiStatus.Internal
     final class Holder {

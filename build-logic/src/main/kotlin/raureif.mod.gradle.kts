@@ -6,7 +6,6 @@ import org.cyclonedx.gradle.CyclonedxDirectTask
 //   api     public interfaces and events, published as its own artifact (API-2)
 //   main    application and platform code; the mod jar holds all three
 // A mod that sets kern_version_range is a feature mod: it compiles against Kern's API only (DOM-2).
-// With tested_together_with, its game tests run a second time next to other feature mods.
 plugins {
     `java-library`
     id("net.neoforged.moddev")
@@ -24,7 +23,6 @@ val modVersion = prop("mod_version")
 val modDescription = prop("mod_description")
 val minecraftVersion = prop("minecraft_version")
 val kernVersionRange = findProperty("kern_version_range")?.toString()
-val testedTogetherWith = findProperty("tested_together_with")?.toString()
 // A mod without a public API publishes no API artifact.
 val hasApi = file("src/api").exists()
 
@@ -78,17 +76,6 @@ if (kernVersionRange != null) {
     }
 }
 
-// Has no code. Its classpath is that of the usual run plus the jars of the other mods, so nothing can compile against them.
-val together = testedTogetherWith?.let { others ->
-    sourceSets.create("together") {
-        configurations[runtimeClasspathConfigurationName].extendsFrom(configurations.runtimeClasspath.get())
-        dependencies {
-            others.split(",").forEach { add(runtimeOnlyConfigurationName, project(":$it")) }
-        }
-        runtimeClasspath += main.output
-    }
-}
-
 neoForge {
     version = prop("neo_version")
     parchment {
@@ -98,7 +85,6 @@ neoForge {
 
     addModdingDependenciesTo(api)
     addModdingDependenciesTo(gametest)
-    together?.let { addModdingDependenciesTo(it) }
 
     runs {
         register("client") { client() }
@@ -107,14 +93,6 @@ neoForge {
             programArgument("--nogui")
         }
         register("gameTestServer") { type = "gameTestServer" }
-        if (together != null) {
-            register("gameTestServerTogether") {
-                type = "gameTestServer"
-                sourceSet = together
-                // The mods that must be there, so that the run cannot pass without them.
-                systemProperty("raureif.testedTogetherWith", testedTogetherWith)
-            }
-        }
         named { it.startsWith("gameTestServer") }.configureEach {
             gameDirectory = layout.buildDirectory.dir("gameTestRuns/$name")
             // An IDE would start the game without Gradle, and so without a fresh directory. So would the launch scripts below.
@@ -122,8 +100,6 @@ neoForge {
         }
         configureEach {
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
-            // For the tests that compare files such as the presets with the mods.
-            systemProperty("raureif.repository", rootDir.path)
         }
     }
 
@@ -229,10 +205,6 @@ tasks.withType<RunGameTask>().named { it.startsWith("runGameTestServer") }.confi
     doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
 }
 tasks.named { it.startsWith("createGameTestServer") && it.endsWith("LaunchScript") }.configureEach { enabled = false }
-
-if (together != null) {
-    tasks.named("runGameTestServer") { dependsOn("runGameTestServerTogether") }
-}
 
 // The SBOM lists what a user has to trust besides our own code: the loader, and anything bundled.
 // Game libraries that Minecraft itself ships are left out.

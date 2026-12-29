@@ -6,15 +6,16 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
+| Raureif: Wasser | Small ponds and pools only renew as long as there is water left, and rain fills them up. Rivers, oceans and large lakes are endless. In summer, there can be a drought. Needs Kern. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 
-Wetter and Hitze work without each other. Target: Minecraft 1.21.1 on NeoForge.
+Wetter, Hitze and Wasser work without each other. Target: Minecraft 1.21.1 on NeoForge.
 
 ## Install
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
 2. Put Kern and the mods you want into the `mods` folder. Releases are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until there is a first one, [build](#build) them yourself.
-3. Install the mods on both the server and every client. This is true for each of them: a client with Wetter or Hitze can only join servers with the same mod, and such a server only accepts clients that have it too.
+3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too.
 
 ## Where to find what
 
@@ -37,6 +38,8 @@ You need a Java 21 JDK.
 ./gradlew :kern:runClient           # start the game with Kern only
 ./gradlew :wetter:runClient         # start the game with Kern and Wetter
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
+./gradlew :wasser:runClient         # start the game with Kern and Wasser
+./gradlew :together:runClient       # start the game with all mods
 ```
 
 The mods are in `<mod>/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.

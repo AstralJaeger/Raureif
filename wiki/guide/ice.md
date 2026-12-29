@@ -14,7 +14,7 @@ With Wetter, water under the open sky freezes, also in farms and next to machine
 | Frozen peaks | All year | All year |
 | Ocean | Never, except in frozen oceans | Never, except in frozen oceans |
 
-To check a place, stand there and run `/raureif water`. Every player can use it, and it tells you what would help. If you use an empty bucket on frozen water, a message reminds you too.
+To check a place, stand there and run `/raureif water`. Every player can use it, and it tells you what would help. With Wasser, it also shows how much [water](water.md) is left. If you use an empty bucket on frozen water, a message reminds you too.
 
 **To keep water liquid,** put a heat source within 8 blocks, such as a lit campfire or a magma block. It needs no roof, and it also thaws ice that is already there.
 

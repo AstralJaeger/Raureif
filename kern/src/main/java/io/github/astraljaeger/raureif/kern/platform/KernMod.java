@@ -59,6 +59,8 @@ public final class KernMod {
 
     static final HudLines HUD_LINES = new HudLines();
 
+    static final WaterCommand WATER = new WaterCommand();
+
     static {
         // Not in the constructor, because mods that load earlier may register theirs before that.
         CONDITIONS.register(ClimateApi.RAIN, VanillaWeather::isRaining);

@@ -1,4 +1,4 @@
-package io.github.astraljaeger.raureif.hitze.platform;
+package io.github.astraljaeger.raureif.together;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
@@ -8,25 +8,24 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The settings files for packs in the folder {@code presets}. NeoForge replaces what it does not know with defaults, so
- * nobody would notice that one is out of date. Only runs next to the other mods, because the files are for all of them.
+ * nobody would notice that one is out of date.
  */
+@GameTestHolder(TogetherMod.ID)
 @PrefixGameTestTemplate(false)
-@EventBusSubscriber(modid = HitzeMod.ID, bus = EventBusSubscriber.Bus.MOD)
 public final class PresetGameTests {
     private static final String TEMPLATE = "empty";
 
@@ -37,13 +36,6 @@ public final class PresetGameTests {
     private static final Pattern IN_WIKI = Pattern.compile("`(presets/[^`]+)`[^\n]*\n\n```toml\n(.*?)```", Pattern.DOTALL);
 
     private PresetGameTests() {}
-
-    @SubscribeEvent
-    static void onRegister(RegisterGameTestsEvent event) {
-        if (System.getProperty("raureif.testedTogetherWith") != null) {
-            event.register(PresetGameTests.class);
-        }
-    }
 
     /** By their path in the repository. */
     private static Map<String, String> files() throws IOException {
@@ -61,13 +53,13 @@ public final class PresetGameTests {
     /** All settings of a file or of a mod, with their path. */
     private static Map<String, Object> flat(UnmodifiableConfig config) {
         Map<String, Object> flat = new TreeMap<>();
-        config.valueMap().forEach((name, value) -> {
-            if (value instanceof UnmodifiableConfig section) {
-                flat(section).forEach((path, inner) -> flat.put(name + "." + path, inner));
+        for (UnmodifiableConfig.Entry entry : config.entrySet()) {
+            if (entry.getValue() instanceof UnmodifiableConfig section) {
+                flat(section).forEach((path, inner) -> flat.put(entry.getKey() + "." + path, inner));
             } else {
-                flat.put(name, value);
+                flat.put(entry.getKey(), entry.getValue());
             }
-        });
+        }
         return flat;
     }
 
@@ -78,7 +70,7 @@ public final class PresetGameTests {
                 : Map.of();
     }
 
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE)
+    @GameTest(template = TEMPLATE)
     public static void presetsHoldOnlyWhatDiffers(GameTestHelper helper) throws IOException {
         Map<String, String> files = files();
         helper.assertFalse(files.isEmpty(), "no presets");
@@ -97,8 +89,8 @@ public final class PresetGameTests {
                         isSame(setting.getDefault(), value), name + " is " + value + " by default, so not for " + path);
             });
         });
-        helper.assertTrue(isSame(HitzeConfig.Mode.AUTO, "AUTO") && isSame(1.0, 1), "how files write some values");
-        helper.assertFalse(isSame(HitzeConfig.Mode.AUTO, "ON") || isSame(1.5, 1), "other values");
+        helper.assertTrue(isSame(TimeUnit.DAYS, "DAYS") && isSame(1.0, 1), "how files write some values");
+        helper.assertFalse(isSame(TimeUnit.DAYS, "HOURS") || isSame(1.5, 1), "other values");
         helper.succeed();
     }
 
@@ -110,7 +102,7 @@ public final class PresetGameTests {
     }
 
     /** The wiki is the way for packs that have settings files already. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE)
+    @GameTest(template = TEMPLATE)
     public static void wikiShowsThePresets(GameTestHelper helper) throws IOException {
         Map<String, String> shown = new TreeMap<>();
         Matcher matcher = IN_WIKI.matcher(Files.readString(REPOSITORY.resolve("wiki/packs/presets.md")));
@@ -122,7 +114,7 @@ public final class PresetGameTests {
     }
 
     /** What the presets are for, also when there are more events, or another number of days in a season. */
-    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE)
+    @GameTest(template = TEMPLATE)
     public static void presetsFitTheirWorlds(GameTestHelper helper) throws IOException {
         Map<String, String> files = files();
         Map<String, Object> underground =

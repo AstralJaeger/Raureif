@@ -273,6 +273,7 @@ public final class GrowthCommandGameTests {
         CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher<>(sent);
         return commands.getCompletionSuggestions(commands.parse("raureif ", source)).join().getList().stream()
                 .map(Suggestion::getText)
+                .filter(name -> !name.equals("warmth")) // of Hitze, in the run with all mods
                 .sorted()
                 .toList();
     }

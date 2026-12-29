@@ -1,0 +1,9 @@
+{
+  "values": {
+    "#c:is_dry/overworld": { "reserve": 0.25, "refill": 0.25, "rain": 0 },
+    "#c:is_swamp": { "reserve": 2, "refill": 2 },
+    "#c:is_jungle": { "reserve": 2, "refill": 2 },
+    "#c:is_ocean": { "endless": true },
+    "#c:is_river": { "endless": true }
+  }
+}

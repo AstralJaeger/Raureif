@@ -27,4 +27,4 @@ The season and day are shown at the top left of the screen, in every dimension. 
 
 In a narrow window, `BOTTOM_LEFT` has no room next to the hearts, so the line moves to the top left. A long scoreboard, several boss bars or a long boss name can cover the line at the top.
 
-Other mods, such as Hitze and Wetter, can show lines of their own below the season, in this order. With `BOTTOM_LEFT` there is only room for the season, so theirs are at the top left.
+Other mods, such as Hitze, Wasser and Wetter, can show lines of their own below the season, in this order. With `BOTTOM_LEFT` there is only room for the season, so theirs are at the top left.

@@ -1,6 +1,6 @@
 # Getting started with the API
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
 
 The BOM keeps the versions of all Raureif artifacts aligned:
 
@@ -10,6 +10,7 @@ dependencies {
     compileOnly("io.github.astraljaeger.raureif:raureif_kern-api")
     compileOnly("io.github.astraljaeger.raureif:raureif_wetter-api") // only for weather events
     compileOnly("io.github.astraljaeger.raureif:raureif_hitze-api") // only for heat and cold that players feel
+    compileOnly("io.github.astraljaeger.raureif:raureif_wasser-api") // only for limited water
 }
 ```
 

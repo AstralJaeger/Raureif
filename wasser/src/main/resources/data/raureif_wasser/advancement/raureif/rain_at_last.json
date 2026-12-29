@@ -1,0 +1,20 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lily_pad"
+    },
+    "title": {
+      "translate": "advancements.raureif_wasser.rain_at_last.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wasser.rain_at_last.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "rain_at_last": {
+      "trigger": "raureif_wasser:rain_after_drought"
+    }
+  }
+}

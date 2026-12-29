@@ -6,7 +6,7 @@ body:
     id: mod
     attributes:
       label: Affected mod
-      options: ["Kern", "Wetter", "Hitze", "Not sure"]
+      options: ["Kern", "Wetter", "Hitze", "Wasser", "Not sure"]
     validations:
       required: true
   - type: input
