@@ -1,7 +1,11 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapLike;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.util.List;
@@ -27,10 +31,23 @@ record PlantEntry(PlantClimate climate, boolean exempt) {
 
     /** Two temperatures, the lower one first. */
     private static final Codec<List<Float>> RANGE = Codec.floatRange(-LARGEST_TEMPERATURE, LARGEST_TEMPERATURE)
-            .listOf(2, 2)
-            .validate(range -> range.get(0) <= range.get(1)
-                    ? DataResult.success(range)
-                    : DataResult.error(() -> "The lower temperature must come first: " + range));
+            .listOf()
+            .mapResult(new Codec.ResultFunction<>() {
+                /** Without the numbers that could be read, or they would be counted too, with a second message. */
+                @Override
+                public <T> DataResult<Pair<List<Float>, T>> apply(
+                        DynamicOps<T> ops, T input, DataResult<Pair<List<Float>, T>> result) {
+                    return result.error()
+                            .map(error -> DataResult.<Pair<List<Float>, T>>error(error::message))
+                            .orElse(result);
+                }
+
+                @Override
+                public <T> DataResult<T> coApply(DynamicOps<T> ops, List<Float> range, DataResult<T> result) {
+                    return result;
+                }
+            })
+            .validate(PlantEntry::checkRange);
 
     /** The entry as it is written in the file. */
     private record Json(Optional<List<Float>> grows, Optional<List<Float>> best, float speed, boolean exempt) {
@@ -75,12 +92,43 @@ record PlantEntry(PlantClimate climate, boolean exempt) {
         }
     }
 
-    static final Codec<PlantEntry> CODEC = Json.CODEC.comapFlatMap(Json::read, Json::write);
+    private static final Codec<PlantEntry> FIELDS = Json.CODEC.comapFlatMap(Json::read, Json::write);
+
+    /** In the order of the README. */
+    private static final List<String> NAMES = List.of("grows", "best", "speed", "exempt");
+
+    /**
+     * Rejects unknown fields. NeoForge also allows {@code {"value": {...}, "replace": true}}. If the value in there is
+     * broken, it tries to read all of that as an entry, which would work without any message, because nothing is required.
+     */
+    static final Codec<PlantEntry> CODEC = Codec.of(FIELDS, new Decoder<>() {
+        @Override
+        public <T> DataResult<Pair<PlantEntry, T>> decode(DynamicOps<T> ops, T input) {
+            List<String> unknown = ops.getMap(input).result().stream()
+                    .flatMap(MapLike::entries)
+                    .map(entry -> ops.getStringValue(entry.getFirst()).result().orElse("?"))
+                    .filter(name -> !NAMES.contains(name))
+                    .toList();
+            return unknown.isEmpty()
+                    ? FIELDS.decode(ops, input)
+                    : DataResult.error(() -> "Unknown fields " + unknown + ", only " + NAMES + " exist");
+        }
+    });
 
     /** Not synced, because only the server lets plants grow. */
     static final DataMapType<Block, PlantEntry> DATA_MAP = DataMapType.builder(
                     ResourceLocation.fromNamespaceAndPath(WetterMod.ID, "crop_growth"), Registries.BLOCK, CODEC)
             .build();
+
+    /** Counts the values here, because a list with a fixed size would hide the message about a value that is no number. */
+    private static DataResult<List<Float>> checkRange(List<Float> range) {
+        if (range.size() != 2) {
+            return DataResult.error(() -> "Two temperatures are needed: " + range);
+        }
+        return range.get(0) <= range.get(1)
+                ? DataResult.success(range)
+                : DataResult.error(() -> "The lower temperature must come first: " + range);
+    }
 
     static boolean isSet(BlockState plant) {
         return plant.getBlockHolder().getData(DATA_MAP) != null;
