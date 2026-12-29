@@ -33,6 +33,11 @@ final class WeatherData extends SavedData {
     private static final String END = "end";
     private static final String ANNOUNCED = "announced";
 
+    /** The event that other mods have been told about, if there is one, and whether it had started for them. */
+    private static final String TOLD = "told";
+
+    private static final String STARTED = "started";
+
     /** Start and end of each spell. Missing in files from before there was rain. */
     private static final String RAIN = "rain";
 
@@ -40,6 +45,8 @@ final class WeatherData extends SavedData {
 
     // Not saved, because the game saves its own weather.
     private final VanillaSky vanillaSky = new VanillaSky();
+
+    private EventReport report = new EventReport();
 
     @Nullable
     private SeasonSchedule schedule;
@@ -72,6 +79,11 @@ final class WeatherData extends SavedData {
         return vanillaSky;
     }
 
+    /** Tells other mods about the events. */
+    EventReport report() {
+        return report;
+    }
+
     /** If this throws, the game logs the error and starts with an empty object, so the season is planned again. */
     private static WeatherData load(CompoundTag tag, HolderLookup.Provider registries) {
         int format = tag.getInt(FORMAT);
@@ -80,23 +92,50 @@ final class WeatherData extends SavedData {
         }
         List<PlannedEvent> events = new ArrayList<>();
         for (Tag entry : tag.getList(EVENTS, Tag.TAG_COMPOUND)) {
-            CompoundTag event = (CompoundTag) entry;
-            WeatherEvent type = byId(event.getString(TYPE));
-            // Null for an event from a newer version.
-            if (type != null) {
-                events.add(new PlannedEvent(
-                        type,
-                        event.getLong(WARNING),
-                        event.getLong(START),
-                        event.getLong(END),
-                        event.getBoolean(ANNOUNCED)));
+            PlannedEvent event = loadEvent((CompoundTag) entry);
+            if (event != null) {
+                events.add(event);
             }
         }
         WeatherData data = new WeatherData();
         data.rainMissing = !tag.contains(RAIN);
         data.schedule =
                 new SeasonSchedule(tag.getLong(SEASON_INDEX), tag.getInt(SEASON_LENGTH), events, loadRain(tag));
+        data.report = loadReport(tag.getCompound(TOLD));
         return data;
+    }
+
+    /** If this part is damaged, the plan is still good. */
+    private static EventReport loadReport(CompoundTag told) {
+        try {
+            return new EventReport(loadEvent(told), told.getBoolean(STARTED));
+        } catch (IllegalArgumentException e) {
+            return new EventReport();
+        }
+    }
+
+    /** @return null if there is none, or for an event from a newer version */
+    @Nullable
+    private static PlannedEvent loadEvent(CompoundTag event) {
+        WeatherEvent type = byId(event.getString(TYPE));
+        return type == null
+                ? null
+                : new PlannedEvent(
+                        type,
+                        event.getLong(WARNING),
+                        event.getLong(START),
+                        event.getLong(END),
+                        event.getBoolean(ANNOUNCED));
+    }
+
+    private static CompoundTag saveEvent(PlannedEvent event) {
+        CompoundTag entry = new CompoundTag();
+        entry.putString(TYPE, event.type().id());
+        entry.putLong(WARNING, event.warning());
+        entry.putLong(START, event.start());
+        entry.putLong(END, event.end());
+        entry.putBoolean(ANNOUNCED, event.announced());
+        return entry;
     }
 
     private static List<RainSpell> loadRain(CompoundTag tag) {
@@ -128,18 +167,17 @@ final class WeatherData extends SavedData {
         }
         ListTag events = new ListTag();
         for (PlannedEvent event : schedule.events()) {
-            CompoundTag entry = new CompoundTag();
-            entry.putString(TYPE, event.type().id());
-            entry.putLong(WARNING, event.warning());
-            entry.putLong(START, event.start());
-            entry.putLong(END, event.end());
-            entry.putBoolean(ANNOUNCED, event.announced());
-            events.add(entry);
+            events.add(saveEvent(event));
         }
         tag.putInt(FORMAT, CURRENT_FORMAT);
         tag.putLong(SEASON_INDEX, schedule.seasonIndex());
         tag.putInt(SEASON_LENGTH, schedule.seasonLength());
         tag.put(EVENTS, events);
+        if (report.told() != null) {
+            CompoundTag told = saveEvent(report.told());
+            told.putBoolean(STARTED, report.hasStarted());
+            tag.put(TOLD, told);
+        }
         if (!rainMissing) {
             tag.putLongArray(
                     RAIN,

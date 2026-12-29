@@ -40,6 +40,7 @@ public final class WetterMod {
                         SnowPayload.TYPE,
                         SnowPayload.STREAM_CODEC,
                         (payload, context) -> ClientSnow.accept(payload)));
+        Frost.register(ClimateApi.get());
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);

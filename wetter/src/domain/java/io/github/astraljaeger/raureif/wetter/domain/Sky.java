@@ -4,6 +4,8 @@ package io.github.astraljaeger.raureif.wetter.domain;
 public enum Sky {
     DRY(false, false),
     RAIN(true, false),
+    /** The same as rain for the game. */
+    HAIL(true, false),
     THUNDERSTORM(true, true);
 
     private final boolean raining;

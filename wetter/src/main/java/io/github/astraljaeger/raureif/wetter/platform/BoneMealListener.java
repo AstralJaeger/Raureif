@@ -42,7 +42,8 @@ final class BoneMealListener {
         if (plant == null) {
             return;
         }
-        Remedy remedy = Remedy.of(plant, climate.dayTemperature(level, event.getPos()));
+        Remedy remedy = Remedy.of(
+                plant, climate.dayTemperature(level, event.getPos()), Frost.roofKeepsOutCold(climate, level));
         if (!isInPlace(remedy, level, event.getPos())) {
             event.setSuccessful(false);
             // Null for dispensers and villagers.
@@ -77,7 +78,7 @@ final class BoneMealListener {
                 "message.raureif_wetter.crop." + remedy.name().toLowerCase(Locale.ROOT), text);
     }
 
-    private static boolean isCrop(BlockState state) {
+    static boolean isCrop(BlockState state) {
         return state.is(CROPS) || state.getBlock() instanceof CropBlock;
     }
 }

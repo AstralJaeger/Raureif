@@ -44,8 +44,13 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Servers can keep water liquid around machines with the setting `snow.iceDistance`. Pack makers can use the block tag `raureif_wetter:keeps_water_liquid` and the biome tag `raureif_wetter:water_stays_liquid`.
 - Servers can go back to the biomes of vanilla for snow and ice with the setting `snow.enabled`, and set the depth of the snow from 1 to 7 layers with `snow.maxLayers`.
 - Pack makers can choose where snow never lies with the block tag `raureif_wetter:no_snow`, and what it may replace with `raureif_wetter:snow_replaceable`.
-- Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Only thunderstorms have an effect in the game yet. In longer or shorter seasons there are more or fewer of them. Operators can see the next ones with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
-- Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. For now this is only used for thunderstorms, because the other events have no effect yet. Each part can be turned off in the settings of the client.
+- Weather events are planned for each season: hail, late and early frosts, heatwaves, blizzards and thunderstorms. Heatwaves and blizzards have no effect in the game yet. In longer or shorter seasons there are more or fewer of them. Operators can see the next ones with `/raureif event`, and start or stop an event with `/raureif event start <event>` and `/raureif event stop`.
+- Hail falls for 2 to 4 minutes, up to 6 times each in spring and summer. Every crop under the open sky loses one growth stage per storm, but never its first, and nothing is uprooted or dropped. Any roof protects, also glass. It comes with rain, falls only within 128 blocks of a player, and leaves some ice to collect.
+- Late frosts in spring and early frosts in fall make it 8 °C colder for a day. Crops stand still where it then is too cold, bees fly home, and still water can freeze. Only a roof together with a heat source helps, a roof alone does not.
+- Neither hail nor frosts harm players, animals or buildings.
+- Pack makers can protect crops from hail with the block tag `raureif_wetter:hail_proof`, and add others with `raureif_wetter:crops`. Crops from other mods work without setup if they extend the vanilla class.
+- Wetter has an API of its own, `raureif_wetter-api`. Other mods can see the current and the next weather event, are told when one is announced, starts and ends, and can prevent an event or protect a crop from hail. It is experimental.
+- Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. Heatwaves and blizzards are not announced yet, because they have no effect. Each part can be turned off in the settings of the client.
 - Operators can try out the warning of any event with `/raureif event preview <event>`. Only they notice it.
 - Resource packs can replace the icons and sounds of the warnings.
 - Wetter must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
@@ -57,4 +62,4 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## bom 0.1.0-alpha.1
 
-- First version, with Kern and its API, and Wetter.
+- First version, with Kern and Wetter and their APIs.

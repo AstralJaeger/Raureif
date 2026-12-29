@@ -162,7 +162,7 @@ class CropGrowthTest {
         "44, SHADE", "72.9, SHADE", "73, HOPELESS", "200, HOPELESS",
     })
     void remedy(float temperature, Remedy expected) {
-        assertEquals(expected, Remedy.of(USUAL, temperature));
+        assertEquals(expected, Remedy.of(USUAL, temperature, true));
     }
 
     /** What a remedy promises must be true. */
@@ -173,13 +173,42 @@ class CropGrowthTest {
             float sheltered = CropGrowth.sheltered(USUAL, temperature, outdoor);
             float heated = CropGrowth.heated(USUAL, temperature, sheltered);
             boolean fits =
-                    switch (Remedy.of(USUAL, temperature)) {
+                    switch (Remedy.of(USUAL, temperature, true)) {
                         case NONE -> outdoor > 0;
                         case ROOF, SHADE -> outdoor == 0 && sheltered > 0;
                         case HEATED_ROOF -> sheltered == 0 && heated > 0;
                         case HOPELESS -> heated == 0;
                     };
             assertTrue(fits, "at " + temperature);
+        }
+    }
+
+    /** During a frost, a roof alone is as good as none against the cold, but still gives shade. */
+    @Test
+    void roofDoesNotKeepOutAFrost() {
+        for (PlantClimate plant : new PlantClimate[] {USUAL, PlantClimate.withBest(24, 34, 3)}) {
+            for (float temperature = -40; temperature <= 80; temperature += 0.25f) {
+                float outdoor = CropGrowth.outdoor(plant, temperature, 1);
+                float usual = CropGrowth.sheltered(plant, temperature, outdoor, true);
+                float frost = CropGrowth.sheltered(plant, temperature, outdoor, false);
+                assertEquals(CropGrowth.sheltered(plant, temperature, outdoor), usual);
+                assertEquals(temperature < plant.bestFrom() ? outdoor : usual, frost, plant + " at " + temperature);
+                assertEquals(
+                        CropGrowth.heated(plant, temperature, usual),
+                        CropGrowth.heated(plant, temperature, frost),
+                        1e-6f,
+                        "a heated roof is as good as ever: " + plant + " at " + temperature);
+                Remedy remedy = Remedy.of(plant, temperature, false);
+                boolean fits =
+                        switch (remedy) {
+                            case NONE -> outdoor > 0;
+                            case ROOF -> false;
+                            case HEATED_ROOF, SHADE, HOPELESS -> outdoor == 0
+                                    && (frost > 0) == (remedy == Remedy.SHADE)
+                                    && (temperature < plant.bestFrom()) == (remedy == Remedy.HEATED_ROOF);
+                        };
+                assertTrue(fits, remedy + " for " + plant + " at " + temperature);
+            }
         }
     }
 

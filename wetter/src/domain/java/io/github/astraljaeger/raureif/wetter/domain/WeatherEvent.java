@@ -20,6 +20,7 @@ public enum WeatherEvent {
 
     BLIZZARD("blizzard", true, 9, 0, 36, 600, 1200, Map.of(Season.WINTER, 3)),
 
+    /** Takes one growth stage from each crop under the open sky, wherever rain would fall. */
     HAIL("hail", true, 6, 0, 36, 120, 240, Map.of(Season.SPRING, 0, Season.SUMMER, 0)),
 
     /** More lightning, but a lightning rod is enough against it. So it needs no calm day. */
@@ -30,6 +31,9 @@ public enum WeatherEvent {
      * which a test compares, because Wetter does not know the settings of Kern.
      */
     public static final int USUAL_SEASON = 36;
+
+    /** Degrees Celsius that a frost adds to the temperature. It stops crops in plains in all of both windows. */
+    public static final float FROST = -8f;
 
     /** No event takes more than this part of its season. That only matters for seasons of less than 12 days. */
     private static final int LARGEST_PART = 8;
@@ -92,12 +96,16 @@ public enum WeatherEvent {
      * step that adds effects adds its events here. Once all have some, this method can go.
      */
     public boolean hasEffect() {
-        return this == THUNDERSTORM;
+        return this != HEATWAVE && this != BLIZZARD;
     }
 
-    /** What the sky looks like during the event. It decides alone then, so there is no other rain. */
+    /** What the sky looks like during the event. It decides alone then, so there is no other rain. Hail comes with rain. */
     Sky sky() {
-        return this == THUNDERSTORM ? Sky.THUNDERSTORM : Sky.DRY;
+        return switch (this) {
+            case THUNDERSTORM -> Sky.THUNDERSTORM;
+            case HAIL -> Sky.HAIL;
+            default -> Sky.DRY;
+        };
     }
 
     /** An event of average length, for one that is not planned. */

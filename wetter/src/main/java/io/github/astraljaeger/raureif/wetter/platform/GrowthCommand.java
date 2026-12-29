@@ -62,7 +62,8 @@ final class GrowthCommand {
         }
         float temperature = climate.dayTemperature(level, pos);
         float open = OutdoorGrowth.speed(climate, level, plant, temperature);
-        float roof = CropGrowth.sheltered(plant, temperature, open);
+        boolean keepsOutCold = Frost.roofKeepsOutCold(climate, level);
+        float roof = CropGrowth.sheltered(plant, temperature, open, keepsOutCold);
         float heated = CropGrowth.heated(plant, temperature, roof);
         boolean hasRoof = climate.isSheltered(level, pos);
         boolean hasHeat = hasRoof && climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
@@ -70,7 +71,8 @@ final class GrowthCommand {
 
         send(source, "here", now, name, format(now), Math.round(temperature));
         send(source, "options", now, format(open), format(roof), format(heated));
-        return send(source, "advice." + advice(plant, Remedy.of(plant, temperature), now, roof, heated), now);
+        Remedy remedy = Remedy.of(plant, temperature, keepsOutCold);
+        return send(source, "advice." + advice(plant, remedy, now, roof, heated), now);
     }
 
     /** What the player can do next. Says so too if nothing is needed, or if nothing helps. */

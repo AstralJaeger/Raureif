@@ -40,6 +40,8 @@ final class WetterCommands {
             new SimpleCommandExceptionType(Component.translatable(PREFIX + "preview.real_event"));
     private static final DynamicCommandExceptionType SWITCHED_OFF = new DynamicCommandExceptionType(
             event -> Component.translatable(PREFIX + "switched_off", event));
+    private static final DynamicCommandExceptionType CANCELLED =
+            new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "cancelled", event));
     private static final DynamicCommandExceptionType NO_OWN_SKY =
             new DynamicCommandExceptionType(event -> Component.translatable(PREFIX + "no_own_sky", event));
 
@@ -100,7 +102,9 @@ final class WetterCommands {
         if (type == WeatherEvent.THUNDERSTORM && !WeatherSchedules.hasOwnSky(level)) {
             throw NO_OWN_SKY.create(EventTexts.name(type));
         }
-        int removed = WeatherSchedules.INSTANCE.start(level, schedule, type);
+        int removed = WeatherSchedules.INSTANCE
+                .start(level, schedule, type)
+                .orElseThrow(() -> CANCELLED.create(EventTexts.name(type)));
         long time = ClimateApi.get().calendarTime(level);
         long end = schedule.current(time).orElseThrow().end();
         source.sendSuccess(() -> Component.translatable(PREFIX + "started", EventTexts.name(type), duration(end - time)), true);

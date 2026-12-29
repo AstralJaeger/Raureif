@@ -73,8 +73,14 @@ public final class CropGrowth {
      *
      * @param temperature outside
      * @param outdoor speed of this crop under the open sky
+     * @param keepsOutCold false if the roof only gives shade. That is so during a frost.
      */
-    public static float sheltered(PlantClimate plant, float temperature, float outdoor) {
+    public static float sheltered(PlantClimate plant, float temperature, float outdoor, boolean keepsOutCold) {
+        return keepsOutCold || !isTooCold(plant, temperature) ? sheltered(plant, temperature, outdoor) : outdoor;
+    }
+
+    /** The same below a roof that also keeps out the cold. */
+    static float sheltered(PlantClimate plant, float temperature, float outdoor) {
         float speed = BEST_SPEED * plant.suits(sheltered(temperature));
         return Math.max(outdoor, plant.speed() * Math.min(SHELTERED_LIMIT, speed));
     }
@@ -86,7 +92,12 @@ public final class CropGrowth {
      * @param sheltered speed of this crop below a roof
      */
     public static float heated(PlantClimate plant, float temperature, float sheltered) {
-        return temperature < plant.bestFrom() ? Math.max(sheltered, plant.speed() * HEATED) : sheltered;
+        return isTooCold(plant, temperature) ? Math.max(sheltered, plant.speed() * HEATED) : sheltered;
+    }
+
+    /** Colder than the plant likes it, so warmth would help. */
+    private static boolean isTooCold(PlantClimate plant, float temperature) {
+        return temperature < plant.bestFrom();
     }
 
     /** No crop of this kind is ever faster, whatever the weather. */
@@ -121,13 +132,14 @@ public final class CropGrowth {
         /** Too hot, also below a roof. */
         HOPELESS;
 
-        public static Remedy of(PlantClimate plant, float temperature) {
+        /** @param keepsOutCold as in {@link CropGrowth#sheltered(PlantClimate, float, float, boolean)} */
+        public static Remedy of(PlantClimate plant, float temperature, boolean keepsOutCold) {
             if (plant.suits(temperature) > 0) {
                 return NONE;
             }
             boolean roofIsEnough = plant.suits(sheltered(temperature)) > 0;
-            if (temperature < plant.bestFrom()) {
-                return roofIsEnough ? ROOF : HEATED_ROOF;
+            if (isTooCold(plant, temperature)) {
+                return roofIsEnough && keepsOutCold ? ROOF : HEATED_ROOF;
             }
             return roofIsEnough ? SHADE : HOPELESS;
         }

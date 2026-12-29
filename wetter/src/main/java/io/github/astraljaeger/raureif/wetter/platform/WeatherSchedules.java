@@ -12,6 +12,7 @@ import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
@@ -21,8 +22,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Keeps the plan of weather events and rain in each dimension up to date, lets it rain in the game, and tells players
- * which event is coming. Hail, frosts, heatwaves and blizzards have no effect yet.
+ * Keeps the plan of weather events and rain in each dimension up to date, lets it rain and hail in the game, and tells
+ * players and other mods which event is coming. Heatwaves and blizzards have no effect yet.
  */
 final class WeatherSchedules {
     static final WeatherSchedules INSTANCE = new WeatherSchedules(ClimateApi.get());
@@ -48,10 +49,26 @@ final class WeatherSchedules {
     }
 
     void tick(ServerLevel level) {
-        Optional<SeasonSchedule> schedule = current(level);
-        if (schedule.isEmpty() || !hasOwnSky(level)) {
+        SeasonSchedule schedule = current(level).orElse(null);
+        if (schedule == null) {
             return;
         }
+        long time = climate.calendarTime(level);
+        if (hasOwnSky(level)) {
+            bringToTheSky(level, schedule, time);
+        }
+        // After the sky, because a thunderstorm only counts if it is there.
+        tellOtherMods(level, schedule, time);
+        HailStorm.INSTANCE.tick(
+                level,
+                schedule.current(time)
+                        .filter(event -> event.type() == WeatherEvent.HAIL
+                                && event.phase(time) == PlannedEvent.Phase.ACTIVE)
+                        .orElse(null),
+                time);
+    }
+
+    private static void bringToTheSky(ServerLevel level, SeasonSchedule schedule, long time) {
         WeatherData data = data(level);
         VanillaSky sky = data.vanillaSky();
         ServerLevelData game = (ServerLevelData) level.getLevelData();
@@ -59,7 +76,19 @@ final class WeatherSchedules {
             sky.release();
         } else if (!level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) {
             sky.pause(game);
-        } else if (sky.follow(game, schedule.get(), climate.calendarTime(level))) {
+        } else if (sky.follow(game, schedule, time)) {
+            data.setDirty();
+        }
+    }
+
+    private static void tellOtherMods(ServerLevel level, SeasonSchedule schedule, long time) {
+        WeatherData data = data(level);
+        PlannedEvent event = visible(level, schedule, time);
+        EventReport.Result result = data.report().update(level, event, time);
+        if (result == EventReport.Result.CANCELLED && schedule.current(time).filter(event::equals).isPresent()) {
+            schedule.stop(time);
+        }
+        if (result != EventReport.Result.SAME) {
             data.setDirty();
         }
     }
@@ -109,21 +138,47 @@ final class WeatherSchedules {
 
     @Nullable
     private EventNotice ownNotice(ServerLevel level) {
-        SeasonSchedule schedule = current(level).orElse(null);
-        if (schedule == null) {
-            return null;
-        }
-        long time = climate.calendarTime(level);
-        PlannedEvent event = schedule.current(time).orElse(null);
-        if (event == null || !event.type().hasEffect()) {
-            return null;
-        }
-        if (event.type() == WeatherEvent.THUNDERSTORM && !isInTheSky(level, event, time)) {
+        PlannedEvent event = visibleEvent(level);
+        if (event == null) {
             return null;
         }
         // Both clocks run and stop together while a player is online. If one of them jumps, this is a new notice.
-        long difference = level.getGameTime() - time;
+        long difference = level.getGameTime() - climate.calendarTime(level);
         return new EventNotice(event.type(), event.start() + difference, event.end() + difference);
+    }
+
+    /** The event of this dimension that is announced or running and that players can notice, or null. */
+    @Nullable
+    PlannedEvent visibleEvent(ServerLevel level) {
+        SeasonSchedule schedule = current(level).orElse(null);
+        return schedule == null ? null : visible(level, schedule, climate.calendarTime(level));
+    }
+
+    @Nullable
+    private static PlannedEvent visible(ServerLevel level, SeasonSchedule schedule, long time) {
+        PlannedEvent event = schedule.current(time).orElse(null);
+        return event == null
+                        || !event.type().hasEffect()
+                        || event.type() == WeatherEvent.THUNDERSTORM && !isInTheSky(level, event, time)
+                ? null
+                : event;
+    }
+
+    /** The next event of this season that is not announced yet, or null. */
+    @Nullable
+    PlannedEvent nextEvent(ServerLevel level) {
+        return current(level)
+                .flatMap(schedule -> schedule.next(climate.calendarTime(level), WeatherEvent::hasEffect))
+                .orElse(null);
+    }
+
+    /** Whether an event is running now, and not only announced. */
+    boolean isRunning(ServerLevel level, WeatherEvent type) {
+        long time = climate.calendarTime(level);
+        return current(level)
+                .flatMap(schedule -> schedule.current(time))
+                .filter(event -> event.type() == type && event.phase(time) == PlannedEvent.Phase.ACTIVE)
+                .isPresent();
     }
 
     /** Whether a planned thunderstorm takes place. The game rule, a command or another mod can keep it away. */
@@ -137,11 +192,19 @@ final class WeatherSchedules {
         return level.getLevelData().isRaining() && level.getLevelData().isThundering();
     }
 
-    /** Starts an event at once. See {@link SeasonSchedule#start}. */
-    int start(ServerLevel level, SeasonSchedule schedule, WeatherEvent type) {
-        int removed = schedule.start(type, climate.calendarTime(level));
-        data(level).setDirty();
-        return removed;
+    /**
+     * Starts an event at once. See {@link SeasonSchedule#start}.
+     *
+     * @return empty if another mod has cancelled it. Then nothing has changed.
+     */
+    OptionalInt start(ServerLevel level, SeasonSchedule schedule, WeatherEvent type) {
+        long time = climate.calendarTime(level);
+        WeatherData data = data(level);
+        if (!data.report().accepts(level, schedule.manual(type, time))) {
+            return OptionalInt.empty();
+        }
+        data.setDirty();
+        return OptionalInt.of(schedule.start(type, time));
     }
 
     /** Ends the active event or cancels the announced one. */

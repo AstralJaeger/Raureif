@@ -117,6 +117,10 @@ public final class VanillaWeatherGameTests {
                 session.step(200);
                 session.run(session.level, "raureif event stop");
                 session.step(200);
+                if (type == WeatherEvent.HAIL) {
+                    session.assertFlips(); // it comes with rain of its own
+                    continue;
+                }
                 boolean storm = type == WeatherEvent.THUNDERSTORM;
                 session.assertFlips("3 " + (storm ? "thunder" : "dry"), "203 rain");
             }
@@ -132,12 +136,12 @@ public final class VanillaWeatherGameTests {
             session.step(3_000);
             session.assertFlips("10 rain", "1000 dry");
 
-            // Rain that ends 3 ticks after hail, and hail that ends 3 ticks before rain.
+            // Rain that ends 3 ticks after a frost, and a frost that ends 3 ticks before rain.
             session.flips.clear();
-            session.install(session.rain(-10, 3_603));
+            session.install(session.rain(-10, 24_003));
             session.step(1);
-            session.run(session.level, "raureif event start hail");
-            session.step(5_000);
+            session.run(session.level, "raureif event start late_frost");
+            session.step(25_000);
             session.assertFlips("1 rain", "2 dry");
         }
         helper.succeed();
@@ -313,7 +317,7 @@ public final class VanillaWeatherGameTests {
             session.step(5);
             session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), true);
             EventHooks.fireServerTickPost(() -> true, session.server);
-            session.run(session.level, "raureif event start hail");
+            session.run(session.level, "raureif event start late_frost");
             EventHooks.fireServerTickPost(() -> true, session.server);
             session.recordFlip();
             session.assertFlips("1 rain", "5 dry");
@@ -491,7 +495,7 @@ public final class VanillaWeatherGameTests {
             for (int i = 0; i < 100; i++) {
                 session.step(mod);
             }
-            session.run(session.level, "raureif event start hail");
+            session.run(session.level, "raureif event start late_frost");
             for (int i = 0; i < 100; i++) {
                 session.step(mod);
             }
@@ -703,7 +707,7 @@ public final class VanillaWeatherGameTests {
             session.assertCommand("event", none, text("rain.planned", 2, 3L, text("minutes", 1L)));
             session.step(1_200);
             session.assertCommand("event", none, text("rain.active", text("minutes", 2L), 1));
-            // Hail keeps the rest of this rain away.
+            // The rain of hail does not count, and the rest of this rain is kept away.
             session.run(session.level, "raureif event start hail");
             session.assertCommand(
                     "event",

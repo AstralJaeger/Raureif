@@ -58,7 +58,8 @@ final class CropGrowthListener {
         if (!seasonal) {
             return false;
         }
-        float sheltered = CropGrowth.sheltered(plant, temperature, outdoor);
+        float sheltered = CropGrowth.sheltered(
+                plant, temperature, outdoor, Frost.roofKeepsOutCold(climate, level));
         if (roll >= CropGrowth.chance(CropGrowth.heated(plant, temperature, sheltered), slowdown)
                 || !climate.isSheltered(level, pos)) {
             return false;

@@ -475,7 +475,7 @@ public final class WeatherScheduleGameTests {
         }
         for (String name : List.of(
                 "list", "none", "more", "minutes", "hours", "started", "removed", "stopped", "nothing_to_stop", "switched_off",
-                "no_weather")) {
+                "cancelled", "no_weather")) {
             keys.add(PREFIX + name);
         }
         for (String setting : List.of(

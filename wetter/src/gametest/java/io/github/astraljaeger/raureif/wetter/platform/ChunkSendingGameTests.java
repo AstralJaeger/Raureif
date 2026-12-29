@@ -343,7 +343,7 @@ public final class ChunkSendingGameTests {
     public static void neighbourDoesNotHideOldSnow(GameTestHelper helper) {
         Session session = new Session(helper, 10);
         ChunkPos center = session.center;
-        CatchUp own = new CatchUp(ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, System::nanoTime);
+        CatchUp own = new CatchUp(ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, () -> 0);
         session.setDay(SUMMER);
         session.join(center);
         session.then("chunks", session::hasEverything)
