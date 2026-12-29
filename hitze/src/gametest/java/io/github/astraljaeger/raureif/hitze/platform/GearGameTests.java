@@ -68,7 +68,7 @@ public final class GearGameTests {
         return ExposureApi.get().comfortRange(player);
     }
 
-    /** The sets of the README. */
+    /** The sets of the wiki. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void everythingWornAddsUp(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
@@ -366,7 +366,7 @@ public final class GearGameTests {
                 "lining, " + name + ": " + stack.get(Linings.COMPONENT));
     }
 
-    /** The table of the README: what survives, and what does not. */
+    /** The table of the wiki: what survives, and what does not. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whatHappensToALining(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {
@@ -494,7 +494,7 @@ public final class GearGameTests {
         valid.put("{\"cold\": 1}", new Protection(1, 0));
         valid.put("{\"heat\": -1.5}", new Protection(0, -1.5f));
         valid.put("{\"cold\": -100, \"heat\": 100}", new Protection(-100, 100));
-        // Those of the README
+        // Those of the wiki
         valid.put("{ \"cold\": 9, \"heat\": 7 }", new Protection(9, 7));
         valid.put("{ \"cold\": 2, \"heat\": 2 }", new Protection(2, 2));
         valid.forEach((json, expected) -> {

@@ -518,7 +518,7 @@ public final class EffectsGameTests {
         helper.succeed();
     }
 
-    /** API-9: the example in the README works. */
+    /** API-9: the example in the wiki works. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void exampleWorks(GameTestHelper helper) {
         try (PlayerSession session = new PlayerSession(helper)) {

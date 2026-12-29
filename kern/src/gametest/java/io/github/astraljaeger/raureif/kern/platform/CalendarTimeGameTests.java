@@ -20,7 +20,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class CalendarTimeGameTests {
     private CalendarTimeGameTests() {}
 
-    /** Whatever the config file of the test world says. The README and the numbers in Wetter are made for it. */
+    /** Whatever the config file of the test world says. The wiki and the numbers in Wetter are made for it. */
     @GameTest(template = "empty")
     public static void seasonHas36DaysByDefault(GameTestHelper helper) {
         helper.assertValueEqual(KernConfig.SEASON_LENGTH.getDefault(), 36, "default days per season");

@@ -254,7 +254,7 @@ public final class TogetherGameTests {
         return ClimateApi.get().conditions(session.level).contains(condition);
     }
 
-    /** The times of the README, and the limits of hunger. */
+    /** The times of the wiki, and the limits of hunger. */
     @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void heatwaveCostsHealth(GameTestHelper helper) {
         // Biome, seconds until 100% under the open sky, and below a roof, or 0 if it is comfortable there
@@ -451,7 +451,7 @@ public final class TogetherGameTests {
         }
     }
 
-    /** The times of the README, by day and at night. */
+    /** The times of the wiki, by day and at night. */
     @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void blizzardCostsHealth(GameTestHelper helper) {
         // Biome, seconds until 100% under the open sky by day and at night, and below a roof, or 0 if that never happens
@@ -685,7 +685,7 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
-    /** Seconds until 100% in the tables of the README, or 0 for no limit. */
+    /** Seconds until 100% in the tables of the wiki, or 0 for no limit. */
     private record Row(ResourceKey<Biome> biome, boolean night, boolean roof, String armour, int seconds) {}
 
     private static Row row(ResourceKey<Biome> biome, String place, String armour, int minutes, int seconds) {

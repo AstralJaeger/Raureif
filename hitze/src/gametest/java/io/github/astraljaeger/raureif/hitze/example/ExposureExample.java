@@ -14,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-/** The example in the README, and nothing else, so that a test proves that it works. */
+/** The example in the wiki, and nothing else, so that a test proves that it works. */
 // In the constructor of your mod, if Hitze is loaded: NeoForge.EVENT_BUS.register(ExposureExample.class);
 public final class ExposureExample {
     /** A hint above the hotbar when the cold begins to slow a player down. */

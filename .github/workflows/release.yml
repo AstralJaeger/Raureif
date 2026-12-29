@@ -39,6 +39,8 @@ jobs:
             /^## / { found = ($0 == heading); next }
             found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md has no entry for $module ${version%%+*}"; exit 1; }
+          printf '\nGuide and reference for this version: %s/%s/tree/%s/wiki\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> "$RUNNER_TEMP/notes.md"
           channel=central
           [[ "$version" == *-alpha* ]] && channel=github
           { echo "MODULE=$module"; echo "VERSION=$version"; echo "CHANNEL=$channel"; } >> "$GITHUB_ENV"

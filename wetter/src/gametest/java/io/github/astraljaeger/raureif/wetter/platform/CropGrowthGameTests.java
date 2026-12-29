@@ -285,7 +285,7 @@ public final class CropGrowthGameTests {
         entries.put("{\"best\": [24, 34], \"speed\": 2}", new PlantEntry(new PlantClimate(6, 24, 34, 44, 2), false));
         entries.put("{\"best\": [-10, -5]}", new PlantEntry(new PlantClimate(-10, -10, -5, 44, 1), false));
         entries.put("{\"grows\": [5, 5]}", new PlantEntry(new PlantClimate(5, 5, 5, 5, 1), false));
-        // The examples in the README.
+        // The examples in the wiki.
         entries.put(
                 "{\"grows\": [-5, 35], \"best\": [4, 12]}", new PlantEntry(new PlantClimate(-5, 4, 12, 35, 1), false));
         entries.put(
@@ -511,7 +511,7 @@ public final class CropGrowthGameTests {
             assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 24, "vanilla, rows");
             WetterConfig.GROWTH.set(true);
             assertMinutes(helper, new WheatField(session, 2).averageMinutes(11), 72, "24 degrees, rows");
-            // Vanilla halves the speed if the same crop grows on all sides. The README promises twice the time.
+            // Vanilla halves the speed if the same crop grows on all sides. The wiki promises twice the time.
             assertMinutes(helper, new WheatField(session, 1).averageMinutes(6), 144, "24 degrees, solid field");
         }
         helper.succeed();

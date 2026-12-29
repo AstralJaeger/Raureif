@@ -18,19 +18,25 @@ Feature mods depend only on Kern's API, never on each other. Shared build logic 
 
 Next to another season mod, every Raureif mod must have no effect. Always register all content, but while `ClimateApi.get().isActive()` is false on the server, nothing may act there (event handlers, ticking blocks, item effects, mixins) or change saved data. Client code does not check it and only shows what the server sends.
 
-Next to another mod with a body temperature, only the player part of Hitze is off. The list is in `OtherTemperatureMods`. Add a mod there if it has a file for our Minecraft version and lets players suffer from heat or cold by default. Take its ID from `META-INF/neoforge.mods.toml` in that file, not from its name or its page. Leave out thirst mods, libraries and addons that need a listed mod anyway. Then add it to `OtherTemperatureModsGameTests` and to the table in the README.
+Next to another mod with a body temperature, only the player part of Hitze is off. The list is in `OtherTemperatureMods`. Add a mod there if it has a file for our Minecraft version and lets players suffer from heat or cold by default. Take its ID from `META-INF/neoforge.mods.toml` in that file, not from its name or its page. Leave out thirst mods, libraries and addons that need a listed mod anyway. Then add it to `OtherTemperatureModsGameTests` and to the table in the [wiki](wiki/packs/other-temperature-mods.md).
 
-To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. An API artifact is only published if the mod has a `src/api` folder.
+To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. Add it to the table in the README, to the start page of the wiki and to the form for bugs. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. An API artifact is only published if the mod has a `src/api` folder.
 
 `runGameTestServer` of a feature mod runs its tests with Kern alone. With `tested_together_with=<projects>` in its `gradle.properties`, separated by commas, it first runs them next to these mods too (`runGameTestServerTogether`). Their jars are only there when the game runs. A test for both mods together must only use Kern and commands, and is registered as in `TogetherGameTests` of Hitze, so that it only runs there. When you add a feature mod, list all others there.
 
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
-The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the README shows the same content. `PresetGameTests` of Hitze checks both next to all mods. The build adds them to Kern as a zip.
+The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of Hitze checks both next to all mods. The build adds them to Kern as a zip.
+
+## Wiki
+
+The pages are in [`wiki`](wiki/README.md) and change together with the code: `guide` for players, `packs` for pack makers and `api` for mod developers. Each page has one topic, and says nothing that another one already says. Link to it instead. If a weather event can harm somebody, the guide must say what helps.
+
+The third line of each page names the mods and versions it applies to. `./gradlew updateWiki` writes the current ones. `./gradlew checkWiki` checks them, all links and anchors, and that each page is on the start page. It is a part of `build`, so CI runs it too.
 
 ## Releasing
 
-1. Set `mod_version` in `<mod>/gradle.properties` and add a changelog entry.
+1. Set `mod_version` in `<mod>/gradle.properties`, run `./gradlew updateWiki` and add a changelog entry.
 2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`.
    A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`. For now, the build only tests against the Kern in this repository. From the second Kern release on, it must test the lowest and highest version in the range.
 3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published.

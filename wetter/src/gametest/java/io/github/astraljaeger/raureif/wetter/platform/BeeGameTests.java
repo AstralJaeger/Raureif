@@ -65,7 +65,7 @@ public final class BeeGameTests {
 
     private BeeGameTests() {}
 
-    /** The dates in the README. They change during a day, and this looks at the start of each day. */
+    /** The dates in the wiki. They change during a day, and this looks at the start of each day. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void restFollowsTheTemperature(GameTestHelper helper) {
         whenLoaded(helper, () -> {

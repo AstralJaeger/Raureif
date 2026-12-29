@@ -7,7 +7,7 @@ issueTrackerURL = "https://github.com/AstralJaeger/Raureif/issues"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-displayURL = "https://github.com/AstralJaeger/Raureif"
+displayURL = "https://github.com/AstralJaeger/Raureif/tree/main/wiki"
 description = "${mod_description}"
 
 [[dependencies.${mod_id}]]

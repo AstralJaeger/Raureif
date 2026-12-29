@@ -198,7 +198,7 @@ public final class AdvancementGameTests {
                         TestAdvancements.isDone(player, advancements.get(conditions)),
                         expected,
                         conditions + (roof ? " below a roof" : " outdoors")));
-                helper.assertValueEqual(isExampleDone(player, "watching_hail"), roof, "example of the README");
+                helper.assertValueEqual(isExampleDone(player, "watching_hail"), roof, "example of the wiki");
             }
         }
         helper.succeed();
@@ -263,7 +263,7 @@ public final class AdvancementGameTests {
                 boolean all = roof && fire && cold && growth;
                 assertDone(session, player, "with " + name, all ? new String[] {"greenhouse"} : new String[0]);
                 helper.assertValueEqual(
-                        isExampleDone(player, "too_early"), !roof && cold && growth, "example of the README, " + name);
+                        isExampleDone(player, "too_early"), !roof && cold && growth, "example of the wiki, " + name);
             }
         }
         helper.succeed();

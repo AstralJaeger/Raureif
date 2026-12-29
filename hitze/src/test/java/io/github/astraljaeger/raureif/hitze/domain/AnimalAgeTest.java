@@ -51,7 +51,7 @@ class AnimalAgeTest {
         assertEquals(expected, AnimalAge.closerToZero(age, ticks));
     }
 
-    /** The times in the README: a baby, a sniffer, and the wait before breeding again. */
+    /** The times in the wiki: a baby, a sniffer, and the wait before breeding again. */
     @ParameterizedTest
     @CsvSource({"-24000, 16000", "-48000, 32000", "6000, 4000"})
     void timesHold(int age, int expected) {

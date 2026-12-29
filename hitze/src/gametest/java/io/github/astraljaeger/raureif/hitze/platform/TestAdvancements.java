@@ -45,7 +45,7 @@ import org.apache.logging.log4j.core.config.Property;
 
 /** Advancements in tests: those of Raureif, and single criteria as a pack could write them. */
 final class TestAdvancements {
-    /** The folder that the README tells packs to filter. */
+    /** The folder that the wiki tells packs to filter. */
     private static final String FOLDER = "raureif/";
 
     /** The game compares advancements by their ID only. */

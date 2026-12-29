@@ -1,0 +1,50 @@
+# Presets for skyblock and underground packs
+
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+
+A usual pack needs no settings files, because the defaults are made for it. For two other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
+
+- **New pack:** copy the files of one preset into the folder `defaultconfigs` of the pack. The game copies them into `config` when a world is loaded for the first time, and adds all other settings with their defaults.
+- **Existing pack:** if `config` already has a file with the same name, the game does not look into `defaultconfigs` any more. Change the lines below in that file.
+
+**Skyblock:** islands float high up, where it would be up to 15 °C colder. A new world starts in the middle of spring, because on a small island nobody can look for a warmer place in the first cold days. In an existing world, `startDay` changes nothing. An operator can use `/raureif season set spring 19` there.
+
+`presets/skyblock/raureif_kern-server.toml`:
+
+```toml
+[calendar]
+startDay = 19
+
+[climate]
+altitudeCooling = false
+```
+
+- **With another season length,** change `startDay` too: the middle of spring is half of `seasonLengthDays`, plus 1.
+- **Many skyblock worlds consist of the biome `minecraft:the_void`.** It is as warm as plains in Raureif, but as in vanilla, nothing ever falls there. So farms get no bonus from rain and are never hit by hail, no snow lies on the islands, and a [blizzard](../guide/blizzards.md) brings no cold. Water still freezes in winter, and frosts and heatwaves come as in plains.
+- **If your islands have other biomes,** such as plains, all weather is as usual there.
+
+**Underground:** for packs without a surface, such as caves or bunkers. Snow and ice follow the rule of vanilla again, and there are no weather events, because nobody could see them coming. The seasons go on, and so does the rain. Below y = 40 and below a roof, it is always comfortable with Hitze.
+
+`presets/underground/raureif_kern-server.toml`:
+
+```toml
+[climate]
+altitudeCooling = false
+```
+
+`presets/underground/raureif_wetter-server.toml`:
+
+```toml
+[snow]
+enabled = false
+
+[events]
+maxLateFrosts = 0
+maxEarlyFrosts = 0
+maxHeatwaves = 0
+maxBlizzards = 0
+maxHail = 0
+maxThunderstorms = 0
+```
+
+Leave out the second file if the pack does not have Wetter.

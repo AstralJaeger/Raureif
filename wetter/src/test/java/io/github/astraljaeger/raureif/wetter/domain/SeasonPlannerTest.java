@@ -119,13 +119,13 @@ class SeasonPlannerTest {
     }
 
     /**
-     * WEA-4 for a field of wheat in rows without a roof, over a year, in every place of the harvest table in the README and
+     * WEA-4 for a field of wheat in rows without a roof, over a year, in every place of the harvest table in the wiki and
      * with every season length. Hail takes one stage from each plant except from those in their first, but only where it
      * could rain: not in a desert, and not at 0 °C or colder. Frosts, heatwaves and blizzards change the temperature. A field
      * with water gains from a heatwave, and a dry one loses.
      *
      * <p>Snowy plains are the one exception in the table, with seasons shorter than the usual one. They have so few harvests a
-     * year that a single hailstorm takes a large part of them. The README says so for all places that are as cold.
+     * year that a single hailstorm takes a large part of them. The wiki says so for all places that are as cold.
      */
     @Test
     void farmLosesAtMostAFifthOfTheYear() {
@@ -250,7 +250,7 @@ class SeasonPlannerTest {
         }
     }
 
-    /** The table in the README. The limits are at least five standard errors, and the seeds are always the same. */
+    /** The table in the wiki. The limits are at least five standard errors, and the seeds are always the same. */
     @Test
     void eventsAreAsFrequentAsPromised() {
         int worlds = 40_000;
@@ -294,7 +294,7 @@ class SeasonPlannerTest {
 
     /**
      * The reason for scaling the numbers: a longer season must not have less weather per day. Between multiples of 12,
-     * rounding down costs a little, as the README says.
+     * rounding down costs a little, as the wiki says.
      */
     @Test
     void weatherIsAsFrequentFrom12Days() {
@@ -326,7 +326,7 @@ class SeasonPlannerTest {
         }
     }
 
-    /** The README promises at most 17% fewer events over a year. */
+    /** The wiki promises at most 17% fewer events over a year. */
     @Test
     void shortSeasonsLoseOnlyAFewEvents() {
         for (int length = 6; length < 12; length++) {

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 
-/** The example in the README, and nothing else, so that a test proves that it works. */
+/** The example in the wiki, and nothing else, so that a test proves that it works. */
 // In the constructor of your mod, if Wetter is loaded: NeoForge.EVENT_BUS.register(WeatherExample.class);
 public final class WeatherExample {
     /** No early frost in the first year of a world. */
