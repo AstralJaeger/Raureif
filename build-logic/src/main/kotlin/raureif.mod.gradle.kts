@@ -1,3 +1,4 @@
+import net.neoforged.moddevgradle.internal.RunGameTask
 import org.cyclonedx.gradle.CyclonedxDirectTask
 
 // One Raureif mod. Layers are separate source sets, so the compiler enforces them:
@@ -110,11 +111,14 @@ neoForge {
             register("gameTestServerTogether") {
                 type = "gameTestServer"
                 sourceSet = together
-                // The tests of the usual run would find its world and settings otherwise.
-                gameDirectory = layout.projectDirectory.dir("runs/together")
                 // The mods that must be there, so that the run cannot pass without them.
                 systemProperty("raureif.testedTogetherWith", testedTogetherWith)
             }
+        }
+        named { it.startsWith("gameTestServer") }.configureEach {
+            gameDirectory = layout.buildDirectory.dir("gameTestRuns/$name")
+            // An IDE would start the game without Gradle, and so without a fresh directory. So would the launch scripts below.
+            disableIdeRun()
         }
         configureEach {
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
@@ -220,6 +224,11 @@ if (hasApi) {
 tasks.test {
     useJUnitPlatform()
 }
+
+tasks.withType<RunGameTask>().named { it.startsWith("runGameTestServer") }.configureEach {
+    doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
+}
+tasks.named { it.startsWith("createGameTestServer") && it.endsWith("LaunchScript") }.configureEach { enabled = false }
 
 if (together != null) {
     tasks.named("runGameTestServer") { dependsOn("runGameTestServerTogether") }
