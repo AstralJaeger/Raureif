@@ -1,0 +1,9 @@
+{
+  "type": "raureif_hitze:lining",
+  "base": {
+    "tag": "raureif_hitze:can_be_lined"
+  },
+  "addition": {
+    "item": "raureif_hitze:cool_lining"
+  }
+}

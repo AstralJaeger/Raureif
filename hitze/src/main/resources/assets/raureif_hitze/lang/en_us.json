@@ -1,4 +1,11 @@
 {
+  "item.raureif_hitze.warm_lining": "Warm Lining",
+  "item.raureif_hitze.cool_lining": "Cool Lining",
+  "item.raureif_hitze.lining.hint": "For any armour of players, at a smithing table. No template needed.",
+  "protection.raureif_hitze.cold": "%1$s °C against cold",
+  "protection.raureif_hitze.heat": "%1$s °C against heat",
+  "comfort.raureif_hitze.limit": "%1$s °C",
+  "comfort.raureif_hitze.range": "You are comfortable from %1$s to %2$s °C.",
   "exposure.raureif_hitze.heat": "Heat %1$s%%",
   "exposure.raureif_hitze.heat.rising": "Heat %1$s%%, rising",
   "exposure.raureif_hitze.heat.falling": "Heat %1$s%%, falling",
@@ -46,5 +53,9 @@
   "raureif_hitze.configuration.hud": "Text and icon",
   "raureif_hitze.configuration.hud.tooltip": "Shows how far you have cooled down or overheated, with an icon next to the season.",
   "raureif_hitze.configuration.screenEdge": "Screen edge",
-  "raureif_hitze.configuration.screenEdge.tooltip": "Strength of the frost and the warm colour at the edge of the screen, in percent. 0 turns it off."
+  "raureif_hitze.configuration.screenEdge.tooltip": "Strength of the frost and the warm colour at the edge of the screen, in percent. 0 turns it off.",
+  "raureif_hitze.configuration.protectionTooltip": "Protection in tooltips",
+  "raureif_hitze.configuration.protectionTooltip.tooltip": "Tooltips show the lining of armour, and how much an item protects from cold and heat.",
+  "raureif_hitze.configuration.inventoryRange": "Comfort in the inventory",
+  "raureif_hitze.configuration.inventoryRange.tooltip": "The inventory shows the coldest and the hottest that you can stand."
 }

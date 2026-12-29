@@ -7,6 +7,7 @@ import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.RainSpell;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,36 @@ public final class FrostGameTests {
     private static final BlockState CAMPFIRE = Blocks.CAMPFIRE.defaultBlockState();
 
     private FrostGameTests() {}
+
+    /** The other tests rely on it: a temperature that a test sets is exact on every date. The last digit can matter. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void testsSetExactTemperatures(GameTestHelper helper) {
+        try (EventSession session = new EventSession(helper)) {
+            session.override(KernCalendar.setting("climate.altitudeCooling"), true);
+            BlockPos pos = session.at(8, 0, 8);
+            for (Float event : Arrays.asList(null, -10f, 12f)) {
+                TestClimate.startEvent(event);
+                session.later(() -> TestClimate.startEvent(null));
+                session.step(1);
+                for (String season : List.of("spring", "summer", "fall", "winter")) {
+                    for (int day = 1; day <= 36; day++) {
+                        session.setDate(season, day);
+                        for (float celsius : new float[] {-60, -10, 0, 6, 8, 11, 15, 44}) {
+                            TestClimate.fix(celsius);
+                            String name = " on day " + day + " of " + season + " with " + event;
+                            session.level.setDayTime(6_000);
+                            helper.assertValueEqual(
+                                    ClimateApi.get().temperature(session.level, pos), celsius, "by day" + name);
+                            session.level.setDayTime(18_000);
+                            helper.assertValueEqual(
+                                    ClimateApi.get().temperature(session.level, pos), celsius - 6, "at night" + name);
+                        }
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
 
     /** Exactly as long as the event, and Kern tells other mods about it. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)

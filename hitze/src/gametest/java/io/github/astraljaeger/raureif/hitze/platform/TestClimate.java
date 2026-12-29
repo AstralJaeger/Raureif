@@ -21,23 +21,19 @@ public final class TestClimate {
     /** Part of the temperature that comes from a dangerous event, or 0 while there is none. */
     private static float danger;
 
+    /** Large enough that a float next to it has steps of about 0.0005, which every offset of an event is a multiple of. */
+    private static final float ROUNDING = 4096f;
+
     private static boolean asking;
 
     public TestClimate() {
-        ClimateApi.get().registerModifier(id("gametest_fixed"), new ClimateModifier() {
-            @Override
-            public float offset(ServerLevel level, BlockPos pos) {
-                if (fixed == null || asking || level.dimension() != Level.OVERWORLD) {
-                    return 0f;
-                }
-                asking = true;
-                try {
-                    return fixed - ClimateApi.get().temperature(level, pos);
-                } finally {
-                    asking = false;
-                }
-            }
-        });
+        // Kern adds one after the other to a float. The difference to the real temperature in one step would miss some
+        // numbers by the last digit, on some dates only. So the first step leaves almost nothing except whole degrees, the
+        // next two round that away. The result is the same on every date, and exact for whole degrees and without events.
+        register("subtract", (level, pos) -> -real(level, pos));
+        register("round_up", (level, pos) -> ROUNDING);
+        register("round_down", (level, pos) -> -ROUNDING);
+        register("fixed", (level, pos) -> fixed);
         ClimateApi.get().registerCondition(id("gametest_danger"), new ClimateCondition() {
             @Override
             public boolean isActive(ServerLevel level) {
@@ -54,6 +50,23 @@ public final class TestClimate {
                 return true;
             }
         });
+    }
+
+    private static void register(String name, ClimateModifier step) {
+        ClimateApi.get()
+                .registerModifier(
+                        id("gametest_" + name),
+                        (level, pos) -> fixed == null || asking || level.dimension() != Level.OVERWORLD ? 0f : step.offset(level, pos));
+    }
+
+    /** Without the steps above. */
+    private static float real(ServerLevel level, BlockPos pos) {
+        asking = true;
+        try {
+            return ClimateApi.get().temperature(level, pos);
+        } finally {
+            asking = false;
+        }
     }
 
     static void fix(Float celsius) {

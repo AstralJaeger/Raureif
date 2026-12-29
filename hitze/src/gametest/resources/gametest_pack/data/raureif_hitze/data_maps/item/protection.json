@@ -1,0 +1,8 @@
+{
+  "values": {
+    "minecraft:phantom_membrane": {
+      "cold": 2,
+      "heat": 2
+    }
+  }
+}

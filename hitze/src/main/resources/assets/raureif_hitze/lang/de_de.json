@@ -1,4 +1,11 @@
 {
+  "item.raureif_hitze.warm_lining": "Warmes Innenfutter",
+  "item.raureif_hitze.cool_lining": "Kühles Innenfutter",
+  "item.raureif_hitze.lining.hint": "Für jede Rüstung von Spielern, am Schmiedetisch. Ohne Vorlage.",
+  "protection.raureif_hitze.cold": "%1$s °C gegen Kälte",
+  "protection.raureif_hitze.heat": "%1$s °C gegen Hitze",
+  "comfort.raureif_hitze.limit": "%1$s °C",
+  "comfort.raureif_hitze.range": "Angenehm sind für dich %1$s bis %2$s °C.",
   "exposure.raureif_hitze.heat": "Hitze %1$s %%",
   "exposure.raureif_hitze.heat.rising": "Hitze %1$s %%, steigt",
   "exposure.raureif_hitze.heat.falling": "Hitze %1$s %%, sinkt",
@@ -46,5 +53,9 @@
   "raureif_hitze.configuration.hud": "Text und Symbol",
   "raureif_hitze.configuration.hud.tooltip": "Zeigt, wie weit du ausgekühlt oder überhitzt bist, mit einem Symbol bei der Jahreszeit.",
   "raureif_hitze.configuration.screenEdge": "Bildschirmrand",
-  "raureif_hitze.configuration.screenEdge.tooltip": "Stärke des Frosts und der warmen Farbe am Rand des Bildschirms, in Prozent. 0 schaltet beides ab."
+  "raureif_hitze.configuration.screenEdge.tooltip": "Stärke des Frosts und der warmen Farbe am Rand des Bildschirms, in Prozent. 0 schaltet beides ab.",
+  "raureif_hitze.configuration.protectionTooltip": "Schutz in Tooltips",
+  "raureif_hitze.configuration.protectionTooltip.tooltip": "Tooltips zeigen das Innenfutter von Rüstungen und wie sehr ein Gegenstand vor Kälte und Hitze schützt.",
+  "raureif_hitze.configuration.inventoryRange": "Angenehme Temperaturen im Inventar",
+  "raureif_hitze.configuration.inventoryRange.tooltip": "Das Inventar zeigt, wie kalt und wie heiß es für dich höchstens sein darf."
 }

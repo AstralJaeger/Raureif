@@ -1,0 +1,24 @@
+{
+  "values": {
+    "raureif_hitze:warm_lining": {
+      "cold": 3,
+      "heat": -1
+    },
+    "raureif_hitze:cool_lining": {
+      "cold": -1,
+      "heat": 3
+    },
+    "minecraft:leather_helmet": {
+      "cold": 1
+    },
+    "minecraft:leather_chestplate": {
+      "cold": 1
+    },
+    "minecraft:leather_leggings": {
+      "cold": 1
+    },
+    "minecraft:leather_boots": {
+      "cold": 1
+    }
+  }
+}

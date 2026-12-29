@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
+import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import io.github.astraljaeger.raureif.hitze.api.ExposureApi;
 import io.github.astraljaeger.raureif.hitze.api.ExposureDamageEvent;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -416,6 +418,8 @@ public final class EffectsGameTests {
             player.setTicksFrozen(1_000);
             session.seconds(player, 20);
             helper.assertValueEqual(player.getHealth(), 20f, "health while the game freezes the player");
+            // The boots also protect from 1 degree of cold.
+            TestClimate.fix(-1.001f);
             player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
             session.seconds(player, 4);
             helper.assertValueEqual(player.getHealth(), 19f, "health with leather boots, which stop the game only");
@@ -538,6 +542,14 @@ public final class EffectsGameTests {
             player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             session.seconds(player, 4);
             helper.assertValueEqual(player.getHealth(), 19f, "health without one");
+
+            ItemStack suit = new ItemStack(TestGear.SUIT.get());
+            player.setItemSlot(EquipmentSlot.CHEST, suit);
+            helper.assertValueEqual(
+                    ExposureApi.get().comfortRange(player), new ComfortRange(-34, 60), "with a charged suit");
+            suit.set(DataComponents.CUSTOM_NAME, Component.literal("Empty"));
+            helper.assertValueEqual(
+                    ExposureApi.get().comfortRange(player), new ComfortRange(0, 32), "with an empty suit");
         }
         helper.succeed();
     }

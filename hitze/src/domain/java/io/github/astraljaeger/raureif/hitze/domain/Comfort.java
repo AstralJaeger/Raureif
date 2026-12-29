@@ -18,10 +18,31 @@ public final class Comfort {
     /** It never feels colder than this near a heat source. */
     private static final float HEATED = 15f;
 
+    /**
+     * Neither limit of what a player can stand goes further than this from 0. Beyond every temperature of the seasons, so
+     * that it only stops numbers without a meaning.
+     */
+    private static final double FARTHEST = 100;
+
     /** Blocks, the same as for crops, hives and water. */
     public static final int HEAT_RADIUS = 8;
 
     private Comfort() {}
+
+    /**
+     * The coldest that a player can stand. Never above {@link #HEATED}, so whatever somebody wears, there is always a range,
+     * and a heat source is always enough.
+     *
+     * @param protection degrees against cold from everything that the player wears, below 0 if it does harm
+     */
+    public static float coldest(double protection) {
+        return (float) Math.clamp(COLDEST - protection, -FARTHEST, HEATED);
+    }
+
+    /** The same for heat. Never below {@link #INDOORS}, to which every roof leads. */
+    public static float hottest(double protection) {
+        return (float) Math.clamp(HOTTEST + protection, INDOORS, FARTHEST);
+    }
 
     /**
      * @param outside temperature under the open sky

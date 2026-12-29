@@ -46,7 +46,7 @@ public final class TestAnimals {
         modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
                 ResourceLocation.fromNamespaceAndPath(HitzeMod.ID, "gametest_pack"),
                 PackType.SERVER_DATA,
-                Component.literal("Raureif: Hitze, animals of the game tests"),
+                Component.literal("Raureif: Hitze, animals and armour of the game tests"),
                 PackSource.BUILT_IN,
                 true,
                 Pack.Position.TOP));

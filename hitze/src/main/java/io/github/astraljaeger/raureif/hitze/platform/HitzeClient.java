@@ -8,6 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -34,8 +35,21 @@ public final class HitzeClient {
                 ClientExposure.tick();
             }
         });
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientExposure.clear());
-        // A proxy can move a player to another server without logging out. The exposure arrives after this event.
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> ClientExposure.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> forget());
+        // A proxy can move a player to another server without logging out. What the new one sends arrives after this event.
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> forget());
+        NeoForge.EVENT_BUS.addListener(InventoryRange::onRender);
+        // Below the lines about armour and toughness, because it belongs to them.
+        NeoForge.EVENT_BUS.addListener((AddAttributeTooltipsEvent event) -> {
+            if (HitzeClientConfig.PROTECTION_TOOLTIP.getAsBoolean()) {
+                ProtectionTexts.lines(event.getStack(), ClientComfort.current().counts())
+                        .forEach(event::addTooltipLines);
+            }
+        });
+    }
+
+    private static void forget() {
+        ClientExposure.clear();
+        ClientComfort.clear();
     }
 }
