@@ -117,20 +117,25 @@ final class WeatherSchedules {
         }
         SeasonInfo date = climate.season(level);
         long time = climate.calendarTime(level);
+        long calendarStart = climate.calendarStart(level);
         WeatherData data = data(level);
         SeasonSchedule schedule = data.schedule();
         boolean ownSky = hasOwnSky(level);
         // Also after a command, a new season length, or a file that was damaged.
-        if (schedule == null || !schedule.covers(time, date.seasonLength())) {
+        if (schedule == null
+                || !schedule.covers(time, date.seasonLength())
+                || data.calendarStart() != calendarStart) {
             schedule = SeasonPlanner.plan(
                     level.getSeed(),
                     dimension(level),
                     time / (date.seasonLength() * SeasonSchedule.TICKS_PER_DAY),
                     date.seasonLength(),
+                    calendarStart,
                     WetterConfig.warningTicks(),
                     ownSky ? WetterConfig::maximum : WeatherSchedules::maximumWithoutOwnSky);
             schedule = addRain(level, schedule);
             data.setSchedule(schedule);
+            data.setCalendarStart(calendarStart);
         } else if (data.isRainMissing()) {
             schedule = addRain(level, schedule);
             data.setSchedule(schedule);
@@ -260,7 +265,12 @@ final class WeatherSchedules {
         // Without an own sky, the game shows the rain of the Overworld.
         ServerLevel sky = hasOwnSky(level) ? level : level.getServer().overworld();
         PastWeather planned = new PlannedWeather(
-                sky.getSeed(), dimension(sky), seasonLength, WetterConfig.warningTicks(), WetterConfig::maximum);
+                sky.getSeed(),
+                dimension(sky),
+                seasonLength,
+                climate.calendarStart(sky),
+                WetterConfig.warningTicks(),
+                WetterConfig::maximum);
         if (hasWeather(level) && sky != level) {
             // The snow of its blizzards arrives here as usual snowfall.
             return (from, to, visitor) -> planned.visit(

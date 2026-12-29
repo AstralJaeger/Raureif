@@ -37,7 +37,7 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 | Desert | 26 / 20 | 35 / 29 | 44 / 38 | 48 / 42 | 44 / 38 | 35 / 29 | 26 / 20 | 22 / 16 |
 | Frozen peaks | -28 / -34 | -19 / -25 | -10 / -16 | -6 / -12 | -10 / -16 | -19 / -25 | -28 / -34 | -32 / -38 |
 
-Spring starts cold: in a new world, the first nine nights in plains have frost. With the default of 36 days per season, it returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
+Spring starts cold: the first nine nights in plains have frost. A new world begins with them, unless the [server](#server-settings) has chosen another first day. With the default of 36 days per season, frost returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
 With Hitze, the temperature right now decides whether [you feel comfortable](#heat-and-cold-with-hitze). With Wetter, the temperature by day decides how fast [crops and trees grow](#farming-with-wetter) and when [bees rest](#bees-in-winter). The temperature right now, which is lower at night, decides whether it [rains or snows](#rain-snow-and-thunderstorms). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
 
@@ -69,7 +69,7 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 | Taiga | 1.4 | 14.8 | 1.0 | 0 | 17 | Spring, day 29 to fall, day 8 |
 | Snowy plains | 0 | 3.6 | 0 | 0 | 4 | Summer, day 6 to day 31 |
 
-**In a new world,** spring starts cold, and in plains nothing grows outdoors before day 10. The first wheat is ripe on day 15. To eat earlier, you can:
+**In a new world,** it is usually day 1 of spring, and in plains nothing grows outdoors before day 10. The first wheat is ripe on day 15. To eat earlier, you can:
 
 - **Build a roof** above the field, for example of glass or with torches below it. In plains, the first wheat is then ripe on day 4.
 - **Settle where it is warm.** In a desert or savanna, wheat grows from day 1 and is ripe on day 4, but it needs water.
@@ -94,7 +94,7 @@ And some more tips:
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
 - **Hail and frosts** cost you part of a harvest if a field has no protection. See [Hail and frosts](#hail-and-frosts).
 - **A heatwave** is good for watered fields and bad for dry ones. See [Heatwaves](#heatwaves).
-- **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. Below a roof alone, they stop too. See [Blizzards](#blizzards).
+- **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. Below a roof alone, they stop too. In dry biomes such as deserts, crops do not notice it. See [Blizzards](#blizzards).
 - **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. Snow does not help. See [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.
@@ -133,7 +133,7 @@ These dates are for 36 days per season, at y = 80 or below. Higher up, bees rest
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
 - **A heatwave** never wakes them up, for example if an operator starts one in winter.
 - **A late or early frost** sends bees home for a day where it then is too cold for them, for example in plains. It does not harm them.
-- **A blizzard** in a warm place does the same.
+- **A blizzard** in a warm place does the same. In dry biomes such as deserts it does not get cold, but bees stay in while it lasts, as in any [rain](#rain-snow-and-thunderstorms).
 - **In dimensions without seasons,** bees never rest.
 
 ### Rain, snow and thunderstorms
@@ -228,7 +228,7 @@ To check a place, stand there and run `/raureif water`. Every player can use it,
 
 **Still or flowing?** A source that feeds a stream counts as flowing water, so the stream does not run dry at 0 °C. Still water becomes ice. Flowing water becomes packed ice, so that nobody gets new sources out of it: broken by hand it leaves nothing, and with Silk Touch you get packed ice. In spring, the stream comes back as it was. If you break the ice at its beginning earlier, the whole stream runs again, until it freezes once more.
 
-**In a blizzard, lakes close faster.** Still water usually freezes from the shore inwards. In a blizzard, all of it freezes at once wherever it is 0 °C or colder by day: 95% of a lake in 10 minutes. Boats then slide over it. Oceans stay open, and streams still need their three days.
+**In a blizzard, lakes close faster.** Still water usually freezes from the shore inwards. In a blizzard, all of it freezes at once wherever it is 0 °C or colder by day: 95% of a lake in 10 minutes. Boats then slide over it. Where nothing ever falls, such as in the void, water still freezes from the shore. Oceans stay open, and streams still need their three days.
 
 Some water stays liquid: next to sugar cane, below lily pads and frogspawn, and around boats, swimmers and animals that have to breathe, also above divers. Bubble columns never freeze.
 
@@ -250,7 +250,7 @@ When you come back to a place, its snow and ice are as if you had never left. If
 When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather.
 
 - Harmful events never follow each other directly. There is at least one calm day between them. Thunderstorms do not count as harmful.
-- In a new world, nothing harmful happens before day 5.
+- In the first four days of a new world, nothing harmful happens, whatever season it starts in.
 - With 36 days per season, a late frost can come until the end of day 18 of spring, and an early frost from day 16 of fall. Outside of these days, only the season brings frost.
 - Only dimensions with seasons and a sky have weather events, so there are none in the Nether and the End.
 
@@ -354,14 +354,14 @@ From 100% on, you lose half a heart every 4 seconds. See [Heat and cold with Hit
 
 ### Blizzards
 
-A blizzard makes it **10 °C colder** for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. It is hard to see, and the snow gets deep fast.
+A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. It is hard to see, and the snow gets deep fast.
 
 | Where | What happens |
 | --- | --- |
 | Plains, forests, jungles, swamps, beaches, mountains, and everything colder | It snows, with fog and wind. Lakes and rivers without a current close. |
 | Oceans, except for frozen ones | It snows, with fog and wind, but the water stays open. |
-| Deserts, savannas, badlands | It only gets cooler, 12 to 16 °C by day in winter. Nothing falls, as always there, and there is no fog and no ice. Crops even like it. |
-| Places above 10 °C, such as warm biomes of other mods, or most places if an operator starts one in summer | Cold rain instead of snow, without fog, wind or ice. |
+| Deserts, savannas, badlands, the void, and all other biomes where nothing ever falls | **No harm:** no cold, no danger, no snow, no ice and no thicker fog. Only bees stay in, as while it rains anywhere. Players there still get the warning with its icon and the other colour of the sky, in case they travel. |
+| Other places above 10 °C, such as warm biomes of other mods, or most places if an operator starts one in summer | Cold rain instead of snow, without fog, wind or ice. |
 | Below a roof or underground | No fog, and the wind is quieter. |
 | Nether, End, and dimensions with the rain of the Overworld | No blizzards. The latter get its snow, but not its cold. |
 
@@ -425,7 +425,7 @@ So build a roof first, and light a fire where that is not enough. Torches and la
 
 **How long you can stay outside**, by day and at night, until 25%. It takes twice as long until 50%, and three times as long until 75%:
 
-| Place | First day of a new world | Middle of spring and fall | Middle of summer | Middle of winter |
+| Place | Day 1 of spring | Middle of spring and fall | Middle of summer | Middle of winter |
 | --- | --- | --- | --- | --- |
 | Plains | No limit / 2:05 | No limit | No limit | 4:10 / 1:03 |
 | Taiga | 0:56 / 0:34 | No limit / 1:24 | No limit | 0:39 / 0:27 |
@@ -755,7 +755,7 @@ public final class WeatherExample {
 - **`HailDamageCropEvent`** has the position and the crop before and after. You can only cancel it. To do something else, change the block yourself: Wetter then leaves it alone.
 - All times are ticks of `ClimateApi.get().calendarTime(level)`.
 - Thunderstorms and blizzards are only reported while they are in the sky. If `/weather clear` keeps a thunderstorm away, it ends, and it is announced again if it comes back. A blizzard does not come back.
-- During a heatwave, `ClimateApi.get().conditions(level)` contains `raureif_wetter:heatwave`, and `dangerousOffset` returns 12. In a blizzard, it is `raureif_wetter:blizzard` and -10. The cold begins one tick after the snow.
+- During a heatwave, `ClimateApi.get().conditions(level)` contains `raureif_wetter:heatwave`, and `dangerousOffset` returns 12. In a blizzard, it is `raureif_wetter:blizzard` and -10. The cold begins one tick after the snow. In biomes without rain and snow, such as deserts, `dangerousOffset` stays 0 in a blizzard, although the condition is active in the whole dimension.
 - Everything is on the server only. While Raureif is [switched off](#other-season-mods), there are no events and both queries return null.
 
 ### Heat and cold
@@ -854,6 +854,7 @@ Every biome has a yearly average temperature, and the seasons move it up and dow
 - `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped. A misspelled biome logs an error and only skips that entry. A misspelled tag is ignored without a message.
 - To check a value, stand in the biome, away from its border, and run `/raureif climate`. It shows the temperature right now, followed by the value of the biome. Date, time and height do not matter for the second number. The command needs operator rights or cheats.
 - With Wetter, it also decides [how well crops grow](#farming-with-wetter) there, and when it [snows instead of rains](#rain-snow-and-thunderstorms).
+- Kern itself has an entry for the biome `minecraft:the_void`, with 11, so that it is as warm as plains. Your own entry replaces it.
 - Only Raureif uses this value. It also decides where [water freezes](#ice), but not whether a biome has rain at all.
 
 ### Crop and sapling growth
@@ -1295,8 +1296,9 @@ To use other values in a single world, put a copy of the file into the `serverco
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | `calendar.seasonLengthDays` | Days per season, from 1 to 1000. Changing this in an existing world also changes its current date, and with it the temperature. A year has four seasons, so with 36 days it takes 48 hours of play. | `36` |
+| `calendar.startDay` | Day on which a new world starts, from 1 to 4000, counted from day 1 of spring through all seasons. With 36 days per season, 19 is the middle of spring, and 37 is day 1 of summer. After a whole year it starts over, so 145 is day 1 of spring again. It counts when a world gets its calendar, which is when the first player joins with Raureif installed, or as soon as the server runs if `pauseWhenEmpty` is off. A world that already has one keeps its date. On a server that is running already, restart it before the first player joins. | `1` |
 | `calendar.pauseWhenEmpty` | The calendar stops while no player is online. | `true` |
-| `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds. | `true` |
+| `climate.altitudeCooling` | It gets 1 °C colder per 16 blocks above y = 80. Turn it off for skyblock worlds, see [Presets](#presets-for-skyblock-and-underground-packs). | `true` |
 
 Wetter has these:
 
@@ -1350,6 +1352,55 @@ Hitze has these:
 | `animals.speed` | About how many times as fast as usual they do so, from 1 to 4. With 1, nothing changes. | `1.5` |
 
 Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. It looks at each animal every 40 seconds, and only if it is growing up or waiting to breed. You can remove Hitze from a world at any time, and nothing of its effects stays. Armour stays as it is, only without its lining, and loose linings are gone.
+
+### Presets for skyblock and underground packs
+
+A usual pack needs no settings files, because the defaults are made for it. For two other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](presets) and, as a zip, in each release of Kern on GitHub.
+
+- **New pack:** copy the files of one preset into the folder `defaultconfigs` of the pack. The game copies them into `config` when a world is loaded for the first time, and adds all other settings with their defaults.
+- **Existing pack:** if `config` already has a file with the same name, the game does not look into `defaultconfigs` any more. Change the lines below in that file.
+
+**Skyblock:** islands float high up, where it would be up to 15 °C colder. A new world starts in the middle of spring, because on a small island nobody can look for a warmer place in the first cold days. In an existing world, `startDay` changes nothing. An operator can use `/raureif season set spring 19` there.
+
+`presets/skyblock/raureif_kern-server.toml`:
+
+```toml
+[calendar]
+startDay = 19
+
+[climate]
+altitudeCooling = false
+```
+
+- **With another season length,** change `startDay` too: the middle of spring is half of `seasonLengthDays`, plus 1.
+- **Many skyblock worlds consist of the biome `minecraft:the_void`.** It is as warm as plains in Raureif, but as in vanilla, nothing ever falls there. So farms get no bonus from rain and are never hit by hail, no snow lies on the islands, and a [blizzard](#blizzards) brings no cold. Water still freezes in winter, and frosts and heatwaves come as in plains.
+- **If your islands have other biomes,** such as plains, all weather is as usual there.
+
+**Underground:** for packs without a surface, such as caves or bunkers. Snow and ice follow the rule of vanilla again, and there are no weather events, because nobody could see them coming. The seasons go on, and so does the rain. Below y = 40 and below a roof, it is always comfortable with Hitze.
+
+`presets/underground/raureif_kern-server.toml`:
+
+```toml
+[climate]
+altitudeCooling = false
+```
+
+`presets/underground/raureif_wetter-server.toml`:
+
+```toml
+[snow]
+enabled = false
+
+[events]
+maxLateFrosts = 0
+maxEarlyFrosts = 0
+maxHeatwaves = 0
+maxBlizzards = 0
+maxHail = 0
+maxThunderstorms = 0
+```
+
+Leave out the second file if the pack does not have Wetter.
 
 ### Hitze next to other temperature mods
 

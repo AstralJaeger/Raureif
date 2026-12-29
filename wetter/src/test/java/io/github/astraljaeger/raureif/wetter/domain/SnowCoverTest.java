@@ -199,7 +199,7 @@ class SnowCoverTest {
 
     private static SeasonSchedule season(int seed, int index) {
         String dimension = "minecraft:overworld";
-        SeasonSchedule events = SeasonPlanner.plan(seed, dimension, index, LENGTH, 2_400, WeatherEvent::defaultMaximum);
+        SeasonSchedule events = SeasonPlanner.plan(seed, dimension, index, LENGTH, 0, 2_400, WeatherEvent::defaultMaximum);
         return events.withRain(RainPlanner.plan(seed, dimension, events));
     }
 }

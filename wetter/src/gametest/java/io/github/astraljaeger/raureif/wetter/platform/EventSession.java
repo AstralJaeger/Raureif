@@ -48,6 +48,7 @@ import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
@@ -234,6 +235,7 @@ final class EventSession implements AutoCloseable {
                 helper.assertTrue(loaded.schedule() != null, "the plan must be loaded");
                 level.getDataStorage().set(WeatherData.FILE, loaded);
             } finally {
+                IOUtilities.waitUntilIOWorkerComplete(); // it still looks into the folder
                 Files.deleteIfExists(path);
                 Files.delete(folder);
             }
@@ -331,11 +333,20 @@ final class EventSession implements AutoCloseable {
         helper.assertTrue(level.getBiome(at(8, 0, 8)).is(biome), "biome must be " + biome.location());
     }
 
+    /** Only a part of what {@link #setBiome(ResourceKey)} has filled, which also undoes it. */
+    void setBiome(ResourceKey<Biome> biome, BlockPos from, BlockPos to) {
+        fillBiome(biome, from, to);
+    }
+
     private void fillBiome(ResourceKey<Biome> biome) {
+        fillBiome(biome, at(0, -10, 0).offset(-8, 0, -8), at(15, 10, 15).offset(8, 0, 8));
+    }
+
+    private void fillBiome(ResourceKey<Biome> biome, BlockPos from, BlockPos to) {
         FillBiomeCommand.fill(
                         level,
-                        at(0, -10, 0).offset(-8, 0, -8),
-                        at(15, 10, 15).offset(8, 0, 8),
+                        from,
+                        to,
                         level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(biome))
                 .orThrow();
     }

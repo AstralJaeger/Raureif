@@ -11,20 +11,35 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 final class CalendarData extends SavedData {
     private static final String FILE = KernMod.ID + "_calendar";
     private static final String ELAPSED_TICKS = "elapsed_ticks";
+
+    /** Missing in files from before a world could start on another day than the first. */
+    private static final String START_TICKS = "start_ticks";
+
     private static final String FORMAT = "format";
     private static final int CURRENT_FORMAT = 1;
 
-    private static final Factory<CalendarData> FACTORY =
-            new Factory<>(() -> new CalendarData(new WorldCalendar()), CalendarData::load);
+    private static final Factory<CalendarData> FACTORY = new Factory<>(CalendarData::create, CalendarData::load);
 
     private final WorldCalendar calendar;
+    private final long startTicks;
 
     // What the players were told last. Not saved, so every start of a world begins without it.
     private long sentDay = -1;
     private int sentSeasonLength;
 
-    private CalendarData(WorldCalendar calendar) {
+    private CalendarData(WorldCalendar calendar, long startTicks) {
         this.calendar = calendar;
+        this.startTicks = startTicks;
+    }
+
+    /**
+     * For a world without a calendar. It is only saved once time has passed. So the setting can still be changed on a server
+     * that nobody has joined yet, unless its calendar also runs without players.
+     */
+    private static CalendarData create() {
+        WorldCalendar calendar =
+                WorldCalendar.startingOn(KernConfig.START_DAY.getAsInt(), KernConfig.SEASON_LENGTH.getAsInt());
+        return new CalendarData(calendar, calendar.elapsedTicks());
     }
 
     static CalendarData of(MinecraftServer server) {
@@ -37,6 +52,11 @@ final class CalendarData extends SavedData {
 
     WorldCalendar calendar() {
         return calendar;
+    }
+
+    /** The time at which the calendar of this world has started. */
+    long startTicks() {
+        return startTicks;
     }
 
     /**
@@ -55,13 +75,15 @@ final class CalendarData extends SavedData {
     }
 
     private static CalendarData load(CompoundTag tag, HolderLookup.Provider registries) {
-        return new CalendarData(new WorldCalendar(Math.max(0, tag.getLong(ELAPSED_TICKS))));
+        return new CalendarData(
+                new WorldCalendar(Math.max(0, tag.getLong(ELAPSED_TICKS))), Math.max(0, tag.getLong(START_TICKS)));
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt(FORMAT, CURRENT_FORMAT);
         tag.putLong(ELAPSED_TICKS, calendar.elapsedTicks());
+        tag.putLong(START_TICKS, startTicks);
         return tag;
     }
 }

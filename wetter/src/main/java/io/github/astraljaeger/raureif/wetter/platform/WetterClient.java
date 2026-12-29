@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -50,6 +51,10 @@ public final class WetterClient {
         }
         long time = ClientEvents.DISPLAY.now(minecraft.level.getGameTime());
         EventNotice notice = ClientEvents.DISPLAY.current(time);
+        ClientSnow.tick(
+                minecraft.level,
+                minecraft.player.blockPosition(),
+                notice != null && notice.type() == WeatherEvent.BLIZZARD && notice.isRunning(time));
         EventSky.tick(notice == null ? null : notice.type());
         HailOnScreen.tick(minecraft, minecraft.level, notice, time);
         BlizzardOnScreen.tick(minecraft, minecraft.level, minecraft.player, notice, time);

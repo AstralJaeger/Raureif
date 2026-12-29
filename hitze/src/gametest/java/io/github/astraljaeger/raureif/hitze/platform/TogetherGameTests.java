@@ -202,8 +202,11 @@ public final class TogetherGameTests {
         serverTick(session);
         helper.assertTrue(isActive(session, BLIZZARD), "the blizzard must be active");
         helper.assertTrue(data.isRaining(), "it must snow");
+        BlockPos pos = session.at(8, 0, 8);
         helper.assertValueEqual(
-                ClimateApi.get().dangerousOffset(session.level, session.at(8, 0, 8)), -10f, "degrees that are dangerous");
+                ClimateApi.get().dangerousOffset(session.level, pos),
+                session.level.getBiome(pos).value().hasPrecipitation() ? -10f : 0f,
+                "degrees that are dangerous");
         return session;
     }
 
@@ -457,6 +460,8 @@ public final class TogetherGameTests {
             {Biomes.TAIGA, 87, 69, 500, 286},
             {Biomes.SNOWY_PLAINS, 72, 59, 308, 211},
             {Biomes.DESERT, 0, 0, 0, 0},
+            // As cold as plains, but nothing ever falls there, so a blizzard is no danger
+            {Biomes.THE_VOID, 0, 0, 0, 0},
         };
         for (Object[] place : places) {
             @SuppressWarnings("unchecked")

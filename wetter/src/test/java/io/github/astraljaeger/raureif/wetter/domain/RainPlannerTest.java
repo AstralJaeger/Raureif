@@ -245,6 +245,7 @@ class RainPlannerTest {
                                 OVERWORLD,
                                 first + season,
                                 entry[0],
+                                0,
                                 WARNING,
                                 type -> busy && !type.isFrost() ? 30 : type.defaultMaximum());
                         seasons.add(events.withRain(RainPlanner.plan(seed, OVERWORLD, events)));
@@ -257,7 +258,7 @@ class RainPlannerTest {
 
     private static SeasonSchedule plan(long seed, long season, int length) {
         SeasonSchedule events =
-                SeasonPlanner.plan(seed, OVERWORLD, season, length, WARNING, WeatherEvent::defaultMaximum);
+                SeasonPlanner.plan(seed, OVERWORLD, season, length, 0, WARNING, WeatherEvent::defaultMaximum);
         return events.withRain(RainPlanner.plan(seed, OVERWORLD, events));
     }
 

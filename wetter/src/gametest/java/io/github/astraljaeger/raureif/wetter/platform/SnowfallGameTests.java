@@ -414,6 +414,88 @@ public final class SnowfallGameTests {
         helper.succeed();
     }
 
+    /**
+     * Kern tells a client only how cold it is at the player. In a desert, that is without the cold of a blizzard, but there
+     * can be plains in sight.
+     */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void playerInADesertSeesSnowBehindTheBorder(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        float[] temperature = {5};
+        ClimateApi climate = (ClimateApi) Proxy.newProxyInstance(
+                ClimateApi.class.getClassLoader(), new Class<?>[] {ClimateApi.class}, (proxy, method, arguments) -> {
+                    if (method.getName().equals("clientTemperature")) {
+                        return temperature[0];
+                    }
+                    throw new AssertionError("must not be called on a client: " + method);
+                });
+        try (Session session = new Session(helper)) {
+            ClientSnow.clear();
+            ClientSnow.accept(new SnowPayload(Level.OVERWORLD, true));
+            session.setBiome(Biomes.DESERT);
+            for (int tick = 0; tick < 300; tick++) {
+                ClientSnow.tick(level, session.pos, false);
+            }
+            assertBehindTheBorder(helper, climate, Precipitation.RAIN, "without a blizzard");
+            // It reaches 0 degrees after half of the 9 seconds, as if Kern had told of the cold.
+            for (int tick = 1; tick <= 180; tick++) {
+                ClientSnow.tick(level, session.pos, true);
+                if (Math.abs(tick - 90) > 1) {
+                    assertBehindTheBorder(
+                            helper, climate, tick > 90 ? Precipitation.SNOW : Precipitation.RAIN, "after " + tick);
+                }
+            }
+            // On the way into the plains, Kern takes over just as slowly, so nothing changes on the screen.
+            session.setBiome(Biomes.PLAINS);
+            for (int tick = 1; tick <= 300; tick++) {
+                ClientSnow.tick(level, session.pos, true);
+                temperature[0] = 5 - Math.min(10f, tick * 10f / 180);
+                assertBehindTheBorder(helper, climate, Precipitation.SNOW, "in the plains after " + tick);
+            }
+            temperature[0] = -4.9f;
+            assertBehindTheBorder(helper, climate, Precipitation.SNOW, "in the plains");
+            temperature[0] = 0.1f;
+            assertBehindTheBorder(helper, climate, Precipitation.RAIN, "nothing is left of it");
+
+            // Back and forth, with the temperature that Kern tells: 9 degrees in the desert and -1 in the plains.
+            float kern = -1;
+            for (int stay : new int[] {90, 60, 200, 30, 170, 1, 300}) {
+                boolean desert = level.getBiome(session.pos).is(Biomes.PLAINS);
+                session.setBiome(desert ? Biomes.DESERT : Biomes.PLAINS);
+                for (int tick = 0; tick < stay; tick++) {
+                    ClientSnow.tick(level, session.pos, true);
+                    kern += tick < 180 ? ((desert ? 9 : -1) - kern) / (180 - tick) : 0;
+                    temperature[0] = kern + 0.99f;
+                    assertBehindTheBorder(helper, climate, Precipitation.SNOW, "back and forth, just below 0");
+                    temperature[0] = kern + 1.01f;
+                    assertBehindTheBorder(helper, climate, Precipitation.RAIN, "back and forth, just above 0");
+                }
+            }
+
+            session.setBiome(Biomes.DESERT);
+            temperature[0] = 5;
+            ClientSnow.clear();
+            ClientSnow.accept(new SnowPayload(Level.OVERWORLD, true));
+            ClientSnow.tick(level, session.pos, true);
+            assertBehindTheBorder(helper, climate, Precipitation.SNOW, "at once in a new world");
+            ClientSnow.tick(level.getServer().getLevel(Level.NETHER), session.pos, false);
+            assertBehindTheBorder(helper, climate, Precipitation.RAIN, "at once in another dimension");
+            ClientSnow.tick(level, session.pos, true);
+            ClientSnow.clear();
+            ClientSnow.accept(new SnowPayload(Level.OVERWORLD, true));
+            assertBehindTheBorder(helper, climate, Precipitation.RAIN, "in another world");
+        } finally {
+            ClientSnow.clear();
+        }
+        helper.succeed();
+    }
+
+    private static void assertBehindTheBorder(
+            GameTestHelper helper, ClimateApi climate, Precipitation expected, String when) {
+        helper.assertValueEqual(
+                ClientSnow.inRules(climate, helper.getLevel(), BlockPos.ZERO, Precipitation.SNOW), expected, when);
+    }
+
     /** Looks at 400 columns, because the mix depends on the place. */
     private static void assertOnClient(
             GameTestHelper helper,

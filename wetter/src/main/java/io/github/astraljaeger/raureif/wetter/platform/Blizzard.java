@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 
 /**
  * A blizzard as a condition of Kern. It is a danger for players, which only matters with Hitze. The game shows its snow,
- * and it only exists as long as that falls: nobody must freeze under a clear sky.
+ * and it only exists as long as that falls and where something can fall: nobody must freeze under a clear sky.
  */
 final class Blizzard implements ClimateCondition {
     static final ResourceLocation ID =
@@ -29,7 +29,15 @@ final class Blizzard implements ClimateCondition {
 
     @Override
     public float offset(ServerLevel level, BlockPos pos) {
-        return WeatherEvent.COLD;
+        return reaches(level, pos) ? WeatherEvent.COLD : 0f;
+    }
+
+    /**
+     * Not in biomes where nothing ever falls, such as deserts and the void. The temperature has just asked for the same
+     * biome, so its chunk is at hand.
+     */
+    private static boolean reaches(ServerLevel level, BlockPos pos) {
+        return level.getBiome(pos).value().hasPrecipitation();
     }
 
     @Override
@@ -37,7 +45,12 @@ final class Blizzard implements ClimateCondition {
         return true;
     }
 
-    /** Whether there is a blizzard, at the same moment as in the temperatures of Kern. */
+    /** Whether a blizzard reaches a place, or would without a roof. */
+    static boolean isRaging(ClimateApi climate, ServerLevel level, BlockPos pos) {
+        return isRaging(climate, level) && reaches(level, pos);
+    }
+
+    /** Whether there is a blizzard in a dimension, at the same moment as in the temperatures of Kern. */
     static boolean isRaging(ClimateApi climate, ServerLevel level) {
         return climate.conditions(level).contains(ID);
     }

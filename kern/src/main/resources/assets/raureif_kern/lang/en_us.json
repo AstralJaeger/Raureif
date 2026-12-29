@@ -35,6 +35,8 @@
   "raureif_kern.configuration.calendar": "Calendar",
   "raureif_kern.configuration.seasonLengthDays": "Days per season",
   "raureif_kern.configuration.seasonLengthDays.tooltip": "Changing this in an existing world also changes its current date, and with it the temperature.",
+  "raureif_kern.configuration.startDay": "First day of new worlds",
+  "raureif_kern.configuration.startDay.tooltip": "Counted from day 1 of spring through all seasons. With 36 days per season, 19 is the middle of spring and 37 is day 1 of summer. After a whole year it starts over. A world that already has a calendar keeps its date.",
   "raureif_kern.configuration.pauseWhenEmpty": "Pause when empty",
   "raureif_kern.configuration.pauseWhenEmpty.tooltip": "Stops the calendar while no player is online.",
   "raureif_kern.configuration.climate": "Climate",

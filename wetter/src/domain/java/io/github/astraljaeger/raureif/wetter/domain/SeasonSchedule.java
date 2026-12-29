@@ -33,7 +33,7 @@ public final class SeasonSchedule {
     }
 
     /**
-     * @param seasonIndex seasons since the world was created, starting at 0
+     * @param seasonIndex starts at 0 for the first spring
      * @param seasonLength days per season
      * @param rain in the order of its start
      * @throws IllegalArgumentException if events or rain overlap among themselves or are not within the season

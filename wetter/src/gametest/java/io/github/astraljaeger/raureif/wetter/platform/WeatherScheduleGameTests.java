@@ -8,6 +8,7 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent.Phase;
+import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -439,6 +441,86 @@ public final class WeatherScheduleGameTests {
         }
     }
 
+    /**
+     * A new world can start in any season, and its players need the same time to prepare. On a server that nobody has joined
+     * yet, the start can still move after the first plan.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void newWorldIsPeacefulInEverySeason(GameTestHelper helper) {
+        long[] start = new long[1];
+        ClimateApi newWorld = (ClimateApi) Proxy.newProxyInstance(
+                ClimateApi.class.getClassLoader(),
+                new Class<?>[] {ClimateApi.class},
+                (proxy, method, arguments) -> method.getName().equals("calendarStart")
+                        ? (Object) start[0]
+                        : method.invoke(ClimateApi.get(), arguments));
+        WeatherSchedules schedules = new WeatherSchedules(newWorld);
+        for (String season : List.of("spring", "summer", "fall", "winter")) {
+            start[0] = 0;
+            try (Session session = new Session(helper)) {
+                session.setDate(season, 2);
+                List<PlannedEvent> old =
+                        List.copyOf(schedules.current(session.level).orElseThrow().events());
+                helper.assertValueEqual(old, session.freshPlan(0).events(), "in an old world, " + season);
+                start[0] = session.time();
+                List<PlannedEvent> planned =
+                        List.copyOf(schedules.current(session.level).orElseThrow().events());
+                helper.assertValueEqual(
+                        planned, session.freshPlan(start[0]).events(), "in a new world, " + season);
+                helper.assertTrue(
+                        planned.stream()
+                                .noneMatch(event -> event.type().isHarmful() && event.start() < start[0] + 4 * DAY),
+                        "in the first four days, " + season);
+
+                // Snow that falls where nobody is comes from the same plan.
+                SeasonSchedule now = schedules.current(session.level).orElseThrow();
+                schedules
+                        .planned(session.level, 12)
+                        .visit(now.start(), now.end(), (from, to, night, falling) -> helper.assertValueEqual(
+                                falling == Falling.HEAVY,
+                                planned.stream()
+                                        .anyMatch(event -> event.type() == WeatherEvent.BLIZZARD
+                                                && event.start() <= from
+                                                && to <= event.end()),
+                                "a blizzard for distant places at " + from));
+
+                // The start is saved with the plan, and a plan for the same start is kept as it is.
+                WeatherData data = WeatherData.of(session.level.getDataStorage());
+                CompoundTag saved = data.save(new CompoundTag(), session.level.registryAccess());
+                helper.assertValueEqual(saved.getLong("calendar_start"), start[0], "saved start, " + season);
+                session.install();
+                helper.assertTrue(
+                        schedules.current(session.level).orElseThrow().events().isEmpty(), "planned again, " + season);
+                start[0] = 0;
+                helper.assertValueEqual(
+                        List.copyOf(schedules.current(session.level).orElseThrow().events()),
+                        old,
+                        "planned for the other start, " + season);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Files from before there was a start have none, which is the same as the first day of spring. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void planIsOnlyKeptForTheSameStart(GameTestHelper helper) {
+        try (EventSession session = new EventSession(helper)) {
+            PlannedEvent own = session.event(WeatherEvent.LATE_FROST, 5_000, 24_000);
+            session.install(own);
+            session.restart(data -> data.remove("calendar_start"));
+            session.step(1);
+            helper.assertValueEqual(List.copyOf(session.schedule().events()), List.of(own), "without a start");
+            session.restart(data -> data.putLong("calendar_start", 18 * DAY));
+            session.step(1);
+            helper.assertFalse(session.schedule().events().equals(List.of(own)), "for another start");
+            List<PlannedEvent> fresh = List.copyOf(session.schedule().events());
+            session.restart();
+            session.step(1);
+            helper.assertValueEqual(List.copyOf(session.schedule().events()), fresh, "after a restart");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void nothingHappensWhileRaureifIsOff(GameTestHelper helper) {
         ClimateApi switchedOff = (ClimateApi) Proxy.newProxyInstance(
@@ -537,11 +619,13 @@ public final class WeatherScheduleGameTests {
             long dayTime = level.getDayTime();
             WeatherData data = WeatherData.of(level.getDataStorage());
             SeasonSchedule schedule = data.schedule();
+            long calendarStart = data.calendarStart();
             // Kern notices the end of a frost at the end of a tick. Runs last.
             restore.push(() -> EventHooks.fireServerTickPost(() -> true, server));
             restore.push(() -> {
                 day.run();
                 KernCalendar.setDayTime(level, dayTime);
+                data.setCalendarStart(calendarStart);
                 if (schedule != null) {
                     data.setSchedule(schedule);
                 }
@@ -621,12 +705,18 @@ public final class WeatherScheduleGameTests {
         }
 
         SeasonSchedule freshPlan() {
+            return freshPlan(0);
+        }
+
+        /** @param calendarStart when the world has started */
+        SeasonSchedule freshPlan(long calendarStart) {
             SeasonInfo date = ClimateApi.get().season(level);
             return SeasonPlanner.plan(
                     level.getSeed(),
                     "minecraft:overworld",
                     (date.year() - 1) * 4 + date.season().ordinal(),
                     date.seasonLength(),
+                    calendarStart,
                     WARNING,
                     WeatherEvent::defaultMaximum);
         }
@@ -658,6 +748,7 @@ public final class WeatherScheduleGameTests {
                 return WeatherData.of(
                         new DimensionDataStorage(folder.toFile(), server.getFixerUpper(), level.registryAccess()));
             } finally {
+                IOUtilities.waitUntilIOWorkerComplete(); // it still looks into the folder
                 Files.deleteIfExists(file);
                 Files.delete(folder);
             }

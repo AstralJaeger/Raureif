@@ -35,6 +35,8 @@
   "raureif_kern.configuration.calendar": "Kalender",
   "raureif_kern.configuration.seasonLengthDays": "Tage pro Jahreszeit",
   "raureif_kern.configuration.seasonLengthDays.tooltip": "Eine Änderung in einer bestehenden Welt ändert auch das aktuelle Datum und damit die Temperatur.",
+  "raureif_kern.configuration.startDay": "Erster Tag neuer Welten",
+  "raureif_kern.configuration.startDay.tooltip": "Gezählt ab Tag 1 des Frühlings über alle Jahreszeiten. Mit 36 Tagen pro Jahreszeit ist 19 die Mitte des Frühlings und 37 Tag 1 des Sommers. Nach einem ganzen Jahr beginnt es von vorn. Eine Welt, die schon einen Kalender hat, behält ihr Datum.",
   "raureif_kern.configuration.pauseWhenEmpty": "Pause ohne Spieler",
   "raureif_kern.configuration.pauseWhenEmpty.tooltip": "Hält den Kalender an, solange kein Spieler online ist.",
   "raureif_kern.configuration.climate": "Klima",

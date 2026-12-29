@@ -1,7 +1,7 @@
 {
   "values": {
     "minecraft:end_barrens": { "temperature": -20 },
-    "minecraft:the_void": { "temperature": -20 },
+    "minecraft:end_midlands": { "temperature": -20 },
     "#raureif_kern:gametest_warm": { "temperature": 30 },
     "minecraft:end_highlands": { "temperature": -20 }
   }

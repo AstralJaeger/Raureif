@@ -1,0 +1,10 @@
+[snow]
+enabled = false
+
+[events]
+maxLateFrosts = 0
+maxEarlyFrosts = 0
+maxHeatwaves = 0
+maxBlizzards = 0
+maxHail = 0
+maxThunderstorms = 0

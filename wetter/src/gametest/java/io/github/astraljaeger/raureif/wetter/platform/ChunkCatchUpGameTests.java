@@ -53,6 +53,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -820,6 +821,7 @@ public final class ChunkCatchUpGameTests {
             Files.write(file, new byte[] {1, 2, 3});
             helper.assertValueEqual(storage(level, folder).log().entries().length, 0, "entries of a broken file");
         } finally {
+            IOUtilities.waitUntilIOWorkerComplete(); // it still looks into the folder
             Files.deleteIfExists(file);
             Files.deleteIfExists(folder);
         }
@@ -862,7 +864,7 @@ public final class ChunkCatchUpGameTests {
         private final Deque<Runnable> restore = new ArrayDeque<>();
         /** The same in every world, whatever its seed is. */
         private final PastWeather weather =
-                new PlannedWeather(42, "minecraft:overworld", LENGTH, 2_400, WeatherEvent::defaultMaximum);
+                new PlannedWeather(42, "minecraft:overworld", LENGTH, 0, 2_400, WeatherEvent::defaultMaximum);
 
         private WeatherLog log;
         private final ClimateHistory history = new ClimateHistory(ClimateApi.get());
@@ -933,7 +935,7 @@ public final class ChunkCatchUpGameTests {
             chunks = new ChunkCatchUp(ClimateApi.get(), snow, ice);
         }
 
-        /** To the start of any day since the world was created. The command itself stays within a year. */
+        /** To the start of any day since the first spring. The command itself stays within a year. */
         void setDay(int day) {
             ModConfigSpec.ConfigValue<Integer> length = KernCalendar.setting("calendar.seasonLengthDays");
             length.set(LONGEST_SEASON);

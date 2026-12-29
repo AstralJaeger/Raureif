@@ -24,6 +24,8 @@ To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `b
 
 `runGameTestServer` of a feature mod runs its tests with Kern alone. With `tested_together_with=<projects>` in its `gradle.properties`, separated by commas, it first runs them next to these mods too (`runGameTestServerTogether`). Their jars are only there when the game runs. A test for both mods together must only use Kern and commands, and is registered as in `TogetherGameTests` of Hitze, so that it only runs there. When you add a feature mod, list all others there.
 
+The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the README shows the same content. `PresetGameTests` of Hitze checks both next to all mods. The build adds them to Kern as a zip.
+
 ## Releasing
 
 1. Set `mod_version` in `<mod>/gradle.properties` and add a changelog entry.

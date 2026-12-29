@@ -118,6 +118,8 @@ neoForge {
         }
         configureEach {
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
+            // For the tests that compare files such as the presets with the mods.
+            systemProperty("raureif.repository", rootDir.path)
         }
     }
 

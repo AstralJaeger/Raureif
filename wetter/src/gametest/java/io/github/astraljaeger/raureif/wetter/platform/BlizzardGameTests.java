@@ -5,6 +5,7 @@ import io.github.astraljaeger.raureif.kern.api.ConditionChangedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
 import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,12 +64,22 @@ public final class BlizzardGameTests {
         return session;
     }
 
-    /** Kern asks before the snow begins, so the cold comes one tick later. */
     private static void begin(EventSession session) {
+        begin(session, true);
+    }
+
+    /**
+     * Kern asks before the snow begins, so the cold comes one tick later.
+     *
+     * @param snows whether anything ever falls in this biome
+     */
+    private static void begin(EventSession session, boolean snows) {
         session.begin(WeatherEvent.BLIZZARD, LASTS);
         session.step(20);
         session.helper.assertTrue(session.level.isRaining(), "it must snow");
-        assertBlizzard(session, true, "at the start");
+        if (snows) {
+            assertBlizzard(session, true, "at the start");
+        }
     }
 
     private static void assertBlizzard(EventSession session, boolean expected, String when) {
@@ -325,6 +336,93 @@ public final class BlizzardGameTests {
         helper.succeed();
     }
 
+    /** Biomes where nothing ever falls. */
+    private static final List<ResourceKey<Biome>> DRY =
+            List.of(Biomes.DESERT, Biomes.SAVANNA, Biomes.BADLANDS, Biomes.THE_VOID);
+
+    /** Players there are still warned, because they can go somewhere else. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void nothingHappensWhereNothingEverFalls(GameTestHelper helper) {
+        ClimateApi climate = ClimateApi.get();
+        List<ResourceKey<Biome>> biomes = new ArrayList<>(DRY);
+        biomes.add(Biomes.PLAINS); // the same as the void, to prove that the checks can fail
+        for (ResourceKey<Biome> biome : biomes) {
+            boolean dry = biome != Biomes.PLAINS;
+            String name = biome.location().getPath();
+            // On this day, the cold would stop crops, bees and water in the void.
+            try (EventSession session = winter(helper, biome)) {
+                session.setDate("spring", 12);
+                BlockPos middle = lake(session, 3);
+                BlockPos pos = session.at(8, 0, 8);
+                float usual = climate.temperature(session.level, pos);
+                float growth = growth(session, pos);
+                helper.assertTrue(growth > 0, "crops grow before, " + name + ": " + usual);
+                session.install(session.event(WeatherEvent.BLIZZARD, 1, LASTS));
+                session.step(20);
+                var warning = WeatherSchedules.INSTANCE.notice(session.level);
+                helper.assertTrue(warning != null && warning.type() == WeatherEvent.BLIZZARD, "the warning, " + name);
+                session.step(EventSession.WARNING);
+                helper.assertTrue(climate.conditions(session.level).contains(Blizzard.ID), "the condition, " + name);
+                helper.assertTrue(
+                        WeatherSchedules.INSTANCE.notice(session.level).isRunning(session.level.getGameTime()),
+                        "the icon, " + name);
+                float cold = climate.temperature(session.level, pos) - usual;
+                helper.assertTrue(Math.abs(cold - (dry ? 0 : -10)) < 0.1, "cold, " + name + ": " + cold);
+                helper.assertValueEqual(climate.dangerousOffset(session.level, pos), dry ? 0f : -10f, "danger, " + name);
+                helper.assertValueEqual(growth(session, pos) > 0, dry, "crops go on, " + name);
+                helper.assertValueEqual(HiveRest.INSTANCE.isResting(session.level, pos, false), !dry, "bees, " + name);
+                turns(session, 50, middle);
+                session.assertBlock(middle, dry ? Blocks.WATER : Blocks.ICE, "a lake, " + name);
+                helper.assertFalse(session.level.isRainingAt(pos), "rain, " + name);
+                session.step(LASTS);
+                helper.assertFalse(climate.conditions(session.level).contains(Blizzard.ID), "over, " + name);
+            }
+        }
+        // Where it freezes anyway, water still freezes from its shore.
+        try (EventSession session = winter(helper, Biomes.THE_VOID)) {
+            BlockPos middle = lake(session, 3);
+            begin(session, false);
+            turns(session, 50, middle);
+            session.assertBlock(middle, Blocks.WATER, "the middle of a lake in the void");
+            turns(session, 50, session.at(1, -1, 8));
+            session.assertBlock(session.at(1, -1, 8), Blocks.ICE, "the shore of a lake in the void");
+        }
+        helper.succeed();
+    }
+
+    private static float growth(EventSession session, BlockPos pos) {
+        ClimateApi climate = ClimateApi.get();
+        return OutdoorGrowth.speed(climate, session.level, PlantClimate.USUAL, climate.dayTemperature(session.level, pos));
+    }
+
+    /** Snow, cold and danger end at the same blocks, however the game draws the border. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void everythingEndsAtTheSameBorder(GameTestHelper helper) {
+        ClimateApi climate = ClimateApi.get();
+        try (EventSession session = winter(helper, Biomes.PLAINS)) {
+            session.setBiome(Biomes.DESERT, session.at(8, -8, 0), session.at(15, 8, 15));
+            session.floor(-1, STONE);
+            session.floor(0, AIR); // removes the snow afterwards
+            session.begin(WeatherEvent.BLIZZARD, LASTS);
+            session.step(20);
+            int dry = 0;
+            for (int column = 0; column < 256; column++) {
+                BlockPos pos = session.at(column & 15, 0, column >> 4);
+                boolean reached = session.level.getBiome(pos).is(Biomes.PLAINS);
+                dry += reached ? 0 : 1;
+                turns(session, 1, pos);
+                float cold = climate.dayTemperature(session.level, pos)
+                        - climate.usualDayTemperature(session.level, pos, session.time());
+                helper.assertTrue(Math.abs(cold - (reached ? -10 : 0)) < 0.001, "cold at " + pos + ": " + cold);
+                helper.assertValueEqual(
+                        climate.dangerousOffset(session.level, pos), reached ? -10f : 0f, "danger at " + pos);
+                session.assertBlock(pos, reached ? Blocks.SNOW : Blocks.AIR, "the ground at " + pos);
+            }
+            helper.assertTrue(dry > 64 && dry < 192, "the test needs both biomes: " + dry);
+        }
+        helper.succeed();
+    }
+
     /** What falls in each place, and how cold it is there. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void warmPlacesOnlyGetColdRain(GameTestHelper helper) {
@@ -350,7 +448,7 @@ public final class BlizzardGameTests {
                 session.set(pos, AIR); // removes the snow afterwards
                 float usual = ClimateApi.get().dayTemperature(session.level, pos);
                 helper.assertTrue(Math.abs(usual - (float) place[1]) < 0.6, name + " usually: " + usual);
-                begin(session);
+                begin(session, !DRY.contains(biome));
                 turns(session, 10, pos);
                 helper.assertValueEqual(session.level.getBlockState(pos).is(Blocks.SNOW), place[2], "snow in " + name);
                 helper.assertValueEqual(session.level.isRainingAt(pos), place[3], "rain in " + name);
@@ -456,7 +554,7 @@ public final class BlizzardGameTests {
         for (ResourceKey<Biome> biome : List.of(Biomes.OCEAN, Biomes.DESERT)) {
             try (EventSession session = winter(helper, biome)) {
                 BlockPos middle = lake(session, 3);
-                begin(session);
+                begin(session, !DRY.contains(biome));
                 turns(session, 50, middle);
                 session.assertBlock(middle, Blocks.WATER, "water in " + biome.location());
             }

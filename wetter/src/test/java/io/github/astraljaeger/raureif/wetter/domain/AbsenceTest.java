@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Compares the calculated chances with many columns that really get their random turns, one after the other. */
 class AbsenceTest {
@@ -213,16 +214,17 @@ class AbsenceTest {
         assertEquals(2 * DAY * USUAL, absence.turnsInFrost(far, hardFrost + 5 * DAY, 0, true), 1.6);
     }
 
-    /** The plan for unknown times is the same as the one that the seasons really follow. */
-    @Test
-    void plannedWeatherIsThePlan() {
+    /** The plan for unknown times is the same as the one that the seasons really follow, whenever the world has started. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, LENGTH / 2 * DAY, 3 * LENGTH * DAY})
+    void plannedWeatherIsThePlan(long calendarStart) {
         long worldSeed = 42;
         for (int index = 0; index < 8; index++) {
             SeasonSchedule events = SeasonPlanner.plan(
-                    worldSeed, "minecraft:overworld", index, LENGTH, 2_400, WeatherEvent::defaultMaximum);
+                    worldSeed, "minecraft:overworld", index, LENGTH, calendarStart, 2_400, WeatherEvent::defaultMaximum);
             SeasonSchedule season = events.withRain(RainPlanner.plan(worldSeed, "minecraft:overworld", events));
             long[] next = {season.start()};
-            weather(worldSeed).visit(season.start(), season.end(), (from, to, night, falling) -> {
+            weather(worldSeed, calendarStart).visit(season.start(), season.end(), (from, to, night, falling) -> {
                 assertEquals(next[0], from);
                 assertTrue(to > from);
                 next[0] = to;
@@ -285,7 +287,12 @@ class AbsenceTest {
     }
 
     private static PlannedWeather weather(long seed) {
-        return new PlannedWeather(seed, "minecraft:overworld", LENGTH, 2_400, WeatherEvent::defaultMaximum);
+        return weather(seed, 0);
+    }
+
+    private static PlannedWeather weather(long seed, long calendarStart) {
+        return new PlannedWeather(
+                seed, "minecraft:overworld", LENGTH, calendarStart, 2_400, WeatherEvent::defaultMaximum);
     }
 
     /** Difference to the yearly average, as in Kern. */

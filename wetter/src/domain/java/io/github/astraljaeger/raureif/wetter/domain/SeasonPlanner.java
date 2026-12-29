@@ -14,15 +14,16 @@ import java.util.function.ToIntFunction;
 public final class SeasonPlanner {
     private static final long CALM = SeasonSchedule.TICKS_PER_DAY;
 
-    /** Nothing harmful happens before day 5 of a new world. */
+    /** Nothing harmful happens in the first four days of a new world, whatever the date is. */
     private static final long PEACEFUL_START = 4 * SeasonSchedule.TICKS_PER_DAY;
 
     private SeasonPlanner() {}
 
     /**
      * @param dimension ID of the dimension, so that each has its own weather
-     * @param seasonIndex seasons since the world was created, starting at 0 for the first spring
+     * @param seasonIndex starts at 0 for the first spring
      * @param seasonLength days per season
+     * @param calendarStart time at which the world has started, which can be in any season
      * @param warningTicks time between the warning and the start of an event
      * @param maximum limit for each event in a season of {@link WeatherEvent#USUAL_SEASON} days, 0 for none. It grows and
      *     shrinks with the season, except for frosts.
@@ -32,10 +33,14 @@ public final class SeasonPlanner {
             String dimension,
             long seasonIndex,
             int seasonLength,
+            long calendarStart,
             int warningTicks,
             ToIntFunction<WeatherEvent> maximum) {
         Season season = Season.ofIndex(seasonIndex);
         long seasonStart = seasonIndex * seasonLength * SeasonSchedule.TICKS_PER_DAY;
+        // A command can also move the date to a season before the start. Nobody is new there.
+        long seasonEnd = seasonStart + seasonLength * SeasonSchedule.TICKS_PER_DAY;
+        long peacefulUntil = seasonEnd > calendarStart ? calendarStart + PEACEFUL_START : 0;
         List<PlannedEvent> plan = new ArrayList<>();
         for (WeatherEvent type : WeatherEvent.values()) {
             int limit = maximum.applyAsInt(type);
@@ -49,7 +54,7 @@ public final class SeasonPlanner {
                 long earliest = seasonStart
                         + Math.max(type.windowStart(seasonLength), (type.isHarmful() ? CALM : 0) + warningTicks);
                 if (type.isHarmful()) {
-                    earliest = Math.max(earliest, PEACEFUL_START);
+                    earliest = Math.max(earliest, peacefulUntil);
                 }
                 long latest = seasonStart + type.windowEnd(seasonLength) - duration;
                 place(plan, type, duration, earliest, latest, warningTicks, random);

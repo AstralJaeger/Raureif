@@ -723,7 +723,7 @@ public final class ChunkSendingGameTests {
             rule.set(value, server);
         }
 
-        /** To the start of any day since the world was created. The command itself stays within a year. */
+        /** To the start of any day since the first spring. The command itself stays within a year. */
         void setDay(int day) {
             ModConfigSpec.ConfigValue<Integer> length = KernCalendar.setting("calendar.seasonLengthDays");
             length.set(LONGEST_SEASON);

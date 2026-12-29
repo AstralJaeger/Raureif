@@ -352,7 +352,7 @@ class SeasonPlannerTest {
         int greatest = 0;
         double sum = 0;
         for (int seed = 0; seed < worlds; seed++) {
-            int number = SeasonPlanner.plan(seed, OVERWORLD, 7, length, WARNING, type -> limit)
+            int number = SeasonPlanner.plan(seed, OVERWORLD, 7, length, 0, WARNING, type -> limit)
                     .events()
                     .size(); // a winter has only blizzards
             greatest = Math.max(greatest, number);
@@ -382,6 +382,55 @@ class SeasonPlannerTest {
         assertEquals(0.75, frosts / (double) worlds, 0.015);
         assertTrue(earliest >= firstDay * DAY && earliest < firstDay * DAY + 100, "earliest start " + earliest);
         assertTrue(latest <= lastDay * DAY && latest > lastDay * DAY - 100, "latest end " + latest);
+    }
+
+    /** Whatever day the calendar starts on, also the last one of a season. */
+    @Test
+    void newWorldIsPeacefulForFourDays() {
+        for (int length : new int[] {1, 2, 5, 12, 36, 100}) {
+            Map<Season, Long> earliest = new EnumMap<>(Season.class);
+            for (int startDay = 0; startDay < 4 * length; startDay += Math.max(1, length / 6)) {
+                long start = startDay * DAY;
+                for (int seed = 0; seed < 200; seed++) {
+                    for (int season = startDay / length; season < 8; season++) {
+                        for (PlannedEvent event : SeasonPlanner.plan(
+                                        seed, OVERWORLD, season, length, start, WARNING, type -> type.isFrost() ? 1 : 30)
+                                .events()) {
+                            if (event.type().isHarmful()) {
+                                assertTrue(event.start() >= start + 4 * DAY, event + " after a start at " + start);
+                                earliest.merge(Season.ofIndex(startDay / length), event.start() - start, Math::min);
+                            }
+                        }
+                    }
+                }
+            }
+            // No longer than needed, except in fall, which has only a frost.
+            if (length == 36) {
+                for (Season season : List.of(Season.SPRING, Season.SUMMER, Season.WINTER)) {
+                    assertTrue(earliest.get(season) < 5 * DAY, season + ": " + earliest);
+                }
+            }
+        }
+    }
+
+    /** A command can move the date back to a season before the start, which must not be peaceful for months. */
+    @Test
+    void startOnlyMattersInTheFirstDays() {
+        for (int seed = 0; seed < 500; seed++) {
+            for (int season = 1; season < 3; season++) {
+                assertEquals(
+                        plan(seed, season, 36).events(),
+                        SeasonPlanner.plan(
+                                        seed, OVERWORLD, season, 36, 3 * 36 * DAY, WARNING, WeatherEvent::defaultMaximum)
+                                .events());
+            }
+            for (int season = 1; season < 4; season++) {
+                assertEquals(
+                        plan(seed, season, 36).events(),
+                        SeasonPlanner.plan(seed, OVERWORLD, season, 36, 18 * DAY, WARNING, WeatherEvent::defaultMaximum)
+                                .events());
+            }
+        }
     }
 
     /** Otherwise a window that is too small would not be noticed. */
@@ -428,7 +477,7 @@ class SeasonPlannerTest {
             for (int seed = 0; seed < Math.min(2_000, 24_000 / length); seed++) {
                 for (int season = 4; season < 8; season++) {
                     Map<WeatherEvent, Integer> count = count(SeasonPlanner.plan(
-                            seed, OVERWORLD, season, length, WARNING, type -> Math.min(limit, type.defaultMaximum())));
+                            seed, OVERWORLD, season, length, 0, WARNING, type -> Math.min(limit, type.defaultMaximum())));
                     count.forEach((type, number) -> seen.merge(type, number, Math::max));
                 }
             }
@@ -453,7 +502,7 @@ class SeasonPlannerTest {
         assertNotEquals(plan, describe(plan(43, 5, 12)));
         assertNotEquals(
                 plan,
-                describe(SeasonPlanner.plan(42, "other:world", 5, 12, WARNING, WeatherEvent::defaultMaximum)));
+                describe(SeasonPlanner.plan(42, "other:world", 5, 12, 0, WARNING, WeatherEvent::defaultMaximum)));
         // Also relative to the start of the season, in the same season of the next year.
         assertNotEquals(relative(plan(42, 5, 12)), relative(plan(42, 9, 12)));
     }
@@ -531,7 +580,7 @@ class SeasonPlannerTest {
                     // One more, to see the change of year.
                     for (int season = 0; season < 5; season++) {
                         seasons.add(SeasonPlanner.plan(
-                                seed, OVERWORLD, firstSeason + season, length, warning, maximum));
+                                seed, OVERWORLD, firstSeason + season, length, 0, warning, maximum));
                     }
                     check.accept(new Year(seed, length, firstSeason * length * DAY, seasons));
                 }
@@ -546,7 +595,7 @@ class SeasonPlannerTest {
     }
 
     private static SeasonSchedule plan(long seed, long season, int length) {
-        return SeasonPlanner.plan(seed, OVERWORLD, season, length, WARNING, WeatherEvent::defaultMaximum);
+        return SeasonPlanner.plan(seed, OVERWORLD, season, length, 0, WARNING, WeatherEvent::defaultMaximum);
     }
 
     private static Map<WeatherEvent, Integer> count(SeasonSchedule season) {

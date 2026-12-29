@@ -9,7 +9,7 @@ import java.util.function.ToIntFunction;
 
 /**
  * The weather as it is planned from the seed, for times that nobody has written down. It takes every rain, thunderstorm
- * and blizzard as planned and every night at its usual time. Before the world was created, the weather of its first year
+ * and blizzard as planned and every night at its usual time. Before the first spring, the weather of the first year
  * repeats.
  */
 public final class PlannedWeather implements PastWeather {
@@ -25,6 +25,7 @@ public final class PlannedWeather implements PastWeather {
     private final long worldSeed;
     private final String dimension;
     private final int seasonLength;
+    private final long calendarStart;
     private final int warningTicks;
     private final ToIntFunction<WeatherEvent> maximum;
 
@@ -39,11 +40,13 @@ public final class PlannedWeather implements PastWeather {
             long worldSeed,
             String dimension,
             int seasonLength,
+            long calendarStart,
             int warningTicks,
             ToIntFunction<WeatherEvent> maximum) {
         this.worldSeed = worldSeed;
         this.dimension = dimension;
         this.seasonLength = seasonLength;
+        this.calendarStart = calendarStart;
         this.warningTicks = warningTicks;
         this.maximum = maximum;
     }
@@ -80,7 +83,7 @@ public final class PlannedWeather implements PastWeather {
 
     private List<Spell> plan(long index) {
         SeasonSchedule season =
-                SeasonPlanner.plan(worldSeed, dimension, index, seasonLength, warningTicks, maximum);
+                SeasonPlanner.plan(worldSeed, dimension, index, seasonLength, calendarStart, warningTicks, maximum);
         List<Spell> wet = new ArrayList<>();
         for (RainSpell spell : RainPlanner.plan(worldSeed, dimension, season)) {
             wet.add(new Spell(spell.start() - season.start(), spell.end() - season.start(), Falling.USUAL));

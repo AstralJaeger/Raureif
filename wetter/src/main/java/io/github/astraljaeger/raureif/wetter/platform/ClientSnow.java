@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.SnowRule;
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -15,8 +16,24 @@ import org.jetbrains.annotations.Nullable;
  * <p>Must not use client classes, because the server loads this class too.
  */
 final class ClientSnow {
+    /** Ticks in which the temperature of Kern follows a change on a client. */
+    private static final int EASING_TICKS = 180;
+
     @Nullable
     private static ResourceKey<Level> dimension;
+
+    /**
+     * Degrees that a blizzard makes other places colder than the one of the player, 0 or less. Kern only knows the
+     * temperature at the player, and in a desert that is without the cold. But there can be snow behind its border.
+     */
+    private static float coldElsewhere;
+
+    private static float coldTarget;
+    private static int ticksLeft;
+
+    /** Null until the first tick in a world. */
+    @Nullable
+    private static ResourceKey<Level> easedIn;
 
     private ClientSnow() {}
 
@@ -30,6 +47,30 @@ final class ClientSnow {
 
     static void clear() {
         dimension = null;
+        easedIn = null;
+        coldElsewhere = 0f;
+    }
+
+    /**
+     * Must be called once per tick. It changes in the same way as the temperature of Kern, so that both together stay the
+     * same while the player walks across a border. In a new dimension, both jump.
+     *
+     * @param blizzard whether there is one now in the dimension of the player
+     */
+    static void tick(Level level, BlockPos player, boolean blizzard) {
+        float target = blizzard && !level.getBiome(player).value().hasPrecipitation() ? WeatherEvent.COLD : 0f;
+        if (level.dimension() != easedIn) {
+            easedIn = level.dimension();
+            coldElsewhere = target;
+            ticksLeft = 0;
+        } else if (target != coldTarget) {
+            ticksLeft = EASING_TICKS;
+        }
+        coldTarget = target;
+        if (ticksLeft > 0) {
+            coldElsewhere += (target - coldElsewhere) / ticksLeft;
+            ticksLeft--;
+        }
     }
 
     /** What to draw and play. Close to the limit, rain and snow mix. */
@@ -52,7 +93,7 @@ final class ClientSnow {
         if (otherwise == Precipitation.NONE || !isByTemperature(level)) {
             return otherwise;
         }
-        float temperature = climate.clientTemperature(level, pos);
+        float temperature = climate.clientTemperature(level, pos) + coldElsewhere;
         if (Float.isNaN(temperature)) {
             return otherwise;
         }

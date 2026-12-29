@@ -9,7 +9,7 @@ public enum Season {
 
     private static final Season[] VALUES = values();
 
-    /** @param index seasons since the world was created, starting at 0 for the first spring */
+    /** @param index starts at 0 for the first spring */
     static Season ofIndex(long index) {
         return VALUES[(int) (index % VALUES.length)];
     }
