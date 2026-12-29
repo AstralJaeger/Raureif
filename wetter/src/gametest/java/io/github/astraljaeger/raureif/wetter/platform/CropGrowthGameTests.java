@@ -142,7 +142,7 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
-    /** For the frosts and heatwaves of a later version, and for conditions of other mods. */
+    /** Also of conditions of other mods. Only a heatwave of Wetter is good for wet farmland. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void temperatureOfAnEventCounts(GameTestHelper helper) {
         try (Session session = new Session(helper)) {

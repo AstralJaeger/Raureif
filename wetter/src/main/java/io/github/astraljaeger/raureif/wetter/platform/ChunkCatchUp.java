@@ -309,7 +309,7 @@ final class ChunkCatchUp {
             // Flowing water only freezes where still water would freeze too.
             if (!level.isOutsideBuildHeight(top)
                     && chunk.getBlockState(top).is(Blocks.WATER)
-                    && IceCover.freezesStill(climate.dayTemperature(level, top))) {
+                    && IceCover.freezesStill(waterIce.dayTemperature(level, top))) {
                 return true;
             }
         }
@@ -434,7 +434,7 @@ final class ChunkCatchUp {
                     && chunk.getBlockState(top.above()).isAir()
                     && (flowing
                             ? waterIce.hasLongFrost(level, top)
-                            : IceCover.freezesStill(climate.dayTemperature(level, top)))) {
+                            : IceCover.freezesStill(waterIce.dayTemperature(level, top)))) {
                 rest.liquid[i] = new Water(top, whole, turns >= Absence.TURNS_FOR_ALL);
                 found.set(i);
             }

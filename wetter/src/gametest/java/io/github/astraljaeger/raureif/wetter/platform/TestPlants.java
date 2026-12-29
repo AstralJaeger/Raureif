@@ -7,10 +7,12 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -63,8 +65,27 @@ public final class TestPlants {
     static final DeferredBlock<TransparentBlock> GLASS = BLOCKS.registerBlock(
             "gametest_glass", TransparentBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS));
 
+    /** As most mods do it. */
+    static final DeferredBlock<FarmBlock> FARMLAND = BLOCKS.registerBlock(
+            "gametest_farmland", FarmBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND));
+
+    /** Always wet, and not based on the farmland of the game. */
+    static final DeferredBlock<FertileSoil> FERTILE_SOIL = BLOCKS.registerBlock(
+            "gametest_fertile_soil", FertileSoil::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT));
+
     public TestPlants(IEventBus modBus) {
         BLOCKS.register(modBus);
+    }
+
+    static final class FertileSoil extends Block {
+        FertileSoil(BlockBehaviour.Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public boolean isFertile(BlockState state, BlockGetter level, BlockPos pos) {
+            return true;
+        }
     }
 
     /** Has an age with a name of its own, and only uses 0, 3 and 7 of it. */

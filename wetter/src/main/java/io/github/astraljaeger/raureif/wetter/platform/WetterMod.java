@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -41,6 +42,7 @@ public final class WetterMod {
                         SnowPayload.STREAM_CODEC,
                         (payload, context) -> ClientSnow.accept(payload)));
         Frost.register(ClimateApi.get());
+        Heatwave.register(ClimateApi.get());
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);
@@ -68,6 +70,9 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             if (HiveRest.INSTANCE.isOn()) {
                 HiveMixinPlugin.warnIfMissing();
+            }
+            if (ClimateApi.get().isActive() && WetterConfig.MAXIMUM.get(WeatherEvent.HEATWAVE).getAsInt() > 0) {
+                FarmlandMixinPlugin.warnIfMissing();
             }
             if (ClimateApi.get().isActive() && WetterConfig.SNOW.getAsBoolean()) {
                 SnowMixinPlugin.warnIfMissing();

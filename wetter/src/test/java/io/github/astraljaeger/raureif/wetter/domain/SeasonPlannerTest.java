@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -120,9 +121,8 @@ class SeasonPlannerTest {
     /**
      * WEA-4 for a field of wheat in rows without a roof, over a year, in every place of the harvest table in the README and
      * with every season length. Hail takes one stage from each plant except from those in their first, but only where it
-     * could rain: not in a desert, and not at 0 °C or colder. Frosts, heatwaves
-     * and blizzards change the temperature. No event helps in this test, although wet soil is planned to do so in a
-     * heatwave.
+     * could rain: not in a desert, and not at 0 °C or colder. Frosts, heatwaves and blizzards change the temperature. A field
+     * with water gains from a heatwave, and a dry one loses.
      *
      * <p>Snowy plains are the one exception in the table, with seasons shorter than the usual one. They have so few harvests a
      * year that a single hailstorm takes a large part of them. The README says so for all places that are as cold.
@@ -133,12 +133,16 @@ class SeasonPlannerTest {
                 "jungle", 14f, "plains", 11f, "forest", 9f, "high plains", 6f, "river", 5f, "desert", 35f, "taiga", 0f,
                 "snowy plains", -5f);
         Map<String, Double> worst = new HashMap<>();
+        Map<String, Double> worstWet = new HashMap<>();
         forManyYears(WeatherEvent::defaultMaximum, WARNING, 300, year -> places.forEach((place, average) -> {
-            double all = new Field(average, year).harvests(false);
-            double lost = 1 - new Field(average, year).harvests(true) / all;
+            double all = new Field(average, year, false).harvests(false);
+            double lost = 1 - new Field(average, year, false).harvests(true) / all;
+            double lostWet = 1 - new Field(average, year, true).harvests(true) / all;
             worst.merge(place + " " + year.length(), lost, Math::max);
+            worstWet.merge(place + " " + year.length(), lostWet, Math::max);
             boolean exception = place.equals("snowy plains") && year.length() < WeatherEvent.USUAL_SEASON;
             assertTrue(lost <= (exception ? 0.45 : 0.2), () -> place + " loses " + lost + " in " + year);
+            assertTrue(lostWet <= lost + 1e-9, () -> place + " loses more with water in " + year);
         }));
         // The worst of these years. A desert only gains, from cooler days. They change if the events, the curve or the model of the field do.
         Map.of(
@@ -153,6 +157,17 @@ class SeasonPlannerTest {
                         "plains 12", 0.169,
                         "plains 6", 0.195)
                 .forEach((place, lost) -> assertEquals(lost, worst.get(place), 0.002, place));
+        assertAll(Map.of(
+                        "jungle 36", 0.066,
+                        "plains 36", 0.069,
+                        "taiga 36", 0.041,
+                        "snowy plains 36", -0.040,
+                        "plains 12", 0.126,
+                        "plains 6", 0.169)
+                .entrySet()
+                .stream()
+                .map(wet -> () -> assertEquals(
+                        wet.getValue(), worstWet.get(wet.getKey()), 0.002, wet.getKey() + " with water")));
     }
 
     /** Plants in all stages at once, as in a field that is harvested and planted again all the time. */
@@ -162,12 +177,14 @@ class SeasonPlannerTest {
 
         private final float average;
         private final Year year;
+        private final boolean wet;
         private double[] stages = new double[STAGES];
         private double harvests;
 
-        Field(float average, Year year) {
+        Field(float average, Year year, boolean wet) {
             this.average = average;
             this.year = year;
+            this.wet = wet;
             Arrays.fill(stages, 1.0 / STAGES);
         }
 
@@ -182,8 +199,8 @@ class SeasonPlannerTest {
                 }
                 float offset =
                         switch (event.type()) {
-                            case LATE_FROST, EARLY_FROST -> -8f;
-                            case HEATWAVE -> 12f;
+                            case LATE_FROST, EARLY_FROST -> WeatherEvent.FROST;
+                            case HEATWAVE -> WeatherEvent.HEAT;
                             case BLIZZARD -> -10f;
                             case HAIL, THUNDERSTORM -> 0f;
                         };
@@ -217,7 +234,10 @@ class SeasonPlannerTest {
             for (int i = 0; i < steps; i++) {
                 double part = (from + (i + 0.5) / steps * (to - from)) / yearTicks;
                 float temperature = average + offset + 13f * (float) Math.cos(2 * Math.PI * (part - 0.375));
-                double grown = CropGrowth.outdoor(PlantClimate.USUAL, temperature, CropGrowth.seasonFactor(part))
+                float harmless = wet && offset == WeatherEvent.HEAT ? offset : 0;
+                double grown = new CropPlace(
+                                        PlantClimate.USUAL, temperature, CropGrowth.seasonFactor(part), true, harmless)
+                                .speed(CropPlace.Protection.OPEN_SKY)
                         * (to - from) / steps / DAY / DAYS_PER_HARVEST;
                 harvests += grown;
                 double share = grown * STAGES;

@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -24,10 +25,14 @@ abstract class OptionalMixinPlugin implements IMixinConfigPlugin {
      * @param mixinMethod the name in the mixin. In the changed class, it gets something in front of it.
      */
     static boolean calls(ClassNode target, String targetMethod, String mixinMethod) {
+        return calls(target, targetMethod, (String name) -> name.endsWith(mixinMethod));
+    }
+
+    static boolean calls(ClassNode target, String targetMethod, Predicate<String> name) {
         for (MethodNode method : target.methods) {
             if (method.name.equals(targetMethod)) {
                 for (AbstractInsnNode instruction : method.instructions) {
-                    if (instruction instanceof MethodInsnNode call && call.name.endsWith(mixinMethod)) {
+                    if (instruction instanceof MethodInsnNode call && name.test(call.name)) {
                         return true;
                     }
                 }

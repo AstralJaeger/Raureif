@@ -55,7 +55,7 @@ public final class WetterClient {
         }
         if (WetterClientConfig.HUD.getAsBoolean()) {
             // Above the hotbar. The game also passes it to the narrator.
-            minecraft.getChatListener().handleSystemMessage(EventTexts.line(first, time), true);
+            minecraft.getChatListener().handleSystemMessage(EventTexts.announcement(first, time), true);
         }
     }
 }

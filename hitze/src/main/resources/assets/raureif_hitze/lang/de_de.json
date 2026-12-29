@@ -18,7 +18,7 @@
   "commands.raureif_hitze.warmth.advice.roof": "Zu kalt. Geh unter ein Dach, zum Beispiel in ein Haus, eine Höhle oder unter einen Baum. Auch eine Wärmequelle höchstens 8 Blöcke entfernt hilft.",
   "commands.raureif_hitze.warmth.advice.heat": "Zu kalt. Bleib höchstens 8 Blöcke von einer Wärmequelle entfernt, zum Beispiel von einem brennenden Lagerfeuer oder Ofen.",
   "commands.raureif_hitze.warmth.advice.shade": "Zu heiß. Geh in den Schatten unter ein Dach, zum Beispiel in ein Haus, eine Höhle oder unter einen Baum. Auch Wasser hilft.",
-  "commands.raureif_hitze.warmth.advice.water": "Zu heiß, auch unter einem Dach. Geh ins Wasser oder trink eine Wasserflasche, das nimmt dir 25 %% ab.",
+  "commands.raureif_hitze.warmth.advice.water": "Zu heiß, auch unter einem Dach. Geh ins Wasser oder in einen Keller unter y = 40, oder trink eine Wasserflasche, das nimmt dir 25 %% ab.",
   "commands.raureif_hitze.warmth.advice.drink": "Zu heiß, und ein Dach hilft hier nicht. Trink eine Wasserflasche, das nimmt dir 25 %% ab, oder nutze Feuerschutz.",
   "commands.raureif_hitze.warmth.advice.in_water": "Zu heiß, aber das Wasser kühlt dich. Bleib vorerst darin.",
   "commands.raureif_hitze.warmth.advice.fire_resistance": "Zu heiß, aber der Feuerschutz hilft dir, solange er wirkt.",

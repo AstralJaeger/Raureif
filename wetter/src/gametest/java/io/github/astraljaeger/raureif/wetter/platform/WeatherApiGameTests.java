@@ -214,9 +214,9 @@ public final class WeatherApiGameTests {
             session.step(10);
             mod.assertHeard("of a storm", "2530 announced thunderstorm", "2531 started thunderstorm");
             // These have no effect yet, so nobody hears of them.
-            session.run("raureif event start heatwave");
+            session.run("raureif event start blizzard");
             session.step(10);
-            mod.assertHeard("of a heatwave", "2541 ended thunderstorm");
+            mod.assertHeard("of a blizzard", "2541 ended thunderstorm");
             helper.assertTrue(WeatherApi.get().currentEvent(session.level) == null, "current event");
         }
         helper.succeed();
@@ -309,7 +309,7 @@ public final class WeatherApiGameTests {
             session.step(1);
             // At the time at which this frost has just been told.
             session.run("raureif event start late_frost");
-            session.run("raureif event start heatwave");
+            session.run("raureif event start blizzard");
             session.step(10);
             mod.assertHeard(
                     "of many commands",

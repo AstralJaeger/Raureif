@@ -2,8 +2,11 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
+import io.github.astraljaeger.raureif.wetter.domain.CropPlace;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Brings the date of Kern into the growth of plants. */
 final class OutdoorGrowth {
@@ -12,13 +15,32 @@ final class OutdoorGrowth {
     private OutdoorGrowth() {}
 
     /**
-     * Speed of a plant under the open sky in dry weather. Only for dimensions with seasons.
+     * The place of a crop. Only for dimensions with seasons.
+     *
+     * @param pos of the crop itself, right above its soil
+     * @param crop what grows there, or anything else to ask about an ordinary crop
+     */
+    static CropPlace place(ClimateApi climate, ServerLevel level, BlockPos pos, BlockState crop, PlantClimate plant) {
+        float heat = Heatwave.heat(climate, level);
+        return new CropPlace(
+                plant,
+                climate.dayTemperature(level, pos),
+                seasonFactor(climate, level),
+                Frost.roofKeepsOutCold(climate, level),
+                heat > 0 && Heatwave.isOnWetFarmland(level, pos, crop) ? heat : 0f);
+    }
+
+    /**
+     * Speed of a plant under the open sky in dry weather, whatever it stands on. Only for dimensions with seasons.
      *
      * @param temperature by day at the plant
      */
     static float speed(ClimateApi climate, ServerLevel level, PlantClimate plant, float temperature) {
+        return CropGrowth.outdoor(plant, temperature, seasonFactor(climate, level));
+    }
+
+    private static float seasonFactor(ClimateApi climate, ServerLevel level) {
         long year = 4 * TICKS_PER_DAY * climate.season(level).seasonLength();
-        double partOfYear = (double) (climate.calendarTime(level) % year) / year;
-        return CropGrowth.outdoor(plant, temperature, CropGrowth.seasonFactor(partOfYear));
+        return CropGrowth.seasonFactor((double) (climate.calendarTime(level) % year) / year);
     }
 }

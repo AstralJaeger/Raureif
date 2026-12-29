@@ -161,7 +161,7 @@ public final class WaterIce {
         boolean flowing = kind != FrozenWater.NONE && kind != FrozenWater.STILL;
         float day = flowing
                 ? climate.usualDayTemperature(level, pos, climate.calendarTime(level))
-                : climate.dayTemperature(level, pos);
+                : dayTemperature(level, pos);
         if (IceCover.thaws(day, flowing, random.nextFloat()) || isHeated(level, pos)) {
             if (kind == FrozenWater.NONE) {
                 thawUnknown(level, chunk, pos, random, budget);
@@ -186,7 +186,7 @@ public final class WaterIce {
         FluidState water = chunk.getFluidState(pos);
         // The temperature first, because it ends most turns.
         if (!(water.isSource()
-                ? IceCover.freezesStill(climate.dayTemperature(level, pos))
+                ? IceCover.freezesStill(dayTemperature(level, pos))
                 : hasLongFrost(level, pos))) {
             return;
         }
@@ -251,6 +251,14 @@ public final class WaterIce {
             FrozenWater.freeze(level, chunk, pos, state.getValue(LiquidBlock.LEVEL).byteValue());
         }
         return true;
+    }
+
+    /**
+     * What counts for still water and its ice. Without the warmth of a heatwave, which is too short to thaw a lake that is
+     * frozen all year, and which chunks that are not loaded do not notice either.
+     */
+    float dayTemperature(ServerLevel level, BlockPos pos) {
+        return climate.dayTemperature(level, pos) - Heatwave.heat(climate, level);
     }
 
     /** Whether it was -5 °C or colder by day for some days. The usual temperature, because events are too short. */

@@ -5,6 +5,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
+import io.github.astraljaeger.raureif.wetter.domain.CropPlace;
+import io.github.astraljaeger.raureif.wetter.domain.CropPlace.Protection;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
@@ -14,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -60,19 +63,28 @@ final class GrowthCommand {
             float speed = CropGrowth.withoutSeasons(plant);
             return send(source, "no_seasons", speed, name, format(speed));
         }
-        float temperature = climate.dayTemperature(level, pos);
-        float open = OutdoorGrowth.speed(climate, level, plant, temperature);
-        boolean keepsOutCold = Frost.roofKeepsOutCold(climate, level);
-        float roof = CropGrowth.sheltered(plant, temperature, open, keepsOutCold);
-        float heated = CropGrowth.heated(plant, temperature, roof);
+        CropPlace place = OutdoorGrowth.place(climate, level, pos, feet, plant);
+        float open = place.speed(Protection.OPEN_SKY);
+        float roof = place.speed(Protection.ROOF);
+        float heated = place.speed(Protection.HEATED_ROOF);
         boolean hasRoof = climate.isSheltered(level, pos);
         boolean hasHeat = hasRoof && climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
-        float now = hasHeat ? heated : hasRoof ? roof : open;
+        Protection protection = hasHeat ? Protection.HEATED_ROOF : hasRoof ? Protection.ROOF : Protection.OPEN_SKY;
+        float now = place.speed(protection);
 
-        send(source, "here", now, name, format(now), Math.round(temperature));
+        send(source, "here", now, name, format(now), Math.round(place.temperature()));
         send(source, "options", now, format(open), format(roof), format(heated));
-        Remedy remedy = Remedy.of(plant, temperature, keepsOutCold);
-        return send(source, "advice." + advice(plant, remedy, now, roof, heated), now);
+        // Only what grows on farmland can gain from water, so not a berry bush. On free ground, this is about crops.
+        boolean onFarmland = !own && feet.canBeReplaced()
+                || Heatwave.needsFarmland(feet) && level.getBlockState(pos.below()).getBlock() instanceof FarmBlock;
+        float heat = Heatwave.heat(climate, level);
+        if (heat > 0
+                && onFarmland
+                && now < GOOD * plant.speed()
+                && place.onWetSoil(heat).speed(protection) > now) {
+            return send(source, "advice.wet_farmland", now);
+        }
+        return send(source, "advice." + advice(plant, place.remedy(), now, roof, heated), now);
     }
 
     /** What the player can do next. Says so too if nothing is needed, or if nothing helps. */

@@ -2,6 +2,8 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
+import io.github.astraljaeger.raureif.wetter.domain.CropPlace;
+import io.github.astraljaeger.raureif.wetter.domain.CropPlace.Protection;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -41,30 +43,26 @@ final class CropGrowthListener {
         if (roll >= CropGrowth.chance(CropGrowth.fastest(plant), slowdown)) {
             return false;
         }
-        boolean seasonal = climate.hasSeasons(level);
-        float temperature = seasonal ? climate.dayTemperature(level, pos) : 0f;
-        float outdoor = seasonal
-                ? OutdoorGrowth.speed(climate, level, plant, temperature)
-                : CropGrowth.withoutSeasons(plant);
-        if (roll < CropGrowth.chance(outdoor, slowdown)) {
+        if (!climate.hasSeasons(level)) {
+            float speed = CropGrowth.withoutSeasons(plant);
+            return roll < CropGrowth.chance(speed, slowdown)
+                    || roll < CropGrowth.chance(CropGrowth.inRain(speed), slowdown) && isRainedOn(level, pos);
+        }
+        CropPlace place = OutdoorGrowth.place(climate, level, pos, crop, plant);
+        if (roll < CropGrowth.chance(place.speed(Protection.OPEN_SKY), slowdown)
+                || roll < CropGrowth.chance(place.speedInRain(), slowdown) && isRainedOn(level, pos)) {
             return true;
         }
-        // Above the crop, because bamboo itself keeps the rain off its own block. The game does the same for farmland.
-        if (roll < CropGrowth.chance(CropGrowth.inRain(outdoor), slowdown)
-                && level.isRaining()
-                && level.isRainingAt(pos.above())) {
-            return true;
-        }
-        if (!seasonal) {
-            return false;
-        }
-        float sheltered = CropGrowth.sheltered(
-                plant, temperature, outdoor, Frost.roofKeepsOutCold(climate, level));
-        if (roll >= CropGrowth.chance(CropGrowth.heated(plant, temperature, sheltered), slowdown)
+        if (roll >= CropGrowth.chance(place.speed(Protection.HEATED_ROOF), slowdown)
                 || !climate.isSheltered(level, pos)) {
             return false;
         }
-        return roll < CropGrowth.chance(sheltered, slowdown)
+        return roll < CropGrowth.chance(place.speed(Protection.ROOF), slowdown)
                 || climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
+    }
+
+    /** Asks above the crop, because bamboo itself keeps the rain off its own block. The game does the same for farmland. */
+    private static boolean isRainedOn(ServerLevel level, BlockPos crop) {
+        return level.isRaining() && level.isRainingAt(crop.above());
     }
 }

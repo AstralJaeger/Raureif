@@ -45,7 +45,7 @@ final class WaterCommand {
         if (level.getBiome(pos).is(WaterIce.WATER_STAYS_LIQUID)) {
             return send(source, "biome", 0);
         }
-        float temperature = climate.dayTemperature(level, pos);
+        float temperature = WaterIce.INSTANCE.dayTemperature(level, pos);
         boolean still = IceCover.freezesStill(temperature);
         boolean flowing = WaterIce.INSTANCE.hasLongFrost(level, pos);
         int result = (still ? 1 : 0) + (flowing ? 1 : 0);

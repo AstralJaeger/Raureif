@@ -54,6 +54,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -354,6 +355,50 @@ public final class ChunkCatchUpGameTests {
             session.catchUpAll(session.visited(WINTER * DAY));
             session.assertSame(before, "in summer");
             helper.assertFalse(session.chunk(0).hasData(FrozenWater.TYPE), "nothing must be stored any more");
+        }
+        helper.succeed();
+    }
+
+    /** On frozen peaks in summer, it is -6 by day, and 6 in a heatwave. That must make no difference while nobody is there. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void heatwaveThawsNothingWhileAway(GameTestHelper helper) {
+        for (boolean heatwave : new boolean[] {false, true}) {
+            try (Session session = new Session(helper)) {
+                DimensionDataStorage storage = session.level.getDataStorage();
+                WeatherData plan = WeatherData.of(storage);
+                session.restore.push(() -> {
+                    storage.set(WeatherData.FILE, plan);
+                    EventHooks.fireServerTickPost(() -> true, session.server);
+                });
+                storage.set(WeatherData.FILE, new WeatherData());
+                session.setBiome(Biomes.FROZEN_PEAKS);
+                session.setDay(SUMMER);
+                session.floor(STONE);
+                BlockPos lake = session.corner.offset(4, -1, 4);
+                for (BlockPos pos : BlockPos.betweenClosed(lake, lake.offset(4, 0, 4))) {
+                    session.set(pos.immutable(), WATER);
+                }
+                if (heatwave) {
+                    session.server
+                            .getCommands()
+                            .performPrefixedCommand(
+                                    session.server.createCommandSourceStack().withSuppressedOutput(),
+                                    "raureif event start heatwave");
+                    EventHooks.fireServerTickPost(() -> true, session.server);
+                    float now = ClimateApi.get().dayTemperature(session.level, lake);
+                    helper.assertTrue(now > 5 && now < 7, "the test needs a heatwave: " + now);
+                }
+                session.catchUpAll(new GroundTime());
+                String name = heatwave ? " in a heatwave" : " usually";
+                helper.assertValueEqual(session.count(Blocks.ICE), 25L, "ice" + name);
+                long layers = session.layers();
+                helper.assertTrue(layers > 256, "layers of snow" + name + ": " + layers);
+
+                // What lies there now must also stay.
+                session.catchUpAll(session.visited((SUMMER - 2) * DAY));
+                helper.assertValueEqual(session.count(Blocks.ICE), 25L, "ice 2 days later" + name);
+                helper.assertTrue(session.layers() >= layers, "snow 2 days later" + name + ": " + session.layers());
+            }
         }
         helper.succeed();
     }
