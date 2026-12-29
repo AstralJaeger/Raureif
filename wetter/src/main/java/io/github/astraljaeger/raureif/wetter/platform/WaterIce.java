@@ -210,7 +210,7 @@ public final class WaterIce {
             return;
         }
         // A blizzard closes a whole lake. Otherwise ice grows from the shore.
-        byte kind = kindToFreeze(level, chunk, pos, !Blizzard.isRaging(climate, level));
+        byte kind = kindToFreeze(level, chunk, pos, !Blizzard.isRaging(climate, level, pos));
         if (kind != FrozenWater.NONE
                 && mayFreeze(level, pos)
                 && budget.take(level.getGameTime(), 1, random.nextFloat())) {

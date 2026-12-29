@@ -1,7 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
 /**
- * One event in the plan of a season. All times are calendar ticks since the world was created.
+ * One event in the plan of a season. All times are calendar ticks since day 1 of the first spring.
  *
  * @param warning when it is announced. The same as the start for an event that an operator has started.
  * @param start first tick of the event

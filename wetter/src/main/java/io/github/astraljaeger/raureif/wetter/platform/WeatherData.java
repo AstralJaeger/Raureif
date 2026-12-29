@@ -26,6 +26,10 @@ final class WeatherData extends SavedData {
     private static final int CURRENT_FORMAT = 1;
     private static final String SEASON_INDEX = "season_index";
     private static final String SEASON_LENGTH = "season_length";
+
+    /** Missing in files from before a world could start on another day than the first. */
+    private static final String CALENDAR_START = "calendar_start";
+
     private static final String EVENTS = "events";
     private static final String TYPE = "type";
     private static final String WARNING = "warning";
@@ -51,6 +55,7 @@ final class WeatherData extends SavedData {
     @Nullable
     private SeasonSchedule schedule;
 
+    private long calendarStart;
     private boolean rainMissing;
 
     static WeatherData of(DimensionDataStorage storage) {
@@ -66,6 +71,19 @@ final class WeatherData extends SavedData {
     void setSchedule(SeasonSchedule schedule) {
         this.schedule = schedule;
         rainMissing = false;
+        setDirty();
+    }
+
+    /**
+     * The start of the calendar that the plan was made for. Kern only saves its calendar once time has passed in it, so the
+     * start can still move after the first plan. Harmful events could then come too early.
+     */
+    long calendarStart() {
+        return calendarStart;
+    }
+
+    void setCalendarStart(long calendarStart) {
+        this.calendarStart = calendarStart;
         setDirty();
     }
 
@@ -98,6 +116,7 @@ final class WeatherData extends SavedData {
             }
         }
         WeatherData data = new WeatherData();
+        data.calendarStart = tag.getLong(CALENDAR_START);
         data.rainMissing = !tag.contains(RAIN);
         data.schedule =
                 new SeasonSchedule(tag.getLong(SEASON_INDEX), tag.getInt(SEASON_LENGTH), events, loadRain(tag));
@@ -172,6 +191,7 @@ final class WeatherData extends SavedData {
         tag.putInt(FORMAT, CURRENT_FORMAT);
         tag.putLong(SEASON_INDEX, schedule.seasonIndex());
         tag.putInt(SEASON_LENGTH, schedule.seasonLength());
+        tag.putLong(CALENDAR_START, calendarStart);
         tag.put(EVENTS, events);
         if (report.told() != null) {
             CompoundTag told = saveEvent(report.told());

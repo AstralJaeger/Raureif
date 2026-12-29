@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * The entries are in this source set, in {@code data_maps/worldgen/biome/climate.json}. All tests start at noon in the
+ * The entries are in the datapack of {@link TestBiomes}, except for the one that Kern itself has. All tests start at noon in the
  * middle of spring, when every biome is at its yearly average. Only the test of the command also looks at other days.
  *
  * <p>Lives in this package to reach the settings and the data map type, which are not public.
@@ -86,12 +86,25 @@ public final class BiomeClimateGameTests {
     public static void lastMatchingEntryWins(GameTestHelper helper) {
         BlockPos pos = belowAltitudeCooling(helper);
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
-            world.setBiome(pos, Biomes.THE_VOID);
+            world.setBiome(pos, Biomes.END_MIDLANDS);
             assertTemperature(helper, pos, 30f, "own entry, then tag");
         }
         try (SpringNoon world = new SpringNoon(helper.getLevel())) {
             world.setBiome(pos, Biomes.END_HIGHLANDS);
             assertTemperature(helper, pos, -20f, "tag, then own entry");
+        }
+        helper.succeed();
+    }
+
+    /** Skyblock worlds often consist of it. In vanilla it would be 6 degrees colder than plains. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void voidIsAsWarmAsPlains(GameTestHelper helper) {
+        BlockPos pos = belowAltitudeCooling(helper);
+        for (ResourceKey<Biome> biome : List.of(Biomes.PLAINS, Biomes.THE_VOID)) {
+            try (SpringNoon world = new SpringNoon(helper.getLevel())) {
+                world.setBiome(pos, biome);
+                assertTemperature(helper, pos, 11f, biome.location().getPath());
+            }
         }
         helper.succeed();
     }

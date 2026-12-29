@@ -47,6 +47,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -402,6 +403,7 @@ public final class VanillaWeatherGameTests {
                             "minecraft:overworld",
                             session.time() / (change[1] * DAY),
                             change[1],
+                            0,
                             WARNING,
                             WeatherEvent::defaultMaximum);
                     helper.assertTrue(plan.covers(session.time(), change[1]), "the plan must fit the date" + name);
@@ -991,6 +993,7 @@ public final class VanillaWeatherGameTests {
                 return WeatherData.of(
                         new DimensionDataStorage(folder.toFile(), server.getFixerUpper(), level.registryAccess()));
             } finally {
+                IOUtilities.waitUntilIOWorkerComplete(); // it still looks into the folder
                 Files.deleteIfExists(path);
                 Files.delete(folder);
             }

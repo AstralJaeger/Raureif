@@ -47,6 +47,11 @@ public final class ClimateApiImpl implements ClimateApi {
     }
 
     @Override
+    public long calendarStart(ServerLevel level) {
+        return isActive() ? CalendarData.of(level.getServer()).startTicks() : 0;
+    }
+
+    @Override
     @Nullable
     public SeasonInfo clientSeason() {
         return ClientCalendar.current();

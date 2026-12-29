@@ -66,7 +66,7 @@ public interface ClimateApi {
     SeasonInfo season(ServerLevel level);
 
     /**
-     * Exact time of the calendar in ticks since the world was created. A day has 24000 of them, and it is the same in
+     * Exact time of the calendar in ticks since day 1 of the first spring. A day has 24000 of them, and it is the same in
      * every dimension. {@link #season} is made from it, together with the season length.
      *
      * <p>It counts ticks and not the time of day, so sleeping does not change it. It stands still while the calendar is
@@ -76,6 +76,18 @@ public interface ClimateApi {
      * @return the time, or 0 while Raureif is switched off, see {@link #isActive()}
      */
     long calendarTime(ServerLevel level);
+
+    /**
+     * The {@link #calendarTime} at which this world has started. It is 0 unless the server lets new worlds start on another
+     * day than the first of spring, and never changes. Use it for anything that should spare new players for a while. New
+     * and not used by other mods yet, so it can still change.
+     *
+     * <p>A command can move the calendar to a date before it.
+     *
+     * @return the time, or 0 while Raureif is switched off, see {@link #isActive()}
+     */
+    @ApiStatus.Experimental
+    long calendarStart(ServerLevel level);
 
     /**
      * The date the server last sent to this client, or null if none has arrived since joining. It arrives shortly
@@ -131,7 +143,7 @@ public interface ClimateApi {
      * <p>In dimensions without seasons, it is the same on every date. While Raureif is switched off, it is always 15.
      *
      * @param calendarTime the date, counted like {@link #calendarTime}. The year repeats, so it may also lie before the
-     *     creation of the world, where it is negative.
+     *     first spring, where it is negative.
      */
     @ApiStatus.Experimental
     float usualDayTemperature(ServerLevel level, BlockPos pos, long calendarTime);

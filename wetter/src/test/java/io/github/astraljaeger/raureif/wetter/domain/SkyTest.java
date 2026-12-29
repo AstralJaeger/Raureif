@@ -151,7 +151,7 @@ class SkyTest {
     void nextChangeMatchesTheSkyOfEveryTick() {
         for (int season = 0; season < 4; season++) {
             SeasonSchedule events =
-                    SeasonPlanner.plan(7, "minecraft:overworld", season, 12, 2_400, WeatherEvent::defaultMaximum);
+                    SeasonPlanner.plan(7, "minecraft:overworld", season, 12, 0, 2_400, WeatherEvent::defaultMaximum);
             SeasonSchedule plan = events.withRain(RainPlanner.plan(7, "minecraft:overworld", events));
             for (long now = plan.start(); now < plan.end(); now += 6_007) {
                 boolean switchedOff = now > plan.start() + 40 * 6_007;

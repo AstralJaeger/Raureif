@@ -1,7 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
 /**
- * Rain without a thunderstorm. All times are calendar ticks since the world was created.
+ * Rain without a thunderstorm. All times are calendar ticks since day 1 of the first spring.
  *
  * @param start first tick of the rain
  * @param end first tick after the rain

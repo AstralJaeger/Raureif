@@ -20,6 +20,26 @@ class WorldCalendarTest {
 
     @ParameterizedTest
     @CsvSource({
+        "1, 36, SPRING, 1",
+        "19, 36, SPRING, 19",
+        "36, 36, SPRING, 36",
+        "37, 36, SUMMER, 1",
+        "144, 36, WINTER, 36",
+        "145, 36, SPRING, 1", // after a year it starts over
+        "163, 36, SPRING, 19",
+        "19, 12, SUMMER, 7",
+        "19, 1, FALL, 1",
+        "4000, 1000, WINTER, 1000",
+        "4000, 1, WINTER, 1",
+    })
+    void newWorldCanStartOnAnyDay(int startDay, int length, Season season, int dayOfSeason) {
+        WorldCalendar calendar = WorldCalendar.startingOn(startDay, length);
+        assertEquals(new CalendarDate(1, season, dayOfSeason, length), calendar.date(length));
+        assertEquals(0, calendar.elapsedTicks() % DAY);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
         "11, 1, SPRING, 12",
         "12, 1, SUMMER, 1",
         "24, 1, FALL, 1",

@@ -1,0 +1,5 @@
+[calendar]
+startDay = 19
+
+[climate]
+altitudeCooling = false

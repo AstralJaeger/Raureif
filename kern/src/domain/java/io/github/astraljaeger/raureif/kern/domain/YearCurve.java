@@ -23,7 +23,7 @@ public final class YearCurve {
     /**
      * Degrees Celsius to add to the yearly average.
      *
-     * @param elapsedTicks calendar ticks since the world was created, or negative for a time before that
+     * @param elapsedTicks calendar ticks since day 1 of the first spring, or negative for a time before that
      */
     public static float offset(long elapsedTicks, int seasonLength) {
         long year = (long) Season.COUNT * seasonLength * WorldCalendar.TICKS_PER_DAY;

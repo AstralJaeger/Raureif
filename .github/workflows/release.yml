@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mapfile -t files < <(find "$MODULE/build/staging" -type f \
-            \( -name '*.jar' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) | sort)
+            \( -name '*.jar' -o -name '*.zip' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) | sort)
           flags=()
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
           gh release create "$TAG" --verify-tag --title "$MODULE $VERSION" \

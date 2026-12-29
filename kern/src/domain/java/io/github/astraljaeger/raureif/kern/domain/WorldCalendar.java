@@ -15,6 +15,17 @@ public final class WorldCalendar {
         this(0);
     }
 
+    /**
+     * Creates the calendar of a new world that starts on another day.
+     *
+     * @param startDay counted from day 1 of spring through all seasons. After a whole year it starts over, so every new
+     *     world is in its first year.
+     */
+    public static WorldCalendar startingOn(int startDay, int seasonLength) {
+        long daysPerYear = (long) Season.COUNT * seasonLength;
+        return new WorldCalendar((startDay - 1) % daysPerYear * TICKS_PER_DAY);
+    }
+
     public WorldCalendar(long elapsedTicks) {
         if (elapsedTicks < 0) {
             throw new IllegalArgumentException("elapsedTicks must not be negative: " + elapsedTicks);
@@ -41,7 +52,7 @@ public final class WorldCalendar {
         elapsedTicks = date.startTick();
     }
 
-    /** Whole days since the world was created, starting at 0. */
+    /** Whole days since day 1 of the first spring, starting at 0. */
     public long day() {
         return elapsedTicks / TICKS_PER_DAY;
     }
