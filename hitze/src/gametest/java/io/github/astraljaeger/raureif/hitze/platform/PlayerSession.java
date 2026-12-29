@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.Event;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
@@ -64,6 +65,7 @@ final class PlayerSession implements AutoCloseable {
     private final ChunkPos chunk;
     private final Deque<Runnable> restore = new ArrayDeque<>();
     private final Map<UUID, EmbeddedChannel> channels = new HashMap<>();
+    private final List<String> installed = OtherTemperatureMods.find(ModList.get()::isLoaded);
 
     PlayerSession(GameTestHelper helper) {
         this.helper = helper;
@@ -77,7 +79,9 @@ final class PlayerSession implements AutoCloseable {
             TestClimate.fix(null);
             setDanger(0);
         });
-        override(HitzeConfig.ENABLED, true);
+        restore.push(() -> OtherTemperatureMods.setInstalled(installed));
+        installOtherMods();
+        override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
         override(HitzeConfig.RATE, 1.0);
         override(HitzeConfig.DAMAGE, true);
         // Only the tests about animals switch this on.
@@ -106,6 +110,11 @@ final class PlayerSession implements AutoCloseable {
     <T extends Event> void listen(Class<T> type, Consumer<T> listener) {
         NeoForge.EVENT_BUS.addListener(type, listener);
         restore.push(() -> NeoForge.EVENT_BUS.unregister(listener));
+    }
+
+    /** As if these temperature mods were installed, and no others. */
+    void installOtherMods(String... ids) {
+        OtherTemperatureMods.setInstalled(List.of(ids));
     }
 
     /** As if another season mod were installed. This is not part of Kern's API, so it finds it by name. */
@@ -248,13 +257,21 @@ final class PlayerSession implements AutoCloseable {
         return result;
     }
 
-    /** What was sent since the last call about the temperatures that a player can stand. "none" if they do not matter. */
+    /**
+     * What was sent since the last call about the temperatures that a player can stand. "none" if they do not matter to the
+     * player, and "off" if they do not matter to anybody.
+     */
     List<String> sentComfort(ServerPlayer player) {
         List<String> result = new ArrayList<>();
         for (Object message : packets(player)) {
             if (message instanceof ClientboundCustomPayloadPacket packet
                     && packet.payload() instanceof ComfortPayload payload) {
-                result.add(payload.counts() ? payload.coldest() + " to " + payload.hottest() : "none");
+                result.add(
+                        switch (payload.state()) {
+                            case OFF -> "off";
+                            case NOT_NOW -> "none";
+                            case COUNTS -> payload.coldest() + " to " + payload.hottest();
+                        });
             }
         }
         return result;

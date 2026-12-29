@@ -37,7 +37,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Animals from other mods work without setup. Pack makers can change what an animal likes, or leave it out, with the data map `raureif_hitze:animal_comfort`. Servers can change the speed with `animals.speed` or switch it off with `animals.enabled`.
 - Every player can use `/raureif warmth` to see how warm a place feels, what would help first, and whether ordinary animals are comfortable there.
 - An icon below the season shows how cold or hot you are. You can hide it, and make the edge of the screen weaker or turn it off.
-- Servers can switch everything for players off with `exposure.enabled`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
+- Next to another mod with a body temperature, such as Cold Sweat or Tough As Nails, players do not feel the heat and cold of Hitze, and linings do nothing. Seasons, weather and comfortable animals go on. The log and `/raureif warmth` say so. With the setting `exposure.mode`, servers can choose `ON` to have both, or `OFF`.
+- Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage or protect a player, for example with a suit that has energy. It is experimental.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
 

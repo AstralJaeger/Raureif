@@ -35,12 +35,17 @@ final class LiningRecipe extends SmithingTransformRecipe {
     /** Not if the lining would be used up for nothing: while nobody feels heat and cold, or if the armour already has it. */
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
-        if (!super.matches(input, level) || !Exposures.INSTANCE.isOn()) {
+        if (!isOn(level.isClientSide) || !super.matches(input, level)) {
             return false;
         }
         ResourceLocation old = input.base().get(Linings.COMPONENT);
         // By item, because an ID can also be an old name of the same one.
         return old == null || BuiltInRegistries.ITEM.get(old) != input.addition().getItem();
+    }
+
+    /** A client only shows the result in advance. Its own mods and settings can be different ones. */
+    static boolean isOn(boolean isClient) {
+        return isClient ? !ClientComfort.current().isOff() : Exposures.INSTANCE.isOn();
     }
 
     /** One piece, because the table also takes only one of each from its slots. */

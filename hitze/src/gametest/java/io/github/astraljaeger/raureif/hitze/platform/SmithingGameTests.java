@@ -351,7 +351,7 @@ public final class SmithingGameTests {
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void noLiningsWhileTheyDoNothing(GameTestHelper helper) {
         List<Consumer<PlayerSession>> reasons = List.of(
-                session -> session.override(HitzeConfig.ENABLED, false), PlayerSession::switchRaureifOff);
+                session -> session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF), PlayerSession::switchRaureifOff);
         for (Consumer<PlayerSession> reason : reasons) {
             try (PlayerSession session = new PlayerSession(helper)) {
                 ServerPlayer player = session.join();

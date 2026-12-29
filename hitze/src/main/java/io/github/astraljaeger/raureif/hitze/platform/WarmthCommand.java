@@ -42,7 +42,11 @@ final class WarmthCommand {
 
     /** @return the temperature that the player feels, in whole degrees */
     private static int showPlayer(CommandSourceStack source, ServerPlayer player) {
-        if (!HitzeConfig.ENABLED.getAsBoolean()) {
+        if (!Exposures.INSTANCE.isOn()) {
+            if (HitzeConfig.MODE.get() == HitzeConfig.Mode.AUTO) {
+                source.sendSuccess(OtherTemperatureMods::message, false);
+                return 0;
+            }
             return send(source, "switched_off", 0);
         }
         if (!Exposures.INSTANCE.affects(player)) {

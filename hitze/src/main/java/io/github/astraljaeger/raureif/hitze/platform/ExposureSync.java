@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -38,13 +39,30 @@ final class ExposureSync {
         }
     }
 
-    /** @param comfort what the player can stand, or {@link ComfortPayload#NONE} while it does not matter */
+    /**
+     * @param comfort what the player can stand, or {@link ComfortPayload#NONE} while it does not matter to them, or
+     *     {@link ComfortPayload#OFF} while it does not matter to anybody
+     */
     void update(ServerPlayer player, ComfortPayload comfort) {
         Sent last = last(player);
-        if (!last.comfort.equals(comfort) && player.connection.hasChannel(ComfortPayload.TYPE)) {
-            last.comfort = comfort;
+        if (last.comfort.equals(comfort)) {
+            return;
+        }
+        boolean isSwitched = last.comfort.isOff() != comfort.isOff();
+        last.comfort = comfort;
+        if (player.connection.hasChannel(ComfortPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, comfort);
         }
+        // Otherwise an open table offers a lining that does nothing, or none although it would work. The game then sends the
+        // new result to the client.
+        if (isSwitched && player.containerMenu instanceof SmithingMenu menu) {
+            menu.createResult();
+        }
+    }
+
+    /** Whether the player was last told that nobody feels heat and cold here. */
+    boolean isToldOff(ServerPlayer player) {
+        return last(player).comfort.isOff();
     }
 
     private Sent last(ServerPlayer player) {

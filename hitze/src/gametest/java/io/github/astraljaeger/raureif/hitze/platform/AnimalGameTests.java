@@ -199,7 +199,7 @@ public final class AnimalGameTests {
         }
         // Players and animals do not depend on each other.
         try (PlayerSession session = barn(helper, 15f)) {
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             assertExtra(create(session, EntityType.COW), EXTRA, "while players feel nothing");
         }
         helper.succeed();
@@ -625,12 +625,12 @@ public final class AnimalGameTests {
                 List<Component> answer = session.run(player, "raureif warmth");
                 helper.assertValueEqual(answer.getLast(), line, "last line");
                 helper.assertValueEqual(answer.size(), 4, "lines in " + answer);
-                session.override(HitzeConfig.ENABLED, false);
+                session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
                 helper.assertValueEqual(
                         session.run(player, "raureif warmth"),
                         List.of(text("switched_off"), line),
                         "while players feel nothing");
-                session.override(HitzeConfig.ENABLED, true);
+                session.override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
                 player.setGameMode(GameType.CREATIVE);
                 helper.assertValueEqual(
                         session.run(player, "raureif warmth"), List.of(text("game_mode"), line), "in Creative");

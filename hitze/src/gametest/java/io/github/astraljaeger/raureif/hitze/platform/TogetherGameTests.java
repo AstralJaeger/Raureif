@@ -619,6 +619,29 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
+    /** Another mod already lets players freeze, so Hitze must not take health for the same reason. Everything else goes on. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void blizzardNextToAnotherTemperatureMod(GameTestHelper helper) {
+        try (PlayerSession session = blizzard(helper, Biomes.SNOWY_PLAINS)) {
+            ServerPlayer player = session.join();
+            session.expose(player, -100);
+            session.seconds(player, 4);
+            helper.assertValueEqual(player.getHealth(), 19f, "health without another mod");
+            session.installOtherMods("cold_sweat");
+            session.seconds(player, 600);
+            session.assertExposure(player, 0, "next to it");
+            helper.assertValueEqual(player.getHealth(), 19f, "health next to it");
+            helper.assertTrue(isActive(session, BLIZZARD), "the blizzard itself goes on");
+            helper.assertTrue(ClimateApi.get().isActive(), "Raureif goes on");
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.ON);
+            session.seconds(player, 60);
+            helper.assertValueEqual(player.getHealth(), 19f, "it begins from the start again");
+            session.seconds(player, 60);
+            helper.assertTrue(player.getHealth() < 19, "with ON, both can harm");
+        }
+        helper.succeed();
+    }
+
     /** Seconds until 100% in the tables of the README, or 0 for no limit. */
     private record Row(ResourceKey<Biome> biome, boolean night, boolean roof, String armour, int seconds) {}
 

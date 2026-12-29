@@ -10,6 +10,9 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * <p>All methods are fast enough for every tick. For the temperature of a place, ask Raureif: Kern.
  *
+ * <p>Next to another mod with a body temperature, such as Cold Sweat, Hitze leaves heat and cold to that mod, unless the
+ * settings say otherwise. Players then count as if Hitze were switched off.
+ *
  * <p>To integrate optionally, check that the mod {@code raureif_hitze} is loaded before touching this class.
  */
 @ApiStatus.Experimental

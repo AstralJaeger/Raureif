@@ -21,7 +21,7 @@ public final class HitzeMod {
     public static final String ID = "raureif_hitze";
 
     /** Raise this when a payload changes. Client and server must have the same one to connect. */
-    private static final String NETWORK_VERSION = "2";
+    private static final String NETWORK_VERSION = "3";
 
     public HitzeMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, HitzeConfig.SPEC);
@@ -59,6 +59,9 @@ public final class HitzeMod {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
             if (exposures.isOn()) {
                 HungerMixinPlugin.warnIfMissing();
+            }
+            if (ClimateApi.get().isActive()) {
+                OtherTemperatureMods.report();
             }
         });
     }
