@@ -150,9 +150,12 @@ public final class DisplayGameTests {
                 "advice.fire_resistance")) {
             needed.add(PREFIX + key);
         }
-        for (String setting : List.of("exposure", "display", "enabled", "rate", "damage", "hud", "screenEdge")) {
+        for (AnimalPlace place : AnimalPlace.values()) {
+            needed.add(PREFIX + "animals." + place.key());
+        }
+        for (String setting : List.of("exposure", "display", "animals", "enabled", "rate", "damage", "hud", "screenEdge", "animals.enabled", "speed")) {
             needed.add("raureif_hitze.configuration." + setting);
-            if (!Set.of("exposure", "display").contains(setting)) {
+            if (!Set.of("exposure", "display", "animals").contains(setting)) {
                 needed.add("raureif_hitze.configuration." + setting + ".tooltip");
             }
         }

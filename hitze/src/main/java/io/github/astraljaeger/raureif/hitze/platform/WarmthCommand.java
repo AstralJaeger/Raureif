@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 
 /**
  * {@code /raureif warmth}: how warm it feels to the player, and what would help. For every player, so that nobody has to guess
- * why it gets harder to walk or to mine.
+ * why it gets harder to walk or to mine. The last line is about ordinary animals in the same place.
  */
 final class WarmthCommand {
     private static final String PREFIX = "commands.raureif_hitze.warmth.";
@@ -28,9 +28,20 @@ final class WarmthCommand {
                 .then(Commands.literal("warmth").executes(context -> show(context.getSource()))));
     }
 
-    /** @return the temperature that the player feels, in whole degrees */
     private static int show(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        int result = showPlayer(source, player);
+        if (Animals.INSTANCE.isOn()) {
+            AnimalPlace place = Exposures.INSTANCE
+                    .surroundings()
+                    .animalPlace(player.serverLevel(), player.blockPosition(), AnimalClimate.ORDINARY);
+            send(source, "animals." + place.key(), result);
+        }
+        return result;
+    }
+
+    /** @return the temperature that the player feels, in whole degrees */
+    private static int showPlayer(CommandSourceStack source, ServerPlayer player) {
         if (!HitzeConfig.ENABLED.getAsBoolean()) {
             return send(source, "switched_off", 0);
         }

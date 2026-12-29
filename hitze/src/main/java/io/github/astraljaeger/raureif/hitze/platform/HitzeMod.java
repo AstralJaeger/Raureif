@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Entry point of Raureif: Hitze. */
 @Mod(HitzeMod.ID)
@@ -33,12 +34,14 @@ public final class HitzeMod {
                         ExposurePayload.TYPE,
                         ExposurePayload.STREAM_CODEC,
                         (payload, context) -> ClientExposure.accept(payload)));
+        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(AnimalClimate.DATA_MAP));
         Exposures exposures = Exposures.INSTANCE;
         NeoForge.EVENT_BUS.addListener(exposures::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, exposures::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, exposures::onGameModeChange);
         NeoForge.EVENT_BUS.addListener(exposures::onDrink);
         NeoForge.EVENT_BUS.addListener(ExposureDamage::onDamage);
+        NeoForge.EVENT_BUS.addListener(Animals.INSTANCE::onTick);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {

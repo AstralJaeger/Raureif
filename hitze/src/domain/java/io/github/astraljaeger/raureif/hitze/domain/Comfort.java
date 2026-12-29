@@ -1,6 +1,6 @@
 package io.github.astraljaeger.raureif.hitze.domain;
 
-/** How warm a place feels to a player, in degrees Celsius. Uses primitives only, because it runs for every player. */
+/** How warm a place feels to a player or an animal, in degrees Celsius. Uses primitives only, because it runs often. */
 public final class Comfort {
     /** The range that a player without gear can stand. */
     public static final float COLDEST = 0f;
@@ -26,7 +26,7 @@ public final class Comfort {
     /**
      * @param outside temperature under the open sky
      * @param roof whether there is a roof that counts
-     * @param y height of the player
+     * @param y height of the place
      */
     public static float felt(float outside, boolean roof, int y) {
         if (!roof) {
