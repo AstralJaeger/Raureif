@@ -6,6 +6,8 @@ public enum Sky {
     RAIN(true, false),
     /** The same as rain for the game. */
     HAIL(true, false),
+    /** The same as rain for the game too. Snow builds up faster. */
+    BLIZZARD(true, false),
     THUNDERSTORM(true, true);
 
     private final boolean raining;
@@ -22,5 +24,9 @@ public enum Sky {
 
     public boolean isThundering() {
         return thundering;
+    }
+
+    public Falling falling() {
+        return this == BLIZZARD ? Falling.HEAVY : raining ? Falling.USUAL : Falling.NOTHING;
     }
 }

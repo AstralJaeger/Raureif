@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
+import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
 import io.github.astraljaeger.raureif.wetter.domain.SnowRule;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
@@ -137,20 +138,20 @@ public final class SnowLayers {
         }
         // Snow does not count for the height, so it lies there and not below.
         BlockPos top = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z);
-        turn(level, chunk, top, level.isRaining(), random, budget);
+        turn(level, chunk, top, Blizzard.falling(climate, level), random, budget);
         if (chunk.getBlockState(top.below()).is(BlockTags.LEAVES)) {
             // Old snow below a tree that has grown since.
             int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
-            turn(level, chunk, top.atY(ground), false, random, budget);
+            turn(level, chunk, top.atY(ground), Falling.NOTHING, random, budget);
         }
     }
 
     private void turn(
-            ServerLevel level, LevelChunk chunk, BlockPos pos, boolean falling, RandomSource random, ChangeBudget budget) {
+            ServerLevel level, LevelChunk chunk, BlockPos pos, Falling falling, RandomSource random, ChangeBudget budget) {
         BlockState before = chunk.getBlockState(pos);
         boolean snow = before.is(Blocks.SNOW);
         // Most columns end here on most days, so this comes before the temperature.
-        if (!snow && !falling || level.isOutsideBuildHeight(pos) || !level.getBiome(pos).value().hasPrecipitation()) {
+        if (!snow && falling == Falling.NOTHING || level.isOutsideBuildHeight(pos) || !level.getBiome(pos).value().hasPrecipitation()) {
             return;
         }
         int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
@@ -160,7 +161,7 @@ public final class SnowLayers {
                 layers,
                 WetterConfig.MAX_LAYERS.getAsInt(),
                 temperature - Heatwave.heat(climate, level),
-                falling && SnowRule.isSnow(temperature),
+                SnowRule.isSnow(temperature) ? falling : Falling.NOTHING,
                 random.nextFloat());
         if (next != layers) {
             change(level, chunk, pos, before, next, random, budget);

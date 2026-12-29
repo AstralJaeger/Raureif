@@ -20,6 +20,7 @@ import java.util.Deque;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -38,14 +39,15 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biome.Precipitation;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -114,7 +116,7 @@ public final class SnowfallGameTests {
         helper.succeed();
     }
 
-    /** For the cold spells and blizzards of a later version, and for conditions of other mods. */
+    /** Such as a frost or a blizzard, and conditions of other mods. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void coldEventTurnsRainToSnow(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
@@ -143,6 +145,13 @@ public final class SnowfallGameTests {
             session.assertFalls(Precipitation.SNOW, "snowy plains at 30");
             session.override(WetterConfig.SNOW, true);
             session.assertFalls(Precipitation.RAIN, "snowy plains at 30, switched on again");
+            // Snow that the server still remembers counts no longer.
+            session.setBiome(Biomes.PLAINS);
+            session.setTemperature(-30);
+            helper.assertFalse(session.level.isRainingAt(session.pos.above()), "plains at -30");
+            helper.assertTrue(Snowfall.isKnownToSnow(session.level, session.pos.above()), "the answer is known");
+            session.override(WetterConfig.SNOW, false);
+            helper.assertTrue(session.level.isRainingAt(session.pos.above()), "plains at -30, right after switching off");
         }
         helper.succeed();
     }
@@ -224,6 +233,87 @@ public final class SnowfallGameTests {
                         Precipitation.SNOW,
                         "after an error");
             }
+        }
+        helper.succeed();
+    }
+
+    /** The game asks twice per tick for each creature under the open sky. A change of the weather counts at once. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void creaturesDoNotAskAgainAndAgain(GameTestHelper helper) {
+        int[] asked = new int[1];
+        Object[] now = {-5f, Set.of(), false, 0L};
+        ClimateApi climate = (ClimateApi) Proxy.newProxyInstance(
+                ClimateApi.class.getClassLoader(),
+                new Class<?>[] {ClimateApi.class},
+                (proxy, method, arguments) -> switch (method.getName()) {
+                    case "isActive", "hasSeasons" -> true;
+                    case "temperature" -> {
+                        asked[0]++;
+                        // Neighbours are different, so that no answer can be that of another place.
+                        yield (float) now[0] * (((BlockPos) arguments[1]).getX() % 2 == 0 ? 1 : -1);
+                    }
+                    case "conditions" -> now[1];
+                    case "isNight" -> now[2];
+                    case "calendarTime" -> now[3];
+                    default -> throw new AssertionError(method);
+                });
+        try (Session session = new Session(helper)) {
+            Snowfall snowfall = new Snowfall(climate);
+            ServerTickEvent.Post tick = new ServerTickEvent.Post(() -> true, session.server);
+            List<BlockPos> places = new ArrayList<>();
+            for (int i = 0; i < 1_000; i++) {
+                places.add(session.pos.offset(i % 40 * 3, i % 2, i / 40 * 3));
+            }
+            Runnable all = () -> places.forEach(place -> helper.assertValueEqual(
+                    snowfall.remembered(session.level, place, Precipitation.RAIN),
+                    (float) now[0] <= 0 == (place.getX() % 2 == 0) ? Precipitation.SNOW : Precipitation.RAIN,
+                    "at " + place));
+            all.run();
+            helper.assertValueEqual(asked[0], 1_000, "questions for new places");
+            asked[0] = 0;
+            for (int i = 0; i < 10; i++) {
+                now[3] = (long) now[3] + 1;
+                snowfall.onServerTick(tick);
+                all.run();
+            }
+            helper.assertTrue(asked[0] < 1_500, "questions in 10 more ticks: " + asked[0]);
+            // A night, a condition, a new date
+            List<Object[]> changes = List.of(
+                    new Object[] {3f, Set.of(), true, 11L},
+                    new Object[] {-3f, Set.of(Blizzard.ID), true, 12L},
+                    new Object[] {4f, Set.of(), true, 13L},
+                    new Object[] {-4f, Set.of(), true, 90_000L});
+            for (Object[] change : changes) {
+                System.arraycopy(change, 0, now, 0, 4);
+                snowfall.onServerTick(tick);
+                all.run();
+            }
+            // Something that nobody tells of, such as another biome
+            long time = session.level.getGameTime();
+            ServerLevelData data = (ServerLevelData) session.level.getLevelData();
+            try {
+                now[0] = 7f;
+                data.setGameTime(time + 20);
+                all.run();
+                now[0] = -7f;
+                data.setGameTime(time);
+                all.run();
+            } finally {
+                data.setGameTime(time);
+            }
+            // Two places that share their slot, one with rain and one with snow
+            BlockPos other = session.pos.east();
+            while (Snowfall.Answers.slot(other.asLong()) != Snowfall.Answers.slot(session.pos.asLong())) {
+                other = other.east(2);
+            }
+            for (int i = 0; i < 2; i++) {
+                helper.assertTrue(
+                        snowfall.remembered(session.level, session.pos, Precipitation.RAIN)
+                                != snowfall.remembered(session.level, other, Precipitation.RAIN),
+                        "places with the same slot");
+            }
+            helper.assertValueEqual(
+                    snowfall.remembered(session.level, session.pos, Precipitation.NONE), Precipitation.NONE, "no rain");
         }
         helper.succeed();
     }
@@ -561,7 +651,12 @@ public final class SnowfallGameTests {
 
         /** Asks the game itself: what reaches the place, and what fills a cauldron there. */
         void assertFalls(Precipitation expected, String where) {
-            helper.assertValueEqual(level.isRainingAt(pos.above()), expected == Precipitation.RAIN, "rain, " + where);
+            Snowfall.INSTANCE.forget(); // everything happens within one tick here
+            // The second time, the answer is known.
+            for (int i = 0; i < 2; i++) {
+                helper.assertValueEqual(
+                        level.isRainingAt(pos.above()), expected == Precipitation.RAIN, "rain, " + where + ", " + i);
+            }
             level.setBlock(pos, Blocks.CAULDRON.defaultBlockState(), FLAGS);
             for (int i = 0; i < 600 && level.getBlockState(pos).is(Blocks.CAULDRON); i++) {
                 level.tickPrecipitation(pos);
@@ -620,6 +715,7 @@ public final class SnowfallGameTests {
         private boolean snowsAtTheStartOf(int dayOfYear) {
             int day = (dayOfYear - 1) % (4 * LENGTH);
             setDate(SEASONS.get(day / LENGTH), day % LENGTH + 1);
+            Snowfall.INSTANCE.forget(); // the game time stands still
             return !level.isRainingAt(pos.above());
         }
 

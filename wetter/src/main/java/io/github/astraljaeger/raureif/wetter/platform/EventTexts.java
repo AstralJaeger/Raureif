@@ -15,7 +15,7 @@ final class EventTexts {
     /** For the text that appears once above the hotbar. If players can do something about the event, it says what. */
     static Component announcement(EventNotice notice, long gameTime) {
         Component line = line(notice, gameTime);
-        return notice.type() == WeatherEvent.HEATWAVE
+        return notice.type() == WeatherEvent.HEATWAVE || notice.type() == WeatherEvent.BLIZZARD
                 ? Component.translatable(
                         "hud.raureif_wetter.event.with_hint",
                         line,

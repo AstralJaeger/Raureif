@@ -201,7 +201,7 @@ class SeasonPlannerTest {
                         switch (event.type()) {
                             case LATE_FROST, EARLY_FROST -> WeatherEvent.FROST;
                             case HEATWAVE -> WeatherEvent.HEAT;
-                            case BLIZZARD -> -10f;
+                            case BLIZZARD -> WeatherEvent.COLD;
                             case HAIL, THUNDERSTORM -> 0f;
                         };
                 grow(time, start, 0);

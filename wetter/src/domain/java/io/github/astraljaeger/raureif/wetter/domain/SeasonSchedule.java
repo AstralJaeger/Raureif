@@ -139,9 +139,9 @@ public final class SeasonSchedule {
     }
 
     /** The next event that has not been announced yet, if any is left in this season. */
-    public Optional<PlannedEvent> next(long time, Predicate<WeatherEvent> wanted) {
+    public Optional<PlannedEvent> next(long time) {
         for (PlannedEvent event : events) {
-            if (event.phase(time) == PlannedEvent.Phase.PLANNED && wanted.test(event.type())) {
+            if (event.phase(time) == PlannedEvent.Phase.PLANNED) {
                 return Optional.of(event);
             }
         }
@@ -265,7 +265,7 @@ public final class SeasonSchedule {
         return next;
     }
 
-    /** The rain that will fall from now on, without thunderstorms and without what an event keeps from falling. */
+    /** The rain that will fall from now on, without that of an event and without what one keeps from falling. */
     public List<RainSpell> rainFrom(long now) {
         List<RainSpell> coming = new ArrayList<>();
         long start = -1;
@@ -285,7 +285,7 @@ public final class SeasonSchedule {
     }
 
     /**
-     * Ends the rain or thunderstorm that is falling now, for example because the players have slept. Everything later
+     * Ends the rain, thunderstorm, hail or blizzard that is falling now, for example because the players have slept. Everything later
      * stays.
      *
      * @return whether there was any

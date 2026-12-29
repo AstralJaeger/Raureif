@@ -23,6 +23,10 @@
     "subtitle": "subtitles.raureif_wetter.weather.hail",
     "sounds": [{ "name": "minecraft:block.pointed_dripstone.hit", "type": "event", "pitch": 1.5 }]
   },
+  "weather.blizzard": {
+    "subtitle": "subtitles.raureif_wetter.weather.blizzard",
+    "sounds": [{ "name": "minecraft:item.elytra.flying", "type": "event", "pitch": 0.8 }]
+  },
   "warning.thunderstorm": {
     "subtitle": "subtitles.raureif_wetter.warning.thunderstorm",
     "sounds": [{ "name": "minecraft:entity.lightning_bolt.thunder", "type": "event", "volume": 0.4, "pitch": 0.7 }]

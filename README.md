@@ -5,7 +5,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | Mod | Purpose | Status |
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts and heatwaves need some preparation, and blizzards come later. Needs Kern. | In development |
+| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Animals grow up sooner in a comfortable barn. Armour linings come later. Needs Kern. | In development |
 
 Wetter and Hitze work without each other. Target: Minecraft 1.21.1 on NeoForge.
@@ -94,6 +94,7 @@ And some more tips:
 - **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
 - **Hail and frosts** cost you part of a harvest if a field has no protection. See [Hail and frosts](#hail-and-frosts).
 - **A heatwave** is good for watered fields and bad for dry ones. See [Heatwaves](#heatwaves).
+- **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. Below a roof alone, they stop too. See [Blizzards](#blizzards).
 - **Rain helps.** While it rains on a crop, it grows 1.25 times as fast. Snow does not help. See [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.
@@ -132,18 +133,19 @@ These dates are for 36 days per season, at y = 80 or below. Higher up, bees rest
 - **Bees without a free hive** stay outside and do nothing until it gets warmer. The cold does not harm them.
 - **A heatwave** never wakes them up, for example if an operator starts one in winter.
 - **A late or early frost** sends bees home for a day where it then is too cold for them, for example in plains. It does not harm them.
+- **A blizzard** in a warm place does the same.
 - **In dimensions without seasons,** bees never rest.
 
 ### Rain, snow and thunderstorms
 
-With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 21% of the time, a little more than the 16% of vanilla. These numbers are for 36 days per season:
+With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 24% of the time, more than the 16% of vanilla. These numbers are for 36 days per season:
 
-| Season | How often | Each time | Share of the time, with thunderstorms and hail |
+| Season | How often | Each time | Share of the time, all together |
 | --- | --- | --- | --- |
 | Spring | 15 to 21 times, and up to 6 hailstorms | 6 to 12 minutes, hail 2 to 4 minutes | 24% |
 | Summer | 3 to 9 times, 3 to 9 thunderstorms, and up to 6 hailstorms | 3 to 7 minutes, storms 5 to 10 minutes, hail 2 to 4 minutes | 12% |
 | Fall | 9 to 12 times, and up to 9 thunderstorms | 12 to 20 minutes, storms 5 to 10 minutes | 28% |
-| Winter | 9 to 15 times | 8 to 16 minutes | 20% |
+| Winter | 9 to 15 times, and 3 to 9 blizzards | 8 to 16 minutes, blizzards 10 to 20 minutes | 32% |
 
 **It snows where it is 0 °C or colder,** and rains where it is warmer. This is when it can snow, at y = 80 or below unless the table says otherwise:
 
@@ -167,19 +169,19 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 - **Crops grow 1.25 times as fast** while rain or a thunderstorm falls on them. Below a roof, in dry biomes such as deserts, and where it snows, there is no bonus. Saplings do not get it either.
 - **Farmland gets wet** in the rain, as in vanilla. It dries again after about 8 minutes, or 4.5 in a [heatwave](#heatwaves), so a farm still needs water.
 - **Thunderstorms** have the same lightning as in vanilla, but come more often in summer and fall. A lightning rod protects an area of 128 blocks around it, if nothing is above it.
-- **Sleeping** ends the current rain, thunderstorm or hail, as in vanilla. The next one comes as planned.
-- **Hail** comes with rain. Frosts, heatwaves and blizzards are dry.
+- **Sleeping** ends the current rain, thunderstorm, hail or blizzard, as in vanilla. The next one comes as planned.
+- **Hail** comes with rain, and a [blizzard](#blizzards) with snow. Frosts and heatwaves are dry.
 - **Bees** stay in their hive while it rains or snows anywhere in the dimension, as in vanilla.
 - **Servers** can go back to vanilla's rule for snow with the setting `snow.enabled`. See [Server settings](#server-settings).
 
 ### Snow on the ground
 
-With Wetter, snow builds up layer by layer while it snows, up to 4 layers. After one snowfall of 12 minutes, nearly all of the ground is white. It takes about four snowfalls until the snow is 4 layers deep. This is how the year looks with 36 days per season. The days differ from world to world and from year to year:
+With Wetter, snow builds up layer by layer while it snows, up to 4 layers. After one snowfall of 12 minutes, nearly all of the ground is white. It takes about four snowfalls until the snow is 4 layers deep, but often only one [blizzard](#blizzards). This is how the year looks with 36 days per season. The days differ from world to world and from year to year:
 
 | Biome | Stays white from | 4 layers nearly everywhere from | Half clear again | Clear |
 | --- | --- | --- | --- | --- |
-| Plains | Winter, around day 6 | Winter, around day 17 | Spring, around day 3 | Spring, around day 8 |
-| Taiga | Fall, around day 17 | Fall, around day 28 | Spring, around day 24 | Spring, around day 28 |
+| Plains | Winter, around day 3 | Winter, around day 6 | Spring, around day 3 | Spring, around day 8 |
+| Taiga | Fall, around day 17 | Fall, around day 28 | Spring, around day 24 | Spring, around day 30 |
 | Snowy plains | Fall, around day 8 | Fall, around day 17 | Spring, around day 34 | Summer, around day 2 |
 
 **Snow melts above 0 °C,** the faster the warmer it is. Before winter and in early spring, it can snow in a cold night and melt again on the next day.
@@ -226,7 +228,11 @@ To check a place, stand there and run `/raureif water`. Every player can use it,
 
 **Still or flowing?** A source that feeds a stream counts as flowing water, so the stream does not run dry at 0 °C. Still water becomes ice. Flowing water becomes packed ice, so that nobody gets new sources out of it: broken by hand it leaves nothing, and with Silk Touch you get packed ice. In spring, the stream comes back as it was. If you break the ice at its beginning earlier, the whole stream runs again, until it freezes once more.
 
-Some water stays liquid: next to sugar cane, below lily pads and frogspawn, and around boats, swimmers and animals that have to breathe. Bubble columns never freeze.
+**In a blizzard, lakes close faster.** Still water usually freezes from the shore inwards. In a blizzard, all of it freezes at once wherever it is 0 °C or colder by day: 95% of a lake in 10 minutes. Boats then slide over it. Oceans stay open, and streams still need their three days.
+
+Some water stays liquid: next to sugar cane, below lily pads and frogspawn, and around boats, swimmers and animals that have to breathe, also above divers. Bubble columns never freeze.
+
+**Ice never harms animals.** Near ice that Wetter has made, in the same chunk or one beside it, animals and villagers neither drown nor dry out, for example a dolphin that swims on below the ice, or an axolotl that finds no water. Players and monsters drown as always. So do not swim below a closed lake: while you float, it takes about 19 seconds to break ice by hand, longer than your air lasts. An iron pickaxe needs about 3 seconds.
 
 **Your own ice is safe.** Wetter remembers which ice it has made, and only thaws that. The ice on the water of new places counts too, except near buildings such as igloos and villages. Ice that you or the world have placed only thaws where it is part of the surface of deeper water, such as a frozen lake. So roads and bridges of ice stay. Packed ice and blue ice of your own never thaw. If something stands on frozen water, such as a rail or a carpet, it stays frozen until you take that away.
 
@@ -237,11 +243,9 @@ When you come back to a place, its snow and ice are as if you had never left. If
 - **Everything else just pauses,** as in vanilla. In places that are not loaded, crops do not grow, farmland does not dry out, machines stand still, and animals and bees wait. Nothing is lost or harmed because you were away.
 - **You should not see it happen.** The ground is made ready before the place appears. A place at the edge of your view can appear up to 2 seconds later than usual because of that.
 - **Far away,** more than 128 blocks from every player, snow and ice change about every 5 minutes and not little by little.
-- **Rules stay the same.** All that protects your builds, water and ice from snow and frost also counts while you are away. [Weather events](#weather-events) are not made up for: hail does not hit crops while nobody is near, and water in distant places does not freeze in a late or early frost.
+- **Rules stay the same.** All that protects your builds, water and ice from snow and frost also counts while you are away. [Weather events](#weather-events) are not made up for: hail does not hit crops while nobody is near, and water in distant places does not freeze in a late or early frost or in a blizzard. Only the deep snow of a blizzard lies there too.
 
 ### Weather events
-
-**Thunderstorms, hail, frosts and heatwaves happen in the game so far.** Blizzards are planned, but do nothing yet except keep the sky dry, so you are not warned of them.
 
 When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather.
 
@@ -252,10 +256,10 @@ When a season starts, Wetter plans its weather: rain, hail, late and early frost
 
 **Warnings** come at least 2 minutes before an event starts:
 
-- **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar. For a heatwave, it also says what helps.
+- **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar. For a heatwave and a blizzard, it also says what helps.
 - **A sound** tells you once per event, wherever you are in the dimension, also underground. It has a subtitle and follows the volume for weather.
 - **The sky and the horizon** slowly change their colour, and stay that way until the event is over. At night you hardly see it. With night vision, blindness or darkness, under water and in some boss fights, the colours stay as they are.
-- **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning, a frost or a heatwave, but it ends a running thunderstorm or hail. If an event is cancelled, its icon disappears at once.
+- **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning, a frost or a heatwave, but it ends a running thunderstorm, hail or blizzard. If an event is cancelled, its icon disappears at once.
 
 You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter and click Config, or edit `config/raureif_wetter-client.toml`:
 
@@ -264,8 +268,9 @@ You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter 
 | `warnings.hud` | Icon and time left, and the text above the hotbar, which the narrator also reads | `true` |
 | `warnings.sound` | A sound once per event | `true` |
 | `warnings.sky` | Another colour for the sky and the fog | `true` |
+| `blizzard.fog` | How thick the fog of a blizzard is, from 0 to 100. With 100, you see 32 blocks far, and with 50 about 80 blocks if you usually see 192. 0 turns it off. | `100` |
 
-Shader packs that draw their own sky may ignore the colour. Falling grains of hail are only drawn with the video setting Particles at All.
+Shader packs that draw their own sky or fog may ignore the colour and the fog. Falling grains of hail are only drawn with the video setting Particles at All.
 
 ### Hail and frosts
 
@@ -300,7 +305,7 @@ Both are announced, and both only slow your farm down. **They never harm players
 - **Crops only pause.** They lose no stage, and go on when the frost is over. They refuse bone meal while they stand still. To see how it is in a place, run `/raureif growth`.
 - **Still water** can freeze from the shore inwards where it is 0 °C or colder by day, in plains in about four of ten frosts. Farmland without crops can then dry out. Flowing water stays liquid. A heat source helps here too. See [Ice](#ice).
 - **Bees** fly home where it gets below 6 °C, unless their hive has a roof and a heat source.
-- **Players** with Hitze feel the cold too, but any roof is enough in most places. See [Heat and cold with Hitze](#heat-and-cold-with-hitze).
+- **Players** with Hitze feel the cold too, but it never costs them health, and any roof is enough in most places. See [Heat and cold with Hitze](#heat-and-cold-with-hitze).
 - **Sleeping** does not make a frost shorter.
 
 **How much does it cost?** Together with heatwaves, a watered field in plains loses about 2 to 5% of the harvests of a year. See [Heatwaves](#heatwaves). In places as cold as snowy plains, which have fewer than 4 harvests a year, hail can take more than a quarter in a bad year.
@@ -338,7 +343,7 @@ From 100% on, you lose half a heart every 4 seconds. See [Heat and cold with Hit
 - **In a desert, savanna or badlands, a house is not enough.** Get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
 - **On the way,** each water bottle takes away 25%, and Fire Resistance protects you as long as it lasts.
 
-**How much does weather cost a farm?** With 36 days per season, wheat in rows without a roof in plains loses this share of its harvests in a year to frosts, hail and heatwaves:
+**How much does weather cost a farm?** With 36 days per season, wheat in rows without a roof in plains loses this share of its harvests in a year to all weather events together:
 
 | Field | On average | In a bad year |
 | --- | --- | --- |
@@ -346,6 +351,49 @@ From 100% on, you lose half a heart every 4 seconds. See [Heat and cold with Hit
 | Rows, without water | 7% | 12% |
 | Without gaps between the rows, with water | 5% | 12% |
 | Without gaps, without water | 9% | 17% |
+
+### Blizzards
+
+A blizzard makes it **10 °C colder** for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. It is hard to see, and the snow gets deep fast.
+
+| Where | What happens |
+| --- | --- |
+| Plains, forests, jungles, swamps, beaches, mountains, and everything colder | It snows, with fog and wind. Lakes and rivers without a current close. |
+| Oceans, except for frozen ones | It snows, with fog and wind, but the water stays open. |
+| Deserts, savannas, badlands | It only gets cooler, 12 to 16 °C by day in winter. Nothing falls, as always there, and there is no fog and no ice. Crops even like it. |
+| Places above 10 °C, such as warm biomes of other mods, or most places if an operator starts one in summer | Cold rain instead of snow, without fog, wind or ice. |
+| Below a roof or underground | No fog, and the wind is quieter. |
+| Nether, End, and dimensions with the rain of the Overworld | No blizzards. The latter get its snow, but not its cold. |
+
+- **Fog** slowly closes in to 32 blocks, within 5 seconds, and lifts as slowly when you go below a roof. It never hides anything closer, and spectators have none. You can make it thinner with the setting `blizzard.fog`, see [Weather events](#weather-events).
+- **The snow** grows about twice as fast as usual, up to the same 4 layers. It does not drift, and it leaves out the same blocks as always:
+
+| Average depth on bare ground after | 10 minutes | 15 minutes | 20 minutes |
+| --- | --- | --- | --- |
+| Usual snowfall | 1.4 layers | 1.8 layers | 2.2 layers |
+| Blizzard | 2.6 layers | 3.4 layers | 3.7 layers |
+
+- **Crops** below a roof alone stop, also in plains. With a heat source, they grow as usual.
+- **It only exists while it is in the sky.** If players sleep, or if an operator uses `/weather clear`, the cold, the fog and the danger are gone too, and this blizzard does not come back.
+
+**With Hitze, a blizzard can kill you.** Animals, villagers and monsters are never harmed. This is how long it takes in the middle of winter until you are at 100%, by day and at night, without any gear:
+
+| Place | Open sky | Below a roof | Within 8 blocks of a lit campfire |
+| --- | --- | --- | --- |
+| Plains | 2:47 / 1:52 | No limit / 22:14 | No limit |
+| River, ocean | 1:52 / 1:24 | 22:14 / 7:25 | No limit |
+| Jungle | 3:43 / 2:14 | No limit | No limit |
+| Taiga | 1:27 / 1:09 | 8:20 / 4:46 | No limit |
+| Snowy plains | 1:12 / 0:59 | 5:08 / 3:31 | No limit |
+| Frozen peaks | 0:48 / 0:42 | 2:29 / 2:02 | No limit |
+| Desert, savanna, badlands | No limit | No limit | No limit |
+
+The times are in minutes and seconds, at y = 80 or below. From 100% on, you lose half a heart every 4 seconds: after 39 seconds you have 5 hearts left, and after 1:19 minutes it kills you on Hard. If you are not hungry, healing slows that down. So when the warning comes:
+
+- **Go home and light a fire.** Below a roof with a lit campfire, furnace or another heat source within 8 blocks, you can wait as long as you like, in every place.
+- **On the way, a campfire is enough,** also without a roof. Snow does not put it out. So carry one in winter.
+- **Water and Fire Resistance do not help** against cold. A cellar below y = 40 does.
+- **Sleeping** ends it, if you have a bed in a safe place and it is night. Bring your fire: two minutes of warning are enough for that.
 
 ### Heat and cold with Hitze
 
@@ -388,9 +436,9 @@ So build a roof first, and light a fire where that is not enough. Torches and la
 The times are in minutes and seconds, at y = 80 or below. Higher up it gets colder.
 
 - **The first 5 minutes** in a world and after each respawn, you feel nothing. Only time in the game counts.
-- **In plains, jungles and deserts, any roof is enough all year,** except in a desert, savanna or badlands during a [heatwave](#heatwaves). In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights. In frozen peaks, you need one for most of the year.
+- **In plains, jungles and deserts, any roof is enough all year,** except in a desert, savanna or badlands during a [heatwave](#heatwaves), and in plains in the night of a [blizzard](#blizzards). In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights, also by day during a blizzard. In frozen peaks, you need one for most of the year.
 - **In the Nether,** it is too hot everywhere, and a roof does not help. Bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
-- **Dangerous weather** means [heatwaves](#heatwaves), and later blizzards, which have no effect yet. A heatwave only makes heat dangerous, not a cold night. Frosts and hail never cost you health.
+- **Dangerous weather** means [heatwaves](#heatwaves) and [blizzards](#blizzards). A heatwave only makes heat dangerous, and a blizzard only cold. Frosts and hail never cost you health.
 - **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. Armour and enchantments do not help against it, but a totem works.
 - **In Creative and Spectator,** you feel nothing. Heat and cold never harm animals, villagers and monsters. Animals can only gain from a [comfortable barn](#comfortable-animals-with-hitze).
 - **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.
@@ -436,7 +484,7 @@ For all others, such as cows, that means:
 - **To check a place,** stand there and run `/raureif warmth`. The last line is about ordinary animals such as cows, not about goats or camels.
 - **Trees** count as a roof, and so does water above an animal that dives.
 - **Bees** are left out, because they have [rules of their own](#bees-in-winter) with Wetter. Tadpoles, all eggs, wool and milk are as in vanilla, and so are villagers. Turtles drop their scute when they grow up, so also sooner.
-- **A frost** never harms an animal. It can pause the gain, or start it for animals that like the cold.
+- **A frost or a blizzard** never harms an animal. It can pause the gain, or start it for animals that like the cold.
 
 ### Other season mods
 
@@ -543,7 +591,7 @@ public final class LateHeat implements ClimateCondition {
 ```
 
 - To ask instead of waiting for the event, use `ClimateApi.get().conditions(level).contains(ClimateApi.RAIN)`.
-- `RAIN` means that rain or snow falls somewhere in the dimension. Deserts stay dry, and a roof still protects. For a single place, ask `level.isRainingAt(pos)`.
+- `RAIN` means that rain or snow falls somewhere in the dimension. Deserts stay dry, and a roof still protects. For a single place, ask `level.isRainingAt(pos)`. With Wetter, the answer for the same place is remembered for up to a second. A condition that starts or ends counts at once, but a `ClimateModifier` that changes suddenly takes that long.
 - There is no event for conditions that are already active when a world is loaded, and none when it is closed.
 - Kern notices at the end of a tick that a condition has ended. Until then it can still ask for the temperature, so `offset` must return 0 then instead of failing.
 - If your condition throws an error, Kern logs it and switches the condition off in that dimension until the world is loaded again.
@@ -641,8 +689,8 @@ public final class WeatherExample {
 - **After a restart,** nothing is announced or started twice. Ask `currentEvent` for an event that is already running.
 - **`HailDamageCropEvent`** has the position and the crop before and after. You can only cancel it. To do something else, change the block yourself: Wetter then leaves it alone.
 - All times are ticks of `ClimateApi.get().calendarTime(level)`.
-- Blizzards are not reported yet, because they have no effect.
-- During a heatwave, `ClimateApi.get().conditions(level)` contains `raureif_wetter:heatwave`, and `dangerousOffset` returns 12.
+- Thunderstorms and blizzards are only reported while they are in the sky. If `/weather clear` keeps a thunderstorm away, it ends, and it is announced again if it comes back. A blizzard does not come back.
+- During a heatwave, `ClimateApi.get().conditions(level)` contains `raureif_wetter:heatwave`, and `dangerousOffset` returns 12. In a blizzard, it is `raureif_wetter:blizzard` and -10. The cold begins one tick after the snow.
 - Everything is on the server only. While Raureif is [switched off](#other-season-mods), there are no events and both queries return null.
 
 ### Heat and cold
@@ -878,19 +926,19 @@ The plan is made when a season starts, and saved with the world. These numbers a
 - **Longer or shorter seasons** have more or fewer events, so the weather per day stays about the same. Limits are rounded down for other lengths. With the default limits, that costs up to 7% of the events of a year with 12 to 35 days, up to 17% with 6 to 11 days, and at most 3% in longer seasons. With other limits, lower or higher, it can be up to half.
 - **Frosts are different.** There is at most one late and one early frost per year, however long a season is, and their days move along with it.
 - **Very short seasons** have less weather. With the default settings, there is no hail and no heatwave below 6 days, only frosts with 3 days, only the early frost with 2 days, and nothing at all with 1 day. No event takes more than an eighth of its season, so below 12 days heatwaves are shorter, and below 8 days also frosts and blizzards.
-- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm or hail.
+- Events follow the calendar. They stand still while it is paused, and sleeping does not shorten them, except for a running thunderstorm, hail or blizzard.
 - If you change the date or the season length, events whose warning was missed are skipped.
-- With the default limits, a field of wheat in rows without a roof is planned to lose at most a fifth of its harvests in a year, once all events have their effect. Water makes that less. The exception is places as cold as snowy plains or colder. A farm there has fewer than 4 harvests a year, so a few hailstorms can take a quarter of them, and more in short seasons. The warm days of heatwaves usually make up for more than that.
+- With the default limits, a field of wheat in rows without a roof is planned to lose at most a fifth of its harvests in a year. Water makes that less. The exception is places as cold as snowy plains or colder. A farm there has fewer than 4 harvests a year, so a few hailstorms can take a quarter of them, and more in short seasons. The warm days of heatwaves usually make up for more than that.
 - If you raise the limits, events that do not fit are left out, and farms can lose more than intended.
 
 Rain and snow are planned around the events, with the numbers in [Rain, snow and thunderstorms](#rain-snow-and-thunderstorms). The plan only knows rain. Whether it falls as snow depends on the temperature at each place and moment.
 
-- It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain. Hail brings rain of its own.
+- It stops before the warning of an event, and the sky stays dry for at least 5 minutes after an event or other rain. Hail and blizzards bring rain or snow of their own.
 - In longer or shorter seasons it rains more or less often, so its share of the time stays about the same. With 1 or 2 days per season, some of the long rains are cut short or find no room.
 - A season that was planned by a version without rain keeps its events and gets its rain when the world is loaded.
 - **`/weather` works as in vanilla.** It lasts for the time you give, or for a random time without one. The plan goes on in the background and takes over again afterwards. The same is true for other mods that set the weather. If a mod sets it all the time, it always wins.
-- **While the game rule `doWeatherCycle` is off,** the sky stays as it is. The plan goes on without it.
-- **Dimensions with their own seasons,** which a pack can add, have the rain and thunderstorms of the Overworld, as in vanilla. All other events are planned for each of them.
+- **While the game rule `doWeatherCycle` is off,** the sky stays as it is. The plan goes on without it, but there are no blizzards, because nobody could be warned of them.
+- **Dimensions with their own seasons,** which a pack can add, have the rain, snow and thunderstorms of the Overworld, as in vanilla. Blizzards only bring them their snow. All other events are planned for each of them.
 - Without Wetter, or with `rain.enabled` off, vanilla continues from the current weather. Nothing else is left behind.
 
 Resource packs can replace what players see and hear. `<event>` is `hail`, `late_frost`, `early_frost`, `heatwave`, `blizzard` or `thunderstorm`:
@@ -898,7 +946,7 @@ Resource packs can replace what players see and hear. `<event>` is `hail`, `late
 | What | Where |
 | --- | --- |
 | Icon | `assets/raureif_wetter/textures/gui/sprites/event/<event>.png`. It is drawn with 16 × 16 pixels, but the file can be larger. |
-| Sound | The sound event `warning.<event>` in `assets/raureif_wetter/sounds.json`, and `weather.hail` for falling hail |
+| Sound | The sound event `warning.<event>` in `assets/raureif_wetter/sounds.json`, `weather.hail` for falling hail, and `weather.blizzard` for the wind, which is a loop |
 | Subtitle | `subtitles.raureif_wetter.warning.<event>` in the language files |
 
 For example, this `sounds.json` plays `assets/yourpack/sounds/siren.ogg` before hail:
@@ -918,9 +966,9 @@ Operators can use these commands, also from the console:
 | Command | Effect |
 | --- | --- |
 | `/raureif event` | Shows what is coming in the current dimension this season: the running or announced event, the next five, and the next rain or snow |
-| `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. |
+| `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. A blizzard cannot be started while `/weather clear` lasts or `doWeatherCycle` is off. |
 | `/raureif event stop` | Ends the running event, or cancels the announced one |
-| `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
+| `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky, and for a blizzard also fog and wind where it is cold enough for snow. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
 
 Every player can use these:
 
@@ -949,7 +997,7 @@ Wetter has these:
 | `growth.enabled` | Crops, saplings and bone meal follow the temperature. **Turn it off to restore vanilla growth** everywhere. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
-| `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. | `true` |
+| `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. There are no thunderstorms of Wetter and no blizzards then. | `true` |
 | `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Snow on the ground builds up and melts with the temperature, and water freezes and thaws. Turn it off to restore vanilla's rule, where only the biome and the height count. Snow and ice that are there already then stay. | `true` |
 | `snow.maxLayers` | Layers that snow builds up to, from 1 to 7. Mobs cannot walk over more than 4. Deeper snow never melts, so lower this in summer. | `4` |
 | `snow.iceDistance` | Water stays liquid within this many blocks of a block entity, such as a machine or a chest, from 0 to 16. With 0, it freezes there too. | `0` |
@@ -965,11 +1013,13 @@ A limit of 0 switches an event off at once. All other changes to `events` count 
 
 The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
-`rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. If you turn it on again, planned thunderstorms return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain. Hail does not depend on the rain: it also falls with `rain.enabled` off, while the game rule `doWeatherCycle` is off, and after `/weather clear`, only without rain around it. Sleeping does not end it then. To end it, use `/raureif event stop`.
+`rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. The same is true for blizzards and `events.maxBlizzards`. If you turn it on again, both return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain. Hail does not depend on the rain: it also falls with `rain.enabled` off, while the game rule `doWeatherCycle` is off, and after `/weather clear`, only without rain around it. Sleeping does not end it then. To end it, use `/raureif event stop`.
 
 **Hail** costs a server little. It looks at about 21 columns of blocks per tick for each player who is far from the others, and never at more than 512 in a dimension. It loads no chunks. Its ice appears once every 15 seconds per player, but not where 16 pieces already lie, and not while the game rule `doMobLoot` is off.
 
 **Heatwaves** need no rain settings and no weather cycle. If another mod has replaced how farmland dries, the log says so at the start, and heat makes no difference to it. Drying faster does not depend on `growth.enabled`. If you remove Wetter during a heatwave, it is over, and nothing of it stays.
+
+**Blizzards** need the rain of Wetter and the game rule `doWeatherCycle`. If something keeps a blizzard or its warning out of the sky, even for a moment, it is called off, so that it never comes without a warning. Fast snow and closed lakes also need `snow.enabled`. Without it, there is only the cold and what vanilla makes of the rain, with fog where that is snow. If you remove Wetter during a blizzard, its cold and fog are gone at once, and vanilla ends the rain or snow when the blizzard would have ended.
 
 The game rule `snowAccumulationHeight` does not count while `snow.enabled` is on, except that 0 stops new snow on the ground. How often snow and ice change depends on `randomTickSpeed`, as in vanilla. At most 64 blocks per tick change in a dimension. That is only reached when several players far apart see the first snow, which then builds up more slowly.
 

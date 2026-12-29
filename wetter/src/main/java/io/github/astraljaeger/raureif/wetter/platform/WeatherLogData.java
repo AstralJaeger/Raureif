@@ -8,7 +8,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
-/** Saves with each dimension when it was night and when it rained. */
+/** Saves with each dimension when it was night, when it rained and when there was a blizzard. */
 final class WeatherLogData extends SavedData {
     static final String FILE = WetterMod.ID + "_weather_log";
 
@@ -37,12 +37,15 @@ final class WeatherLogData extends SavedData {
 
     /** If this throws, the game logs the error and starts with an empty log. Every chunk is then new to it. */
     private static WeatherLogData load(CompoundTag tag, HolderLookup.Provider registries) {
-        int format = tag.getInt(FORMAT);
-        if (format != WeatherLog.FORMAT || !tag.contains(ENTRIES, Tag.TAG_LONG_ARRAY)) {
-            throw new IllegalArgumentException("Unknown format of the weather log: " + format);
+        if (!tag.contains(ENTRIES, Tag.TAG_LONG_ARRAY)) {
+            throw new IllegalArgumentException("A weather log without entries");
         }
         return new WeatherLogData(WeatherLog.restore(
-                tag.getInt(ERA), tag.getInt(SEASON_LENGTH), tag.getLong(LAST), tag.getLongArray(ENTRIES)));
+                tag.getInt(FORMAT),
+                tag.getInt(ERA),
+                tag.getInt(SEASON_LENGTH),
+                tag.getLong(LAST),
+                tag.getLongArray(ENTRIES)));
     }
 
     @Override

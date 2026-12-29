@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
+import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PastWeather;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedWeather;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
@@ -53,6 +54,7 @@ import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -129,6 +131,7 @@ public final class ChunkCatchUpGameTests {
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true, timeoutTicks = 1_000)
     public static void noBorderToAChunkThatWasLoaded(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
+            session.replacePlan();
             // Only the start of a day can be set, so not on a day that crosses 0 degrees.
             int firstDay = 2 * YEAR + 108 + 9;
             for (int days : new int[] {4, 9}) {
@@ -136,12 +139,19 @@ public final class ChunkCatchUpGameTests {
                 session.setDay(firstDay);
                 GroundTime away = session.visited(firstDay * DAY);
                 ChangeBudget noLimit = new ChangeBudget(Integer.MAX_VALUE);
-                session.weather.visit(firstDay * DAY, (firstDay + days) * DAY, (from, to, night, wet) -> {
+                boolean[] blizzard = new boolean[1];
+                session.weather.visit(firstDay * DAY, (firstDay + days) * DAY, (from, to, night, falling) -> {
                     for (long time = from; time < to; time += 1_024) {
                         long ticks = Math.min(1_024, to - time);
                         session.setDay((int) (time / DAY));
                         session.level.setDayTime(night ? 18_000 : 6_000);
-                        session.level.setRainLevel(wet ? 1f : 0f);
+                        if (falling == Falling.HEAVY) {
+                            session.startBlizzard();
+                            blizzard[0] = true;
+                        } else {
+                            session.stopEvents();
+                        }
+                        session.level.setRainLevel(falling == Falling.NOTHING ? 0f : 1f);
                         for (BlockPos column : session.columns(0)) {
                             if (session.random.nextInt(4_096) < ticks) {
                                 SnowLayers.INSTANCE.turn(
@@ -150,6 +160,8 @@ public final class ChunkCatchUpGameTests {
                         }
                     }
                 });
+                session.stopEvents();
+                helper.assertTrue(blizzard[0] || days < 9, "the test needs a blizzard");
                 session.setDay(firstDay + days);
                 session.catchUp(1, away);
                 int[] live = session.depths(0);
@@ -162,6 +174,33 @@ public final class ChunkCatchUpGameTests {
                 helper.assertTrue(live[0] < 250, "there must be some snow, " + both);
             }
         }
+        helper.succeed();
+    }
+
+    /** A blizzard that nobody has seen leaves its fast snow, but no ice, because its cold is gone. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true, timeoutTicks = 400)
+    public static void missedBlizzardOnlyLeavesSnow(GameTestHelper helper) {
+        int day = 2 * YEAR + 12; // plains at 8 degrees by day, and at 2 at night
+        double[] layers = new double[3];
+        for (Falling falling : Falling.values()) {
+            try (Session session = new Session(helper)) {
+                session.floor(GRASS);
+                BlockPos lake = session.corner.offset(4, -1, 4);
+                for (BlockPos pos : BlockPos.betweenClosed(lake, lake.offset(4, 0, 4))) {
+                    session.set(pos.immutable(), WATER);
+                }
+                session.setDay(day + 1);
+                GroundTime away = session.visited(day * DAY);
+                long bits = falling == Falling.HEAVY ? 10 : falling == Falling.USUAL ? 2 : 0;
+                session.log = WeatherLog.restore(
+                        WeatherLog.FORMAT, 1, 36, session.now(), new long[] {day * DAY << 4, day * DAY + 5_000 << 4 | bits});
+                session.catchUp(0, away);
+                layers[falling.ordinal()] = session.layers() / 231.0;
+                helper.assertValueEqual(session.count(Blocks.ICE), 0L, "ice, " + falling);
+            }
+        }
+        helper.assertTrue(layers[0] == 0 && layers[1] == 0, "snow without a blizzard: " + Arrays.toString(layers));
+        helper.assertTrue(layers[2] > 3, "layers after a blizzard: " + layers[2]);
         helper.succeed();
     }
 
@@ -742,10 +781,14 @@ public final class ChunkCatchUpGameTests {
         try {
             WeatherLog good = new WeatherLog(77);
             for (long time = 0; time < 5_000; time++) {
-                good.record(time, 36, time % 2_000 > 1_000, time > 3_000);
+                good.record(
+                        time,
+                        36,
+                        time % 2_000 > 1_000,
+                        time > 4_000 ? Falling.HEAVY : time > 3_000 ? Falling.USUAL : Falling.NOTHING);
             }
             CompoundTag tag = new CompoundTag();
-            tag.putInt("format", 1);
+            tag.putInt("format", 2);
             tag.putInt("era", good.era());
             tag.putInt("season_length", 36);
             tag.putLong("last", good.last());
@@ -754,8 +797,18 @@ public final class ChunkCatchUpGameTests {
             helper.assertValueEqual(loaded.era(), good.era(), "era");
             helper.assertTrue(Arrays.equals(loaded.entries(), good.entries()), "entries");
 
+            // From before blizzards were written down: dry, then rain from tick 3001 on.
+            CompoundTag old = tag.copy();
+            old.putInt("format", 1);
+            old.putLongArray("entries", new long[] {0, 3_001L << 3 | 2});
+            List<String> parts = new ArrayList<>();
+            load(level, folder, file, old)
+                    .orElse((from, to, visitor) -> parts.add("unknown"))
+                    .visit(0, 5_000, (from, to, night, falling) -> parts.add(from + " " + to + " " + falling));
+            helper.assertValueEqual(parts, List.of("0 3001 NOTHING", "3001 5000 USUAL"), "a log of an older version");
+
             List<Consumer<CompoundTag>> damages = List.of(
-                    broken -> broken.putInt("format", 2),
+                    broken -> broken.putInt("format", 3),
                     broken -> broken.remove("entries"),
                     broken -> broken.putString("entries", "none"),
                     broken -> broken.putInt("season_length", 0),
@@ -855,6 +908,7 @@ public final class ChunkCatchUpGameTests {
             setBiome(Biomes.PLAINS);
             clear();
             updateLight(); // of the torches in a test before this one
+            TestChunks.waitForEntities(helper, corner, corner.offset(31, 0, 15));
         }
 
         private void freeze(boolean frozen) {
@@ -900,6 +954,52 @@ public final class ChunkCatchUpGameTests {
             return ClimateApi.get().calendarTime(level);
         }
 
+        /** A real one. Ends with the next change of the date. */
+        void startBlizzard() {
+            command("raureif event start blizzard");
+            // Kern notices it after the snow has begun.
+            EventHooks.fireServerTickPost(() -> true, server);
+            EventHooks.fireServerTickPost(() -> true, server);
+            helper.assertTrue(Blizzard.isRaging(ClimateApi.get(), level), "the blizzard must be active");
+        }
+
+        void stopEvents() {
+            command("raureif event stop");
+            EventHooks.fireServerTickPost(() -> true, server);
+            EventHooks.fireServerTickPost(() -> true, server);
+            helper.assertFalse(Blizzard.isRaging(ClimateApi.get(), level), "the blizzard must be over");
+        }
+
+        private void command(String text) {
+            server.getCommands()
+                    .performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), text);
+        }
+
+        /** Without events that are planned, and without the weather of commands afterwards. */
+        private void replacePlan() {
+            DimensionDataStorage storage = level.getDataStorage();
+            WeatherData plan = WeatherData.of(storage);
+            ServerLevelData data = (ServerLevelData) level.getLevelData();
+            int clear = data.getClearWeatherTime();
+            int rainTime = data.getRainTime();
+            int thunderTime = data.getThunderTime();
+            boolean raining = data.isRaining();
+            boolean thundering = data.isThundering();
+            GameRules.BooleanValue rule = level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE);
+            boolean cycle = rule.get();
+            rule.set(true, server);
+            restore.push(() -> {
+                rule.set(cycle, server);
+                storage.set(WeatherData.FILE, plan);
+                level.setWeatherParameters(clear, rainTime, raining, thundering);
+                data.setThunderTime(thunderTime);
+                EventHooks.fireServerTickPost(() -> true, server);
+            });
+            storage.set(WeatherData.FILE, new WeatherData());
+            level.setWeatherParameters(0, 0, false, false); // the server of the tests keeps the sky clear
+            EventHooks.fireServerTickPost(() -> true, server); // after loading, Wetter looks at the sky first
+        }
+
         /** Fills the log as if the server had been running all the time. */
         private void follow() {
             if (log != null && log.last() == now()) {
@@ -909,9 +1009,11 @@ public final class ChunkCatchUpGameTests {
             weather.visit(
                     Math.max(0, now() - WeatherLog.DAYS * DAY),
                     now() + 1,
-                    (from, to, night, wet) -> entries.add(from << 3 | (night ? 1 : 0) | (wet ? 2 : 0)));
+                    (from, to, night, falling) -> entries.add(from << 4
+                            | (night ? 1 : 0)
+                            | (falling == Falling.HEAVY ? 10 : falling == Falling.USUAL ? 2 : 0)));
             log = WeatherLog.restore(
-                    1, LENGTH, now(), entries.stream().mapToLong(Long::longValue).toArray());
+                    WeatherLog.FORMAT, 1, LENGTH, now(), entries.stream().mapToLong(Long::longValue).toArray());
         }
 
         /** @param time in calendar ticks */

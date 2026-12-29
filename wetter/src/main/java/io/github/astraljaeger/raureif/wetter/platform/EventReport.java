@@ -50,9 +50,6 @@ final class EventReport {
      * @return false if a mod has cancelled it
      */
     boolean accepts(ServerLevel level, PlannedEvent event) {
-        if (!event.type().hasEffect()) {
-            return true;
-        }
         if (isCancelled(level, event)) {
             return false;
         }

@@ -117,8 +117,8 @@ public final class VanillaWeatherGameTests {
                 session.step(200);
                 session.run(session.level, "raureif event stop");
                 session.step(200);
-                if (type == WeatherEvent.HAIL) {
-                    session.assertFlips(); // it comes with rain of its own
+                if (type == WeatherEvent.HAIL || type == WeatherEvent.BLIZZARD) {
+                    session.assertFlips(); // they come with rain or snow of their own
                     continue;
                 }
                 boolean storm = type == WeatherEvent.THUNDERSTORM;
@@ -789,6 +789,8 @@ public final class VanillaWeatherGameTests {
 
             restore.push(KernCalendar.rememberDay(level));
             restoreWeather();
+            // Kern notices the end of a frost or blizzard at the end of a tick. Runs after everything else is undone.
+            restore.addLast(() -> EventHooks.fireServerTickPost(() -> true, server));
             override(KernCalendar.setting("calendar.seasonLengthDays"), 12);
             override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
             override(WetterConfig.WARNING_MINUTES, 2);

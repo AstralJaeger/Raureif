@@ -24,18 +24,37 @@ class SnowCoverTest {
         for (int limit = 1; limit <= SnowCover.MOST_LAYERS; limit++) {
             for (int layers = 0; layers <= 8; layers++) {
                 for (float temperature : new float[] {-40, 0, 0.01f, 3, 60}) {
-                    for (boolean falling : new boolean[] {true, false}) {
+                    for (Falling falling : Falling.values()) {
                         for (int i = 0; i < 50; i++) {
                             int next = SnowCover.next(layers, limit, temperature, falling, random.nextFloat());
                             assertTrue(Math.abs(next - layers) <= 1);
                             assertTrue(next >= 0 && next <= Math.max(layers, limit), "above the limit");
                             assertTrue(next >= layers || temperature > 0, "melts at " + temperature);
-                            assertTrue(next <= layers || falling && temperature <= 0, "snow from nowhere");
+                            assertTrue(
+                                    next <= layers || falling != Falling.NOTHING && temperature <= 0, "snow from nowhere");
                             assertTrue(layers <= limit || next == layers, "deeper snow is from a player");
                         }
                     }
                 }
             }
+        }
+    }
+
+    /** Average depth in the README. A blizzard is about twice as fast, and ends at the same limit. */
+    @ParameterizedTest
+    @CsvSource({"10, 1.4, 2.6", "15, 1.8, 3.4", "20, 2.2, 3.7"})
+    void blizzardBringsMoreSnow(int minutes, double usual, double heavy) {
+        for (Falling falling : List.of(Falling.USUAL, Falling.HEAVY)) {
+            Random random = new Random(4);
+            double sum = 0;
+            for (int i = 0; i < 50_000; i++) {
+                int layers = 0;
+                for (double t = wait(random); t < minutes * 1_200; t += wait(random)) {
+                    layers = SnowCover.next(layers, 4, -12, falling, random.nextFloat());
+                }
+                sum += layers;
+            }
+            assertEquals(falling == Falling.USUAL ? usual : heavy, sum / 50_000, 0.06, falling.name());
         }
     }
 
@@ -49,7 +68,7 @@ class SnowCoverTest {
         for (int i = 0; i < number; i++) {
             int layers = 0;
             for (double t = wait(random); t < minutes * 1_200; t += wait(random)) {
-                layers = SnowCover.next(layers, 4, -3, true, random.nextFloat());
+                layers = SnowCover.next(layers, 4, -3, Falling.USUAL, random.nextFloat());
             }
             columns[Math.min(layers, 3)]++;
         }
@@ -68,7 +87,7 @@ class SnowCoverTest {
         for (int i = 0; i < number; i++) {
             for (int layers = 4; layers > 0; ) {
                 ticks += wait(random);
-                layers = SnowCover.next(layers, 4, temperature, false, random.nextFloat());
+                layers = SnowCover.next(layers, 4, temperature, Falling.NOTHING, random.nextFloat());
             }
         }
         assertEquals(minutes, ticks / number / 1_200, minutes * 0.03);
@@ -100,8 +119,8 @@ class SnowCoverTest {
 
     private enum Place {
         // Day of the year from 0, counted on after its end.
-        PLAINS(11, 113, 124, 146, 151),
-        TAIGA(0, 89, 100, 168, 171),
+        PLAINS(11, 110, 113, 146, 151),
+        TAIGA(0, 89, 100, 168, 173),
         SNOWY_PLAINS(-5, 80, 89, 176, 181);
 
         private final float average;
@@ -116,21 +135,30 @@ class SnowCoverTest {
             Random random = new Random(seed);
             int[] columns = new int[400];
             Map<Mark, Integer> found = new EnumMap<>(Mark.class);
-            List<long[]> wet = new ArrayList<>();
+            record Spell(long start, long end, Falling falling) {}
+            List<Spell> wet = new ArrayList<>();
             for (int index = 0; index < 7; index++) {
                 SeasonSchedule season = SnowCoverTest.season(seed, index);
-                season.rain().forEach(spell -> wet.add(new long[] {spell.start(), spell.end()}));
+                season.rain().forEach(spell -> wet.add(new Spell(spell.start(), spell.end(), Falling.USUAL)));
                 season.events().stream()
-                        .filter(event -> event.type() == WeatherEvent.THUNDERSTORM)
-                        .forEach(event -> wet.add(new long[] {event.start(), event.end()}));
+                        .filter(event -> event.type().sky().isRaining())
+                        .forEach(event -> wet.add(
+                                new Spell(event.start(), event.end(), event.type().sky().falling())));
             }
             // From the middle of the first summer, when nothing is white, to the end of the next one.
             for (int day = LENGTH + LENGTH / 2; day < YEAR + 2 * LENGTH; day++) {
                 for (int time = 0; time < DAY; time += 1_000) {
                     long now = (long) day * DAY + time;
                     double year = 13 * Math.sin(2 * Math.PI * (now / (double) DAY - LENGTH / 2.0) / YEAR);
-                    float temperature = (float) (average + year - (time >= 13_000 && time < 23_000 ? 6 : 0));
-                    boolean falling = wet.stream().anyMatch(spell -> spell[0] <= now && now < spell[1]);
+                    Falling falling = wet.stream()
+                            .filter(spell -> spell.start() <= now && now < spell.end())
+                            .map(Spell::falling)
+                            .findAny()
+                            .orElse(Falling.NOTHING);
+                    float temperature = (float) (average
+                            + year
+                            - (time >= 13_000 && time < 23_000 ? 6 : 0)
+                            + (falling == Falling.HEAVY ? WeatherEvent.COLD : 0));
                     for (int i = 0; i < columns.length; i++) {
                         if (random.nextInt(SnowCover.TICKS_PER_TURN) < 1_000) {
                             columns[i] = SnowCover.next(columns[i], 4, temperature, falling, random.nextFloat());

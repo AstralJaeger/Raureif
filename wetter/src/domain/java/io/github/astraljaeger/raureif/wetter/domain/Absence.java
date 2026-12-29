@@ -1,9 +1,10 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
 /**
- * Works out what snow and ice have done while nobody was there. All temperatures are the usual ones, without events.
+ * Works out what snow and ice have done while nobody was there. All temperatures are the usual ones, without events. A blizzard only counts for snow, not
+ * for ice.
  *
- * @param weather nights and rain
+ * @param weather nights, rain and snowfall
  * @param dayTemperature the usual temperature by day at some place. Others only differ from it by the same number of
  *     degrees on every day.
  * @param nightOffset degrees that a night is colder, as a negative number
@@ -35,12 +36,14 @@ public record Absence(PastWeather weather, Curve dayTemperature, float nightOffs
      */
     public SnowOdds snow(long from, long to, float offset, boolean open, int limit) {
         SnowOdds odds = new SnowOdds(limit);
-        weather.visit(from, to, (start, end, night, wet) -> {
+        weather.visit(from, to, (start, end, night, falling) -> {
             for (long time = start; time < end; ) {
                 long next = Math.min(end, Math.floorDiv(time, SNOW_STEP) * SNOW_STEP + SNOW_STEP);
-                float temperature =
-                        offset + dayTemperature.at((time + next) / 2) + (night ? nightOffset : 0);
-                odds.pass((next - time) * turnsPerTick, temperature, wet && open);
+                float temperature = offset
+                        + dayTemperature.at((time + next) / 2)
+                        + (night ? nightOffset : 0)
+                        + (falling == Falling.HEAVY ? WeatherEvent.COLD : 0);
+                odds.pass((next - time) * turnsPerTick, temperature, open ? falling : Falling.NOTHING);
                 time = next;
             }
         });

@@ -7,6 +7,7 @@ import com.mojang.authlib.GameProfile;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
+import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
@@ -26,6 +27,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -96,7 +98,7 @@ public final class EventWarningGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(EventHud|EventSky|HailOnScreen|SnowOnScreen|WarningSound|WetterClient)(?![A-Za-z])");
+            + "|platform/(BlizzardOnScreen|CameraSound|EventHud|EventSky|HailOnScreen|SnowOnScreen|WetterClient)(?![A-Za-z])");
 
     private EventWarningGameTests() {}
 
@@ -132,22 +134,18 @@ public final class EventWarningGameTests {
         helper.succeed();
     }
 
-    /** They do nothing yet. The steps that add their effects change this together with {@code hasEffect}. */
+    /** At its start, a client takes over the fog and the wind from the same message. */
     @GameTest(template = TEMPLATE, batch = BATCH)
-    public static void eventsWithoutEffectAreNotAnnounced(GameTestHelper helper) {
+    public static void eachEventIsAnnounced(GameTestHelper helper) {
         try (Session session = new Session(helper)) {
             Client player = session.join();
             for (WeatherEvent type : WeatherEvent.values()) {
-                helper.assertValueEqual(type.hasEffect(), type != WeatherEvent.BLIZZARD, type + " has an effect");
-                if (!type.hasEffect()) {
-                    session.install(session.event(type, 10));
-                    session.step(WARNING + 100);
-                    helper.assertValueEqual(
-                            session.schedule().current(session.time()).orElseThrow().type(), type, "event in the plan");
-                    session.run(null, "event start " + type.id());
-                    session.step(10);
-                    player.assertReceived("for " + type);
-                }
+                session.install(session.event(type, 10));
+                session.step(WARNING + 100);
+                player.assertReceived("for " + type, "10: " + type.id() + " 2410 to 8410");
+                session.run(null, "event stop");
+                session.step(1);
+                player.assertReceived("after " + type, "2501: nothing");
             }
         }
         helper.succeed();
@@ -268,7 +266,7 @@ public final class EventWarningGameTests {
             player.assertReceived("after a second start", "111: thunderstorm 110 to 9110");
             session.run(null, "event start blizzard");
             session.step(1);
-            player.assertReceived("after an event without effect", "112: nothing");
+            player.assertReceived("after another event", "112: blizzard 111 to 18111");
         }
         helper.succeed();
     }
@@ -426,6 +424,29 @@ public final class EventWarningGameTests {
             session.run(null, "event stop");
             session.step(1);
             helper.assertTrue(WeatherSchedules.INSTANCE.notice(other) == null, "after the end");
+            // The snow of a blizzard falls there too, but as usual snow, and nobody freezes.
+            session.run(null, "event start blizzard");
+            session.step(2);
+            helper.assertTrue(WeatherSchedules.INSTANCE.notice(session.level) != null, "blizzard in the Overworld");
+            helper.assertTrue(WeatherSchedules.INSTANCE.notice(other) == null, "blizzard in the other dimension");
+            helper.assertFalse(
+                    WeatherSchedules.INSTANCE.isRunning(other, WeatherEvent.BLIZZARD), "cold in the other dimension");
+            session.setDate("winter", 3);
+            helper.assertTrue(
+                    WeatherSchedules.INSTANCE.current(session.level).orElseThrow().events().stream()
+                            .anyMatch(event -> event.type() == WeatherEvent.BLIZZARD),
+                    "blizzards in the plan of the Overworld");
+            helper.assertTrue(
+                    WeatherSchedules.INSTANCE.current(other).orElseThrow().events().isEmpty(),
+                    "none in the plan of the other dimension");
+            for (ServerLevel each : List.of(session.level, other)) {
+                Set<Falling> planned = EnumSet.noneOf(Falling.class);
+                WeatherSchedules.INSTANCE
+                        .planned(each, 36)
+                        .visit(108 * 24_000, 144 * 24_000, (from, to, night, falling) -> planned.add(falling));
+                helper.assertValueEqual(planned.contains(Falling.HEAVY), each == session.level, "planned blizzards");
+                helper.assertTrue(planned.contains(Falling.USUAL), "planned snowfall");
+            }
         }
         helper.succeed();
     }
@@ -644,7 +665,14 @@ public final class EventWarningGameTests {
     @GameTest(template = TEMPLATE)
     public static void eachEventHasASoundWithSubtitle(GameTestHelper helper) throws IOException {
         JsonObject sounds = json("sounds.json");
-        helper.assertValueEqual(sounds.size(), WeatherEvent.values().length + 1, "sounds, with that of falling hail");
+        helper.assertValueEqual(sounds.size(), WeatherEvent.values().length + 2, "sounds, with those of falling hail and of the wind");
+        JsonObject wind = sounds.getAsJsonObject("weather.blizzard")
+                .getAsJsonArray("sounds")
+                .get(0)
+                .getAsJsonObject();
+        helper.assertTrue(
+                BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.parse(wind.get("name").getAsString())),
+                "unknown sound: " + wind);
         for (WeatherEvent type : WeatherEvent.values()) {
             JsonObject sound = sounds.getAsJsonObject("warning." + type.id());
             helper.assertValueEqual(
@@ -670,10 +698,16 @@ public final class EventWarningGameTests {
                 PREFIX + "preview",
                 PREFIX + "preview.not_a_player",
                 PREFIX + "preview.real_event",
+                PREFIX + "sky_held",
                 "hud.raureif_wetter.event.announced",
                 "hud.raureif_wetter.event.running",
                 "hud.raureif_wetter.event.with_hint",
                 "hud.raureif_wetter.event.hint.heatwave",
+                "hud.raureif_wetter.event.hint.blizzard",
+                "subtitles.raureif_wetter.weather.blizzard",
+                "raureif_wetter.configuration.blizzard",
+                "raureif_wetter.configuration.fog",
+                "raureif_wetter.configuration.fog.tooltip",
                 "raureif_wetter.configuration.warnings",
                 "raureif_wetter.configuration.warnings.tooltip"));
         for (WeatherEvent type : WeatherEvent.values()) {
@@ -698,17 +732,17 @@ public final class EventWarningGameTests {
                         texts.get(key).getAsString().split("%s", -1).length, 3, "event and time in " + key);
             }
         }
-        // Above the hotbar, a heatwave also says what helps.
+        // Above the hotbar, a heatwave and a blizzard also say what helps.
         for (WeatherEvent type : WeatherEvent.values()) {
             EventNotice notice = new EventNotice(type, 1_000, 2_000);
             Component line = EventTexts.line(notice, 0);
             helper.assertValueEqual(
                     EventTexts.announcement(notice, 0),
-                    type == WeatherEvent.HEATWAVE
+                    type == WeatherEvent.HEATWAVE || type == WeatherEvent.BLIZZARD
                             ? Component.translatable(
                                     "hud.raureif_wetter.event.with_hint",
                                     line,
-                                    Component.translatable("hud.raureif_wetter.event.hint.heatwave"))
+                                    Component.translatable("hud.raureif_wetter.event.hint." + type.id()))
                             : line,
                     "announcement of " + type);
         }
@@ -744,12 +778,14 @@ public final class EventWarningGameTests {
         helper.assertValueEqual(
                 found, Set.of(
                         "BiomeMixin",
+                        "BlizzardOnScreen",
+                        "BlizzardOnScreen$Wind",
+                        "CameraSound",
                         "ClientLevelMixin",
                         "EventHud",
                         "EventSky",
                         "HailOnScreen",
                         "SnowOnScreen",
-                        "WarningSound",
                         "WetterClient"), "classes that use the client");
         helper.succeed();
     }
@@ -905,6 +941,8 @@ public final class EventWarningGameTests {
             restore.push(() -> storage.set(WeatherData.FILE, plan));
             storage.set(WeatherData.FILE, new WeatherData());
 
+            // Kern notices the end of a frost or blizzard at the end of a tick. Runs after everything else is undone.
+            restore.addLast(() -> EventHooks.fireServerTickPost(() -> true, server));
             restore.push(KernCalendar.rememberDay(level));
             boolean frozen = server.tickRateManager().isFrozen();
             restore.push(() -> freeze(frozen));

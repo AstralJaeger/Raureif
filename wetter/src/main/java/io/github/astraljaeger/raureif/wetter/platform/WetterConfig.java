@@ -44,7 +44,7 @@ final class WetterConfig {
         RAIN = builder.comment(
                         "Wetter decides when it rains and thunders, depending on the season.",
                         "Turn this off to get back the normal weather of the game at once. There are no planned",
-                        "thunderstorms then either, whatever maxThunderstorms says.")
+                        "thunderstorms and blizzards then either, whatever maxThunderstorms and maxBlizzards say.")
                 // The name alone would be the same as for growth.
                 .translation(WetterMod.ID + ".configuration.rain.enabled")
                 .define("enabled", true);
@@ -67,7 +67,7 @@ final class WetterConfig {
                 .defineInRange("iceDistance", 0, 0, 16);
         builder.pop();
         builder.comment(
-                        "Weather events are planned when a season starts. Blizzards have no effect yet.",
+                        "Weather events are planned when a season starts.",
                         "The limits count from the next season, but 0 switches an event off at once.",
                         "They are for a season of " + WeatherEvent.USUAL_SEASON + " days, the default. In longer or shorter seasons",
                         "they grow or shrink with it, so events are about as frequent. Only frosts stay at one per season.")
@@ -102,8 +102,8 @@ final class WetterConfig {
 
     /** Limit for a season of the usual length, 0 if the event is switched off. */
     static int maximum(WeatherEvent type) {
-        // A thunderstorm needs the rain of Wetter.
-        return type == WeatherEvent.THUNDERSTORM && !RAIN.getAsBoolean() ? 0 : MAXIMUM.get(type).getAsInt();
+        // Thunderstorms and blizzards need the rain of Wetter.
+        return type.needsSky() && !RAIN.getAsBoolean() ? 0 : MAXIMUM.get(type).getAsInt();
     }
 
     static int warningTicks() {

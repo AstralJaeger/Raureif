@@ -28,6 +28,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -70,6 +71,12 @@ public final class WaterIce {
 
     /** Blocks around swimmers and boats that stay liquid. */
     private static final int ROOM_TO_SWIM = 4;
+
+    /** Blocks of water above a diver, up to which the way up stays open. */
+    private static final int DEEPEST_DIVER = 32;
+
+    /** Blocks that a dolphin jumps out of the water. */
+    private static final int HIGHEST_JUMP = 4;
 
     /** Blocks that freeze or thaw together at most. More follow in the next turns. */
     private static final int MOST_AT_ONCE = 32;
@@ -198,7 +205,8 @@ public final class WaterIce {
             freezeStream(level, chunk, pos, random, budget);
             return;
         }
-        byte kind = kindToFreeze(level, chunk, pos, true);
+        // A blizzard closes a whole lake. Otherwise ice grows from the shore.
+        byte kind = kindToFreeze(level, chunk, pos, !Blizzard.isRaging(climate, level));
         if (kind != FrozenWater.NONE
                 && mayFreeze(level, pos)
                 && budget.take(level.getGameTime(), 1, random.nextFloat())) {
@@ -330,12 +338,18 @@ public final class WaterIce {
         if (!level.getEntities((Entity) null, block, entity -> !entity.isSpectator()).isEmpty()) {
             return true;
         }
-        boolean shallow = !isWater(level.getFluidState(pos.below()));
-        AABB around = block.inflate(ROOM_TO_SWIM, 1, ROOM_TO_SWIM).expandTowards(0, -2 * ROOM_TO_SWIM, 0);
+        int depth = 0;
+        while (depth < DEEPEST_DIVER && isWater(level.getFluidState(pos.below(depth + 1)))) {
+            depth++;
+        }
+        boolean shallow = depth == 0;
+        AABB around = block.inflate(ROOM_TO_SWIM, 0, ROOM_TO_SWIM)
+                .expandTowards(0, HIGHEST_JUMP, 0)
+                .expandTowards(0, -2 * ROOM_TO_SWIM - depth, 0);
         return !level.getEntities(
                         (Entity) null,
                         around,
-                        entity -> entity.isInWater()
+                        entity -> (entity.isInWater() || entity instanceof WaterAnimal)
                                 && !entity.isSpectator()
                                 && (entity instanceof Boat
                                         || entity instanceof LivingEntity living

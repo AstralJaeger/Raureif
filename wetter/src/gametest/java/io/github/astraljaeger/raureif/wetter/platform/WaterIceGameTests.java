@@ -1062,6 +1062,7 @@ public final class WaterIceGameTests {
             freeze(true); // the calendar must not run on
             setBiome(Biomes.PLAINS);
             clear();
+            TestChunks.waitForEntities(helper, pos.offset(-RADIUS - 1, 0, -RADIUS - 1), pos.offset(RADIUS + 1, 0, RADIUS + 1));
         }
 
         private void freeze(boolean frozen) {

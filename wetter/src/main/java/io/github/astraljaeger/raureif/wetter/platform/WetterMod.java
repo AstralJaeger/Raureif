@@ -43,6 +43,7 @@ public final class WetterMod {
                         (payload, context) -> ClientSnow.accept(payload)));
         Frost.register(ClimateApi.get());
         Heatwave.register(ClimateApi.get());
+        Blizzard.register(ClimateApi.get());
         // Low, so other mods decide first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new CropGrowthListener(ClimateApi.get())::onCropGrow);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, new BoneMealListener(ClimateApi.get())::onBoneMeal);
@@ -61,6 +62,7 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(FrozenWater::onSave);
         NeoForge.EVENT_BUS.addListener(FrozenWater::onLoad);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BucketListener::onUse);
+        NeoForge.EVENT_BUS.addListener(AnimalsNearIce::onDamage);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {
