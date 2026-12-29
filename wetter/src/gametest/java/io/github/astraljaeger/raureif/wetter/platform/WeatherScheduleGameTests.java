@@ -109,7 +109,7 @@ public final class WeatherScheduleGameTests {
             // Nothing moves on while the calendar stands still, and sleeping does not count.
             session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), true);
             session.tick(100);
-            session.level.setDayTime(session.level.getDayTime() + 10_000);
+            KernCalendar.setDayTime(session.level, session.level.getDayTime() + 10_000);
             session.tick(100);
             session.assertPhase(Phase.ANNOUNCED, "without players");
             session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
@@ -541,7 +541,7 @@ public final class WeatherScheduleGameTests {
             restore.push(() -> EventHooks.fireServerTickPost(() -> true, server));
             restore.push(() -> {
                 day.run();
-                level.setDayTime(dayTime);
+                KernCalendar.setDayTime(level, dayTime);
                 if (schedule != null) {
                     data.setSchedule(schedule);
                 }

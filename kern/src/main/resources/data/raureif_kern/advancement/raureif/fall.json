@@ -1,0 +1,23 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:pumpkin"
+    },
+    "title": {
+      "translate": "advancements.raureif_kern.fall.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_kern.fall.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "fall": {
+      "trigger": "raureif_kern:season",
+      "conditions": {
+        "season": "fall"
+      }
+    }
+  }
+}

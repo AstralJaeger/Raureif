@@ -1,0 +1,22 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.raureif_hitze.animals.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_hitze.animals.description"
+    }
+  },
+  "criteria": {
+    "bred": {
+      "trigger": "raureif_hitze:animal_bred",
+      "conditions": {
+        "comfortable": true
+      }
+    }
+  }
+}

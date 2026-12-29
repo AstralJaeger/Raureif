@@ -1,6 +1,8 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -29,6 +31,10 @@ public final class HitzeMod {
                 DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ID);
         attachments.register(ExposureData.NAME, () -> ExposureData.TYPE);
         attachments.register(modBus);
+        DeferredRegister<CriterionTrigger<?>> triggers = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
+        triggers.register("exposure", () -> ExposureTrigger.INSTANCE);
+        triggers.register("animal_bred", () -> AnimalBredTrigger.INSTANCE);
+        triggers.register(modBus);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         ExposurePayload.TYPE,
@@ -50,6 +56,7 @@ public final class HitzeMod {
         NeoForge.EVENT_BUS.addListener(exposures::onDrink);
         NeoForge.EVENT_BUS.addListener(ExposureDamage::onDamage);
         NeoForge.EVENT_BUS.addListener(Animals.INSTANCE::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AnimalBredTrigger.INSTANCE::onBaby);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {

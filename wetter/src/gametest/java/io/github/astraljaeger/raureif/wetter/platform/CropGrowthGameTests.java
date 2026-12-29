@@ -728,6 +728,7 @@ public final class CropGrowthGameTests {
             this.helper = helper;
             level = helper.getLevel();
             pos = helper.absolutePos(BlockPos.ZERO).atY(150);
+            TestChunks.settle(helper, pos.offset(-8, 0, -8), pos.offset(8, 0, 8));
             boolean growth = WetterConfig.GROWTH.getAsBoolean();
             double slowdown = WetterConfig.SLOWDOWN.getAsDouble();
             restore.push(KernCalendar.rememberDay(level));
@@ -779,8 +780,8 @@ public final class CropGrowthGameTests {
 
         void setDayTime(int time) {
             long previous = level.getDayTime();
-            restore.push(() -> level.setDayTime(previous));
-            level.setDayTime(time);
+            restore.push(() -> KernCalendar.setDayTime(level, previous));
+            KernCalendar.setDayTime(level, time);
         }
 
         /** Kern notices an event at the end of a tick. */

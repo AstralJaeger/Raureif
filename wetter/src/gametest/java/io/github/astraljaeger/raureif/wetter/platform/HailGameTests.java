@@ -327,7 +327,7 @@ public final class HailGameTests {
             helper.assertValueEqual(session.level.getBlockState(pos), RIPE, "at 0 degrees");
             helper.assertValueEqual(session.items().size(), 0, "ice at 0 degrees");
             TestClimate.fix(5f);
-            session.level.setDayTime(14_000);
+            KernCalendar.setDayTime(session.level, 14_000);
             session.hail(STORM);
             helper.assertValueEqual(session.level.getBlockState(pos), RIPE, "at 5 degrees by day, at night");
             TestClimate.fix(15f);

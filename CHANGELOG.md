@@ -16,6 +16,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - The screen shows the season and day at the top left. To hide or move the line, open Mods in the pause menu, select Raureif: Kern and click Config.
+- The game has a tab for Raureif among the advancements, with one for each season. Quest mods can use them. Packs can remove the tab with a datapack, and use the trigger `raureif_kern:season` in advancements of their own.
 - A mod can mark its conditions as a danger for players, and ask how much of the temperature comes from such conditions. This part of the API is experimental.
 - Mods can show a line with an icon below the season. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
@@ -38,6 +39,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every player can use `/raureif warmth` to see how warm a place feels, what would help first, and whether ordinary animals are comfortable there.
 - An icon below the season shows how cold or hot you are. You can hide it, and make the edge of the screen weaker or turn it off.
 - Next to another mod with a body temperature, such as Cold Sweat or Tough As Nails, players do not feel the heat and cold of Hitze, and linings do nothing. Seasons, weather and comfortable animals go on. The log and `/raureif warmth` say so. With the setting `exposure.mode`, servers can choose `ON` to have both, or `OFF`.
+- There are advancements for a comfortable barn, four linings and, together with Wetter, a campfire in a blizzard. Packs can use the triggers `raureif_hitze:exposure` and `raureif_hitze:animal_bred` in advancements of their own.
 - Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage or protect a player, for example with a suit that has energy. It is experimental.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
@@ -54,6 +56,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Bees rest in their hive or nest while the nights freeze, in plains from day 28 of fall to day 9 of spring. They then do not pollinate, grow crops or make honey. A hive below a roof with a heat source within 8 blocks stays active all year. Bees without a hive are not harmed.
 - The season decides when it rains: often in spring, rarely in summer, long in fall, and regularly in winter. Thunderstorms come in summer and fall. This uses the weather of the game, so other mods notice it.
 - Crops grow 1.25 times as fast while rain falls on them.
+- There are advancements for each weather event and for a greenhouse in the cold. Packs can use the triggers `raureif_wetter:weather_event` and `raureif_wetter:crop_planted` in advancements of their own.
 - `/weather` and other mods can still set the weather for a while, and sleeping ends the rain. After that, the planned weather goes on. Servers can restore the weather of the game with the setting `rain.enabled`.
 - It snows where it is 0 °C or colder, and rains where it is warmer, on the server and on the screen. So plains have snow in winter and in cold nights, snowy plains have rain in summer, and the snow line on mountains moves with the season. Snow does not water farmland or speed up crops, and fills cauldrons with powder snow.
 - Snow builds up to 4 layers and melts gradually above 0 °C, also in snowy biomes. In plains, the ground is white from about day 3 of winter and clear again around day 8 of spring. Snow does not replace plants, rails or redstone, and does not lie on machines or glass. Grass blocks survive below it, and mobs spawn on it.

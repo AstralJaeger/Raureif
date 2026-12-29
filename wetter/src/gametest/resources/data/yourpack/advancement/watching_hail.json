@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "watching_hail": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "hail",
+        "sheltered": true
+      }
+    }
+  }
+}

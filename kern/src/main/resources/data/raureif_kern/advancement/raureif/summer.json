@@ -1,0 +1,23 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "advancements.raureif_kern.summer.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_kern.summer.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "summer": {
+      "trigger": "raureif_kern:season",
+      "conditions": {
+        "season": "summer"
+      }
+    }
+  }
+}

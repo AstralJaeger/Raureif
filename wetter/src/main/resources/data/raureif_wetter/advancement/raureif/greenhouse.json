@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.greenhouse.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.greenhouse.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "planted": {
+      "trigger": "raureif_wetter:crop_planted",
+      "conditions": {
+        "sheltered": true,
+        "near_heat_source": true,
+        "too_cold_outdoors": true
+      }
+    }
+  }
+}

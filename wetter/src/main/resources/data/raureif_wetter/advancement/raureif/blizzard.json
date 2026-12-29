@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:powder_snow_bucket"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.blizzard.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.blizzard.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "blizzard": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "blizzard",
+        "sheltered": false
+      }
+    }
+  }
+}

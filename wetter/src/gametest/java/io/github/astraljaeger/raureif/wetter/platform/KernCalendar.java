@@ -25,6 +25,15 @@ final class KernCalendar {
     }
 
     /**
+     * Also decides whether it is dark. The game only does that in its next tick, so a test would otherwise get the day or
+     * night in which it happens to run.
+     */
+    static void setDayTime(ServerLevel level, long time) {
+        level.setDayTime(time);
+        level.updateSkyBrightness();
+    }
+
+    /**
      * Remembers the current day of the calendar, and goes back to it later. The command for the date stays within the
      * current year, so a test with another season length could otherwise leave the world in another year. With the longest
      * season, a year has 4000 days.

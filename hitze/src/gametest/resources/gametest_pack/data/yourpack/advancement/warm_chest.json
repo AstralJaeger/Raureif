@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "warm_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "chest": {
+              "components": {
+                "raureif_hitze:lining": "raureif_hitze:warm_lining"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

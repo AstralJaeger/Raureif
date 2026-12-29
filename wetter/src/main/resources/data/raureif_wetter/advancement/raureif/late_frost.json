@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat_seeds"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.late_frost.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.late_frost.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "late_frost": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "late_frost",
+        "sheltered": false
+      }
+    }
+  }
+}

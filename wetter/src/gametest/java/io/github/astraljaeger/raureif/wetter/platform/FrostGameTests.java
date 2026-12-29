@@ -59,10 +59,10 @@ public final class FrostGameTests {
                         for (float celsius : new float[] {-60, -10, 0, 6, 8, 11, 15, 44}) {
                             TestClimate.fix(celsius);
                             String name = " on day " + day + " of " + season + " with " + event;
-                            session.level.setDayTime(6_000);
+                            KernCalendar.setDayTime(session.level, 6_000);
                             helper.assertValueEqual(
                                     ClimateApi.get().temperature(session.level, pos), celsius, "by day" + name);
-                            session.level.setDayTime(18_000);
+                            KernCalendar.setDayTime(session.level, 18_000);
                             helper.assertValueEqual(
                                     ClimateApi.get().temperature(session.level, pos), celsius - 6, "at night" + name);
                         }
@@ -218,10 +218,10 @@ public final class FrostGameTests {
         try (EventSession session = new EventSession(helper)) {
             session.begin(WeatherEvent.LATE_FROST, FROST);
             PlannedEvent frost = session.schedule().current(session.time()).orElseThrow();
-            session.level.setDayTime(13_000);
+            KernCalendar.setDayTime(session.level, 13_000);
             session.step(100);
             long left = frost.end() - session.time();
-            session.level.setDayTime(24_000);
+            KernCalendar.setDayTime(session.level, 24_000);
             session.level.resetWeatherCycle();
             session.step(1);
             helper.assertValueEqual(

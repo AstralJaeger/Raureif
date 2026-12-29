@@ -1,0 +1,25 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:ice"
+    },
+    "title": {
+      "translate": "advancements.raureif_wetter.hail.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_wetter.hail.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "hail": {
+      "trigger": "raureif_wetter:weather_event",
+      "conditions": {
+        "event": "hail",
+        "sheltered": false
+      }
+    }
+  }
+}

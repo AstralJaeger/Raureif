@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "too_early": {
+      "trigger": "raureif_wetter:crop_planted",
+      "conditions": {
+        "sheltered": false,
+        "too_cold_outdoors": true
+      }
+    }
+  }
+}

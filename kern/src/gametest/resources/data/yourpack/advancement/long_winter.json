@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "long_winter": {
+      "trigger": "raureif_kern:season",
+      "conditions": {
+        "season": "winter",
+        "day": {
+          "min": 5
+        }
+      }
+    }
+  }
+}

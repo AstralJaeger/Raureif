@@ -92,9 +92,9 @@ public final class HeatwaveGameTests {
             session.run("raureif event start heatwave");
             session.step(1);
             assertHeat(session, pos, 12, "started by a command");
-            session.level.setDayTime(13_000);
+            KernCalendar.setDayTime(session.level, 13_000);
             session.step(100);
-            session.level.setDayTime(24_000);
+            KernCalendar.setDayTime(session.level, 24_000);
             session.level.resetWeatherCycle(); // as the game does after sleeping
             session.step(1);
             assertHeat(session, pos, 12, "after sleeping");
