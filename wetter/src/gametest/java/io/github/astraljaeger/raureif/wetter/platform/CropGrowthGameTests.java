@@ -11,6 +11,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -38,10 +39,13 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.datamaps.DataMapFile;
 import org.slf4j.Logger;
 
 /**
@@ -276,7 +280,6 @@ public final class CropGrowthGameTests {
     public static void dataMapFillsInMissingParts(GameTestHelper helper) {
         Map<String, PlantEntry> entries = new HashMap<>();
         entries.put("{}", new PlantEntry(PlantClimate.USUAL, false));
-        entries.put("{\"field_from_a_later_version\": 1}", new PlantEntry(PlantClimate.USUAL, false));
         entries.put("{\"speed\": 0}", new PlantEntry(new PlantClimate(6, 10, 14, 44, 0), false));
         entries.put("{\"grows\": [0, 50]}", new PlantEntry(new PlantClimate(0, 10, 14, 50, 1), false));
         entries.put("{\"best\": [24, 34], \"speed\": 2}", new PlantEntry(new PlantClimate(6, 24, 34, 44, 2), false));
@@ -289,6 +292,11 @@ public final class CropGrowthGameTests {
                 "{\"grows\": [12, 55], \"best\": [24, 34]}", new PlantEntry(new PlantClimate(12, 24, 34, 55, 1), false));
         entries.put("{\"exempt\": true}", new PlantEntry(PlantClimate.USUAL, true));
         entries.forEach((json, expected) -> {
+            for (String form : List.of(json, "{\"value\": " + json + ", \"replace\": true}")) {
+                var file = parseFile(helper, form).getOrThrow();
+                var inFile = file.values().values().iterator().next().orElseThrow().carrier();
+                helper.assertValueEqual(inFile.value(), expected, "in a file, " + form);
+            }
             PlantEntry entry = parse(json).getOrThrow();
             helper.assertValueEqual(entry, expected, json);
             // Other mods can write data maps with code.
@@ -305,23 +313,33 @@ public final class CropGrowthGameTests {
 
     @GameTest(template = TEMPLATE)
     public static void dataMapRejectsInvalidValues(GameTestHelper helper) {
-        for (String invalid : List.of(
-                "1",
-                "{\"grows\": 5}",
-                "{\"grows\": [5]}",
-                "{\"grows\": [5, 6, 7]}",
-                "{\"grows\": [40, 5]}",
-                "{\"grows\": [5, \"warm\"]}",
-                "{\"grows\": [-1001, 5]}",
-                "{\"best\": [14, 10]}",
-                "{\"grows\": [5, 30], \"best\": [4, 20]}",
-                "{\"grows\": [5, 30], \"best\": [10, 31]}",
-                "{\"speed\": -0.1}",
-                "{\"speed\": 100.1}",
-                "{\"speed\": \"slow\"}",
-                "{\"exempt\": \"yes\"}")) {
-            helper.assertTrue(parse(invalid).isError(), "must be rejected: " + invalid);
-        }
+        Map<String, String> invalid = new LinkedHashMap<>();
+        invalid.put("1", "Not a JSON object");
+        invalid.put("{\"grows\": 5}", "Not a json array: 5");
+        invalid.put("{\"grows\": [5]}", "Two temperatures are needed: [5.0]");
+        invalid.put("{\"grows\": [5, 6, 7]}", "Two temperatures are needed: [5.0, 6.0, 7.0]");
+        invalid.put("{\"grows\": [40, 5]}", "The lower temperature must come first: [40.0, 5.0]");
+        invalid.put("{\"grows\": [5, \"warm\"]}", "Not a number: \"warm\"");
+        invalid.put("{\"best\": [\"warm\", 14]}", "Not a number: \"warm\"");
+        invalid.put("{\"grows\": [-1001, 5]}", "outside of range");
+        invalid.put("{\"best\": [14, 10]}", "The lower temperature must come first: [14.0, 10.0]");
+        invalid.put("{\"grows\": [5, 30], \"best\": [4, 20]}", "\"best\" [4.0, 20.0] must lie within \"grows\"");
+        invalid.put("{\"grows\": [5, 30], \"best\": [10, 31]}", "\"best\" [10.0, 31.0] must lie within \"grows\"");
+        invalid.put("{\"speed\": -0.1}", "outside of range");
+        invalid.put("{\"speed\": 100.1}", "outside of range");
+        invalid.put("{\"speed\": \"slow\"}", "Not a number: \"slow\"");
+        invalid.put("{\"exempt\": \"yes\"}", "Not a boolean: \"yes\"");
+        invalid.put("{\"growz\": [5, 40]}", "Unknown fields [growz], only [grows, best, speed, exempt] exist");
+        invalid.forEach((json, message) -> {
+            assertRejected(helper, parse(json), message, json);
+            String error = parse(json).error().orElseThrow().message();
+            helper.assertTrue(
+                    !message.startsWith("Not a number") || error.equals(message), json + " has one message: " + error);
+            // The same in a file, in both forms that NeoForge knows.
+            for (String entry : List.of(json, "{\"value\": " + json + ", \"replace\": true}")) {
+                assertRejected(helper, parseFile(helper, entry), message, "in a file, " + entry);
+            }
+        });
         helper.succeed();
     }
 
@@ -579,8 +597,23 @@ public final class CropGrowthGameTests {
         helper.assertValueEqual(helper.getLevel().hasChunk(chunk.x, chunk.z), expected, "loaded: " + chunk);
     }
 
+    private static void assertRejected(GameTestHelper helper, DataResult<?> result, String message, String name) {
+        String error = result.error().map(DataResult.Error::message).orElse("accepted");
+        helper.assertTrue(error.contains(message), name + ": " + error);
+    }
+
     private static DataResult<PlantEntry> parse(String json) {
         return PlantEntry.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
+    }
+
+    /** As the game reads it. */
+    private static DataResult<DataMapFile<PlantEntry, Block>> parseFile(GameTestHelper helper, String entry) {
+        return DataMapFile.codec(Registries.BLOCK, PlantEntry.DATA_MAP)
+                .parse(
+                        new ConditionalOps<>(
+                                helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                                ICondition.IContext.EMPTY),
+                        JsonParser.parseString("{\"values\": {\"minecraft:wheat\": " + entry + "}}"));
     }
 
     /** Wheat on hydrated farmland that fills a chunk high above the ground. */

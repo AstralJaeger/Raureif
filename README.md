@@ -713,7 +713,7 @@ Here the spruce loves the cold, melons love the heat, and the cactus grows as in
 - Saplings never fall below 0.25 times their `speed`.
 - In dimensions without seasons, only `speed` and `exempt` count.
 - Keys are blocks or block tags, such as `#minecraft:crops`. If several entries match a block, only the last one counts, so put tags first. Packs that load later override earlier ones.
-- `/reload` applies changes. If a value is invalid, the log shows an error and the whole file is skipped.
+- `/reload` applies changes. If a value is invalid or a field is misspelled, the log shows an error and the whole file is skipped.
 - To check an entry, stand in the plant and run `/raureif growth`. It then uses the temperatures of that plant. This does not work for saplings.
 - If another mod forces a crop to grow or not to grow through the same event, that decision stays.
 
