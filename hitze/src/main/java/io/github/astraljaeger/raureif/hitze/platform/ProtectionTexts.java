@@ -14,6 +14,12 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 final class ProtectionTexts {
     private ProtectionTexts() {}
 
+    /** How to use a lining, except where nobody feels heat and cold. */
+    static Component hint(ComfortPayload comfort) {
+        return Component.translatable("item.raureif_hitze.lining." + (comfort.isOff() ? "no_effect" : "hint"))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
     /**
      * The name of the lining, and what the item and its lining do together.
      *

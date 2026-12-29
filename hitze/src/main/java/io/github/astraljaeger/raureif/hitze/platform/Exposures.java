@@ -37,9 +37,14 @@ final class Exposures {
         surroundings = new Surroundings(climate);
     }
 
-    /** The only place that decides whether Hitze has any effect in this game. */
+    /** The only place that decides whether players feel anything in this game. Only for the server, see {@link ClientComfort}. */
     boolean isOn() {
-        return climate.isActive() && HitzeConfig.ENABLED.getAsBoolean();
+        return climate.isActive()
+                && switch (HitzeConfig.MODE.get()) {
+                    case AUTO -> !OtherTemperatureMods.isAnyInstalled();
+                    case ON -> true;
+                    case OFF -> false;
+                };
     }
 
     /** Whether heat and cold matter to a player. Machines of other mods can act as players, but feel nothing. */
@@ -52,9 +57,15 @@ final class Exposures {
     }
 
     void onPlayerTick(PlayerTickEvent.Post event) {
-        // Saved data must stay as it is while Raureif is off.
-        if (event.getEntity() instanceof ServerPlayer player && climate.isActive()) {
+        // Machines feel nothing, and have no connection to ask or to tell something.
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isFakePlayer()) {
+            return;
+        }
+        if (climate.isActive()) {
             tick(player);
+        } else {
+            // Saved data must stay as it is while Raureif is off, but the client has to know it.
+            ExposureSync.INSTANCE.update(player, ComfortPayload.OFF);
         }
     }
 
@@ -65,12 +76,16 @@ final class Exposures {
         }
         if (!affects(player)) {
             clear(player);
-            ExposureSync.INSTANCE.update(player, ComfortPayload.NONE);
-        } else if ((player.tickCount + player.getId()) % PlayerExposure.TICKS_PER_STEP == 0) {
-            ComfortRange range = Surroundings.comfortRange(player);
-            ExposureSync.INSTANCE.update(player, ComfortPayload.of(range));
-            if (player.serverLevel().tickRateManager().runsNormally()) {
-                advance(player, range);
+            ExposureSync.INSTANCE.update(player, isOn() ? ComfortPayload.NONE : ComfortPayload.OFF);
+        } else {
+            boolean isStep = (player.tickCount + player.getId()) % PlayerExposure.TICKS_PER_STEP == 0;
+            // A client that still believes that Hitze is off must not wait for the next step.
+            if (isStep || ExposureSync.INSTANCE.isToldOff(player)) {
+                ComfortRange range = Surroundings.comfortRange(player);
+                ExposureSync.INSTANCE.update(player, ComfortPayload.of(range));
+                if (isStep && player.serverLevel().tickRateManager().runsNormally()) {
+                    advance(player, range);
+                }
             }
         }
         ExposureSync.INSTANCE.update(player);

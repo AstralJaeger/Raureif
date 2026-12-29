@@ -148,10 +148,10 @@ public final class EffectsGameTests {
             }
             try (PlayerSession session = new PlayerSession(helper)) {
                 ServerPlayer player = exposed(session, sign * 100);
-                session.override(HitzeConfig.ENABLED, false);
+                session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
                 session.ticks(player, 1);
                 assertEffects(session, player, NONE, "in the next tick after switching it off");
-                session.override(HitzeConfig.ENABLED, true);
+                session.override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
                 session.assertExposure(player, 0, "when switched on again");
             }
             try (PlayerSession session = new PlayerSession(helper)) {
@@ -460,10 +460,10 @@ public final class EffectsGameTests {
                     "heard");
             for (Runnable end : List.<Runnable>of(
                     () -> player.setGameMode(GameType.CREATIVE),
-                    () -> session.override(HitzeConfig.ENABLED, false),
+                    () -> session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF),
                     () -> player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE))) {
                 player.setGameMode(GameType.SURVIVAL);
-                session.override(HitzeConfig.ENABLED, true);
+                session.override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
                 TestClimate.fix(60f);
                 session.expose(player, 75);
                 session.seconds(player, 1);
@@ -593,7 +593,7 @@ public final class EffectsGameTests {
             session.expose(player, 60);
             session.ticks(player, 1);
             session.sent(player);
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             session.ticks(player, 1);
             helper.assertValueEqual(session.sent(player), List.of("0"), "sent when it is switched off");
         }

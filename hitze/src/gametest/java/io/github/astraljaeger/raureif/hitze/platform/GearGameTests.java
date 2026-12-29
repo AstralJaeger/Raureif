@@ -190,11 +190,11 @@ public final class GearGameTests {
             player.setGameMode(GameType.CREATIVE);
             calls[0] = 0;
             session.seconds(player, 60);
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             player.setGameMode(GameType.SURVIVAL);
             session.seconds(player, 60);
             helper.assertValueEqual(range(player), new ComfortRange(0, 32), "while switched off");
-            session.override(HitzeConfig.ENABLED, true);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
             session.switchRaureifOff();
             session.seconds(player, 60);
             helper.assertValueEqual(range(player), new ComfortRange(0, 32), "while Raureif is off");
@@ -219,10 +219,10 @@ public final class GearGameTests {
             player.setGameMode(GameType.SURVIVAL);
             session.seconds(player, 60);
             helper.assertValueEqual(session.sentComfort(player), List.of("-12 to 28"), "back in Survival");
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             session.ticks(player, 1);
-            helper.assertValueEqual(session.sentComfort(player), List.of("none"), "at once when switched off");
-            session.override(HitzeConfig.ENABLED, true);
+            helper.assertValueEqual(session.sentComfort(player), List.of("off"), "at once when switched off");
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.AUTO);
             session.seconds(player, 1);
             session.sentComfort(player);
             session.later(session::removeItems);
@@ -253,7 +253,7 @@ public final class GearGameTests {
             session.switchRaureifOff();
             ServerPlayer player = session.join();
             session.seconds(player, 60);
-            helper.assertValueEqual(session.sentComfort(player), List.of(), "while Raureif is off");
+            helper.assertValueEqual(session.sentComfort(player), List.of("off"), "while Raureif is off");
         }
         helper.succeed();
     }
@@ -271,7 +271,8 @@ public final class GearGameTests {
         try {
             helper.assertFalse(before.counts(), "before the server has sent anything");
             for (ComfortPayload payload : List.of(
-                    ComfortPayload.NONE, ComfortPayload.of(new ComfortRange(-100, 100)), new ComfortPayload(true, (byte) -12, (byte) 28))) {
+                    ComfortPayload.NONE, ComfortPayload.OFF, ComfortPayload.of(new ComfortRange(-100, 100)),
+                    ComfortPayload.of(new ComfortRange(-12, 28)))) {
                 FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
                 ComfortPayload.STREAM_CODEC.encode(buffer, payload);
                 helper.assertValueEqual(buffer.readableBytes(), 3, "bytes");

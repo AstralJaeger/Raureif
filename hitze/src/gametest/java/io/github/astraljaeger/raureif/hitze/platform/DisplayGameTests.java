@@ -26,6 +26,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -124,7 +125,7 @@ public final class DisplayGameTests {
 
             player.setGameMode(GameType.CREATIVE);
             helper.assertValueEqual(session.run(player, "raureif warmth"), List.of(text("game_mode")), "in Creative");
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             helper.assertValueEqual(session.run(player, "raureif warmth"), List.of(text("switched_off")), "when off");
             helper.assertValueEqual(session.run(null, "raureif warmth").size(), 1, "an error without a player");
         }
@@ -148,7 +149,7 @@ public final class DisplayGameTests {
                     "message of the damage type");
         }
         for (String key : List.of(
-                "here", "options", "exposure", "protected", "game_mode", "switched_off", "advice.good", "advice.heated",
+                "here", "options", "exposure", "protected", "game_mode", "switched_off", "other_mods", "advice.good", "advice.heated",
                 "advice.roof", "advice.heat", "advice.shade", "advice.water", "advice.drink", "advice.in_water",
                 "advice.fire_resistance")) {
             needed.add(PREFIX + key);
@@ -156,17 +157,21 @@ public final class DisplayGameTests {
         for (AnimalPlace place : AnimalPlace.values()) {
             needed.add(PREFIX + "animals." + place.key());
         }
-        for (String setting : List.of("exposure", "display", "animals", "enabled", "rate", "damage", "hud", "screenEdge", "protectionTooltip",
+        for (String setting : List.of("exposure", "display", "animals", "mode", "rate", "damage", "hud", "screenEdge", "protectionTooltip",
                 "inventoryRange", "animals.enabled", "speed")) {
             needed.add("raureif_hitze.configuration." + setting);
             if (!Set.of("exposure", "display", "animals").contains(setting)) {
                 needed.add("raureif_hitze.configuration." + setting + ".tooltip");
             }
         }
+        for (HitzeConfig.Mode mode : HitzeConfig.Mode.values()) {
+            needed.add(((TranslatableContents) mode.getTranslatedName().getContents()).getKey());
+        }
         needed.addAll(Set.of(
                 "item.raureif_hitze.warm_lining",
                 "item.raureif_hitze.cool_lining",
                 "item.raureif_hitze.lining.hint",
+                "item.raureif_hitze.lining.no_effect",
                 "protection.raureif_hitze.cold",
                 "protection.raureif_hitze.heat",
                 "comfort.raureif_hitze.limit",

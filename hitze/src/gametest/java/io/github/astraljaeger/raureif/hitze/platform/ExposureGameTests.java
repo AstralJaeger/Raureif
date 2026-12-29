@@ -520,7 +520,7 @@ public final class ExposureGameTests {
                 session.expose(player, value);
                 session.assertStage(player, stage, "at " + value);
             });
-            session.override(HitzeConfig.ENABLED, false);
+            session.override(HitzeConfig.MODE, HitzeConfig.Mode.OFF);
             session.assertExposure(player, 0, "at once when switched off");
             session.assertStage(player, ExposureStage.COMFORTABLE, "at once when switched off");
         }

@@ -2,7 +2,6 @@ package io.github.astraljaeger.raureif.hitze.platform;
 
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -55,7 +54,7 @@ final class Linings {
         });
     }
 
-    /** Says how to use it, because the smithing table itself asks for a template. */
+    /** Says how to use it, because the smithing table itself asks for a template, or that it is of no use. */
     private static final class LiningItem extends Item {
         private LiningItem(Properties properties) {
             super(properties);
@@ -64,7 +63,7 @@ final class Linings {
         @Override
         public void appendHoverText(
                 ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-            lines.add(Component.translatable("item." + HitzeMod.ID + ".lining.hint").withStyle(ChatFormatting.GRAY));
+            lines.add(ProtectionTexts.hint(ClientComfort.current()));
         }
     }
 }

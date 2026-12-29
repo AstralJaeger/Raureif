@@ -489,7 +489,7 @@ This is how long you can stay in dangerous weather until 100%, by day and at nig
 
 - **In a desert,** two cool linings and a roof are enough in every heatwave. **In the Nether,** one cool lining is enough everywhere.
 - **Wear what fits the season.** Four warm linings halve your time in a heatwave in plains, to 4:10, and make a house in a desert too hot in summer.
-- **The inventory shows** what you can stand, to the right of the button for the recipe book. Tooltips show what each piece does. Neither shows any degrees in Creative, or if a server has switched heat and cold off. With that switched off, the smithing table does not use up linings.
+- **The inventory shows** what you can stand, to the right of the button for the recipe book. Tooltips show what each piece does. Neither shows any degrees in Creative. Where players do not feel heat and cold, linings do nothing. Their tooltip then says so, and the smithing table does not use them up.
 - **Elytra, pumpkins and heads** cannot have a lining. Animals and monsters gain nothing from one.
 
 | What you do with the armour | The lining |
@@ -545,6 +545,15 @@ The game still starts, but Raureif has no effect, and a warning asks you to unin
 Your worlds stay safe. Once the other mod is gone, the calendar continues from the date where it stopped. On a server, only the mods installed there count.
 
 Raureif does not recognise any other season mod and would run alongside it, so you would have two kinds of seasons at once. If you find one, please [report it](https://github.com/AstralJaeger/Raureif/issues).
+
+### Other temperature mods
+
+If the server also has another mod with a body temperature, such as Cold Sweat or Tough As Nails, you only feel the heat and cold of that mod. So you never suffer twice for the same reason:
+
+- **Off** are the exposure of Hitze with all its effects, its display, and the protection of linings and leather armour. Linings stay in your armour, and work again if the other mod is gone.
+- **Everything else goes on:** the seasons, the weather, crops, and [comfortable animals](#comfortable-animals-with-hitze). When Wetter warns of a heatwave or a blizzard, the other mod decides what that means for you.
+
+`/raureif warmth` tells every player if this is the reason. If you host the world, see [which mods Hitze knows and how to change this](#hitze-next-to-other-temperature-mods).
 
 ## Use the API
 
@@ -798,7 +807,7 @@ public final class ExposureExample {
 - **`ExposureDamageEvent`** comes before each half heart, every 4 seconds. NeoForge's events for damage follow as usual, with the damage types `raureif_hitze:heat` and `raureif_hitze:cold`.
 - **`ComfortRangeEvent`** comes once per second for each player who feels heat and cold, so a listener must be fast. It only comes on the server. All parts add up: your degrees, armour and linings. With it, a mod can also count what is worn in slots of other mods, such as those of Curios. Hitze itself only looks at the four usual ones. Degrees that are infinite or not a number are ignored.
 - **The effects are attribute modifiers** with the IDs `raureif_hitze:cold` for walking and `raureif_hitze:exposure` for mining. They multiply the value, so yours and theirs add up. They are never saved.
-- Everything except `clientExposure` is on the server only. While Raureif is [switched off](#other-season-mods), there are no events, and everybody is comfortable.
+- Everything except `clientExposure` is on the server only. While Raureif is [switched off](#other-season-mods), or Hitze leaves heat and cold to [another mod](#other-temperature-mods), there are no events, and everybody is comfortable.
 
 ## For pack makers
 
@@ -1146,13 +1155,36 @@ Hitze has these:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `exposure.enabled` | Players feel heat and cold. **Turn it off to remove all effects** on players at once. | `true` |
+| `exposure.mode` | Whether players feel heat and cold: `AUTO`, `ON` or `OFF`. **`OFF` removes all effects** on players. With `AUTO`, they feel them except next to [another temperature mod](#hitze-next-to-other-temperature-mods). | `AUTO` |
 | `exposure.rate` | How many times as fast as usual players cool down and overheat, from 0.1 to 10. They recover as usual. | `1.0` |
 | `exposure.damage` | Heat and cold cost health in dangerous weather. Without it, only the other effects stay. | `true` |
-| `animals.enabled` | Comfortable animals grow up and can breed again sooner. Does not depend on `exposure.enabled`. | `true` |
+| `animals.enabled` | Comfortable animals grow up and can breed again sooner. Does not depend on `exposure.mode`. | `true` |
 | `animals.speed` | About how many times as fast as usual they do so, from 1 to 4. With 1, nothing changes. | `1.5` |
 
 Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. It looks at each animal every 40 seconds, and only if it is growing up or waiting to breed. You can remove Hitze from a world at any time, and nothing of its effects stays. Armour stays as it is, only without its lining, and loose linings are gone.
+
+### Hitze next to other temperature mods
+
+With `exposure.mode` at `AUTO`, players do not feel the heat and cold of Hitze if one of these mods is installed on the server:
+
+| Mod | ID |
+| --- | --- |
+| Cold Sweat | `cold_sweat` |
+| Tough As Nails | `toughasnails` |
+| Homeostatic | `homeostatic` |
+| Legendary Survival Overhaul | `legendarysurvivaloverhaul` |
+| Survive | `survive` |
+| Frostiful, also without Scorchful | `frostiful` |
+| Scorchful, also without Frostiful | `scorchful` |
+| Frozify | `frozify` |
+| TFC Ambiental | `tfcambiental` |
+| Thermia for TerraFirmaCraft | `thermia` |
+
+The log says so once at each start. What a player has installed makes no difference.
+
+- **You want the heat and cold of Hitze anyway,** for example because you have turned off the temperature of Tough As Nails and only use its thirst: set `exposure.mode` to `ON`. Hitze then never looks at other mods. If the other mod still has its body temperature, both can harm players for the same reason, and the log warns you at the start.
+- **Your temperature mod is not on the list:** Hitze does not know it, and players would feel both. Set `exposure.mode` to `OFF`, and please [report it](https://github.com/AstralJaeger/Raureif/issues) with its ID.
+- **A change counts at once,** without a restart. When heat and cold begin, players who are online start at 0%. Others continue where they logged out.
 
 ## Build
 
