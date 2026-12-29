@@ -27,10 +27,12 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - From 25%, frost or an orange edge appears on the screen. From 50%, cold makes you 10% slower, and heat makes you hungry 1.5 times as fast. From 75%, you mine 20% slower.
 - Everyday heat and cold stop at 75% and never harm you. Beyond that, you lose half a heart every 4 seconds, by the same rules as hunger, but only in dangerous weather. No weather is dangerous yet: heatwaves and blizzards come with a later version of Wetter.
 - A roof helps against both, also a tree. A heat source within 8 blocks stops the cold, and water stops the heat. A water bottle takes away 25% heat. Below y = 40, caves are comfortable all year. The Nether is too hot everywhere.
-- In the first 5 minutes in a world and after each respawn, you feel nothing. Animals, villagers and monsters never do, and neither do players in Creative.
-- Every player can use `/raureif warmth` to see how warm a place feels, and what would help first.
+- In the first 5 minutes in a world and after each respawn, you feel nothing. Players in Creative never do.
+- Animals grow up and can breed again 1.5 times as fast below a roof, at a temperature that they like. A heat source helps in the cold. Goats, foxes and polar bears like it cold, camels, armadillos, striders and hoglins like it hot. Heat and cold never harm or slow down animals, villagers or monsters.
+- Animals from other mods work without setup. Pack makers can change what an animal likes, or leave it out, with the data map `raureif_hitze:animal_comfort`. Servers can change the speed with `animals.speed` or switch it off with `animals.enabled`.
+- Every player can use `/raureif warmth` to see how warm a place feels, what would help first, and whether ordinary animals are comfortable there.
 - An icon below the season shows how cold or hot you are. You can hide it, and make the edge of the screen weaker or turn it off.
-- Servers can switch everything off with `exposure.enabled`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
+- Servers can switch everything for players off with `exposure.enabled`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage. It is experimental.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
 

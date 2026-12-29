@@ -6,7 +6,7 @@ Small NeoForge mods that make the environment matter in large modpacks. The name
 | --- | --- | --- |
 | Raureif: Kern | Calendar and local climate, used by all other mods | In development |
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail and frosts are the first dangerous weather, more comes later. Needs Kern. | In development |
-| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Armour linings come later. Needs Kern. | In development |
+| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Animals grow up sooner in a comfortable barn. Armour linings come later. Needs Kern. | In development |
 
 Wetter and Hitze work without each other. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -347,7 +347,7 @@ The times are in minutes and seconds, at y = 80 or below. Higher up it gets cold
 - **In the Nether,** it is too hot everywhere, and a roof does not help. Bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
 - **Dangerous weather** means heatwaves and blizzards. They are planned, but do not happen in the game yet, so for now heat and cold cost you no health. Frosts and hail never do.
 - **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. Armour and enchantments do not help against it, but a totem works.
-- **In Creative and Spectator,** you feel nothing. Animals, villagers and monsters never do.
+- **In Creative and Spectator,** you feel nothing. Heat and cold never harm animals, villagers and monsters. Animals can only gain from a [comfortable barn](#comfortable-animals-with-hitze).
 - **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.
 
 An icon below the season shows how cold or hot you are, and whether it gets worse. To change what you see, open Mods in the pause menu, select Raureif: Hitze and click Config, or edit `config/raureif_hitze-client.toml`:
@@ -358,6 +358,40 @@ An icon below the season shows how cold or hot you are, and whether it gets wors
 | `display.screenEdge` | Strength of the frost and the orange edge, from 0 to 100. 0 turns it off. | `100` |
 
 The edge does not move or flicker, and it is below all texts and menus. The setting Distortion Effects of the game does not change it.
+
+### Comfortable animals with Hitze
+
+Below a roof and at a temperature that they like, animals grow up and can breed again **1.5 times as fast**. That is all it does: heat and cold never harm or slow down an animal, and outdoors everything is as in vanilla.
+
+| | In vanilla and outdoors | In a comfortable barn |
+| --- | --- | --- |
+| A baby grows up | 20 minutes | About 13 minutes |
+| A baby sniffer grows up | 40 minutes | About 27 minutes |
+| Parents can breed again | 5 minutes | About 3 minutes 20 seconds |
+
+**A barn needs a roof.** It brings the temperature by day halfway to 15 °C. If that is still too cold, add a heat source within 8 blocks, such as a lit campfire. Nights make no difference. This is what animals like, below the roof:
+
+| Animals | Comfortable at | So the days outside can have |
+| --- | --- | --- |
+| Goats, foxes, polar bears | -15 to 12 °C | -45 to 9 °C |
+| Camels, armadillos, striders, hoglins | 15 to 40 °C | 15 to 65 °C |
+| All others, also from other mods | 10 to 25 °C | 5 to 35 °C |
+
+For all others, such as cows, that means:
+
+| Place | Barn | Barn with a heat source |
+| --- | --- | --- |
+| Plains | Comfortable for about two thirds of the year, not in winter | All year |
+| Desert | Half of the year, too hot around summer | The same. There is no way to cool a barn yet. |
+| Snowy plains | Around summer only | All year |
+| Below y = 40, with a roof | All year, also for goats, foxes and polar bears | All year |
+| Nether | Never. Its ceiling is not a roof that you have built. | Never |
+
+- **Green particles** around an animal show that it has just gained some time, about every 40 seconds. Adults that can already breed have none.
+- **To check a place,** stand there and run `/raureif warmth`. The last line is about ordinary animals such as cows, not about goats or camels.
+- **Trees** count as a roof, and so does water above an animal that dives.
+- **Bees** are left out, because they have [rules of their own](#bees-in-winter) with Wetter. Tadpoles, all eggs, wool and milk are as in vanilla, and so are villagers. Turtles drop their scute when they grow up, so also sooner.
+- **A frost** never harms an animal. It can pause the gain, or start it for animals that like the cold.
 
 ### Other season mods
 
@@ -738,6 +772,30 @@ Wetter stores in each chunk which ice it has made. It forgets ice that anything 
 
 Each chunk also stores until when its snow and ice are up to date, and each dimension stores when it was night and when it rained in the last 144 days. If this is missing or damaged, Wetter uses the weather that it would have planned from the seed.
 
+### Comfortable animals
+
+Hitze lets every animal that extends the vanilla class `Animal` [grow up sooner in comfort](#comfortable-animals-with-hitze), so animals from other mods work without setup. To change one, put a file at `data/raureif_hitze/data_maps/entity_type/animal_comfort.json` in a datapack:
+
+```json
+{
+  "values": {
+    "minecraft:rabbit": { "comfortable": [-5, 20] },
+    "minecraft:wolf": { "exempt": true }
+  }
+}
+```
+
+| Field | Meaning | If you leave it out |
+| --- | --- | --- |
+| `comfortable` | The animal is comfortable between these two temperatures in °C, by day and below a roof | 10 and 25 |
+| `exempt` | `true` leaves the animal as in vanilla everywhere, whatever else the entry says | `false` |
+
+- A roof brings the temperature outside halfway to 15 °C. A heat source brings it to at least 15 °C, but never above what the animal likes.
+- Keys are entity types or entity type tags. If several entries match an animal, only the last one counts, so put tags first. Packs that load later override earlier ones.
+- `/reload` applies changes. If a value is invalid or a field is misspelled, the log shows an error and the whole file is skipped.
+- Bees, and all animals from other mods that extend them, are always left out.
+- Animals that do not use the age of the vanilla class are not affected.
+
 ### Snow and blocks
 
 | Block tag | Meaning | Default |
@@ -823,7 +881,7 @@ Every player can use these:
 | Command | Effect |
 | --- | --- |
 | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
-| `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. |
+| `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. The last line says whether ordinary animals are comfortable there. |
 | `/raureif water` | Shows whether still and flowing water freeze where you stand, and what would help. |
 
 ### Server settings
@@ -879,11 +937,13 @@ Hitze has these:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `exposure.enabled` | Players feel heat and cold. **Turn it off to remove all effects** at once. | `true` |
+| `exposure.enabled` | Players feel heat and cold. **Turn it off to remove all effects** on players at once. | `true` |
 | `exposure.rate` | How many times as fast as usual players cool down and overheat, from 0.1 to 10. They recover as usual. | `1.0` |
 | `exposure.damage` | Heat and cold cost health in dangerous weather. Without it, only the other effects stay. | `true` |
+| `animals.enabled` | Comfortable animals grow up and can breed again sooner. Does not depend on `exposure.enabled`. | `true` |
+| `animals.speed` | About how many times as fast as usual they do so, from 1 to 4. With 1, nothing changes. | `1.5` |
 
-Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. You can remove Hitze from a world at any time, and nothing of its effects stays.
+Hitze looks at each player once per second. It searches for a heat source only where it is too cold. If another mod has changed how players get hungry, the log says so at the start, and heat does not make them hungrier. It looks at each animal every 40 seconds, and only if it is growing up or waiting to breed. You can remove Hitze from a world at any time, and nothing of its effects stays.
 
 ## Build
 

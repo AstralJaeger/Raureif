@@ -1,0 +1,25 @@
+{
+  "values": {
+    "minecraft:fox": {
+      "comfortable": [-15, 12]
+    },
+    "minecraft:goat": {
+      "comfortable": [-15, 12]
+    },
+    "minecraft:polar_bear": {
+      "comfortable": [-15, 12]
+    },
+    "minecraft:armadillo": {
+      "comfortable": [15, 40]
+    },
+    "minecraft:camel": {
+      "comfortable": [15, 40]
+    },
+    "minecraft:hoglin": {
+      "comfortable": [15, 40]
+    },
+    "minecraft:strider": {
+      "comfortable": [15, 40]
+    }
+  }
+}

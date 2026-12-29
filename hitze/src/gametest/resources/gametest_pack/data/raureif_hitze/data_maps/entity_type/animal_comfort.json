@@ -1,0 +1,6 @@
+{
+  "values": {
+    "#raureif_hitze:gametest_picky": { "comfortable": [20, 21] },
+    "raureif_hitze:gametest_exempt": { "exempt": true }
+  }
+}

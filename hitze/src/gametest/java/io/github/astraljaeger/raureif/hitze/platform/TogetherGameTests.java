@@ -4,12 +4,16 @@ import io.github.astraljaeger.raureif.hitze.api.ExposureApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -88,6 +92,51 @@ public final class TogetherGameTests {
             session.assertExposure(player, -75, "after a long time");
             helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health");
             helper.assertTrue(ExposureApi.get().exposure(player) < 0, "cold");
+        }
+        helper.succeed();
+    }
+
+    /** A frost can only pause the bonus, and bees get nothing from Hitze, whether Wetter lets them rest or not. */
+    @GameTest(templateNamespace = HitzeMod.ID, template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void frostPausesTheComfortOfAnimals(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            long dayTime = session.level.getDayTime();
+            session.later(() -> session.level.setDayTime(dayTime));
+            session.later(() -> session.run(null, "raureif event stop"));
+            session.later(KernCalendar.rememberDay(session.level));
+            session.later(() -> {
+                session.run(null, "raureif season set winter 1");
+                EventHooks.fireServerTickPost(() -> true, session.server);
+            });
+            session.override(HitzeConfig.ANIMALS, true);
+            session.override(KernCalendar.setting("calendar.seasonLengthDays"), 36);
+            session.override(KernCalendar.setting("climate.altitudeCooling"), false);
+            session.run(null, "raureif season set spring 18");
+            session.level.setDayTime(6_000);
+            TestClimate.fix(null);
+            BlockPos pos = session.at(8, 0, 8);
+            session.set(pos.above(20), Blocks.GLASS.defaultBlockState());
+            for (boolean frost : new boolean[] {false, true}) {
+                if (frost) {
+                    session.run(null, "raureif event start late_frost");
+                    EventHooks.fireServerTickPost(() -> true, session.server);
+                    EventHooks.fireServerTickPost(() -> true, session.server);
+                }
+                for (EntityType<? extends Animal> type : List.of(EntityType.COW, EntityType.BEE)) {
+                    Animal animal = type.create(session.level);
+                    animal.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    animal.setNoGravity(true);
+                    animal.setNoAi(true);
+                    animal.setAge(-24_000);
+                    for (int tick = 0; tick < 800; tick++) {
+                        session.level.tickNonPassenger(animal);
+                    }
+                    int expected = type == EntityType.COW && !frost ? 1_200 : 800;
+                    helper.assertValueEqual(
+                            animal.getAge() + 24_000, expected, type + (frost ? " in a frost" : " before the frost"));
+                    helper.assertValueEqual(animal.getHealth(), animal.getMaxHealth(), "health of " + type);
+                }
+            }
         }
         helper.succeed();
     }

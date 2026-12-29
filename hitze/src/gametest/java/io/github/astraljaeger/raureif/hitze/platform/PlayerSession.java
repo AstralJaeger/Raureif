@@ -34,6 +34,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,6 +78,9 @@ final class PlayerSession implements AutoCloseable {
         override(HitzeConfig.ENABLED, true);
         override(HitzeConfig.RATE, 1.0);
         override(HitzeConfig.DAMAGE, true);
+        // Only the tests about animals switch this on.
+        override(HitzeConfig.ANIMALS, false);
+        override(HitzeConfig.ANIMAL_SPEED, HitzeConfig.ANIMAL_SPEED.getDefault());
         TestClimate.fix(15f);
     }
 
@@ -84,6 +88,13 @@ final class PlayerSession implements AutoCloseable {
         T previous = setting.get();
         restore.push(() -> setting.set(previous));
         setting.set(value); // in memory only
+    }
+
+    void rule(GameRules.Key<GameRules.BooleanValue> key, boolean value) {
+        GameRules.BooleanValue rule = level.getGameRules().getRule(key);
+        boolean previous = rule.get();
+        restore.push(() -> rule.set(previous, server));
+        rule.set(value, server);
     }
 
     void later(Runnable undo) {
