@@ -148,19 +148,26 @@ public final class SeasonSchedule {
         return Optional.empty();
     }
 
-    /** The event that {@link #start} would add. */
-    public PlannedEvent manual(WeatherEvent type, long time) {
-        return new PlannedEvent(type, time, time, Math.min(time + type.averageTicks(seasonLength), end()), true);
+    /**
+     * The event that {@link #start} would add.
+     *
+     * @param warningTicks 0 to start at once
+     * @throws IllegalArgumentException if the season ends before the event could start
+     */
+    public PlannedEvent manual(WeatherEvent type, long time, int warningTicks) {
+        long start = time + warningTicks;
+        return new PlannedEvent(
+                type, time, start, Math.min(start + type.averageTicks(seasonLength), end()), true, true);
     }
 
     /**
-     * Starts an event now, without a warning, and ends it with the season at the latest. An active event ends first.
+     * Starts an event now, or only its warning, and ends it with the season at the latest. An active event ends first.
      * Events that would now be too close are removed.
      *
      * @return number of removed events that would still have taken place
      */
-    public int start(WeatherEvent type, long time) {
-        PlannedEvent started = manual(type, time);
+    public int start(WeatherEvent type, long time, int warningTicks) {
+        PlannedEvent started = manual(type, time, warningTicks);
         if (current(time).filter(event -> event.phase(time) == PlannedEvent.Phase.ACTIVE).isPresent()) {
             stop(time);
         }

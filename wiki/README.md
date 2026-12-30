@@ -42,6 +42,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md) and the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) |
 | All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
+| All | [Scripts with KubeJS](packs/kubejs.md) | Events and queries for scripts, with examples |
 | All | [Commands](packs/commands.md) | For operators and for players |
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
 | Kern | [Heat sources](packs/heat-sources.md) | Which blocks give warmth |

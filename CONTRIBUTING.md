@@ -67,7 +67,8 @@ A Brücke, German for bridge, is a small mod of its own that connects Raureif wi
 4. **Put all code that names a class of the other mod into one class,** and only touch it inside of a `Guard` of Kern. Use one guard and one setting for each part. If the other mod changes, that part is then off with one line in the log, and the game goes on. Prefer its public API to its internals, and never copy its code or use its assets.
 5. If a feature mod is missing, its part does nothing. Classes with events of that mod must not be loaded then, see `Shelter`.
 6. Keep the rules in classes that know nothing of the other mod, and test them with stand-ins. `:bruecke-<name>:runGameTestServer` runs them, with the other mod installed. Add a class `PackGameTests` for the real thing: it runs in `packtest`, next to all other mods of its set, with `@GameTestHolder("raureif_packtest_<set>")`. For a new set, copy the empty structure of another one in `packtest/src/main/resources`. It may use classes of the other mod.
-7. Add it to the README, to the page of the wiki about the other mod, to the form for bugs, and to the job for the Brücken in `ci.yml`.
+7. If scripts or other files of a user belong to it, keep examples as real files, as in `bruecken/kubejs/examples/`. Its tests load them, check what they do, and compare them with the wiki. In `packtest`, all tests of a Brücke run too.
+8. Add it to the README, to the page of the wiki about the other mod, to the form for bugs, and to the job for the Brücken in `ci.yml`.
 
 The run of `together` leaves the Brücken out, because they do not start without the other mod. `-PwithoutBruecken` leaves them out of the whole build. The CI builds the other mods like that, so they do not depend on a download, and has a job of its own for the Brücken.
 

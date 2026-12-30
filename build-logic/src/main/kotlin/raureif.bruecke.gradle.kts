@@ -44,6 +44,8 @@ listOf(sourceSets.main.get(), sourceSets["gametest"]).forEach { sources ->
 // Tests may also need the libraries that the other mod brings inside of its file.
 dependencies.add(sourceSets["gametest"].compileOnlyConfigurationName, librariesInside(otherModFile))
 features.forEach { dependencies.add(featureRuntime.name, project(":$it")) }
+// For tests that read files of the repository, such as the examples of the wiki.
+neoForge.runs.configureEach { systemProperty("raureif.repository", rootDir.path) }
 
 tasks.withType<JavaCompile>().configureEach { doFirst(objects.newInstance<CheckPinnedMods>(otherModFile, pinned)) }
 tasks.withType<RunGameTask>().configureEach { doFirst(objects.newInstance<CheckPinnedMods>(otherModFile, pinned)) }

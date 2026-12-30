@@ -34,13 +34,15 @@ sets.forEach { (set, parts) ->
 
     neoForge.runs.register(set) {
         type = "gameTestServer"
-        systemProperty("neoforge.enabledGameTestNamespaces", parts.joinToString(",") { "raureif_packtest_$it" })
         gameDirectory = layout.buildDirectory.dir("gameTestRuns/$name")
         disableIdeRun()
         // A Brücke is only there together with its other mod.
         val ids = raureifModIds.filter { id -> bruecken[id]?.let { other -> wanted.any { it.project == other } } ?: true }
         loadedMods = neoForge.mods.matching { it.name in ids || it.name == "raureif_packtest" }
         systemProperty("raureif.mods", ids.joinToString(","))
+        // The own tests of a Brücke too, because they already need its other mod.
+        val namespaces = parts.map { "raureif_packtest_$it" } + ids.filter { it in bruecken }
+        systemProperty("neoforge.enabledGameTestNamespaces", namespaces.joinToString(","))
     }
     val run = tasks.withType<RunGameTask>().named { it == "run${set.replaceFirstChar(Char::uppercase)}" }
     run.configureEach {

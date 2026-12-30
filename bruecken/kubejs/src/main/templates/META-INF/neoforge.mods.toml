@@ -1,0 +1,75 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "Apache-2.0"
+issueTrackerURL = "https://github.com/AstralJaeger/Raureif/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "https://github.com/AstralJaeger/Raureif/blob/main/wiki/packs/kubejs.md"
+description = "${mod_description}"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_kern"
+type = "required"
+versionRange = "${kern_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "kubejs"
+type = "required"
+versionRange = "${other_mod_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Without one of these, its events never come, and its queries say that it is missing.
+[[dependencies.${mod_id}]]
+modId = "raureif_wetter"
+type = "optional"
+versionRange = "${wetter_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_hitze"
+type = "optional"
+versionRange = "${hitze_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_wasser"
+type = "optional"
+versionRange = "${wasser_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_dunst"
+type = "optional"
+versionRange = "${dunst_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_zeit"
+type = "optional"
+versionRange = "${zeit_version_range}"
+ordering = "AFTER"
+side = "BOTH"
