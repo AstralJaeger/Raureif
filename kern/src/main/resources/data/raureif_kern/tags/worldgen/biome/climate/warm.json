@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:mangrove_swamp",
+    "minecraft:warm_ocean",
+    { "id": "terralith:deep_warm_ocean", "required": false },
+    { "id": "terralith:warm_river", "required": false },
+    { "id": "terralith:basalt_cliffs", "required": false },
+    { "id": "terralith:granite_cliffs", "required": false },
+    { "id": "terralith:hot_shrubland", "required": false }
+  ]
+}

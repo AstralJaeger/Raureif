@@ -432,7 +432,7 @@ public final class BlizzardGameTests {
             {Biomes.TAIGA, -13f, true, false},
             {Biomes.SNOWY_PLAINS, -18f, true, false},
             {Biomes.JUNGLE, 1f, true, false},
-            {Biomes.MANGROVE_SWAMP, -2f, true, false},
+            {Biomes.MANGROVE_SWAMP, 7f, true, false},
             {Biomes.STONY_PEAKS, 2f, true, false},
             {Biomes.MUSHROOM_FIELDS, 0f, true, false},
             {Biomes.DESERT, 22f, false, false},

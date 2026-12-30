@@ -1,5 +1,20 @@
 {
   "values": {
-    "minecraft:the_void": { "temperature": 11 }
+    "#raureif_kern:climate/warm": { "temperature": 20 },
+    "#raureif_kern:climate/mild_savannas": { "temperature": 19 },
+    "#raureif_kern:climate/mild_sky_islands": { "temperature": 19 },
+    "#raureif_kern:climate/warm_sky_islands": { "temperature": 26 },
+    "minecraft:deep_frozen_ocean": { "temperature": -5 },
+    "minecraft:deep_lukewarm_ocean": { "temperature": 12 },
+    "minecraft:lukewarm_ocean": { "temperature": 12 },
+    "minecraft:savanna_plateau": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "terralith" } ],
+      "temperature": 19
+    },
+    "minecraft:the_void": { "temperature": 11 },
+    "minecraft:windswept_savanna": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "terralith" } ],
+      "temperature": 19
+    }
   }
 }

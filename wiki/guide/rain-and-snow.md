@@ -18,7 +18,7 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 | Plains | Winter, day 6 to day 31 | Fall, day 28 to spring, day 9 |
 | Plains at y = 160 | Fall, day 30 to spring, day 7 | Fall, day 19 to spring, day 18 |
 | Forest | All winter | Fall, day 24 to spring, day 13 |
-| River, ocean | Fall, day 28 to spring, day 9 | Fall, day 17 to spring, day 20 |
+| River, ocean (except lukewarm, warm and frozen ones) | Fall, day 28 to spring, day 9 | Fall, day 17 to spring, day 20 |
 | Taiga | Fall, day 19 to spring, day 18 | Fall, day 8 to spring, day 29 |
 | Snowy plains | Fall, day 10 to spring, day 27 | Summer, day 32 to summer, day 5 of the next year |
 | Jungle | Never | Fall, day 34 to spring, day 3 |

@@ -6,7 +6,7 @@ Weite finds out by itself which noises a world uses for its climate and its moun
 
 | Mod | Next to Weite |
 | --- | --- |
-| Terralith | Works without setup |
+| Terralith | Works without setup. Kern and Wasser correct the [temperature](biome-temperature.md#biomes-that-kern-corrects) and the [water](limited-water.md#biomes-of-terralith) of some of its biomes. |
 | Tectonic | Works without setup. Leave its own scales alone, see below. |
 | Lithostitched | Works. Biomes that other mods place in regions of Lithostitched keep the size of these regions. |
 | TerraBlender, and biome mods that need it | Works better with larger regions, see below |

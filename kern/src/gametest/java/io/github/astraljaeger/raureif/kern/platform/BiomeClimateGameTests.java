@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
@@ -7,7 +8,9 @@ import io.github.astraljaeger.raureif.kern.domain.CalendarDate;
 import io.github.astraljaeger.raureif.kern.domain.Season;
 import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -24,8 +27,10 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -35,7 +40,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * The entries are in the datapack of {@link TestBiomes}, except for the one that Kern itself has. All tests start at noon in the
+ * The entries are in the datapack of {@link TestBiomes}, except for those that Kern itself has. All tests start at noon in the
  * middle of spring, when every biome is at its yearly average. Only the test of the command also looks at other days.
  *
  * <p>Lives in this package to reach the settings and the data map type, which are not public.
@@ -105,6 +110,89 @@ public final class BiomeClimateGameTests {
                 world.setBiome(pos, biome);
                 assertTemperature(helper, pos, 11f, biome.location().getPath());
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Biomes whose vanilla temperature does not fit to their name and look. Those of Terralith are stand-ins with the numbers of
+     * version 2.5.8, see {@link TestTerralith}. Kern must also start without them, as in the tests of the other mods.
+     */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void oddBiomesAreCorrected(GameTestHelper helper) {
+        Map<String, Float> expected = Map.ofEntries(
+                Map.entry("minecraft:mangrove_swamp", 20f),
+                Map.entry("minecraft:warm_ocean", 20f),
+                Map.entry("minecraft:lukewarm_ocean", 12f),
+                Map.entry("minecraft:deep_lukewarm_ocean", 12f),
+                Map.entry("minecraft:deep_frozen_ocean", -5f),
+                Map.entry("terralith:deep_warm_ocean", 20f),
+                Map.entry("terralith:warm_river", 20f),
+                Map.entry("terralith:basalt_cliffs", 20f),
+                Map.entry("terralith:hot_shrubland", 20f),
+                Map.entry("terralith:ashen_savanna", 19f),
+                Map.entry("terralith:fractured_savanna", 19f),
+                Map.entry("terralith:savanna_badlands", 19f),
+                Map.entry("terralith:savanna_slopes", 19f),
+                Map.entry("terralith:skylands_autumn", 19f),
+                Map.entry("terralith:skylands_spring", 19f),
+                Map.entry("terralith:skylands_summer", 26f),
+                // As in the game without the mod Terralith, whose other savannas are not as hot.
+                Map.entry("minecraft:windswept_savanna", 35f),
+                Map.entry("minecraft:savanna_plateau", 35f));
+        BlockPos pos = belowAltitudeCooling(helper);
+        expected.forEach((name, temperature) -> {
+            try (SpringNoon world = new SpringNoon(helper.getLevel())) {
+                ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME, ResourceLocation.parse(name));
+                world.setBiome(pos, biome);
+                assertTemperature(helper, pos, temperature, name);
+                if (!helper.getLevel().getBiome(pos).value().hasPrecipitation()) {
+                    // Nothing white would warn a player there.
+                    world.setMiddleOf(Season.WINTER);
+                    helper.getLevel().setDayTime(18_000);
+                    float coldest = ClimateApi.get().temperature(helper.getLevel(), pos);
+                    helper.assertTrue(coldest > -1e-4f, name + " has frost without snow: " + coldest);
+                }
+            }
+        });
+        helper.succeed();
+    }
+
+    /** They only count next to the mod Terralith, which is not here. So this only shows that they are right for that case. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void savannasOfTheGameAreMilderWithTerralith(GameTestHelper helper) throws IOException {
+        JsonObject values;
+        try (InputStreamReader file = new InputStreamReader(
+                KernMod.class.getResourceAsStream("/data/raureif_kern/data_maps/worldgen/biome/climate.json"),
+                StandardCharsets.UTF_8)) {
+            values = JsonParser.parseReader(file).getAsJsonObject().getAsJsonObject("values");
+        }
+        for (String biome : List.of("minecraft:savanna_plateau", "minecraft:windswept_savanna")) {
+            JsonObject entry = values.getAsJsonObject(biome);
+            helper.assertValueEqual(
+                    entry.getAsJsonArray("neoforge:conditions").toString(),
+                    "[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"terralith\"}]",
+                    "condition for " + biome);
+            helper.assertValueEqual(
+                    BiomeClimate.CODEC.parse(JsonOps.INSTANCE, entry).getOrThrow(), new BiomeClimate(19), biome);
+        }
+        helper.succeed();
+    }
+
+    /** Kern names this biome in a tag, and the pack by itself. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void packsWinAgainstKern(GameTestHelper helper) {
+        BlockPos pos = belowAltitudeCooling(helper);
+        try (SpringNoon world = new SpringNoon(helper.getLevel())) {
+            world.setBiome(
+                    pos, ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("terralith", "granite_cliffs")));
+            helper.assertTrue(
+                    helper.getLevel()
+                            .getBiome(pos)
+                            .is(TagKey.create(
+                                    Registries.BIOME, ResourceLocation.fromNamespaceAndPath(KernMod.ID, "climate/warm"))),
+                    "Kern has no entry for it, so this proves nothing");
+            assertTemperature(helper, pos, 7f, "entry of the pack");
         }
         helper.succeed();
     }
