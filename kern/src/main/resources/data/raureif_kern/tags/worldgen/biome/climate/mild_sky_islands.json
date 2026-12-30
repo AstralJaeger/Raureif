@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "terralith:skylands_autumn", "required": false },
+    { "id": "terralith:skylands_spring", "required": false }
+  ]
+}

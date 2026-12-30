@@ -1,0 +1,7 @@
+{
+  "values": [
+    { "id": "terralith:brushland", "required": false },
+    { "id": "terralith:shrubland", "required": false },
+    { "id": "terralith:warped_mesa", "required": false }
+  ]
+}

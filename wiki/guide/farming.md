@@ -23,7 +23,7 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 | Plains | 10.9 | 10.6 | 7.5 | 0 | 29 | Spring, day 10 to fall, day 28 |
 | Forest | 9.4 | 11.6 | 6.5 | 0 | 28 | Spring, day 13 to fall, day 24 |
 | Plains at y = 160 | 7.0 | 13.2 | 4.9 | 0 | 25 | Spring, day 19 to fall, day 19 |
-| River, ocean | 6.2 | 13.7 | 4.4 | 0 | 24 | Spring, day 20 to fall, day 17 |
+| River, ocean (except lukewarm, warm and frozen ones) | 6.2 | 13.7 | 4.4 | 0 | 24 | Spring, day 20 to fall, day 17 |
 | Desert, savanna | 5.3 | 0 | 3.7 | 10.4 | 19 | Always except in summer |
 | Taiga | 1.4 | 14.8 | 1.0 | 0 | 17 | Spring, day 29 to fall, day 8 |
 | Snowy plains | 0 | 3.6 | 0 | 0 | 4 | Summer, day 6 to day 31 |

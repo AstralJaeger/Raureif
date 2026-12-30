@@ -29,7 +29,7 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 | Place | Open sky | Below a roof | Within 8 blocks of a lit campfire |
 | --- | --- | --- | --- |
 | Plains | 2:47 / 1:52 | No limit / 22:14 | No limit |
-| River, ocean | 1:52 / 1:24 | 22:14 / 7:25 | No limit |
+| River, ocean (except lukewarm, warm and frozen ones) | 1:52 / 1:24 | 22:14 / 7:25 | No limit |
 | Jungle | 3:43 / 2:14 | No limit | No limit |
 | Taiga | 1:27 / 1:09 | 8:20 / 4:46 | No limit |
 | Snowy plains | 1:12 / 0:59 | 5:08 / 3:31 | No limit |

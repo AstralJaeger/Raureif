@@ -4,6 +4,11 @@
     "#c:is_swamp": { "reserve": 2, "refill": 2 },
     "#c:is_jungle": { "reserve": 2, "refill": 2 },
     "#c:is_ocean": { "endless": true },
-    "#c:is_river": { "endless": true }
+    "#c:is_river": { "endless": true },
+    "#raureif_wasser:water/dry": { "reserve": 0.25, "refill": 0.25, "rain": 0 },
+    "#raureif_wasser:water/dry_with_rain": { "reserve": 0.25, "refill": 0.25, "rain": 1 },
+    "#raureif_wasser:water/from_snow": { "refill": 3 },
+    "#raureif_wasser:water/oases": { "reserve": 2, "refill": 2 },
+    "#raureif_wasser:water/usual": { "reserve": 1 }
   }
 }

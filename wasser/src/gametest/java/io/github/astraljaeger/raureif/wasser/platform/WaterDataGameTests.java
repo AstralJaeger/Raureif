@@ -16,12 +16,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -196,6 +198,32 @@ public final class WaterDataGameTests {
                 session.setBiome(biome);
                 helper.assertValueEqual(
                         BiomeWater.supply(session.chunkAt(session.at(0, 0, 0))), supply, biome.location().toString());
+            }
+        });
+        helper.succeed();
+    }
+
+    /** Stand-ins with the numbers and tags of Terralith 2.5.8. Without entries of their own, all of them would have another supply. */
+    @GameTest(template = TEMPLATE)
+    public static void oddBiomesAreCorrected(GameTestHelper helper) {
+        Supply dry = Supply.perMinute(50, 0.25f, 0);
+        Supply oasis = Supply.perMinute(400, 2, 0);
+        Supply fromSnow = Supply.perMinute(200, 3, 0);
+        Map<String, Supply> expected = Map.of(
+                "brushland", dry,
+                "shrubland", dry,
+                "warped_mesa", dry,
+                "painted_mountains", Supply.perMinute(50, 0.25f, 10),
+                "desert_oasis", oasis,
+                "red_oasis", oasis,
+                "rocky_mountains", fromSnow,
+                "siberian_taiga", fromSnow,
+                "snowy_badlands", Supply.perMinute(200, 1, 10));
+        expected.forEach((name, supply) -> {
+            try (WaterSession session = new WaterSession(helper)) {
+                session.setBiome(ResourceKey.create(
+                        Registries.BIOME, ResourceLocation.fromNamespaceAndPath("terralith", name)));
+                helper.assertValueEqual(BiomeWater.supply(session.chunkAt(session.at(0, 0, 0))), supply, name);
             }
         });
         helper.succeed();

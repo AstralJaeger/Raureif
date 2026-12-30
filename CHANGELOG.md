@@ -14,6 +14,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
+- Some biomes whose vanilla temperature does not fit to their look have a better one: warm and lukewarm oceans and mangrove swamps are warmer, and the deep frozen ocean is as cold as the frozen one. With Terralith 2.5.8, this is also so for its warm river, coasts in hot regions, hot shrubland, savannas and sky islands. In its savannas, where nothing ever falls, there is no longer any everyday frost near sea level.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
 - New worlds can start on another day than the first of spring, with the setting `startDay`. A world that already has a calendar keeps its date.
 - There are short settings files for skyblock and underground packs, and for strict water and air with Wasser and Dunst, which come as a zip with each release of Kern. Copy them into `defaultconfigs`.
@@ -72,6 +73,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Rivers, oceans and lakes with 512 connected sources or more are endless, as in vanilla.
 - No water that is there ever disappears because of Wasser. Fields, streams, cauldrons, dripstone and melting ice cost nothing.
 - Deserts, savannas and badlands have less water, swamps and jungles have more. Pack makers can change that for each biome with the data map `raureif_wasser:water`.
+- With Terralith 2.5.8, oases have plenty of water, snowy badlands and painted mountains get water from rain and snow, and melting snow brings some in the Siberian taiga and rocky mountains. Brushland, shrubland and the warped mesa are as dry as a savanna.
 - In summer, a drought starts once it has not rained for 4 days. Nothing comes back until the next rain, or the end of the summer. With Wetter, a heatwave starts one at once. An icon below the season shows it.
 - Most pumps of other mods never take water away, so they work as before. Machines that do need a river, an ocean or a large lake.
 - Every player can use `/raureif water` to see how much is left and what helps. A message tells players who fill a bucket when the water runs low.

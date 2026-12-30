@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "terralith:rocky_mountains", "required": false },
+    { "id": "terralith:siberian_taiga", "required": false }
+  ]
+}
