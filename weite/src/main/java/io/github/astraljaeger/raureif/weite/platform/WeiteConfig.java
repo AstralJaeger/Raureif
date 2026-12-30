@@ -1,0 +1,80 @@
+package io.github.astraljaeger.raureif.weite.platform;
+
+import io.github.astraljaeger.raureif.weite.domain.Factors;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Common settings, not those of a server: they can be changed in the main menu before the first world exists, and a server does
+ * not send them to players, who may not have this mod.
+ */
+final class WeiteConfig {
+    enum Limit {
+        LARGER_WORLDS,
+        ALWAYS,
+        NEVER
+    }
+
+    static final ModConfigSpec.DoubleValue CLIMATE;
+    static final ModConfigSpec.DoubleValue MOUNTAINS;
+    static final ModConfigSpec.DoubleValue CONTINENTS;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSIONS;
+    static final ModConfigSpec.BooleanValue MILD_START;
+    static final ModConfigSpec.EnumValue<Limit> LIMIT;
+    static final ModConfigSpec.IntValue MAX_SECONDS;
+    static final ModConfigSpec SPEC;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.comment(
+                        "Only for new worlds. A world keeps the size that it was created with. /raureif biomes shows it.")
+                .push("size");
+        CLIMATE = builder.comment(
+                        "How many times as long and wide as usual climate zones are, so how far it is from forests to deserts or snow.",
+                        "1 is the usual size.")
+                .defineInRange("climate", 3.0, Factors.LEAST, Factors.MOST);
+        MOUNTAINS = builder.comment("The same for areas with mountains and for plains. Single mountains keep their height.")
+                .defineInRange("mountains", 3.0, Factors.LEAST, Factors.MOST);
+        CONTINENTS = builder.comment("The same for continents and oceans. With more than 1, a new world can begin far from land.")
+                .defineInRange("continents", 1.0, Factors.LEAST, Factors.MOST);
+        DIMENSIONS = builder.comment("Dimensions in which this is so. All others are as usual.")
+                .defineListAllowEmpty(
+                        "dimensions",
+                        List.of("minecraft:overworld"),
+                        () -> "yourmod:dimension",
+                        id -> id instanceof String text && ResourceLocation.tryParse(text) != null);
+        builder.pop();
+        builder.push("start");
+        MILD_START = builder.comment(
+                        "If there is no mild land within 500 blocks of the start of a new world that is larger than usual, players begin",
+                        "at the nearest place that has it. A start that another mod or a pack has chosen stays.")
+                .define("mild", true);
+        builder.pop();
+        builder.push("search");
+        LIMIT = builder.comment(
+                        "Where the game gives up a search for a structure or biome that takes too long: for the maps of villagers, for",
+                        "treasure maps and for /locate. In larger worlds, a search can otherwise stop a server for minutes.")
+                .defineEnum("limit", Limit.LARGER_WORLDS);
+        MAX_SECONDS = builder.comment("After how many seconds. By default, a server stops itself if it hangs for 60 seconds.")
+                .defineInRange("maxSeconds", 20, 1, 600);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private WeiteConfig() {}
+
+    static Factors factors() {
+        return new Factors(CLIMATE.getAsDouble(), MOUNTAINS.getAsDouble(), CONTINENTS.getAsDouble());
+    }
+
+    static List<ResourceKey<Level>> dimensions() {
+        return DIMENSIONS.get().stream()
+                .map(id -> ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(id)))
+                .distinct()
+                .toList();
+    }
+}

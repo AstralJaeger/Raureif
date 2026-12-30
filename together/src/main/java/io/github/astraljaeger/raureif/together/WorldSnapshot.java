@@ -106,9 +106,11 @@ final class WorldSnapshot {
         dayTime = level.getDayTime();
         tick = server.getTickCount();
         frozen = server.tickRateManager().isFrozen();
-        for (ModConfig config : ModConfigs.getConfigSet(ModConfig.Type.SERVER)) {
-            if (config.getSpec() instanceof ModConfigSpec spec) {
-                addSettings(config.getModId(), spec.getValues());
+        for (ModConfig.Type type : List.of(ModConfig.Type.SERVER, ModConfig.Type.COMMON)) {
+            for (ModConfig config : ModConfigs.getConfigSet(type)) {
+                if (config.getSpec() instanceof ModConfigSpec spec) {
+                    addSettings(config.getModId(), spec.getValues());
+                }
             }
         }
         for (ServerLevel each : server.getAllLevels()) {

@@ -28,13 +28,14 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Wasser | [Droughts](guide/droughts.md) | When no water comes back |
 | Dunst | [Smoke and smog](guide/smoke.md) | Where smoke comes from, where it goes, and what helps |
 | Dunst | [Acid rain](guide/acid-rain.md) | What it does to crops, and how to protect them |
+| Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, and what happens with maps |
 | All | [Advancements](guide/advancements.md) | How to earn them |
 
 ## Reference for pack makers
 
 | Mod | Page | What it is about |
 | --- | --- | --- |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md) and [Dunst](packs/settings-dunst.md) |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md) and [Weite](packs/settings-weite.md) |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
 | All | [Commands](packs/commands.md) | For operators and for players |
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
@@ -54,6 +55,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Wasser | [Water by biome](packs/limited-water.md) | How much water a biome has, and which fluids are limited |
 | Wasser | [Pumps and other machines](packs/pumps.md) | What limited water means for the machines of other mods |
 | Dunst | [Machines that give off smoke](packs/emissions.md) | How much smoke a block gives off, and which crops do not mind acid rain |
+| Weite | [Other biome mods](packs/biome-mods.md) | Terralith, Tectonic, TerraBlender and others |
 
 ## Reference for mod developers
 

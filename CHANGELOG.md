@@ -82,6 +82,18 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Wasser adds no blocks or items, so you can remove it from a world at any time.
 - Wasser must be installed on both the server and every client. It works with Kern alone, and together with Wetter and Hitze.
 
+## weite 0.1.0-alpha.1
+
+- New worlds have climate zones and mountain areas that are three times as long and wide. Continents, oceans, rivers, caves, ores and the height of mountains stay as usual. This also works with Terralith, Tectonic and other mods and datapacks that use the biome system of the game.
+- Climate zones, mountain areas, and continents each have a factor from 1 to 4. You can set them in the main menu before you create a world.
+- A world remembers its size. It stays the same if somebody changes the settings, copies the world or moves it to a server. Older worlds are never changed.
+- Only the Overworld is larger. Packs can add other dimensions with the setting `size.dimensions`.
+- If a world would begin in a large desert or in the snow, it begins in the nearest mild place on land instead. Packs can turn this off with `start.mild`, and exclude biomes with the biome tag `raureif_weite:no_start`.
+- Searches for structures and biomes give up after 20 seconds in larger worlds, so that a map of a villager or `/locate` cannot stop a server for minutes. Players nearby see a message. Packs can change this with `search.limit` and `search.maxSeconds`.
+- Operators can see the size of a world with `/raureif biomes`. If another mod prevents the larger biomes, a new world keeps the usual size for good, and the log, the command and a message for operators say so.
+- Only the server needs Weite. Players can join with or without it, and it needs no other mod.
+- Do not remove Weite from a world that was created with it, or new land does not fit to the old.
+
 ## wetter 0.1.0-alpha.1
 
 - Crops grow more slowly than in vanilla, depending on the temperature by day. They are fastest at 10 to 14 °C, take three times as long as in vanilla at 24 °C, and do not grow at 6 °C or less or at 44 °C or more. Spring is a little better and fall a little worse.
