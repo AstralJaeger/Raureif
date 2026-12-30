@@ -1,0 +1,48 @@
+import java.util.Properties
+import net.neoforged.moddevgradle.internal.RunGameTask
+
+// All mods of the repository in one game, with their tests. It is not a mod that anybody gets, so there is no jar.
+plugins {
+    java
+    id("net.neoforged.moddev")
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+val raureifMods = rootProject.subprojects.mapNotNull { mod ->
+    val file = mod.projectDir.resolve("gradle.properties")
+    val values = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
+    values.getProperty("mod_id")?.let { mod to it }
+}
+raureifMods.forEach { (mod) -> evaluationDependsOn(mod.path) }
+// For the scripts that build on this one.
+extra["raureifModIds"] = raureifMods.map { it.second }
+
+neoForge {
+    version = providers.gradleProperty("neo_version").get()
+    runs.configureEach {
+        // The mods that must be there, so that the run cannot pass without them.
+        systemProperty("raureif.mods", raureifMods.joinToString(",") { it.second })
+        // For the tests that compare files such as the presets with the mods. A client loads them too.
+        systemProperty("raureif.repository", rootDir.path)
+    }
+    mods {
+        raureifMods.forEach { (mod, id) ->
+            register(id) {
+                val sources = mod.extensions.getByType<SourceSetContainer>()
+                listOf("main", "domain", "api", "gametest").forEach { sourceSet(sources[it]) }
+            }
+        }
+        register("raureif_${project.name}") { sourceSet(sourceSets.main.get()) }
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.compilerArgs.add("-Xlint:all,-processing,-classfile,-serial,-this-escape")
+}
+tasks.withType<RunGameTask>().named { it.startsWith("runGameTestServer") }.configureEach {
+    doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
+}
+tasks.named { it.startsWith("create") && it.endsWith("LaunchScript") && !it.contains("Client") }.configureEach { enabled = false }
+tasks.jar { enabled = false }

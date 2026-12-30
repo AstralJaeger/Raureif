@@ -21,7 +21,7 @@ final class ProtectionTexts {
     }
 
     /**
-     * The name of the lining, and what the item and its lining do together.
+     * The name of the lining, whether the item needs energy, and what the item and its lining do together right now.
      *
      * @param counts whether heat and cold matter to the player now. Without that, no degrees are promised.
      */
@@ -36,6 +36,11 @@ final class ProtectionTexts {
         }
         if (counts) {
             Protection own = Protection.of(stack);
+            if (Protection.entry(stack).needsEnergy()) {
+                boolean isOut = Protection.isOutOfEnergy(stack);
+                lines.add(Component.translatable("protection.raureif_hitze." + (isOut ? "no_energy" : "needs_energy"))
+                        .withStyle(isOut ? ChatFormatting.RED : ChatFormatting.GRAY));
+            }
             Protection added = Protection.ofLining(stack);
             add(lines, "cold", own.cold() + added.cold());
             add(lines, "heat", own.heat() + added.heat());

@@ -546,7 +546,7 @@ public final class EffectsGameTests {
             ItemStack suit = new ItemStack(TestGear.SUIT.get());
             player.setItemSlot(EquipmentSlot.CHEST, suit);
             helper.assertValueEqual(
-                    ExposureApi.get().comfortRange(player), new ComfortRange(-34, 60), "with a charged suit");
+                    ExposureApi.get().comfortRange(player), new ComfortRange(-17, 46), "with a suit that is half full");
             suit.set(DataComponents.CUSTOM_NAME, Component.literal("Empty"));
             helper.assertValueEqual(
                     ExposureApi.get().comfortRange(player), new ComfortRange(0, 32), "with an empty suit");

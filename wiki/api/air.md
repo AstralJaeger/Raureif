@@ -10,7 +10,7 @@ Dunst has an API of its own, `raureif_dunst-api`. It tells you how the air is, a
 | Know the exact amount of smoke | `AirApi.get().smoke(level, chunkPos)` |
 | Know whether acid rain falls on a place | `AirApi.get().isInAcidRain(level, pos)` |
 | Know whether there is smoke at all | `AirApi.get().isActive()` |
-| Let a machine give off smoke | An entry in the [data map](../packs/emissions.md). If its block state does not show that it burns, `AirApi.get().emit(level, pos, smoke)` about once a minute |
+| Let a machine give off smoke | An entry in the [data map](../packs/emissions.md). If neither its block state nor its saved data show that it burns, `AirApi.get().emit(level, pos, smoke)` about once a minute |
 | Hold back smoke | `AirApi.get().registerFilter(id, filter)`, once during mod setup |
 | Hear that the air has changed | `AirQualityChangedEvent` |
 | Prevent acid rain in a chunk | `AcidRainStartingEvent`, which can be cancelled |
@@ -27,7 +27,7 @@ public final class AirExample {
         return level.getBlockState(source.above()).is(Blocks.WHITE_WOOL) ? smoke / 4 : smoke;
     }
 
-    /** For a generator that does not show in its block state that it burns something. Call it from its ticker. */
+    /** For a generator that shows nowhere that it burns something. Call it from its ticker. */
     public static void tickGenerator(ServerLevel level, BlockPos pos, boolean isBurning) {
         if (isBurning && level.getGameTime() % 1_200 == 0) {
             AirApi.get().emit(level, pos, 2); // twice as much as a furnace in a minute

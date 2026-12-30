@@ -30,6 +30,18 @@ public final class TestGear {
     /** Has energy, except if it has a name of its own. */
     static final Supplier<Item> SUIT = ITEMS.registerSimpleItem("gametest_suit");
 
+    /** Protects by the datapack of the tests, but only with energy. It has some, except if it has a name of its own. */
+    static final Supplier<ArmorItem> POWERED = ITEMS.register(
+            "gametest_powered_helmet",
+            () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties()));
+
+    /** The same, but it fails when somebody asks for its energy. */
+    static final Supplier<ArmorItem> BROKEN = ITEMS.register(
+            "gametest_broken_boots", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.BOOTS, new Item.Properties()));
+
+    /** How often the broken one was asked. */
+    static int timesAsked;
+
     static final List<Item> IRON =
             List.of(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
     static final List<Item> LEATHER =
@@ -41,7 +53,15 @@ public final class TestGear {
                 Capabilities.EnergyStorage.ITEM,
                 (stack, context) ->
                         new EnergyStorage(100, 100, 100, stack.has(DataComponents.CUSTOM_NAME) ? 0 : 50),
-                SUIT.get()));
+                SUIT.get(),
+                POWERED.get()));
+        modBus.addListener((RegisterCapabilitiesEvent event) -> event.registerItem(
+                Capabilities.EnergyStorage.ITEM,
+                (stack, context) -> {
+                    timesAsked++;
+                    throw new IllegalStateException("on purpose, for a test");
+                },
+                BROKEN.get()));
     }
 
     /** From head to feet, with "w" for a warm lining, "c" for a cool one, and anything else for none. */

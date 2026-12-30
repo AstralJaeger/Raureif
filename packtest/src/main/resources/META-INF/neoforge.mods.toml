@@ -1,0 +1,8 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "raureif_packtest"
+version = "0"
+displayName = "Raureif: tests next to real mods of others"

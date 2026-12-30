@@ -35,14 +35,15 @@ public final class ExposureExample {
         }
     }
 
-    /** A suit that protects from cold and heat, but only while it has energy. */
+    /** A suit that protects better the more energy it has. If it only needs some, the data map can do that without code. */
     @SubscribeEvent
     public static void onComfortRange(ComfortRangeEvent event) {
         ItemStack suit = event.getPlayer().getItemBySlot(EquipmentSlot.CHEST);
         IEnergyStorage energy = suit.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy != null && energy.getEnergyStored() > 0) {
-            event.addColdProtection(34);
-            event.addHeatProtection(28);
+        if (energy != null && energy.getMaxEnergyStored() > 0) {
+            float charge = (float) energy.getEnergyStored() / energy.getMaxEnergyStored();
+            event.addColdProtection(34 * charge);
+            event.addHeatProtection(28 * charge);
         }
     }
 

@@ -59,6 +59,13 @@ public final class SmokeGameTests {
 
     private SmokeGameTests() {}
 
+    /** An entry with states alone. */
+    static Emission emission(float smoke, Map<String, String> state) {
+        Map<String, List<String>> values = new TreeMap<>();
+        state.forEach((name, value) -> values.put(name, List.of(value)));
+        return new Emission(List.of(new Emission.Case(smoke, new BlockStates(values), List.of())));
+    }
+
     /** One round of the server itself, and not of the helper. */
     private static void round(AirSession session) {
         session.step(LoadedChunks.TICKS_PER_ROUND);
@@ -113,18 +120,18 @@ public final class SmokeGameTests {
             session.later(() -> Burning.rules = rules);
             Burning.rules = Map.of();
             helper.assertValueEqual(Burning.sources(session.chunk()).get(0).smoke(), 1f, "like a furnace");
-            Burning.rules = Map.of(Blocks.BLAST_FURNACE, Burning.compile(Blocks.BLAST_FURNACE, new Emission(0, Map.of())));
+            Burning.rules = Map.of(Blocks.BLAST_FURNACE, Burning.compile(Blocks.BLAST_FURNACE, emission(0, Map.of())));
             helper.assertTrue(Burning.sources(session.chunk()).isEmpty(), "an electric one with an entry");
             session.set(session.at(4, 0, 3), Blocks.CRAFTER.defaultBlockState().setValue(BlockStateProperties.CRAFTING, true));
             helper.assertTrue(Burning.sources(session.chunk()).isEmpty(), "without an entry");
             Burning.rules = Map.of(
-                    Blocks.CRAFTER, Burning.compile(Blocks.CRAFTER, new Emission(7, Map.of("crafting", "true", "triggered", "false"))));
+                    Blocks.CRAFTER, Burning.compile(Blocks.CRAFTER, emission(7, Map.of("crafting", "true", "triggered", "false"))));
             helper.assertValueEqual(
                     Burning.sources(session.chunk()).stream().mapToDouble(Burning.Source::smoke).sum(), 8.0, "with an entry");
             // An entry that does not fit gives nothing, also not by accident.
             Burning.rules = Map.of(
-                    Blocks.CRAFTER, Burning.compile(Blocks.CRAFTER, new Emission(7, Map.of("lit", "true"))),
-                    Blocks.BLAST_FURNACE, Burning.compile(Blocks.BLAST_FURNACE, new Emission(7, Map.of("lit", "maybe"))));
+                    Blocks.CRAFTER, Burning.compile(Blocks.CRAFTER, emission(7, Map.of("lit", "true"))),
+                    Blocks.BLAST_FURNACE, Burning.compile(Blocks.BLAST_FURNACE, emission(7, Map.of("lit", "maybe"))));
             helper.assertTrue(Burning.sources(session.chunk()).isEmpty(), "with a wrong entry");
         }
         helper.succeed();
@@ -206,7 +213,7 @@ public final class SmokeGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends Throwable> T sneaky(Throwable error) throws T {
+    static <T extends Throwable> T sneaky(Throwable error) throws T {
         throw (T) error;
     }
 

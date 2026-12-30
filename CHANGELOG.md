@@ -13,6 +13,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
+- Hot machines of Create, Mekanism, Immersive Engineering, Iron Furnaces and EnderIO are heat sources while they run, for example a Blaze Burner with a blaze. Pack makers can add others by their state with the data map `raureif_kern:heat_sources`, and leave out whole mods with the setting `heat.ignoredMods`.
 - Pack makers can set the yearly average temperature of any biome in °C with the data map `raureif_kern:climate`. All other biomes derive it from their vanilla temperature.
 - Some biomes whose vanilla temperature does not fit to their look have a better one: warm and lukewarm oceans and mangrove swamps are warmer, and the deep frozen ocean is as cold as the frozen one. With Terralith 2.5.8, this is also so for its warm river, coasts in hot regions, hot shrubland, savannas and sky islands. In its savannas, where nothing ever falls, there is no longer any everyday frost near sea level.
 - Servers can turn off the cooling at high altitude with the setting `altitudeCooling`, for example in skyblock worlds.
@@ -38,7 +39,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Smoke keeps out the late and early frosts of Wetter: haze half of the cold, smog all of it.
 - Every player can use `/raureif air` to see how the air is, what burns, and what helps. Operators can change the smoke with `/raureif air set` and find machines without an entry with `/raureif air sources`.
 - An icon below the season shows smog and acid rain. You can hide it, make the haze weaker or turn it off, and turn off the warning.
-- Machines from other mods that are built on the furnace of the game give off smoke without setup, and so does the Stirling Generator of EnderIO. Pack makers can add others with the data map `raureif_dunst:emissions`, and protect crops with the block tag `raureif_dunst:acid_resistant`.
+- Machines of Create, Mekanism, Immersive Engineering, Powah, Iron Furnaces and EnderIO that burn fuel give off smoke without setup, and so do machines from other mods that are built on the furnace of the game. Electric ones do not, also not a furnace beside an External Heater. Pack makers can add others with the data map `raureif_dunst:emissions`, by the state of the block or by what a machine saves, leave out whole mods with the setting `smoke.ignoredMods`, and protect crops with the block tag `raureif_dunst:acid_resistant`.
 - Servers can change all numbers, switch off smoke, acid rain or the help against frost, and choose a strict preset.
 - There are advancements for acid rain and for clear air after heavy smog. Packs can use the triggers `raureif_dunst:acid_rain` and `raureif_dunst:air_cleared`.
 - Next to Pollution of the Realms, that mod decides about the air, and Dunst makes no smoke.
@@ -58,6 +59,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - A lining stays if you upgrade, trim, dye, enchant or repair the armour. It is lost if you combine two pieces in the crafting grid, or put in another one.
 - Tooltips show how much a piece protects, and the inventory shows the coldest and the hottest that you can stand. Each can be turned off in the settings of the client.
 - Pack makers can give any armour protection of its own with the data map `raureif_hitze:protection`, choose which armour can have linings with the item tag `raureif_hitze:can_be_lined`, and add linings with a recipe of the type `raureif_hitze:lining`.
+- The MekaSuit of Mekanism protects from cold and heat while it has energy: 9 °C against cold and 7 °C against heat per piece. The tooltip and `/raureif warmth` say so if it has none. Pack makers can do the same for other powered armour with `needs_energy`, and leave out whole mods with the setting `exposure.ignoredMods`.
 - In the first 5 minutes in a world and after each respawn, you feel nothing. Players in Creative never do.
 - Animals grow up and can breed again 1.5 times as fast below a roof, at a temperature that they like. A heat source helps in the cold. Goats, foxes and polar bears like it cold, camels, armadillos, striders and hoglins like it hot. Heat and cold never harm or slow down animals, villagers or monsters.
 - Animals from other mods work without setup. Pack makers can change what an animal likes, or leave it out, with the data map `raureif_hitze:animal_comfort`. Servers can change the speed with `animals.speed` or switch it off with `animals.enabled`.

@@ -1,9 +1,16 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import com.mojang.logging.LogUtils;
 import io.github.astraljaeger.raureif.kern.domain.HeatRange;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -13,16 +20,57 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
+import org.slf4j.Logger;
 
 /** Finds heat sources around a position. Allocates nothing per block, because it may run every tick. */
 final class HeatSources {
-    /** Blocks that warm their surroundings. */
+    /** Blocks that warm their surroundings, if they are not off by their state {@code lit}. */
     static final TagKey<Block> TAG =
             TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(KernMod.ID, "heat_sources"));
 
     private static final Predicate<BlockState> GIVES_HEAT = HeatSources::givesHeat;
 
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * What the data map says.
+     *
+     * @param hot states in which a block gives heat
+     * @param blocks all blocks with an entry. For them, the tag does not count.
+     */
+    record Entries(Set<BlockState> hot, Set<Block> blocks) {
+        static final Entries NONE = new Entries(Set.of(), Set.of());
+    }
+
+    /** Replaced as a whole. */
+    static Entries entries = Entries.NONE;
+
     private HeatSources() {}
+
+    static void onDataMaps(DataMapsUpdatedEvent event) {
+        if (event.getCause() == DataMapsUpdatedEvent.UpdateCause.SERVER_RELOAD) {
+            event.ifRegistry(Registries.BLOCK, blocks -> {
+                Map<Block, HeatSource> found = new HashMap<>();
+                blocks.getDataMap(HeatSource.DATA_MAP).forEach((key, source) -> found.put(blocks.getOrThrow(key), source));
+                entries = compile(found);
+            });
+        }
+    }
+
+    /** A block with a wrong state gives no heat, and the log says why. */
+    static Entries compile(Map<Block, HeatSource> sources) {
+        Set<BlockState> hot = new ReferenceOpenHashSet<>();
+        sources.forEach((block, source) -> hot.addAll(source.state()
+                .of(
+                        block,
+                        wrong -> LOGGER.error(
+                                "The data map {} is wrong for {}: this block has no state {}. It gives no heat.",
+                                HeatSource.DATA_MAP.id(),
+                                BuiltInRegistries.BLOCK.getKey(block),
+                                wrong))));
+        return new Entries(hot, new ReferenceOpenHashSet<>(sources.keySet()));
+    }
 
     static boolean isNearby(ServerLevel level, BlockPos pos, int radius) {
         int minX = pos.getX() - radius;
@@ -93,7 +141,19 @@ final class HeatSources {
     }
 
     private static boolean givesHeat(BlockState state) {
-        if (!state.is(TAG)) {
+        return isHot(state) && !isIgnored(state.getBlock());
+    }
+
+    private static boolean isIgnored(Block block) {
+        List<? extends String> mods = KernConfig.IGNORED_MODS.get();
+        return !mods.isEmpty() && mods.contains(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
+    }
+
+    private static boolean isHot(BlockState state) {
+        if (entries.hot.contains(state)) {
+            return true;
+        }
+        if (!state.is(TAG) || entries.blocks.contains(state.getBlock())) {
             return false;
         }
         // Looked up by name: a mod may define its own "lit" property, and states compare properties by identity.

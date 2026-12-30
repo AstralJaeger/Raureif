@@ -1,9 +1,11 @@
 package io.github.astraljaeger.raureif.dunst.platform;
 
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.dunst.domain.Air;
 import io.github.astraljaeger.raureif.dunst.domain.AirClock;
@@ -14,10 +16,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -173,7 +177,7 @@ public final class AirDataGameTests {
 
     @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
     public static void mistakesInADatapackAreRejected(GameTestHelper helper) {
-        Map<String, Boolean> entries = Map.of(
+        Map<String, Boolean> entries = new HashMap<>(Map.of(
                 "{\"smoke\": 0}", true,
                 "{\"smoke\": 2.5, \"state\": {\"lit\": \"true\", \"facing\": \"north\"}}", true,
                 "{}", false,
@@ -182,10 +186,34 @@ public final class AirDataGameTests {
                 "{\"smoke\": 1001}", false,
                 "{\"smoke\": 1, \"lit\": \"true\"}", false,
                 "{\"smoke\": 1, \"state\": {\"lit\": true}}", false,
-                "{\"smoke\": \"1\"}", false);
+                "{\"smoke\": \"1\"}", false));
+        entries.put("{\"smoke\": 1, \"state\": {\"blaze\": [\"fading\", \"kindled\"]}, \"data\": {\"burning\": true}}", true);
+        entries.put("{\"smoke\": 1, \"data\": {\"Items[{Slot:1b}].id\": \"minecraft:coal\", \"fuel.left\": false}}", true);
+        entries.put("{\"cases\": [{\"smoke\": 0}, {\"smoke\": 1, \"state\": {\"lit\": \"true\"}}]}", true);
+        entries.put("{\"smoke\": 1, \"state\": {\"blaze\": []}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"burning\": 1}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"burning\": [true]}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"\": true}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"two words\": true}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"Items[\": true}}", false);
+        entries.put("{\"cases\": []}", false);
+        entries.put("{\"cases\": [{\"state\": {\"lit\": \"true\"}}]}", false);
+        entries.put("{\"cases\": [{\"smoke\": 1, \"stat\": {}}]}", false);
+        entries.put("{\"cases\": [{\"smoke\": 1}], \"smoke\": 2}", false);
+        entries.put("{\"cases\": {\"smoke\": 1}}", false);
         entries.forEach((json, valid) -> {
             JsonObject entry = JsonParser.parseString(json).getAsJsonObject();
-            helper.assertValueEqual(Emission.CODEC.parse(JsonOps.INSTANCE, entry).isSuccess(), valid, json);
+            DataResult<Emission> read = Emission.CODEC.parse(JsonOps.INSTANCE, entry);
+            helper.assertValueEqual(read.isSuccess(), valid, json);
+            read.ifSuccess(emission -> helper.assertValueEqual(
+                    Emission.CODEC
+                            .encodeStart(JsonOps.INSTANCE, emission)
+                            .flatMap(written -> Emission.CODEC.parse(JsonOps.INSTANCE, written))
+                            .getOrThrow()
+                            .cases()
+                            .size(),
+                    emission.cases().size(),
+                    json + ", written and read again"));
         });
         helper.succeed();
     }
@@ -200,8 +228,12 @@ public final class AirDataGameTests {
             helper.assertTrue(values.size() >= 6, "entries: " + values.keySet());
             values.asMap().forEach((block, entry) -> {
                 JsonObject emission = entry.getAsJsonObject();
+                JsonElement condition = emission.remove("neoforge:conditions");
+                String mod = block.split(":")[0];
                 helper.assertValueEqual(
-                        emission.remove("neoforge:conditions") == null, block.startsWith("minecraft:"), "condition of " + block);
+                        String.valueOf(condition),
+                        mod.equals("minecraft") ? "null" : "[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"" + mod + "\"}]",
+                        "condition of " + block);
                 helper.assertTrue(Emission.CODEC.parse(JsonOps.INSTANCE, emission).isSuccess(), block + ": " + emission);
             });
         }
@@ -212,10 +244,10 @@ public final class AirDataGameTests {
     @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
     public static void wrongStatesAreLogged(GameTestHelper helper) {
         try (SmokeGameTests.Log log = new SmokeGameTests.Log(Burning.class)) {
-            Burning.compile(Blocks.FURNACE, new Emission(1, Map.of("lit", "true")));
+            Burning.compile(Blocks.FURNACE, SmokeGameTests.emission(1, Map.of("lit", "true")));
             helper.assertValueEqual(log.lines, List.of(), "a right one");
-            Burning.compile(Blocks.FURNACE, new Emission(1, Map.of("active", "true")));
-            Burning.compile(Blocks.FURNACE, new Emission(1, Map.of("lit", "yes")));
+            Burning.compile(Blocks.FURNACE, SmokeGameTests.emission(1, Map.of("active", "true")));
+            Burning.compile(Blocks.FURNACE, SmokeGameTests.emission(1, Map.of("lit", "yes")));
             helper.assertValueEqual(log.lines.size(), 2, "messages");
             helper.assertTrue(log.lines.get(0).contains("minecraft:furnace") && log.lines.get(0).contains("active=true"), log.lines.get(0));
             helper.assertTrue(log.lines.get(1).contains("lit=yes"), log.lines.get(1));
@@ -246,7 +278,9 @@ public final class AirDataGameTests {
                     .join();
             loader.apply();
             List<String> ours = log.lines.stream()
-                    .filter(line -> line.contains("enderio") || line.contains(DunstMod.ID))
+                    .filter(line -> line.contains(DunstMod.ID)
+                            || Stream.of("create", "enderio", "immersiveengineering", "ironfurnaces", "mekanism", "powah")
+                                    .anyMatch(line::contains))
                     .toList();
             helper.assertValueEqual(ours, List.of(), "messages");
         } finally {

@@ -5,10 +5,203 @@
     "minecraft:smoker": { "smoke": 2, "state": { "lit": "true" } },
     "minecraft:campfire": { "smoke": 0.2, "state": { "lit": "true" } },
     "minecraft:soul_campfire": { "smoke": 0.2, "state": { "lit": "true" } },
+    "create:blaze_burner": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create" } ],
+      "cases": [
+        { "smoke": 1, "state": { "blaze": ["fading", "kindled"] } },
+        { "smoke": 2, "state": { "blaze": "seething" } }
+      ]
+    },
     "enderio:stirling_generator": {
       "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "enderio" } ],
       "smoke": 2,
       "state": { "powered": "true" }
+    },
+    "immersiveengineering:advanced_blast_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "smoke": 4,
+      "state": { "active": "true", "multiblockslave": "false" }
+    },
+    "immersiveengineering:alloy_smelter": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "smoke": 2,
+      "state": { "active": "true", "multiblockslave": "false" }
+    },
+    "immersiveengineering:blast_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "smoke": 2,
+      "state": { "active": "true", "multiblockslave": "false" }
+    },
+    "immersiveengineering:coke_oven": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "smoke": 1,
+      "state": { "active": "true", "multiblockslave": "false" }
+    },
+    "immersiveengineering:diesel_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "smoke": 8,
+      "state": { "multiblockslave": "false" },
+      "data": { "active": true }
+    },
+    "ironfurnaces:allthemodium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:copper_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 1.1, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 1.1, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:crystal_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 5, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 5, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:diamond_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 2.5, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 2.5, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:emerald_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 5, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 5, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:gold_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 1.7, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 1.7, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:iron_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 1.3, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 1.3, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:million_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:netherite_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:obsidian_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:silver_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 1.4, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 1.4, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:unobtainium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "ironfurnaces:vibranium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "cases": [
+        { "smoke": 0, "state": { "lit": "true" }, "data": { "Items[{Slot:1b,id:\"ironfurnaces:item_heater\"}]": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "BurnTime": true } },
+        { "smoke": 8, "state": { "lit": "true" }, "data": { "GeneratorBurn": true } }
+      ]
+    },
+    "mekanism:fuelwood_heater": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "smoke": 1,
+      "state": { "active": "true" }
+    },
+    "mekanismgenerators:bio_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanismgenerators" } ],
+      "smoke": 1,
+      "state": { "active": "true" }
+    },
+    "mekanismgenerators:gas_burning_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanismgenerators" } ],
+      "smoke": 2,
+      "state": { "active": "true" },
+      "data": { "chemical_tanks[0].stored.id": "mekanism:ethene" }
+    },
+    "mekanismgenerators:heat_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanismgenerators" } ],
+      "smoke": 2,
+      "state": { "active": "true" }
+    },
+    "powah:furnator_basic": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 2,
+      "data": { "burning": true }
+    },
+    "powah:furnator_blazing": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 6,
+      "data": { "burning": true }
+    },
+    "powah:furnator_hardened": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 4,
+      "data": { "burning": true }
+    },
+    "powah:furnator_niotic": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 8,
+      "data": { "burning": true }
+    },
+    "powah:furnator_nitro": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 16,
+      "data": { "burning": true }
+    },
+    "powah:furnator_spirited": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 12,
+      "data": { "burning": true }
+    },
+    "powah:furnator_starter": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "powah" } ],
+      "smoke": 1,
+      "data": { "burning": true }
     }
   }
 }

@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -10,6 +11,7 @@ final class HitzeConfig {
     static final ModConfigSpec.EnumValue<Mode> MODE;
     static final ModConfigSpec.DoubleValue RATE;
     static final ModConfigSpec.BooleanValue DAMAGE;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> IGNORED_MODS;
     static final ModConfigSpec.BooleanValue ANIMALS;
     static final ModConfigSpec.DoubleValue ANIMAL_SPEED;
     static final ModConfigSpec SPEC;
@@ -29,6 +31,10 @@ final class HitzeConfig {
                         "Heat and cold cost health during a heatwave or a blizzard. Without it, only the other effects",
                         "stay.")
                 .define("damage", true);
+        IGNORED_MODS = builder.comment(
+                        "IDs of mods whose armour has no protection of its own, such as mekanism. Linings in it still count. A",
+                        "change counts at once.")
+                .defineListAllowEmpty("ignoredMods", List.of(), () -> "yourmod", id -> id instanceof String text && text.matches("[a-z][a-z0-9_]{1,63}"));
         builder.pop();
         builder.push("animals");
         ANIMALS = builder.comment(

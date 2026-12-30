@@ -10,6 +10,7 @@ final class DunstConfig {
     static final ModConfigSpec.BooleanValue SMOKE;
     static final ModConfigSpec.DoubleValue AMOUNT;
     static final ModConfigSpec.DoubleValue SPREAD;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> IGNORED_MODS;
     static final ModConfigSpec.IntValue HAZE_FROM;
     static final ModConfigSpec.IntValue SMOG_FROM;
     static final ModConfigSpec.IntValue HEAVY_FROM;
@@ -39,6 +40,9 @@ final class DunstConfig {
         SPREAD = builder.comment(
                         "Percent of the difference that moves to a neighbour chunk with cleaner air in each minute.")
                 .defineInRange("spreadPercent", 10.0, 0.0, 20.0);
+        IGNORED_MODS = builder.comment(
+                        "IDs of mods whose machines give off no smoke, such as create or powah. A change counts at once.")
+                .defineListAllowEmpty("ignoredMods", List.of(), () -> "yourmod", id -> id instanceof String text && text.matches("[a-z][a-z0-9_]{1,63}"));
         HAZE_FROM = builder.comment("Smoke in a chunk from which on there is haze. A furnace gives off 1 per minute.")
                 .defineInRange("hazeFrom", 40, 1, 2_000);
         SMOG_FROM = builder.comment("The same for smog, in which rain is acid. Never less than for haze.")

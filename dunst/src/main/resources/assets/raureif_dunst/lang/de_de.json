@@ -37,6 +37,8 @@
   "raureif_dunst.configuration.amount.tooltip": "So viel mal der übliche Rauch, den alles abgibt.",
   "raureif_dunst.configuration.spreadPercent": "Ausbreitung",
   "raureif_dunst.configuration.spreadPercent.tooltip": "Prozent des Unterschieds, die in jeder Minute in einen Nachbarchunk mit saubererer Luft ziehen.",
+  "raureif_dunst.configuration.ignoredMods": "Mods ohne Rauch",
+  "raureif_dunst.configuration.ignoredMods.tooltip": "IDs von Mods, deren Maschinen keinen Rauch abgeben, zum Beispiel create oder powah. Eine Änderung gilt sofort.",
   "raureif_dunst.configuration.hazeFrom": "Dunst ab",
   "raureif_dunst.configuration.hazeFrom.tooltip": "Rauch in einem Chunk, ab dem es Dunst gibt. Ein Ofen gibt 1 pro Minute ab.",
   "raureif_dunst.configuration.smogFrom": "Smog ab",

@@ -37,6 +37,8 @@
   "raureif_dunst.configuration.amount.tooltip": "Times the usual smoke that everything gives off.",
   "raureif_dunst.configuration.spreadPercent": "Spreading",
   "raureif_dunst.configuration.spreadPercent.tooltip": "Percent of the difference that moves to a neighbour chunk with cleaner air in each minute.",
+  "raureif_dunst.configuration.ignoredMods": "Mods without smoke",
+  "raureif_dunst.configuration.ignoredMods.tooltip": "IDs of mods whose machines give off no smoke, such as create or powah. A change counts at once.",
   "raureif_dunst.configuration.hazeFrom": "Haze from",
   "raureif_dunst.configuration.hazeFrom.tooltip": "Smoke in a chunk from which on there is haze. A furnace gives off 1 per minute.",
   "raureif_dunst.configuration.smogFrom": "Smog from",

@@ -38,6 +38,7 @@ You need a Java 21 JDK.
 ```sh
 ./gradlew build                     # all mods and unit tests
 ./gradlew runGameTestServer         # tests inside the game
+./gradlew :packtest:packtest        # tests next to real mods such as Create, which are downloaded for it
 ./gradlew :kern:runClient           # start the game with Kern only
 ./gradlew :wetter:runClient         # start the game with Kern and Wetter
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
