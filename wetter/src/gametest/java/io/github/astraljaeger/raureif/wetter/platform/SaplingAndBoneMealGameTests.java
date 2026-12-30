@@ -824,6 +824,7 @@ public final class SaplingAndBoneMealGameTests {
 
         @Override
         public void close() {
+            TestChunks.removeLamps(helper, pos.offset(-8, -8, -8), pos.offset(8, 8, 8));
             while (!restore.isEmpty()) {
                 restore.pop().run();
             }

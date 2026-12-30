@@ -6,9 +6,17 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
@@ -85,6 +93,34 @@ final class TestChunks {
                             List.of(missing.size(), level.getChunkSource().getLoadedChunksCount()));
         });
         helper.assertTrue(missing.isEmpty(), "chunks are not ready: " + missing);
+    }
+
+    /**
+     * What a chunk is after loading it from this data, while the real one stays loaded. Without its light: the game would hand
+     * that to the real chunk, and keep it for the next time that there are blocks.
+     */
+    static LevelChunk read(ServerLevel level, ChunkPos pos, CompoundTag data) {
+        CompoundTag dark = data.copy();
+        for (Tag section : dark.getList(ChunkSerializer.SECTIONS_TAG, Tag.TAG_COMPOUND)) {
+            ((CompoundTag) section).remove(ChunkSerializer.BLOCK_LIGHT_TAG);
+            ((CompoundTag) section).remove(ChunkSerializer.SKY_LIGHT_TAG);
+        }
+        RegionStorageInfo file = new RegionStorageInfo("test", level.dimension(), "chunk");
+        return ((ImposterProtoChunk) ChunkSerializer.read(level, level.getPoiManager(), file, pos, dark)).getWrapped();
+    }
+
+    /**
+     * Must come before the ground below them is removed. If a part of the world gets empty at once, the game can forget that a
+     * lamp there is gone, and its light stays in the next chunk. No snow would lie there in the tests that follow.
+     */
+    static void removeLamps(GameTestHelper helper, BlockPos from, BlockPos to) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            if (level.getBlockState(pos).getLightEmission(level, pos) > 0) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        waitForLight(helper, from, to); // the test can also have removed one just before
     }
 
     /** Until the light in all chunks between two corners fits their blocks. */
