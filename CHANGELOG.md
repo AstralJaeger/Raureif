@@ -31,6 +31,16 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
+## bruecke-cold-sweat 0.1.0-alpha.1
+
+- First version, for Cold Sweat 2.4.5 and later 2.4 versions. It needs Kern and Cold Sweat.
+- Where Raureif has seasons, Cold Sweat takes its temperature for the biome, the season, the night, the height and the weather. Shade, water, fires, clothes, caves and everything else stay with Cold Sweat.
+- Cold Sweat no longer melts the ice of winter.
+- Temperatures that a pack has set in Cold Sweat on purpose win.
+- Servers can switch it off with the setting `cold_sweat.temperature`.
+- If an update of Cold Sweat 2.4 does not fit, it switches itself off with one line in the log, and Cold Sweat uses its own temperature.
+- On a server, only the server needs it.
+
 ## bruecke-create 0.1.0-alpha.1
 
 - First version, for Create 6.0.10 and later 6.0 versions. It needs Kern and Create, and does nothing without Hitze.

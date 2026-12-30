@@ -34,6 +34,17 @@ public final class PacktestMod {
         }
     }
 
+    /** Cold Sweat switches the heat and cold of Hitze off, so it is not with the machines. */
+    @GameTestHolder("raureif_packtest_coldsweat")
+    @PrefixGameTestTemplate(false)
+    public static final class ColdSweat {
+        @GameTest(template = "empty")
+        public static void allModsAreThere(GameTestHelper helper) {
+            assertLoaded(helper, List.of(System.getProperty("raureif.mods").split(",")));
+            assertLoaded(helper, List.of("cold_sweat", "raureif_bruecke_cold_sweat"));
+        }
+    }
+
     @GameTestHolder("raureif_packtest_world")
     @PrefixGameTestTemplate(false)
     public static final class World {

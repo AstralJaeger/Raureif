@@ -27,7 +27,7 @@ jobs:
           - name: Game tests
             tasks: runGameTestServer -PwithoutBruecken
           - name: Brücken
-            tasks: :bruecke-create:build :bruecke-create:runGameTestServer :bruecke-kubejs:build :bruecke-kubejs:runGameTestServer
+            tasks: :bruecke-cold-sweat:build :bruecke-cold-sweat:runGameTestServer :bruecke-create:build :bruecke-create:runGameTestServer :bruecke-kubejs:build :bruecke-kubejs:runGameTestServer
             # A cache would keep the other mods and hand them on.
             cache-disabled: true
     steps:

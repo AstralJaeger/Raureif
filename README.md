@@ -11,6 +11,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Zeit | Some stones outside slowly turn mossy or crack, depending on climate. An axe makes them new, and honeycomb keeps them as they are. Needs Kern. | In development |
 | Raureif: Weite | New worlds have larger climate zones and mountain areas, also with biome mods such as Terralith. Works without Kern, and only on the server if you like. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
+| Raureif: Brücke Cold Sweat | Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. Needs Kern and Cold Sweat. | In development |
 | Raureif: Brücke Create | Roofs and heat sources on trains and other contraptions of Create count for Hitze. Needs Kern, Hitze and Create. | In development |
 | Raureif: Brücke KubeJS | Scripts of KubeJS hear of seasons, weather, water, air and aging blocks, and can ask for them. Needs Kern and KubeJS. | In development |
 
@@ -48,12 +49,13 @@ You need a Java 21 JDK.
 ./gradlew :dunst:runClient          # start the game with Kern and Dunst
 ./gradlew :zeit:runClient           # start the game with Kern and Zeit
 ./gradlew :weite:runClient          # start the game with Weite only
+./gradlew :bruecke-cold-sweat:runClient # start the game with Kern, Cold Sweat and the Brücke
 ./gradlew :bruecke-create:runClient # start the game with Kern, Hitze, Create and the Brücke
 ./gradlew :bruecke-kubejs:runClient # start the game with Kern, Wetter, Hitze, Wasser, Dunst, Zeit, KubeJS and the Brücke
 ./gradlew :together:runClient       # start the game with all mods
 ```
 
-The Brücken need Create and KubeJS to be built, so Gradle downloads them from Modrinth. With `-PwithoutBruecken`, everything else is built without it.
+The Brücken need Cold Sweat, Create and KubeJS to be built, so Gradle downloads them from Modrinth. With `-PwithoutBruecken`, everything else is built without it.
 
 The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.
 
