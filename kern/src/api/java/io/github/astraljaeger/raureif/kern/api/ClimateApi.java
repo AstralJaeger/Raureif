@@ -242,6 +242,29 @@ public interface ClimateApi {
     void registerCondition(ResourceLocation id, ClimateCondition condition);
 
     /**
+     * Adds something that is only true in some places, such as acid rain. So two mods can work together without knowing each
+     * other. Register it once during mod setup, from any thread. It is accepted but never asked while Raureif is switched off.
+     *
+     * <p>If it throws an error, Kern logs it once and does not ask it again until the game is started again.
+     *
+     * @param id use the ID of your mod as namespace, and not that of a condition of the whole dimension
+     * @throws IllegalArgumentException if the ID is already taken
+     */
+    @ApiStatus.Experimental
+    void registerPlaceCondition(ResourceLocation id, PlaceCondition condition);
+
+    /**
+     * Whether a condition is active at a position. For one of {@link #registerPlaceCondition}, that is what its mod says. One
+     * of {@link #registerCondition} is active everywhere in its dimension, so for {@link #RAIN}, this does not tell whether
+     * rain reaches the position. New and not used by other mods yet, so it can still change.
+     *
+     * @return false also if nobody knows the condition, for example because its mod is not installed, and while Raureif is
+     *     switched off
+     */
+    @ApiStatus.Experimental
+    boolean isActiveAt(ServerLevel level, BlockPos pos, ResourceLocation condition);
+
+    /**
      * The part of the temperature at a position that comes from active conditions which are a danger for players, see
      * {@link ClimateCondition#isDangerous}. {@link #temperature} already includes it. New and not used by other mods yet,
      * so it can still change.

@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:moving_piston",
+    "minecraft:observer",
+    "minecraft:piston",
+    "minecraft:piston_head",
+    "minecraft:sticky_piston"
+  ]
+}

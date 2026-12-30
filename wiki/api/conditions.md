@@ -47,3 +47,21 @@ public final class LateHeat implements ClimateCondition {
 - Do not ask for the temperature or the conditions inside your condition. The date is fine.
 - `/raureif climate` shows the translation `condition.yourmod.late_heat`, or the ID if there is none.
 - If your condition is a danger for players, such as a heatwave, also override `isDangerous()` and return true. With Hitze, they can then lose health in it, so warn them some minutes before. `ClimateApi.get().dangerousOffset(level, pos)` tells how many degrees come from such conditions. Both are experimental.
+
+## Conditions of a single place
+
+Some things are only true in some places, such as rain that is acid above a factory. They have no temperature and no event, and Kern only passes on the question:
+
+```java
+// Once during mod setup, in the mod that knows it. The chunk may be missing, and must not be loaded for this.
+ClimateApi.get().registerPlaceCondition(
+        ResourceLocation.fromNamespaceAndPath("yourmod", "fog"), (level, pos) -> isFoggy(level, pos));
+
+// In any other mod, also if yours is not installed. The answer is false then.
+ClimateApi.get().isActiveAt(level, pos, ResourceLocation.parse("yourmod:fog"));
+```
+
+- `isActiveAt` also works for the conditions of a dimension. They are active everywhere in it, so for `RAIN` it does not tell whether rain reaches the place.
+- Dunst has `raureif_dunst:acid_rain`, which is true where acid rain falls right now. Zeit asks for it.
+- If yours throws an error, Kern logs it once and does not ask it again until the game is restarted.
+- Both methods are experimental.

@@ -1,6 +1,6 @@
 # Other season mods
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Only one season mod can run at a time. If one of these is installed too, all Raureif mods except Weite switch themselves off:
 

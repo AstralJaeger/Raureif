@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.application.CalendarService;
 import io.github.astraljaeger.raureif.kern.application.ConditionService;
 import io.github.astraljaeger.raureif.kern.application.DimensionConditions;
+import io.github.astraljaeger.raureif.kern.application.PlaceConditions;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +54,8 @@ public final class KernMod {
             ATTACHMENTS.register(
                     "conditions",
                     () -> AttachmentType.builder(() -> new DimensionConditions()).build());
+
+    static final PlaceConditions PLACE_CONDITIONS = new PlaceConditions();
 
     static final ConditionService CONDITIONS =
             new ConditionService(level -> level.getData(DIMENSION_CONDITIONS), NeoForge.EVENT_BUS::post);

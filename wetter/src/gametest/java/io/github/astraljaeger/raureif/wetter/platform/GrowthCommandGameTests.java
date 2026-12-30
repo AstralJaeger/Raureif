@@ -273,7 +273,7 @@ public final class GrowthCommandGameTests {
         CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher<>(sent);
         return commands.getCompletionSuggestions(commands.parse("raureif ", source)).join().getList().stream()
                 .map(Suggestion::getText)
-                .filter(name -> !Set.of("warmth", "air", "biomes").contains(name)) // of other mods, in the run with all of them
+                .filter(name -> !Set.of("warmth", "air", "biomes", "aging").contains(name)) // of other mods, in the run with all of them
                 .sorted()
                 .toList();
     }

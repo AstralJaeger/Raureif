@@ -1,6 +1,6 @@
 # Presets for packs
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
 
 A usual pack needs no settings files, because the defaults are made for it. For other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
 
@@ -91,6 +91,16 @@ enabled = false
 ```
 
 Nobody could see the smoke there, and no rain reaches the crops.
+
+`presets/underground/raureif_zeit-server.toml`:
+
+```toml
+[aging]
+moss = false
+cracks = false
+```
+
+Below a roof nothing ages anyway. This is for caves that are open to the sky.
 
 `presets/underground/raureif_weite-common.toml`:
 

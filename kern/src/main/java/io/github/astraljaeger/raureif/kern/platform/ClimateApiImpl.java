@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.api.HudLine;
+import io.github.astraljaeger.raureif.kern.api.PlaceCondition;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.kern.api.WaterReport;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
@@ -176,6 +177,18 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public void registerCondition(ResourceLocation id, ClimateCondition condition) {
         KernMod.CONDITIONS.register(id, condition);
+    }
+
+    @Override
+    public void registerPlaceCondition(ResourceLocation id, PlaceCondition condition) {
+        KernMod.PLACE_CONDITIONS.register(id, condition);
+    }
+
+    @Override
+    public boolean isActiveAt(ServerLevel level, BlockPos pos, ResourceLocation condition) {
+        return isActive()
+                && (KernMod.PLACE_CONDITIONS.isActive(level, pos, condition)
+                        || conditions(level).contains(condition));
     }
 
     @Override

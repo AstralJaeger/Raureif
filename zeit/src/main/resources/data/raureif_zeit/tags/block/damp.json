@@ -1,0 +1,26 @@
+{
+  "values": [
+    "#minecraft:crops",
+    "#minecraft:dirt",
+    "#minecraft:flowers",
+    "#minecraft:leaves",
+    "#minecraft:saplings",
+    "minecraft:bamboo",
+    "minecraft:big_dripleaf",
+    "minecraft:big_dripleaf_stem",
+    "minecraft:clay",
+    "minecraft:farmland",
+    "minecraft:fern",
+    "minecraft:glow_lichen",
+    "minecraft:hanging_roots",
+    "minecraft:large_fern",
+    "minecraft:lily_pad",
+    "minecraft:moss_carpet",
+    "minecraft:short_grass",
+    "minecraft:small_dripleaf",
+    "minecraft:sugar_cane",
+    "minecraft:sweet_berry_bush",
+    "minecraft:tall_grass",
+    "minecraft:vine"
+  ]
+}
