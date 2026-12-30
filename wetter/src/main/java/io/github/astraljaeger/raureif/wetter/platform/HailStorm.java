@@ -6,6 +6,7 @@ import io.github.astraljaeger.raureif.wetter.domain.HailColumns;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -100,12 +101,13 @@ final class HailStorm {
         storm.lastTime = time;
         storm.chunks.clear();
         boolean ice = level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
-        for (ServerPlayer player : level.players()) {
-            if (player.isSpectator()) {
+        // A copy, because a listener can move or remove a player.
+        for (ServerPlayer player : List.copyOf(level.players())) {
+            if (player.isSpectator() || player.isRemoved() || player.level() != level) {
                 continue;
             }
             hitAround(level, storm, player, hail, time);
-            if (ice && (time - hail.start() + player.getId() * 37L) % ICE_INTERVAL == 0) {
+            if (ice && player.level() == level && (time - hail.start() + player.getId() * 37L) % ICE_INTERVAL == 0) {
                 leaveIce(level, player);
             }
         }

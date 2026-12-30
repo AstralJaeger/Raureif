@@ -7,7 +7,9 @@ import io.github.astraljaeger.raureif.wetter.api.WeatherApi;
 import io.github.astraljaeger.raureif.wetter.api.WeatherEndedEvent;
 import io.github.astraljaeger.raureif.wetter.api.WeatherEventInfo;
 import io.github.astraljaeger.raureif.wetter.api.WeatherEventType;
+import io.github.astraljaeger.raureif.wetter.api.WeatherStartResult;
 import io.github.astraljaeger.raureif.wetter.api.WeatherStartedEvent;
+import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
 import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import io.github.astraljaeger.raureif.wetter.example.WeatherExample;
@@ -21,13 +23,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -477,6 +483,197 @@ public final class WeatherApiGameTests {
                 mod.assertHeard(
                         "with a restart after " + ticks, "10 announced hail", "2410 started hail", "2910 ended hail");
             }
+        }
+        helper.succeed();
+    }
+
+    /** A mod is refused whenever an operator is, and with a reason. Then nothing has changed. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void modsStartEventsByTheRulesOfTheCommand(GameTestHelper helper) {
+        for (WeatherEventType type : WeatherEventType.values()) {
+            for (String reason : List.of("", "switched_off", "sky_held", "cancelled")) {
+                try (EventSession session = new EventSession(helper)) {
+                    Listener mod = new Listener(session);
+                    WeatherEvent own = WeatherEvent.valueOf(type.name());
+                    PlannedEvent later = session.event(WeatherEvent.THUNDERSTORM, 100_000, 1_000);
+                    session.install(later);
+                    WeatherStartResult expected = WeatherStartResult.STARTED;
+                    if (reason.equals("switched_off")) {
+                        session.override(WetterConfig.MAXIMUM.get(own), 0);
+                        // That also ends what is planned.
+                        session.install(own == WeatherEvent.THUNDERSTORM ? new PlannedEvent[0] : new PlannedEvent[] {later});
+                        expected = WeatherStartResult.SWITCHED_OFF;
+                    } else if (reason.equals("sky_held")) {
+                        session.run("weather clear 100000");
+                        expected = own == WeatherEvent.BLIZZARD ? WeatherStartResult.SKY_HELD : expected;
+                    } else if (reason.equals("cancelled")) {
+                        mod.cancels = event -> true;
+                        expected = WeatherStartResult.CANCELLED;
+                    }
+                    String name = type + " " + reason + ": ";
+                    List<PlannedEvent> plan = List.copyOf(session.schedule().events());
+                    List<String> answer = session.run("raureif event start " + own.id());
+                    boolean isRefused = !session.schedule().events().stream().anyMatch(PlannedEvent::isManual);
+                    helper.assertValueEqual(isRefused, expected != WeatherStartResult.STARTED, name + "refused to operators, " + answer);
+                    session.run("raureif event stop");
+                    session.step(1);
+                    session.install(plan.toArray(PlannedEvent[]::new));
+                    mod.heard.clear();
+                    helper.assertValueEqual(WeatherApi.get().start(session.level, type, false), expected, name + "result");
+                    if (isRefused) {
+                        helper.assertValueEqual(List.copyOf(session.schedule().events()), plan, name + "plan");
+                    } else {
+                        long now = session.time();
+                        helper.assertValueEqual(
+                                session.schedule().current(now).orElseThrow(),
+                                new PlannedEvent(own, now, now, now + own.averageTicks(EventSession.LENGTH), true, true),
+                                name + "event");
+                    }
+                }
+            }
+        }
+        try (EventSession session = new EventSession(helper)) {
+            for (var key : List.of(Level.NETHER, Level.END)) {
+                helper.assertValueEqual(
+                        WeatherApi.get().start(session.server.getLevel(key), WeatherEventType.HAIL, true),
+                        WeatherStartResult.NO_WEATHER,
+                        "in " + key.location());
+                helper.assertTrue(WeatherApi.get().stop(session.server.getLevel(key)) == null, "stopped in " + key.location());
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Players get the same warning as for a planned event, but it counts for nothing, also after a restart. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void modsCanWarnFirst(GameTestHelper helper) {
+        for (WeatherEventType type : WeatherEventType.values()) {
+            try (EventSession session = new EventSession(helper)) {
+                session.setBiome(Biomes.PLAINS);
+                TestClimate.fix(type == WeatherEventType.BLIZZARD ? -5f : 15f);
+                ServerPlayer player = session.join(session.at(8, 0, 8));
+                Listener mod = new Listener(session);
+                String id = type.name().toLowerCase(Locale.ROOT);
+                long now = session.time();
+                helper.assertValueEqual(
+                        WeatherApi.get().start(session.level, type, true), WeatherStartResult.STARTED, "start of " + type);
+                mod.assertHeard("at once", "0 announced " + id);
+                EventNotice notice = WeatherSchedules.INSTANCE.notice(session.level);
+                helper.assertTrue(notice != null && !notice.isRunning(session.level.getGameTime()), "warning of " + type);
+                WeatherEventInfo info = WeatherApi.get().currentEvent(session.level);
+                helper.assertTrue(info.warning() == now && info.start() == now + WARNING, "times of " + info);
+                session.step(100);
+                session.restart();
+                session.step(WARNING - 101);
+                mod.assertHeard("during the warning");
+                session.step(200);
+                helper.assertTrue(WeatherSchedules.INSTANCE.isRunning(session.level, WeatherEvent.valueOf(type.name())), "running " + type);
+                helper.assertValueEqual(mod.heard.size(), 1, "heard at the start: " + mod.heard);
+                helper.assertTrue(
+                        TestAdvancements.done(player).stream().noneMatch(name -> name.startsWith("wetter ")),
+                        "advancements by " + type + ": " + TestAdvancements.done(player));
+                WeatherEventInfo stopped = WeatherApi.get().stop(session.level);
+                helper.assertTrue(stopped != null && stopped.type() == type, "stopped " + stopped);
+                helper.assertTrue(WeatherApi.get().stop(session.level) == null, "stopped twice");
+            }
+        }
+        try (EventSession session = new EventSession(helper)) {
+            // Called off during the warning.
+            Listener mod = new Listener(session);
+            WeatherApi.get().start(session.level, WeatherEventType.HAIL, true);
+            session.step(10);
+            WeatherApi.get().stop(session.level);
+            session.step(WARNING);
+            mod.assertHeard("of a warning that is called off", "0 announced hail", "11 called off hail");
+
+            // The season must have room for both.
+            session.setDate("spring", EventSession.LENGTH);
+            session.step((int) EventSession.DAY - WARNING - 1_200);
+            helper.assertValueEqual(
+                    WeatherApi.get().start(session.level, WeatherEventType.HAIL, true), WeatherStartResult.STARTED, "just in time");
+            WeatherApi.get().stop(session.level);
+            session.step(1);
+            helper.assertValueEqual(
+                    WeatherApi.get().start(session.level, WeatherEventType.HAIL, true), WeatherStartResult.SEASON_ENDS, "a tick too late");
+            helper.assertValueEqual(
+                    WeatherApi.get().start(session.level, WeatherEventType.HAIL, false), WeatherStartResult.STARTED, "without a warning");
+        }
+        helper.succeed();
+    }
+
+    /** Files from before an event could be started with a warning. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void oldFilesKnowWhatOperatorsHaveStarted(GameTestHelper helper) {
+        try (EventSession session = new EventSession(helper)) {
+            session.install(session.event(WeatherEvent.THUNDERSTORM, 100_000, 1_000));
+            WeatherApi.get().start(session.level, WeatherEventType.HAIL, false);
+            session.step(1);
+            session.restart(data -> data.getList("events", Tag.TAG_COMPOUND).forEach(event -> ((CompoundTag) event).remove("manual")));
+            helper.assertValueEqual(
+                    session.schedule().events().stream().map(PlannedEvent::isManual).toList(), List.of(true, false), "started by somebody");
+        }
+        helper.succeed();
+    }
+
+    /** A listener that always starts something, whatever it hears. It must not go on for ever. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void listenersCannotStartEventsForEver(GameTestHelper helper) {
+        for (WeatherEventType type : List.of(WeatherEventType.HAIL, WeatherEventType.THUNDERSTORM)) {
+            for (boolean warn : new boolean[] {false, true}) {
+                try (EventSession session = new EventSession(helper)) {
+                    int[] started = new int[1];
+                    int[] calls = new int[1];
+                    Consumer<Event> start = event -> {
+                        calls[0]++;
+                        started[0] += WeatherApi.get().start(session.level, type, warn) == WeatherStartResult.STARTED ? 1 : 0;
+                    };
+                    session.listen(WeatherAnnouncedEvent.class, start::accept);
+                    session.listen(WeatherStartedEvent.class, start::accept);
+                    session.listen(WeatherEndedEvent.class, start::accept);
+                    session.run("weather clear 1000000"); // so a thunderstorm never comes
+                    WeatherApi.get().start(session.level, type, warn);
+                    session.step(3_000);
+                    // Each start is an answer to one that has begun, and that takes a tick.
+                    helper.assertTrue(calls[0] <= 4 * 3_000, "calls for " + type + ": " + calls[0]);
+                    session.level.setWeatherParameters(0, 0, false, false);
+                    int before = started[0];
+                    session.step(10);
+                    helper.assertTrue(started[0] - before <= 10, "started in 10 ticks: " + (started[0] - before));
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A command inside of a command waits for its end, so the listener is no longer being told then. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void listenersCannotStartEventsForEverByCommand(GameTestHelper helper) {
+        for (boolean cancel : new boolean[] {false, true}) {
+            try (EventSession session = new EventSession(helper)) {
+                int[] calls = new int[1];
+                session.listen(WeatherAnnouncedEvent.class, event -> {
+                    calls[0]++;
+                    session.run("raureif event start hail");
+                    event.setCanceled(cancel);
+                });
+                session.run("raureif event start hail");
+                helper.assertTrue(calls[0] > 1 && calls[0] <= 8, "calls in one command: " + calls[0]);
+                calls[0] = 0;
+                session.step(10);
+                helper.assertTrue(calls[0] <= 10 * 9, "calls in 10 ticks: " + calls[0]);
+            }
+        }
+        try (EventSession session = new EventSession(helper)) {
+            // Only within one tick.
+            for (int i = 0; i < 8; i++) {
+                helper.assertValueEqual(
+                        WeatherApi.get().start(session.level, WeatherEventType.HAIL, false), WeatherStartResult.STARTED, "start " + i);
+            }
+            helper.assertValueEqual(
+                    WeatherApi.get().start(session.level, WeatherEventType.HAIL, false), WeatherStartResult.BUSY, "one more");
+            session.step(1);
+            helper.assertValueEqual(
+                    WeatherApi.get().start(session.level, WeatherEventType.HAIL, false), WeatherStartResult.STARTED, "in the next tick");
         }
         helper.succeed();
     }

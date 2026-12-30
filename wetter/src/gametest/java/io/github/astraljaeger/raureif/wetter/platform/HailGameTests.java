@@ -473,6 +473,27 @@ public final class HailGameTests {
         helper.succeed();
     }
 
+    /** A listener may do anything, also to the players around whom it hails. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void listenersCanRemovePlayers(GameTestHelper helper) {
+        try (EventSession session = new EventSession(helper)) {
+            session.floor(-1, FARMLAND);
+            session.floor(0, RIPE);
+            List<ServerPlayer> there = new ArrayList<>(List.of(session.join(session.at(8, 0, 8)), session.join(session.at(4, 0, 4))));
+            session.listen(HailDamageCropEvent.class, event -> {
+                if (there.size() == 2) {
+                    session.server.getPlayerList().remove(there.removeFirst());
+                } else if (there.size() == 1) {
+                    there.removeFirst().teleportTo(session.server.getLevel(Level.NETHER), 0, 100, 0, 0, 0);
+                }
+            });
+            session.hail(STORM);
+            helper.assertValueEqual(there.size(), 0, "players who are still there");
+            helper.assertTrue(session.level.players().isEmpty(), "players in the Overworld");
+        }
+        helper.succeed();
+    }
+
     /** Nothing next to a crop notices the change, and no block entity is touched. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void nothingElseNoticesTheChange(GameTestHelper helper) {

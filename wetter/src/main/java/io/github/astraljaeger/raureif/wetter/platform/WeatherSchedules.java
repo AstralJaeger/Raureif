@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import io.github.astraljaeger.raureif.wetter.api.WeatherStartResult;
 import io.github.astraljaeger.raureif.wetter.domain.EventNotice;
 import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.PastWeather;
@@ -13,7 +14,6 @@ import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
@@ -32,6 +32,9 @@ final class WeatherSchedules {
     private static final Predicate<WeatherEvent> SWITCHED_ON = type -> WetterConfig.maximum(type) > 0;
     private static final Predicate<WeatherEvent> SWITCHED_ON_WITHOUT_OWN_SKY =
             type -> !type.needsSky() && SWITCHED_ON.test(type);
+
+    /** Ticks that an event must last after a warning. Less would be a warning of nothing. */
+    private static final int LEAST_AFTER_WARNING = 1_200;
 
     private final ClimateApi climate;
 
@@ -227,23 +230,60 @@ final class WeatherSchedules {
     }
 
     /**
-     * Starts an event at once. See {@link SeasonSchedule#start}.
+     * What a start has done.
      *
-     * @return empty if another mod has cancelled it. Then nothing has changed.
+     * @param removed planned events that would have been too close
      */
-    OptionalInt start(ServerLevel level, SeasonSchedule schedule, WeatherEvent type) {
+    record Start(WeatherStartResult result, int removed) {}
+
+    /**
+     * Starts an event, for commands and other mods by the same rules. See {@link SeasonSchedule#start}.
+     *
+     * @param warn whether players are warned first
+     */
+    Start start(ServerLevel level, WeatherEvent type, boolean warn) {
+        SeasonSchedule schedule = current(level).orElse(null);
+        int warning = warn ? WetterConfig.warningTicks() : 0;
+        WeatherStartResult refusal = refusal(level, schedule, type, warning);
+        if (refusal != null) {
+            return new Start(refusal, 0);
+        }
         long time = climate.calendarTime(level);
         WeatherData data = data(level);
-        if (!data.report().accepts(level, schedule.manual(type, time))) {
-            return OptionalInt.empty();
+        if (!data.report().accepts(level, schedule.manual(type, time, warning))) {
+            return new Start(WeatherStartResult.CANCELLED, 0);
         }
         data.setDirty();
-        return OptionalInt.of(schedule.start(type, time));
+        return new Start(WeatherStartResult.STARTED, schedule.start(type, time, warning));
+    }
+
+    /** Why an event cannot be started, or null. */
+    @Nullable
+    private WeatherStartResult refusal(
+            ServerLevel level, @Nullable SeasonSchedule schedule, WeatherEvent type, int warning) {
+        if (schedule == null) {
+            return WeatherStartResult.NO_WEATHER;
+        }
+        if (WetterConfig.maximum(type) == 0) {
+            return WeatherStartResult.SWITCHED_OFF;
+        }
+        if (type.needsSky() && !hasOwnSky(level)) {
+            return WeatherStartResult.NO_OWN_SKY;
+        }
+        if (type == WeatherEvent.BLIZZARD && isSkyHeld(level)) {
+            // It would be called off at once, but the events that it replaces would be gone.
+            return WeatherStartResult.SKY_HELD;
+        }
+        if (warning > 0 && climate.calendarTime(level) + warning + LEAST_AFTER_WARNING > schedule.end()) {
+            return WeatherStartResult.SEASON_ENDS;
+        }
+        return data(level).report().isBusy() ? WeatherStartResult.BUSY : null;
     }
 
     /** Ends the active event or cancels the announced one. */
-    Optional<PlannedEvent> stop(ServerLevel level, SeasonSchedule schedule) {
-        Optional<PlannedEvent> stopped = schedule.stop(climate.calendarTime(level));
+    Optional<PlannedEvent> stop(ServerLevel level) {
+        Optional<PlannedEvent> stopped =
+                current(level).flatMap(schedule -> schedule.stop(climate.calendarTime(level)));
         if (stopped.isPresent()) {
             data(level).setDirty();
         }

@@ -54,6 +54,24 @@ public interface WeatherApi {
     @Nullable
     WeatherEventInfo nextEvent(ServerLevel level);
 
+    /**
+     * Starts an event, by the same rules as {@code /raureif event start}: it has an average length and ends with the season at
+     * the latest. An event that is running ends, and planned ones that would now be too close are removed. It does not count
+     * for advancements. {@link WeatherAnnouncedEvent} comes at once, and {@link WeatherStartedEvent} in the next tick or after
+     * the warning.
+     *
+     * @param warn whether players are warned first, for as long as the settings say. Otherwise it starts at once.
+     */
+    WeatherStartResult start(ServerLevel level, WeatherEventType type, boolean warn);
+
+    /**
+     * Ends the event that is running, or calls off the one that is announced, as {@code /raureif event stop}.
+     *
+     * @return the event as it was, or null if there is none
+     */
+    @Nullable
+    WeatherEventInfo stop(ServerLevel level);
+
     /** Loads the implementation on first use. */
     @ApiStatus.Internal
     final class Holder {

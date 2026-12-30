@@ -37,6 +37,9 @@ final class WeatherData extends SavedData {
     private static final String END = "end";
     private static final String ANNOUNCED = "announced";
 
+    /** Missing in files from before an event of an operator could have a warning. */
+    private static final String MANUAL = "manual";
+
     /** The event that other mods have been told about, if there is one, and whether it had started for them. */
     private static final String TOLD = "told";
 
@@ -144,7 +147,10 @@ final class WeatherData extends SavedData {
                         event.getLong(WARNING),
                         event.getLong(START),
                         event.getLong(END),
-                        event.getBoolean(ANNOUNCED));
+                        event.getBoolean(ANNOUNCED),
+                        event.contains(MANUAL)
+                                ? event.getBoolean(MANUAL)
+                                : event.getLong(WARNING) == event.getLong(START));
     }
 
     private static CompoundTag saveEvent(PlannedEvent event) {
@@ -154,6 +160,7 @@ final class WeatherData extends SavedData {
         entry.putLong(START, event.start());
         entry.putLong(END, event.end());
         entry.putBoolean(ANNOUNCED, event.announced());
+        entry.putBoolean(MANUAL, event.isManual());
         return entry;
     }
 

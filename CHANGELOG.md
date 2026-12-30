@@ -40,6 +40,13 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - If an update of Create 6.0 does not fit, it switches itself off with one line in the log, and the game goes on. Create 6.1 needs a new version of it.
 - On a server, only the server needs it.
 
+## bruecke-kubejs 0.1.0-alpha.1
+
+- First version, for KubeJS 2101.7.2 build 368 and later for Minecraft 1.21.1. It needs Kern and KubeJS, and works with each of Wetter, Hitze, Wasser, Dunst and Zeit that is installed.
+- Scripts can listen to 16 events, from a new season to a block that has turned mossy, and prevent those that the API can prevent, such as hail damage or a drought.
+- Scripts can ask for the season, the temperature, weather events, what a player feels, water, air and aging, and start and stop weather events by the rules of the command.
+- Mistakes in a script, such as a wrong name, are in the log of KubeJS with file and line, and never stop the game.
+
 ## dunst 0.1.0-alpha.1
 
 - First version. Burning fuel gives off smoke: a furnace 1 per minute, smokers and blast furnaces 2, a campfire 0.2. Each chunk has one amount. It spreads to the chunks around and clears by 1% per minute, by 8% in rain, by 4% in snow, and up to three times as fast below trees.
@@ -148,7 +155,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - With Hitze, players can lose health in a heatwave. A roof is enough in most places. In a desert, savanna or badlands, only water, a cellar below y = 40 or Fire Resistance is.
 - Neither hail nor frosts harm players. Hail, frosts, heatwaves and blizzards never harm animals, villagers or buildings.
 - Pack makers can protect crops from hail with the block tag `raureif_wetter:hail_proof`, and add others with `raureif_wetter:crops`. Crops from other mods work without setup if they extend the vanilla class.
-- Wetter has an API of its own, `raureif_wetter-api`. Other mods can see the current and the next weather event, are told when one is announced, starts and ends, and can prevent an event or protect a crop from hail. It is experimental.
+- Wetter has an API of its own, `raureif_wetter-api`. Other mods can see the current and the next weather event, are told when one is announced, starts and ends, and can prevent an event or protect a crop from hail. They can also start and stop events by the rules of the commands, with the usual warning first if they want. It is experimental.
 - Players are warned at least 2 minutes before an event, with an icon and the time left, a sound with a subtitle, and another colour of the sky. For a heatwave and a blizzard, a text says what helps. Each part can be turned off in the settings of the client.
 - Operators can try out the warning of any event with `/raureif event preview <event>`. Only they notice it.
 - Resource packs can replace the icons and sounds of the warnings.

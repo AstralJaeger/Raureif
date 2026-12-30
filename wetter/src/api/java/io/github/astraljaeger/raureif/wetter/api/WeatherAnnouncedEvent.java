@@ -12,7 +12,7 @@ import org.jetbrains.annotations.ApiStatus;
  * <p>If it is cancelled, the event does not take place: it is removed from the saved plan, no player hears of it, and
  * nothing comes in its place. {@link WeatherStartedEvent} and {@link WeatherEndedEvent} do not follow.
  *
- * <p>If an operator starts an event, this comes at once, when nothing has changed yet. If it is cancelled then, the event
+ * <p>If an operator or another mod starts an event, this comes at once, when nothing has changed yet. If it is cancelled then, the event
  * that was running goes on. A thunderstorm that was kept away for a while, for example by {@code /weather clear}, is
  * announced again when it comes back.
  */

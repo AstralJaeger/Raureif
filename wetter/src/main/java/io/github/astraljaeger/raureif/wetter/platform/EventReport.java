@@ -22,8 +22,17 @@ final class EventReport {
 
     private boolean started;
 
-    /** Started by commands since the last tick, and already announced. The last one has replaced the others. */
+    /** In one tick. */
+    private static final int MOST_STARTS = 8;
+
+    /** Started by commands and other mods since the last tick, and already announced. The last one has replaced the others. */
     private List<PlannedEvent> commands = new ArrayList<>();
+
+    /** Whether listeners are just being told of an event that somebody starts, or of one that it replaces. */
+    private boolean busy;
+
+    /** How often somebody has asked for a start since the last tick, also if a mod has cancelled it. */
+    private int starts;
 
     /** Nothing has been told yet. */
     EventReport() {}
@@ -45,13 +54,27 @@ final class EventReport {
     }
 
     /**
-     * Asks whether an operator may start an event.
+     * If a listener could start an event now, it would be told of that too, and could go on for ever. A command that it runs can
+     * wait until the listener is done, so the starts of one tick are counted too.
+     */
+    boolean isBusy() {
+        return busy || starts >= MOST_STARTS;
+    }
+
+    /**
+     * Asks whether somebody may start an event.
      *
      * @return false if a mod has cancelled it
      */
     boolean accepts(ServerLevel level, PlannedEvent event) {
-        if (isCancelled(level, event)) {
-            return false;
+        starts++;
+        busy = true;
+        try {
+            if (isCancelled(level, event)) {
+                return false;
+            }
+        } finally {
+            busy = false;
         }
         commands.add(event);
         return true;
@@ -67,6 +90,7 @@ final class EventReport {
 
     /** @param now the event that is announced or running, or null */
     Result update(ServerLevel level, @Nullable PlannedEvent now, long time) {
+        starts = 0;
         // From here on, the list only gets what listeners start.
         List<PlannedEvent> before = List.of();
         if (!commands.isEmpty()) {
@@ -78,13 +102,17 @@ final class EventReport {
         if (told != null && (!before.isEmpty() || now == null || !isSame(told, now))) {
             PlannedEvent ended = told;
             told = null;
-            end(level, ended, started);
+            if (before.isEmpty()) {
+                end(level, ended, started);
+            } else {
+                endReplaced(level, ended, started);
+            }
             result = Result.CHANGED;
         }
         boolean announced = now != null && !before.isEmpty() && isSame(before.getLast(), now);
         // The last one can be missing too, for example a thunderstorm while a command keeps the sky clear.
         for (int i = 0; i < before.size() - (announced ? 1 : 0); i++) {
-            end(level, before.get(i), false);
+            endReplaced(level, before.get(i), false);
         }
         if (now == null) {
             return result;
@@ -99,7 +127,7 @@ final class EventReport {
             if (!commands.isEmpty()) {
                 // A listener has just replaced it.
                 if (announced) {
-                    end(level, now, false);
+                    endReplaced(level, now, false);
                 }
                 return Result.CHANGED;
             }
@@ -113,6 +141,15 @@ final class EventReport {
             result = Result.CHANGED;
         }
         return result;
+    }
+
+    private void endReplaced(ServerLevel level, PlannedEvent event, boolean started) {
+        busy = true;
+        try {
+            end(level, event, started);
+        } finally {
+            busy = false;
+        }
     }
 
     private static void end(ServerLevel level, PlannedEvent event, boolean started) {

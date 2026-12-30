@@ -52,10 +52,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
-import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -1178,6 +1176,7 @@ public final class WaterIceGameTests {
         }
 
         void clear() {
+            TestChunks.removeLamps(helper, pos.offset(-RADIUS, LOWEST, -RADIUS), pos.offset(RADIUS, HIGHEST, RADIUS));
             spawned.forEach(Entity::discard);
             spawned.clear();
             // What an explosion has dropped would keep water liquid, also for the next test beside this one.
@@ -1295,13 +1294,7 @@ public final class WaterIceGameTests {
 
         /** What the ice was, in a chunk that is loaded from this data. */
         byte load(CompoundTag data, BlockPos place) {
-            ImposterProtoChunk loaded = (ImposterProtoChunk) ChunkSerializer.read(
-                    level,
-                    level.getPoiManager(),
-                    new RegionStorageInfo("test", level.dimension(), "chunk"),
-                    chunk(place).getPos(),
-                    data);
-            return FrozenWater.kind(loaded.getWrapped(), place);
+            return FrozenWater.kind(TestChunks.read(level, chunk(place).getPos(), data), place);
         }
 
         Map<BlockPos, BlockState> blocks() {

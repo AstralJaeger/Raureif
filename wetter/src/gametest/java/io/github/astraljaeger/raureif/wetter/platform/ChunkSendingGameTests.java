@@ -329,6 +329,10 @@ public final class ChunkSendingGameTests {
                 .run(() -> helper.assertTrue(
                         updates[0] >= 1 && updates[0] <= 2, "updates after five minutes in 25 ticks: " + updates[0]))
                 .run(() -> {
+                    // If its snow has just changed, players rightly wait for its light. That is not what this is about.
+                    BlockPos middle = session.center.getMiddleBlockPosition(0);
+                    TestChunks.waitForLight(helper, middle, middle);
+                    helper.assertFalse(own.holdsBack(chunk[0]), "nothing must be left of the look around");
                     // Only a stream still waits, as after a restart. It is looked at as soon as somebody comes.
                     GroundTime time = chunk[0].getData(GroundTime.TYPE);
                     time.live(ClimateApi.get().calendarTime(session.level));

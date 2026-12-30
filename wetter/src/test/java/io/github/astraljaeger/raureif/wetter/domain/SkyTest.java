@@ -37,7 +37,7 @@ class SkyTest {
         for (WeatherEvent type : WeatherEvent.values()) {
             SeasonSchedule plan = plan(List.of(), new RainSpell(NOW - 10, NOW + 100_000));
             plan.update(NOW, event -> true);
-            plan.start(type, NOW);
+            plan.start(type, NOW, 0);
             long end = plan.current(NOW).orElseThrow().end();
             Sky expected = skyOf(type);
             assertEquals(expected, plan.sky(NOW), type.id());
@@ -89,7 +89,7 @@ class SkyTest {
     void sleepingEndsAStormAndTheRainBelowIt() {
         SeasonSchedule plan = plan(List.of(), new RainSpell(NOW - 10, NOW + 100_000));
         plan.update(NOW, type -> true);
-        plan.start(WeatherEvent.THUNDERSTORM, NOW);
+        plan.start(WeatherEvent.THUNDERSTORM, NOW, 0);
         assertTrue(plan.clearSky(NOW + 5));
         assertEquals(PlannedEvent.Phase.OVER, plan.events().get(0).phase(NOW + 5));
         assertEquals(Sky.DRY, plan.sky(NOW + 5));
@@ -100,7 +100,7 @@ class SkyTest {
     void sleepingEndsABlizzard() {
         SeasonSchedule plan = plan(List.of());
         plan.update(NOW, type -> true);
-        plan.start(WeatherEvent.BLIZZARD, NOW);
+        plan.start(WeatherEvent.BLIZZARD, NOW, 0);
         assertEquals(Sky.BLIZZARD, plan.sky(NOW));
         assertFalse(plan.sky(NOW).isThundering());
         assertTrue(plan.clearSky(NOW + 5));
@@ -112,7 +112,7 @@ class SkyTest {
     void sleepingKeepsOtherEvents() {
         SeasonSchedule plan = plan(List.of(), new RainSpell(NOW - 10, NOW + 100_000));
         plan.update(NOW, type -> true);
-        plan.start(WeatherEvent.HEATWAVE, NOW);
+        plan.start(WeatherEvent.HEATWAVE, NOW, 0);
         assertFalse(plan.clearSky(NOW + 5), "a heatwave is dry already");
         assertEquals(WeatherEvent.HEATWAVE, plan.current(NOW + 5).orElseThrow().type());
 
@@ -141,7 +141,7 @@ class SkyTest {
                         new RainSpell(NOW + 550, NOW + 600),
                         new RainSpell(END - 10, END)),
                 plan.rainFrom(NOW));
-        plan.start(WeatherEvent.HAIL, NOW);
+        plan.start(WeatherEvent.HAIL, NOW, 0);
         assertEquals(List.of(new RainSpell(END - 10, END)), plan.rainFrom(NOW));
         assertEquals(List.of(), plan(List.of()).rainFrom(NOW));
     }
@@ -158,7 +158,7 @@ class SkyTest {
                 // Jumps, so that some events are skipped.
                 plan.update(now, type -> type != WeatherEvent.HAIL || !switchedOff);
                 switch ((int) ((now - plan.start()) / 6_007)) {
-                    case 10, 20, 30 -> plan.start(WeatherEvent.THUNDERSTORM, now);
+                    case 10, 20, 30 -> plan.start(WeatherEvent.THUNDERSTORM, now, 0);
                     case 11 -> plan.stop(now);
                     case 21 -> plan.clearSky(now);
                     default -> {}

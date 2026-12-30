@@ -94,35 +94,30 @@ final class WetterCommands {
     }
 
     private static int start(CommandSourceStack source, WeatherEvent type) throws CommandSyntaxException {
-        SeasonSchedule schedule = schedule(source);
-        if (WetterConfig.maximum(type) == 0) {
-            throw SWITCHED_OFF.create(EventTexts.name(type));
-        }
         ServerLevel level = source.getLevel();
-        if (type.needsSky() && !WeatherSchedules.hasOwnSky(level)) {
-            throw NO_OWN_SKY.create(EventTexts.name(type));
+        WeatherSchedules.Start start = WeatherSchedules.INSTANCE.start(level, type, false);
+        switch (start.result()) {
+            case STARTED -> {}
+            case NO_WEATHER -> throw NO_WEATHER.create();
+            case SWITCHED_OFF -> throw SWITCHED_OFF.create(EventTexts.name(type));
+            case NO_OWN_SKY -> throw NO_OWN_SKY.create(EventTexts.name(type));
+            case SKY_HELD -> throw SKY_HELD.create(EventTexts.name(type));
+            // The last two are for listeners, and only with a warning.
+            case CANCELLED, BUSY, SEASON_ENDS -> throw CANCELLED.create(EventTexts.name(type));
         }
-        if (type == WeatherEvent.BLIZZARD && WeatherSchedules.isSkyHeld(level)) {
-            // It would be called off at once, but the events that it replaces would be gone.
-            throw SKY_HELD.create(EventTexts.name(type));
-        }
-        int removed = WeatherSchedules.INSTANCE
-                .start(level, schedule, type)
-                .orElseThrow(() -> CANCELLED.create(EventTexts.name(type)));
         long time = ClimateApi.get().calendarTime(level);
-        long end = schedule.current(time).orElseThrow().end();
+        long end = schedule(source).current(time).orElseThrow().end();
         source.sendSuccess(() -> Component.translatable(PREFIX + "started", EventTexts.name(type), duration(end - time)), true);
-        if (removed > 0) {
-            source.sendSuccess(() -> Component.translatable(PREFIX + "removed", removed), true);
+        if (start.removed() > 0) {
+            source.sendSuccess(() -> Component.translatable(PREFIX + "removed", start.removed()), true);
         }
         return 1;
     }
 
     private static int stop(CommandSourceStack source) throws CommandSyntaxException {
-        SeasonSchedule schedule = schedule(source);
-        PlannedEvent stopped = WeatherSchedules.INSTANCE
-                .stop(source.getLevel(), schedule)
-                .orElseThrow(NOTHING_TO_STOP::create);
+        schedule(source); // or it would say that there is no event, and not that there is no weather
+        PlannedEvent stopped =
+                WeatherSchedules.INSTANCE.stop(source.getLevel()).orElseThrow(NOTHING_TO_STOP::create);
         source.sendSuccess(() -> Component.translatable(PREFIX + "stopped", EventTexts.name(stopped.type())), true);
         return 1;
     }

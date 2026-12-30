@@ -107,7 +107,7 @@ class SeasonScheduleTest {
             busy.update(time, type -> true);
         }
         long now = START + 100;
-        assertEquals(2, busy.start(WeatherEvent.BLIZZARD, now), "thunderstorm and heatwave are too close");
+        assertEquals(2, busy.start(WeatherEvent.BLIZZARD, now, 0), "thunderstorm and heatwave are too close");
         List<PlannedEvent> events = busy.events();
         assertEquals(
                 List.of(WeatherEvent.HAIL, WeatherEvent.BLIZZARD, WeatherEvent.HAIL),
@@ -127,19 +127,19 @@ class SeasonScheduleTest {
             long warning = hailEnd + DAY - tooClose;
             SeasonSchedule close = schedule(event(WeatherEvent.HEATWAVE, warning, warning + 2_400, warning + DAY));
             close.update(now, type -> true);
-            assertEquals(tooClose, close.start(WeatherEvent.HAIL, now));
+            assertEquals(tooClose, close.start(WeatherEvent.HAIL, now, 0));
         }
         // No calm day is needed next to a thunderstorm.
         SeasonSchedule thunder = schedule(event(WeatherEvent.THUNDERSTORM, hailEnd, hailEnd + 2_400, hailEnd + 9_000));
         thunder.update(now, type -> true);
-        assertEquals(0, thunder.start(WeatherEvent.HAIL, now));
+        assertEquals(0, thunder.start(WeatherEvent.HAIL, now, 0));
     }
 
     @Test
     void startedEventEndsWithTheSeason() {
         long now = SUMMER + 12 * DAY - 10;
         schedule.update(now, type -> true);
-        schedule.start(WeatherEvent.HEATWAVE, now);
+        schedule.start(WeatherEvent.HEATWAVE, now, 0);
         assertEquals(now + 10, schedule.current(now).orElseThrow().end());
     }
 
@@ -147,18 +147,33 @@ class SeasonScheduleTest {
     void startedEventDoesNotReturnAfterAJumpBack() {
         long now = SUMMER + DAY;
         schedule.update(now, type -> true);
-        schedule.start(WeatherEvent.HAIL, now);
+        schedule.start(WeatherEvent.HAIL, now, 0);
         assertTrue(schedule.update(now - 1, type -> true));
         assertEquals(List.of(WeatherEvent.HAIL, WeatherEvent.THUNDERSTORM), types());
         assertEquals(START, schedule.events().get(0).start());
     }
 
     @Test
+    void warningOfAStartedEvent() {
+        long now = SUMMER + DAY;
+        schedule.update(now, type -> true);
+        schedule.start(WeatherEvent.HAIL, now, 2_400);
+        PlannedEvent hail = schedule.current(now).orElseThrow();
+        assertEquals(new PlannedEvent(WeatherEvent.HAIL, now, now + 2_400, now + 2_400 + 3_600, true, true), hail);
+        assertFalse(schedule.update(now + 2_400, type -> true));
+        assertPhase(ACTIVE, now + 2_400);
+        // It is not a part of the plan, so it does not come again.
+        assertTrue(schedule.update(now - 1, type -> true));
+        assertEquals(List.of(WeatherEvent.HAIL, WeatherEvent.THUNDERSTORM), types());
+        assertThrows(IllegalArgumentException.class, () -> schedule.manual(WeatherEvent.HAIL, SUMMER + 12 * DAY - 10, 2_400));
+    }
+
+    @Test
     void startTwiceInOneTick() {
         long now = SUMMER + DAY;
         schedule.update(now, type -> true);
-        schedule.start(WeatherEvent.HAIL, now);
-        schedule.start(WeatherEvent.THUNDERSTORM, now);
+        schedule.start(WeatherEvent.HAIL, now, 0);
+        schedule.start(WeatherEvent.THUNDERSTORM, now, 0);
         assertEquals(WeatherEvent.THUNDERSTORM, schedule.current(now).orElseThrow().type());
         assertEquals(1, schedule.events().stream().filter(event -> event.start() == now).count());
     }

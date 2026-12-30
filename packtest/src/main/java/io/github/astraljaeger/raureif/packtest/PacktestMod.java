@@ -29,7 +29,8 @@ public final class PacktestMod {
         public static void allModsAreThere(GameTestHelper helper) {
             assertLoaded(helper, List.of(System.getProperty("raureif.mods").split(",")));
             assertLoaded(helper, List.of(
-                    "create", "mekanism", "mekanismgenerators", "immersiveengineering", "powah", "ironfurnaces", "enderio"));
+                    "create", "mekanism", "mekanismgenerators", "immersiveengineering", "powah", "ironfurnaces", "enderio",
+                    "kubejs"));
         }
     }
 

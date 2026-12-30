@@ -10,6 +10,7 @@ Wetter has an API of its own, `raureif_wetter-api`. It tells you which weather e
 | Know what comes next this season | `WeatherApi.get().nextEvent(level)`. **Please do not show it to players for free:** in Raureif, a forecast has to be earned, for example with a weather station. |
 | Hear of an event right before players are warned, or prevent it | `WeatherAnnouncedEvent`, which can be cancelled |
 | Hear that it starts or ends | `WeatherStartedEvent`, `WeatherEndedEvent` |
+| Start an event, or end the current one | `WeatherApi.get().start(level, type, warn)`, `WeatherApi.get().stop(level)` |
 | Protect a crop from hail | `HailDamageCropEvent`, which can be cancelled |
 | Know how cold a frost makes a place | `ClimateApi.get().temperature(level, pos)` of Kern, which includes it |
 | Know in Kern's terms that a frost is active | `ClimateApi.get().conditions(level)` contains `raureif_wetter:late_frost` or `raureif_wetter:early_frost` |
@@ -49,8 +50,10 @@ public final class WeatherExample {
 }
 ```
 
-- **The order** is always announced, started, ended. If an event is called off after the warning, `WeatherEndedEvent` follows at once, and its `hasStarted()` is false. Only if an operator starts an event while another one runs, the new one is announced before the old one ends. Your listener may use these commands too. What it starts or stops then counts from the next tick on.
-- **If you cancel `WeatherAnnouncedEvent`,** the event is removed from the saved plan. Nobody is warned, nothing takes its place, and the sky stays dry for that time. If an operator has started it with the command, the command says that a mod does not allow it, and nothing else changes.
+- **The order** is always announced, started, ended. If an event is called off after the warning, `WeatherEndedEvent` follows at once, and its `hasStarted()` is false. Only if an operator or a mod starts an event while another one runs, the new one is announced before the old one ends.
+- **If you cancel `WeatherAnnouncedEvent`,** the event is removed from the saved plan. Nobody is warned, nothing takes its place, and the sky stays dry for that time. If an operator has started it with the command, the command says that a mod does not allow it, `start` returns `CANCELLED`, and nothing else changes.
+- **`start` follows the rules of `/raureif event start`.** Its result says whether the event has started, or why not. With `warn`, players get the usual warning first, and the season must have enough time left for both. Such an event does not count for advancements.
+- **Your listener may start and stop events too.** What it does then counts from the next tick on. While it is told of an event that somebody starts, or that another one replaces, `start` returns `BUSY`, and also after 8 starts in one tick. Otherwise two listeners could replace each other's events for ever.
 - **After a restart,** nothing is announced or started twice. Ask `currentEvent` for an event that is already running.
 - **`HailDamageCropEvent`** has the position and the crop before and after. You can only cancel it. To do something else, change the block yourself: Wetter then leaves it alone.
 - All times are ticks of `ClimateApi.get().calendarTime(level)`.

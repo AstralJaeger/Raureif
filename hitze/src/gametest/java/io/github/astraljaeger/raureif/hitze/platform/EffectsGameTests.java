@@ -427,6 +427,23 @@ public final class EffectsGameTests {
         helper.succeed();
     }
 
+    /** The items of a player who has left are saved. If the body still died, they would be there twice. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void playersWhoLeaveInAListenerDoNotDie(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = exposed(session, -100); // on Hard
+            player.setHealth(1f);
+            player.getInventory().add(new ItemStack(Items.DIAMOND));
+            session.listen(ExposureDamageEvent.class, event -> session.server.getPlayerList().remove(event.getPlayer()));
+            for (int i = 0; i < 400 && !player.isRemoved(); i++) {
+                session.ticks(player, 1);
+            }
+            helper.assertTrue(player.isRemoved(), "the listener must have removed the player");
+            helper.assertValueEqual(player.getHealth(), 1f, "health of a player who has left");
+        }
+        helper.succeed();
+    }
+
     /** One event for each change, with the effects already in place. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void eventsOfTheStages(GameTestHelper helper) {

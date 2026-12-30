@@ -43,10 +43,8 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
-import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -1102,6 +1100,7 @@ public final class ChunkCatchUpGameTests {
         }
 
         void clear() {
+            TestChunks.removeLamps(helper, corner.offset(0, LOWEST, 0), corner.offset(31, HIGHEST, 15));
             for (BlockPos pos : box()) {
                 set(pos, AIR);
             }
@@ -1276,13 +1275,7 @@ public final class ChunkCatchUpGameTests {
         }
 
         GroundTime load(CompoundTag data) {
-            ImposterProtoChunk loaded = (ImposterProtoChunk) ChunkSerializer.read(
-                    level,
-                    level.getPoiManager(),
-                    new RegionStorageInfo("test", level.dimension(), "chunk"),
-                    chunk(0).getPos(),
-                    data);
-            return loaded.getWrapped().getData(GroundTime.TYPE);
+            return TestChunks.read(level, chunk(0).getPos(), data).getData(GroundTime.TYPE);
         }
 
         /** The light is calculated on another thread. */

@@ -721,6 +721,7 @@ public final class SnowLayersGameTests {
         }
 
         void clear() {
+            TestChunks.removeLamps(helper, pos.offset(-RADIUS, -3, -RADIUS), pos.offset(RADIUS, 7, RADIUS));
             List<BlockPos> places = new ArrayList<>();
             box().forEach(place -> places.add(place.immutable()));
             // From above, or rails would lose their floor and drop.

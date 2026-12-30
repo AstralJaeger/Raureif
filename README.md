@@ -12,6 +12,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Weite | New worlds have larger climate zones and mountain areas, also with biome mods such as Terralith. Works without Kern, and only on the server if you like. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 | Raureif: Brücke Create | Roofs and heat sources on trains and other contraptions of Create count for Hitze. Needs Kern, Hitze and Create. | In development |
+| Raureif: Brücke KubeJS | Scripts of KubeJS hear of seasons, weather, water, air and aging blocks, and can ask for them. Needs Kern and KubeJS. | In development |
 
 Wetter, Hitze, Wasser, Dunst and Zeit work without each other, and Weite without all others. A Brücke, German for bridge, connects Raureif with one other mod and has versions of its own. Target: Minecraft 1.21.1 on NeoForge.
 
@@ -19,7 +20,7 @@ Wetter, Hitze, Wasser, Dunst and Zeit work without each other, and Weite without
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
 2. Put Kern and the mods you want into the `mods` folder. Only Weite does not need Kern. Releases are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until there is a first one, [build](#build) them yourself.
-3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too. Only Weite and the Brücke for Create are different: the server is enough, and players can join with or without them.
+3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too. Only Weite and the Brücken are different: the server is enough, and players can join with or without them.
 
 ## Where to find what
 
@@ -48,12 +49,13 @@ You need a Java 21 JDK.
 ./gradlew :zeit:runClient           # start the game with Kern and Zeit
 ./gradlew :weite:runClient          # start the game with Weite only
 ./gradlew :bruecke-create:runClient # start the game with Kern, Hitze, Create and the Brücke
+./gradlew :bruecke-kubejs:runClient # start the game with Kern, Wetter, Hitze, Wasser, Dunst, Zeit, KubeJS and the Brücke
 ./gradlew :together:runClient       # start the game with all mods
 ```
 
-The Brücke for Create needs Create to be built, so Gradle downloads it from Modrinth. With `-PwithoutBruecken`, everything else is built without it.
+The Brücken need Create and KubeJS to be built, so Gradle downloads them from Modrinth. With `-PwithoutBruecken`, everything else is built without it.
 
-The mods are in `<mod>/build/libs`, and the Brücke in `bruecken/create/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.
+The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.
 
 ## License
 

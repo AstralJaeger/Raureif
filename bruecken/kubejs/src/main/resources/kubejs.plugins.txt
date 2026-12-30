@@ -1,0 +1,2 @@
+# KubeJS reads this file and loads the class.
+io.github.astraljaeger.raureif.bruecke.kubejs.platform.RaureifPlugin
