@@ -13,7 +13,7 @@
   "hud.raureif_wetter.event.running": "%s now, %s left",
   "hud.raureif_wetter.event.with_hint": "%1$s. %2$s",
   "hud.raureif_wetter.event.hint.heatwave": "Shade, water and deep cellars help.",
-  "hud.raureif_wetter.event.hint.blizzard": "A fire and a roof help.",
+  "hud.raureif_wetter.event.hint.blizzard": "Fires, a roof and deep cellars help.",
   "subtitles.raureif_wetter.warning.late_frost": "A late frost approaches",
   "subtitles.raureif_wetter.warning.early_frost": "An early frost approaches",
   "subtitles.raureif_wetter.warning.heatwave": "A heatwave approaches",

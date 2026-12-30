@@ -17,3 +17,4 @@ machines   rhino                ZdLtebKH  rhino-2101.2.7-build.81.jar           
 world      terralith            MuJMtPGQ  Terralith_1.21.x_v2.5.8.jar                       f862ed5435ce4c11a97d2ea5c40eee9f817c908f3223b5fd3e3fff0562a55111d7429dc73a2f1ca0b1af7b1ff6fa0470ed6efebb5de13336c40bb70fb357dd60
 world      tectonic             iCGkqnnx  tectonic-3.0.22-neoforge-21.1.jar                 a02d3f2bfd8aa099512005df23b45ec723694c397b4224a69ffd47b41cd06bb3d56a0f10bbfd81e8159e0fc55f61d0729656f91231410a74ed55e6fc16fd18ec
 world      lithostitched        cZu4cHY3  lithostitched-1.8.1-neoforge-21.1.jar             6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57
+coldsweat  cold-sweat           LTu4f6QB  ColdSweat-2.4.5.jar                               d47b2a66bb7f3057629c5d1af40601b4ec95ea281dce9e077584785c72f64b6aada63afb346cae10806822b96e48d6c68edbe02765c060b669439f50ab3d60f9

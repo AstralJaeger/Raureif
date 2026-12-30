@@ -54,4 +54,6 @@ sets.forEach { (set, parts) ->
     packtest.configure { dependsOn(run) }
 }
 // Two servers at once would need twice the memory.
-tasks.withType<RunGameTask>().named { it == "runWorld" }.configureEach { mustRunAfter("runMachines") }
+sets.keys.map { "run${it.replaceFirstChar(Char::uppercase)}" }.zipWithNext().forEach { (first, second) ->
+    tasks.withType<RunGameTask>().named { it == second }.configureEach { mustRunAfter(first) }
+}

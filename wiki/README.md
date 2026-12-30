@@ -23,7 +23,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Heat and cold](guide/heat-and-cold.md) | What players feel, and what helps |
 | Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
 | Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
-| Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
+| Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat, and winter in Cold Sweat |
 | Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
 | Wasser | [Droughts](guide/droughts.md) | When no water comes back |
 | Dunst | [Smoke and smog](guide/smoke.md) | Where smoke comes from, where it goes, and what helps |
@@ -39,7 +39,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 
 | Mod | Page | What it is about |
 | --- | --- | --- |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md) and the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
 | All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
 | All | [Scripts with KubeJS](packs/kubejs.md) | Events and queries for scripts, with examples |
@@ -57,7 +57,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Wetter | [Snow and blocks](packs/snow.md) | Where snow lies, and what it replaces |
 | Hitze | [Comfortable animals](packs/animals.md) | What each animal likes |
 | Hitze | [Protection of armour](packs/armour.md) | Values for armour, and linings of your own |
-| Hitze | [Other temperature mods](packs/other-temperature-mods.md) | Which ones Hitze knows, and how to change that |
+| Hitze | [Other temperature mods](packs/other-temperature-mods.md) | Which ones Hitze knows, how to change that, and the settings of Cold Sweat |
 | Wasser | [Water by biome](packs/limited-water.md) | How much water a biome has, and which fluids are limited |
 | Wasser | [Pumps and other machines](packs/pumps.md) | What limited water means for the machines of other mods |
 | Dunst | [Machines that give off smoke](packs/emissions.md) | How much smoke a block gives off, and which crops do not mind acid rain |

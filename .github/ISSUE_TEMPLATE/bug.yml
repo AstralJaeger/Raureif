@@ -6,14 +6,14 @@ body:
     id: mod
     attributes:
       label: Affected mod
-      options: ["Kern", "Wetter", "Hitze", "Wasser", "Dunst", "Zeit", "Weite", "Brücke Create", "Brücke KubeJS", "Not sure"]
+      options: ["Kern", "Wetter", "Hitze", "Wasser", "Dunst", "Zeit", "Weite", "Brücke Cold Sweat", "Brücke Create", "Brücke KubeJS", "Not sure"]
     validations:
       required: true
   - type: input
     id: versions
     attributes:
       label: "Versions of the mod, NeoForge and Minecraft"
-      description: "For a Brücke, also the version of the other mod, such as Create or KubeJS"
+      description: "For a Brücke, also the version of the other mod, such as Cold Sweat, Create or KubeJS"
     validations:
       required: true
   - type: textarea
