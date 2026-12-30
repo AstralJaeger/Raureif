@@ -1,6 +1,6 @@
 # Raureif
 
-Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, and heat and cold that you have to prepare for. The name is German for hoarfrost.
+Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. The name is German for hoarfrost.
 
 | Mod | Purpose | Status |
 | --- | --- | --- |
@@ -8,15 +8,16 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
 | Raureif: Wasser | Small ponds and pools only renew as long as there is water left, and rain fills them up. Rivers, oceans and large lakes are endless. In summer, there can be a drought. Needs Kern. | In development |
 | Raureif: Dunst | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. Needs Kern. | In development |
+| Raureif: Weite | New worlds have larger climate zones and mountain areas, also with biome mods such as Terralith. Works without Kern, and only on the server if you like. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 
-Wetter, Hitze, Wasser and Dunst work without each other. Target: Minecraft 1.21.1 on NeoForge.
+Wetter, Hitze, Wasser and Dunst work without each other, and Weite without all others. Target: Minecraft 1.21.1 on NeoForge.
 
 ## Install
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
-2. Put Kern and the mods you want into the `mods` folder. Releases are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until there is a first one, [build](#build) them yourself.
-3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too.
+2. Put Kern and the mods you want into the `mods` folder. Only Weite does not need Kern. Releases are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until there is a first one, [build](#build) them yourself.
+3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too. Only Weite is different: the server is enough, and players can join with or without it.
 
 ## Where to find what
 
@@ -41,6 +42,7 @@ You need a Java 21 JDK.
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
 ./gradlew :wasser:runClient         # start the game with Kern and Wasser
 ./gradlew :dunst:runClient          # start the game with Kern and Dunst
+./gradlew :weite:runClient          # start the game with Weite only
 ./gradlew :together:runClient       # start the game with all mods
 ```
 

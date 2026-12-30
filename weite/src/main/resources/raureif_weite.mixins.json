@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "io.github.astraljaeger.raureif.weite.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BiomeSourceMixin",
+    "ChunkGeneratorMixin",
+    "ChunkMapMixin",
+    "NoiseWiringMixin",
+    "RandomStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

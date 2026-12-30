@@ -13,3 +13,4 @@ The settings of each mod:
 - [Raureif: Hitze](settings-hitze.md)
 - [Raureif: Wasser](settings-wasser.md)
 - [Raureif: Dunst](settings-dunst.md)
+- [Raureif: Weite](settings-weite.md). Its file ends with `-common.toml` instead, and you can change it in the main menu before there is a world. A copy in `serverconfig` has no effect.

@@ -15,6 +15,7 @@ Operators can use these commands, also from the console:
 | Wetter | `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky, and for a blizzard also fog and wind where it is cold enough for snow. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
 | Dunst | `/raureif air set <smoke>` | Sets the smoke in the chunk where you stand, from 0 to 2000 |
 | Dunst | `/raureif air sources` | Lists machines in this chunk that seem to run but have no entry for [smoke](emissions.md) |
+| Weite | `/raureif biomes` | Shows how large climate zones, mountain areas and continents are in this world, and whether something went wrong |
 
 Every player can use these:
 

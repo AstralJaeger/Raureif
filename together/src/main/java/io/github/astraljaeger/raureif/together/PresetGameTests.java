@@ -65,7 +65,7 @@ public final class PresetGameTests {
 
     private static Map<String, Object> settings(String fileName) {
         ModConfig config = ModConfigs.getFileMap().get(fileName);
-        return config != null && config.getType() == ModConfig.Type.SERVER
+        return config != null && config.getType() != ModConfig.Type.CLIENT
                 ? flat(((ModConfigSpec) config.getSpec()).getSpec())
                 : Map.of();
     }
@@ -75,7 +75,7 @@ public final class PresetGameTests {
         Map<String, String> files = files();
         helper.assertFalse(files.isEmpty(), "no presets");
         files.forEach((path, content) -> {
-            helper.assertTrue(path.matches("presets/[a-z]+/[a-z_]+-server\\.toml"), "place of " + path);
+            helper.assertTrue(path.matches("presets/[a-z]+/[a-z_]+-(server|common)\\.toml"), "place of " + path);
             Map<String, Object> known = settings(path.substring(path.lastIndexOf('/') + 1));
             helper.assertFalse(known.isEmpty(), "no mod has a file with the name of " + path);
             Map<String, Object> preset = flat(new TomlParser().parse(content));

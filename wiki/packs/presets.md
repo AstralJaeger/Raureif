@@ -4,7 +4,7 @@
 
 A usual pack needs no settings files, because the defaults are made for it. For other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
 
-- **New pack:** copy the files of one preset into the folder `defaultconfigs` of the pack. The game copies them into `config` when a world is loaded for the first time, and adds all other settings with their defaults.
+- **New pack:** copy the files of one preset into the folder `defaultconfigs` of the pack. The game copies them into `config` when a world is loaded for the first time, and adds all other settings with their defaults. The file of Weite is copied when the game starts.
 - **Existing pack:** if `config` already has a file with the same name, the game does not look into `defaultconfigs` any more. Change the lines below in that file.
 
 **Skyblock:** islands float high up, where it would be up to 15 °C colder. A new world starts in the middle of spring, because on a small island nobody can look for a warmer place in the first cold days. In an existing world, `startDay` changes nothing. An operator can use `/raureif season set spring 19` there.
@@ -36,6 +36,19 @@ smallestPool = 4
 - **A pool of 2 x 2 is as in vanilla,** so a new player with two buckets of water can never lose their last water. Larger ponds are [limited](../guide/water.md) until fewer than four sources are connected.
 - **There are no droughts,** because rain does not reach many islands.
 - **Dunst needs no file.** In the void, nothing ever falls, so rain is never acid, and smoke only clears by itself and with trees.
+
+`presets/skyblock/raureif_weite-common.toml`:
+
+```toml
+[size]
+climate = 1.0
+mountains = 1.0
+
+[start]
+mild = false
+```
+
+There is no land that could be larger, and the pack chooses the start.
 
 **Underground:** for packs without a surface, such as caves or bunkers. Snow and ice follow the rule of vanilla again, and there are no weather events, because nobody could see them coming. The seasons go on, and so does the rain. Below y = 40 and below a roof, it is always comfortable with Hitze.
 
@@ -78,6 +91,15 @@ enabled = false
 ```
 
 Nobody could see the smoke there, and no rain reaches the crops.
+
+`presets/underground/raureif_weite-common.toml`:
+
+```toml
+[start]
+mild = false
+```
+
+A mild place on the surface helps nobody there. Climate zones are larger as usual, so it is also farther between different caves.
 
 **Strict:** for packs in which water should be precious, and factories should cost something. A chunk has a third of the usual water, it comes back slowly, only very large lakes are endless, and in a drought, small water does not renew at all. On an island in the sky, this can leave players without water, so do not combine it with the first preset.
 
