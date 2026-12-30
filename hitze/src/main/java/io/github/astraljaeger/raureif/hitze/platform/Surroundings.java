@@ -9,12 +9,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Works out how warm it is for a player or an animal. The only place that knows what makes a difference. */
 final class Surroundings {
     private static final ComfortRange WITHOUT_GEAR = new ComfortRange(Comfort.COLDEST, Comfort.HOTTEST);
+
+    /** Blocks from the feet of somebody who sits up to the seat. */
+    private static final double SITTING = 0.5;
 
     private final ClimateApi climate;
 
@@ -51,32 +55,44 @@ final class Surroundings {
 
     /** Degrees outside of the comfort range, below 0 if it is too cold. */
     float discomfort(ServerPlayer player, ComfortRange range) {
-        ServerLevel level = player.serverLevel();
-        BlockPos pos = player.blockPosition();
-        float outside = climate.temperature(level, pos);
+        Place place = at(player);
         float discomfort =
-                discomfort(level, pos, outside, hasRoof(level, pos), range, player.isOnFire());
+                discomfort(place, climate.temperature(place.level(), place.pos()), place.hasRoof(), range, player.isOnFire());
         return discomfort > 0 && isCooled(player) ? 0f : discomfort;
+    }
+
+    /** Where a player or an animal is, also with what other mods know. */
+    Place at(LivingEntity entity) {
+        // The feet of somebody who sits can be in the block below the seat. Then the seat itself would be a roof.
+        BlockPos pos = entity.isPassenger()
+                ? BlockPos.containing(entity.getX(), entity.getY() + SITTING, entity.getZ())
+                : entity.blockPosition();
+        return new Place(climate, (ServerLevel) entity.level(), pos, entity);
+    }
+
+    /** Only with the blocks of the world. */
+    Place at(ServerLevel level, BlockPos pos) {
+        return new Place(climate, level, pos, null);
     }
 
     /**
      * Whether a place is comfortable for animals. Mild weather is not enough: without a roof, they are as in the normal game.
      * It counts the temperature by day, as for crops, so nothing changes at night.
      */
-    boolean isComfortable(ServerLevel level, BlockPos pos, ComfortRange range) {
-        return hasRoof(level, pos) && animalDiscomfort(level, pos, range) == 0;
+    boolean isComfortable(Place place, ComfortRange range) {
+        return place.hasRoof() && animalDiscomfort(place, range) == 0;
     }
 
     /** The same, with the reason. */
-    AnimalPlace animalPlace(ServerLevel level, BlockPos pos, ComfortRange range) {
-        if (!roofsHelp(level)) {
+    AnimalPlace animalPlace(Place place, ComfortRange range) {
+        if (!place.roofsHelp()) {
             return AnimalPlace.AS_USUAL;
         }
-        float discomfort = animalDiscomfort(level, pos, range);
+        float discomfort = animalDiscomfort(place, range);
         if (discomfort > 0) {
             return AnimalPlace.TOO_HOT;
         }
-        boolean roof = hasRoof(level, pos);
+        boolean roof = place.hasRoof();
         if (discomfort < 0) {
             return roof ? AnimalPlace.NEEDS_HEAT : AnimalPlace.NEEDS_ROOF_AND_HEAT;
         }
@@ -84,20 +100,18 @@ final class Surroundings {
     }
 
     /** As if there were a roof, because nothing else matters without one. */
-    private float animalDiscomfort(ServerLevel level, BlockPos pos, ComfortRange range) {
-        return discomfort(level, pos, climate.dayTemperature(level, pos), true, range, false);
+    private float animalDiscomfort(Place place, ComfortRange range) {
+        return discomfort(place, climate.dayTemperature(place.level(), place.pos()), true, range, false);
     }
 
     /**
-     * What roof, heat sources and range mean, the same for players and animals. The search for a heat source is by far the
-     * slowest part, so it only takes place if it is too cold without one. A heat source never makes it too hot, because
-     * nobody has to go closer than they like.
+     * What roof, heat sources and range mean, the same for players and animals. The search for a heat source only takes place
+     * if it is too cold without one. A heat source never makes it too hot, because nobody has to go closer than they like.
      */
-    private float discomfort(
-            ServerLevel level, BlockPos pos, float outside, boolean roof, ComfortRange range, boolean burning) {
-        float felt = Comfort.felt(outside, roof, pos.getY());
+    private static float discomfort(Place place, float outside, boolean roof, ComfortRange range, boolean burning) {
+        float felt = Comfort.felt(outside, roof, place.pos().getY());
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
-        if (discomfort < 0 && isHeated(level, pos, burning)) {
+        if (discomfort < 0 && (burning || place.isHeated())) {
             float heated = Math.min(Comfort.nearHeat(felt), range.hottest());
             return Comfort.discomfort(heated, range.coldest(), range.hottest());
         }
@@ -105,25 +119,8 @@ final class Surroundings {
     }
 
     /** Without heat sources and water. */
-    float felt(ServerLevel level, BlockPos pos, float outside) {
-        return Comfort.felt(outside, hasRoof(level, pos), pos.getY());
-    }
-
-    boolean hasRoof(ServerLevel level, BlockPos pos) {
-        return roofsHelp(level) && climate.isSheltered(level, pos);
-    }
-
-    /** Everything counts as sheltered below a ceiling like that of the Nether, which has the same climate everywhere. */
-    boolean roofsHelp(ServerLevel level) {
-        return climate.hasSeasons(level) || !level.dimensionType().hasCeiling();
-    }
-
-    boolean isHeated(ServerPlayer player, BlockPos pos) {
-        return isHeated(player.serverLevel(), pos, player.isOnFire());
-    }
-
-    private boolean isHeated(ServerLevel level, BlockPos pos, boolean burning) {
-        return burning || climate.hasHeatSourceNearby(level, pos, Comfort.HEAT_RADIUS);
+    static float felt(Place place, float outside) {
+        return Comfort.felt(outside, place.hasRoof(), place.pos().getY());
     }
 
     static boolean isCooled(ServerPlayer player) {

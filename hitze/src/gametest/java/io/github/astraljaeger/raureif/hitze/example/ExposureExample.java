@@ -5,6 +5,7 @@ import io.github.astraljaeger.raureif.hitze.api.ExposureApi;
 import io.github.astraljaeger.raureif.hitze.api.ExposureDamageEvent;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStageChangedEvent;
+import io.github.astraljaeger.raureif.hitze.api.SurroundingsEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -44,6 +45,14 @@ public final class ExposureExample {
             float charge = (float) energy.getEnergyStored() / energy.getMaxEnergyStored();
             event.addColdProtection(34 * charge);
             event.addHeatProtection(28 * charge);
+        }
+    }
+
+    /** An umbrella, here a large leaf. Whoever holds it has a roof above, also an animal that carries one. */
+    @SubscribeEvent
+    public static void onSurroundings(SurroundingsEvent event) {
+        if (event.getEntity().isHolding(Items.BIG_DRIPLEAF)) {
+            event.addRoof();
         }
     }
 

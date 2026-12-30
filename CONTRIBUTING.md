@@ -22,7 +22,7 @@ Weite is the exception. It has nothing to do with seasons, and if it switched it
 
 Next to another mod with a body temperature, only the player part of Hitze is off. The list is in `OtherTemperatureMods`. Add a mod there if it has a file for our Minecraft version and lets players suffer from heat or cold by default. Take its ID from `META-INF/neoforge.mods.toml` in that file, not from its name or its page. Leave out thirst mods, libraries and addons that need a listed mod anyway. Then add it to `OtherTemperatureModsGameTests` and to the table in the [wiki](wiki/packs/other-temperature-mods.md).
 
-Raureif never compiles against other mods, and the mods themselves never name their classes. What it knows about their machines and armour is data: `emissions.json` of Dunst, `heat_sources.json` of Kern and `protection.json` of Hitze. The only code of a machine that Dunst calls is the one that saves it, only if its entry asks for `data`, at most once a minute and on the server thread. To add a machine:
+Raureif never compiles against other mods, except for a [Brücke](#writing-a-brücke), and the mods themselves never name their classes. What it knows about their machines and armour is data: `emissions.json` of Dunst, `heat_sources.json` of Kern and `protection.json` of Hitze. The only code of a machine that Dunst calls is the one that saves it, only if its entry asks for `data`, at most once a minute and on the server thread. To add a machine:
 
 1. Look into the source or the jar of the mod in the version for our Minecraft. Find out which state of the block shows that it **burns fuel**, not only that it runs. Many electric machines have `lit` or `active` too.
 2. If no state shows it, look at what it saves. Take the simplest value, such as `BurnTime`, and always name the states that are known, so that machines that stand still are not asked. Saving must not change the machine or be slow. If a mod does something else while it saves, leave the machine out.
@@ -33,7 +33,7 @@ Raureif never compiles against other mods, and the mods themselves never name th
 
 Zeit changes what players have built, so it must never change more than the look. All of it depends on three things: `SameBlock` rejects pairs of blocks that differ in anything else, `Fate` decides by seed and position alone, and nothing is updated around a changed block. Never change the numbers of `Fate`: they are saved nowhere, so all buildings would age a second time in other spots. Do not add entries for blocks of other mods without a condition that the mod is loaded, and not for blocks that a multiblock structure uses.
 
-To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically. Add it to the table in the README, to the start page of the wiki and to the form for bugs. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. Without it, the mod stands alone, like Weite. An API artifact is only published if the mod has a `src/api` folder.
+To add a mod, create its folder like `wetter/`, with a `gradle.properties`, a `build.gradle.kts` and a `neoforge.mods.toml` template, and include it in `settings.gradle.kts`. It then joins the BOM automatically, except for a Brücke. Add it to the table in the README, to the start page of the wiki and to the form for bugs. `kern_version_range` in its `gradle.properties` makes it a feature mod: it compiles against Kern's API only, and Kern is there when the game runs. Without it, the mod stands alone, like Weite. An API artifact is only published if the mod has a `src/api` folder.
 
 `runGameTestServer` of a mod runs its tests with Kern alone, and those of Weite without any other mod. The project `together` then runs the tests of all mods once more, with all of them installed, so each test must also pass next to the others. Tests that need two mods or more only run there. They stay beside the tests of the mod whose helpers they use, with `@GameTestHolder("raureif_together")` as in `TogetherGameTests` of Hitze, Wasser, Dunst, Zeit and Weite, and only use Kern, commands and public classes of the others. `together` finds a new mod by itself, and `:together:runClient` starts the game with all of them.
 
@@ -46,16 +46,30 @@ In that run, all tests share one world. `TestWorld` keeps them apart: before eac
 
 `./gradlew :together:runGameTestServer -PtestSeed=random` also runs the tests in a random order, and begins each at a random date and time. The log says how to repeat it: `-PtestSeed=<number>`. The place in the world and some random numbers of the game still differ each time.
 
-`./gradlew :packtest:packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build` or of the CI for each change, but has a workflow of its own, which runs once a week, by hand, and if entries or `packtest` change. `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched.
+`./gradlew :packtest:packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build` or of the CI for each change, but has a workflow of its own, which runs once a week, by hand, and if entries or `packtest` change. Each set of files is a run: `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched. A [Brücke](#writing-a-brücke) is there if its other mod is.
 
 - `packtest/mods.txt` names the exact files. Gradle downloads them from Modrinth and stops if the SHA-512 is another one. **They must never get into the repository, an artifact, a cache of the CI or a release,** because some of their licences do not allow it. The logs of a failed run are the only thing that the workflow keeps.
 - To take a new version, download it from the page of the mod, look at what has changed, then put the ID of the version, the file name and the hash into the line. Add new libraries that it needs.
-- The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Never add a mod to a classpath of Gradle.
+- The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Only a Brücke has another mod on its classpath.
 - If a download is gone or a mod does not start, only this workflow fails. Fix the line, or take the mod out until there is a new version.
 
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
 The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of `together` checks both. The build adds them to Kern as a zip.
+
+## Writing a Brücke
+
+A Brücke, German for bridge, is a small mod of its own that connects Raureif with one other mod. Only write one if data files are not enough. It has its own version, changelog entry and release, because it must follow the other mod. That mod and Kern are required, all others are optional.
+
+1. Add the exact file of the other mod to `packtest/mods.txt`, and those of the libraries that it needs. A line has a set, the name of the project at Modrinth, the ID of the version, the name of the file and its SHA-512. Take the set `machines`. Only if the mod switches off a part of Raureif, such as Cold Sweat or Serene Seasons, invent a set for it: that is a run of its own, `runColdsweat` for `coldsweat`. The Brücke is compiled against the file, and Gradle checks the hash before each compilation and each time it starts the game.
+2. Create `bruecken/<name>/` like `bruecken/create/`, and add the name to the list in `settings.gradle.kts`. The project is called `bruecke-<name>`, and so is its tag. Its `build.gradle.kts` only applies `raureif.bruecke`, which explains at its top what `gradle.properties` needs. Start the range with the version that you have tested, and end it before the next one that may change anything. NeoForge does not start the game with a version outside of the range, and says why.
+3. **Never use anything of Raureif except its APIs.** If something is missing there, add it in a way that others can use too, as `SurroundingsEvent` of Hitze.
+4. **Put all code that names a class of the other mod into one class,** and only touch it inside of a `Guard` of Kern. Use one guard and one setting for each part. If the other mod changes, that part is then off with one line in the log, and the game goes on. Prefer its public API to its internals, and never copy its code or use its assets.
+5. If a feature mod is missing, its part does nothing. Classes with events of that mod must not be loaded then, see `Shelter`.
+6. Keep the rules in classes that know nothing of the other mod, and test them with stand-ins. `:bruecke-<name>:runGameTestServer` runs them, with the other mod installed. Add a class `PackGameTests` for the real thing: it runs in `packtest`, next to all other mods of its set, with `@GameTestHolder("raureif_packtest_<set>")`. For a new set, copy the empty structure of another one in `packtest/src/main/resources`. It may use classes of the other mod.
+7. Add it to the README, to the page of the wiki about the other mod, to the form for bugs, and to the job for the Brücken in `ci.yml`.
+
+The run of `together` leaves the Brücken out, because they do not start without the other mod. `-PwithoutBruecken` leaves them out of the whole build. The CI builds the other mods like that, so they do not depend on a download, and has a job of its own for the Brücken.
 
 ## Wiki
 
@@ -65,10 +79,10 @@ The third line of each page names the mods and versions it applies to. `./gradle
 
 ## Releasing
 
-1. Set `mod_version` in `<mod>/gradle.properties`, run `./gradlew updateWiki` and add a changelog entry.
-2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`.
-   A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`. For now, the build only tests against the Kern in this repository. From the second Kern release on, it must test the lowest and highest version in the range.
-3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published.
+1. Set `mod_version` in `<mod>/gradle.properties`, or `bruecken/<name>/gradle.properties`, run `./gradlew updateWiki` and add a changelog entry.
+2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`, or `bruecke-create/v0.1.0-alpha.1+mc1.21.1` for a Brücke, whose changelog entry is called `bruecke-create` too.
+   A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`, and a Brücke also those of the feature mods whose API it uses. For now, the build only tests against the Kern in this repository. From the second Kern release on, it must test the lowest and highest version in the range.
+3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published. The Brücken are not in it. A release of a Brücke also runs `packtest`.
 
 Versions with `-alpha` go to GitHub Packages. All others are uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).
 

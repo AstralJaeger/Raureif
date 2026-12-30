@@ -20,11 +20,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Without the Brücken, so that it does not depend on downloads of other mods.
           - name: Build and unit tests
-            tasks: build
+            tasks: build -PwithoutBruecken
           # Runs a dedicated server, so client code on the server is caught here too.
           - name: Game tests
-            tasks: runGameTestServer
+            tasks: runGameTestServer -PwithoutBruecken
+          - name: Brücken
+            tasks: :bruecke-create:build :bruecke-create:runGameTestServer
+            # A cache would keep the other mods and hand them on.
+            cache-disabled: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -32,15 +37,19 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: ${{ matrix.cache-disabled || false }}
       - run: ./gradlew ${{ matrix.tasks }}
         # Shorter than that of the job, because the logs are only uploaded after a failure, not after the job is cancelled.
         timeout-minutes: 25
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure() && matrix.tasks == 'runGameTestServer'
+        if: failure() && contains(matrix.tasks, 'runGameTestServer')
         with:
-          name: game-test-logs
+          name: ${{ matrix.cache-disabled && 'game-test-logs-bruecken' || 'game-test-logs' }}
           path: |
             */build/gameTestRuns/*/logs/
             */build/gameTestRuns/*/crash-reports/
+            bruecken/*/build/gameTestRuns/*/logs/
+            bruecken/*/build/gameTestRuns/*/crash-reports/
           if-no-files-found: ignore
           retention-days: 14

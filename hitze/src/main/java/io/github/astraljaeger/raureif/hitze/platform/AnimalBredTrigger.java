@@ -8,7 +8,6 @@ import java.util.Optional;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
@@ -37,8 +36,8 @@ final class AnimalBredTrigger extends SimpleCriterionTrigger<AnimalBredTrigger.C
 
     private boolean isComfortable(Mob parent) {
         return parent instanceof Animal animal
-                && animal.level() instanceof ServerLevel level
-                && animals.isComfortable(level, animal);
+                && !animal.level().isClientSide()
+                && animals.isComfortable(animal);
     }
 
     @Override

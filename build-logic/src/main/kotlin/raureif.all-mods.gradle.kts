@@ -12,11 +12,15 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 val raureifMods = rootProject.subprojects.mapNotNull { mod ->
     val file = mod.projectDir.resolve("gradle.properties")
     val values = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
-    values.getProperty("mod_id")?.let { mod to it }
+    // A Brücke only starts next to the other mod.
+    val otherMod = values.getProperty("other_mod")
+    values.getProperty("mod_id")?.takeIf { otherMod == null || hasProperty("with_bruecken") }?.let { Triple(mod, it, otherMod) }
 }
 raureifMods.forEach { (mod) -> evaluationDependsOn(mod.path) }
 // For the scripts that build on this one.
 extra["raureifModIds"] = raureifMods.map { it.second }
+// The other mod by the ID of each Brücke, as packtest/mods.txt calls it.
+extra["bruecken"] = raureifMods.filter { it.third != null }.associate { it.second to it.third }
 
 neoForge {
     version = providers.gradleProperty("neo_version").get()

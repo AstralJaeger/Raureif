@@ -1,4 +1,4 @@
-# Mods of others for the tests with the real thing. `./gradlew :packtest:packtest` downloads them from Modrinth and compares the hash.
+# Mods of others for the tests with the real thing, and for the Brücken, which are compiled against them. `./gradlew :packtest:packtest` downloads them from Modrinth and compares the hash.
 # They stay in the cache of Gradle and in packtest/build. Never put them into the repository, an artifact or a release.
 # To take a new version, look at it first, then change its line. CONTRIBUTING.md says how.
 #

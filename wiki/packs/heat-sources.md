@@ -28,6 +28,7 @@ If a machine shows in another way than with `lit` that it is hot, give it an ent
 ```
 
 - **All values are texts,** also `"true"`. With a list, one of them is enough. Several states must all fit. Without `state`, the block always gives heat.
+- **It also counts on contraptions** of Create, if the [Brücke](../guide/with-create.md#trains-and-other-contraptions) is installed.
 - **An entry wins against the tag:** a block with an entry only gives heat in these states.
 - **To switch off all blocks of a mod,** use the setting [`heat.ignoredMods`](settings-kern.md). It counts for the tag too.
 - **For mods that may be missing,** add a [condition](emissions.md). Otherwise the log has an error for each entry.

@@ -78,7 +78,7 @@ abstract class WikiTask : DefaultTask() {
         // Everything else that sends people to a page
         val others = root.resolve(".github").walk().filter { it.isFile } +
             root.resolve("build-logic/src").walk().filter { it.name.endsWith(".gradle.kts") } +
-            root.listFiles()!!.asSequence().map { it.resolve("src/main/templates/META-INF/neoforge.mods.toml") }.filter { it.exists() }
+            listOf(root, root.resolve("bruecken")).asSequence().flatMap { it.listFiles().orEmpty().asSequence() }.map { it.resolve("src/main/templates/META-INF/neoforge.mods.toml") }.filter { it.exists() }
         for (other in others) {
             for (match in OWN_LINK.findAll(other.readText())) {
                 count++

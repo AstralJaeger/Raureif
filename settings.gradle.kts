@@ -15,3 +15,12 @@ include("wetter")
 include("zeit")
 include("together")
 include("packtest")
+
+// A Brücke can only be built with the file of another mod, which is downloaded. If that is gone, -PwithoutBruecken builds all
+// others. The project is called as in the tag of a release, such as bruecke-create.
+if (!providers.gradleProperty("withoutBruecken").isPresent) {
+    listOf("create").forEach {
+        include("bruecke-$it")
+        project(":bruecke-$it").projectDir = file("bruecken/$it")
+    }
+}

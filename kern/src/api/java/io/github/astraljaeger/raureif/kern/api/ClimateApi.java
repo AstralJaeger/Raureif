@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -205,6 +206,16 @@ public interface ClimateApi {
      * @throws IllegalArgumentException if the radius is out of range
      */
     boolean hasHeatSourceNearby(ServerLevel level, BlockPos pos, int radius);
+
+    /**
+     * Whether a block in this state gives heat, by the same rules as {@link #hasHeatSourceNearby}: the data map and the tag
+     * {@code raureif_kern:heat_sources}, and the mods that a server leaves out. For blocks that are not in the world, such as
+     * those of a moving structure.
+     *
+     * <p>Fast, but the answer can change with every {@code /reload} and setting, so do not keep it for long.
+     */
+    @ApiStatus.Experimental
+    boolean isHeatSource(BlockState state);
 
     /**
      * Adds a permanent part to the temperature. Register it once during mod setup and return 0 while it is inactive.

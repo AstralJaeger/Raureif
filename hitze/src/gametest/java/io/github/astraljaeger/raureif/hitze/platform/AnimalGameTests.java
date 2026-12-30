@@ -359,9 +359,9 @@ public final class AnimalGameTests {
                     for (BlockState roof : List.of(GLASS, AIR)) {
                         roof(session, roof);
                         AnimalPlace expected = (roof == GLASS ? withRoof : withoutRoof).get(place[i + 1]);
-                        helper.assertValueEqual(surroundings.animalPlace(session.level, pos, range), expected, name);
+                        helper.assertValueEqual(surroundings.animalPlace(surroundings.at(session.level, pos), range), expected, name);
                         helper.assertValueEqual(
-                                surroundings.isComfortable(session.level, pos, range),
+                                surroundings.isComfortable(surroundings.at(session.level, pos), range),
                                 expected == AnimalPlace.COMFORTABLE,
                                 "comfortable, " + name);
                     }
@@ -373,26 +373,26 @@ public final class AnimalGameTests {
             session.level.setDayTime(18_000);
             TestClimate.fix(4f);
             helper.assertTrue(
-                    surroundings.isComfortable(session.level, pos, AnimalClimate.ORDINARY), "in a mild place at night");
+                    surroundings.isComfortable(surroundings.at(session.level, pos), AnimalClimate.ORDINARY), "in a mild place at night");
             session.level.setDayTime(6_000);
             helper.assertFalse(
-                    surroundings.isComfortable(session.level, pos, AnimalClimate.ORDINARY), "in a colder place by day");
+                    surroundings.isComfortable(surroundings.at(session.level, pos), AnimalClimate.ORDINARY), "in a colder place by day");
 
             // Trees are a roof too, and carpets are not. Deep down it is the same all year.
             TestClimate.fix(15f);
             for (Block roof : List.of(Blocks.OAK_LEAVES, Blocks.STONE_SLAB, Blocks.WHITE_CARPET)) {
                 roof(session, roof.defaultBlockState());
                 helper.assertValueEqual(
-                        surroundings.isComfortable(session.level, pos, AnimalClimate.ORDINARY),
+                        surroundings.isComfortable(surroundings.at(session.level, pos), AnimalClimate.ORDINARY),
                         roof != Blocks.WHITE_CARPET,
                         "below " + roof);
             }
             TestClimate.fix(-40f);
             roof(session, GLASS);
             BlockPos cellar = pos.atY(39);
-            helper.assertTrue(surroundings.isComfortable(session.level, cellar, AnimalClimate.ORDINARY), "in a cellar");
-            helper.assertTrue(surroundings.isComfortable(session.level, cellar, cold), "a goat in a cellar");
-            helper.assertFalse(surroundings.isComfortable(session.level, cellar.atY(40), AnimalClimate.ORDINARY), "y 40");
+            helper.assertTrue(surroundings.isComfortable(surroundings.at(session.level, cellar), AnimalClimate.ORDINARY), "in a cellar");
+            helper.assertTrue(surroundings.isComfortable(surroundings.at(session.level, cellar), cold), "a goat in a cellar");
+            helper.assertFalse(surroundings.isComfortable(surroundings.at(session.level, cellar.atY(40)), AnimalClimate.ORDINARY), "y 40");
         }
         helper.succeed();
     }
@@ -401,6 +401,7 @@ public final class AnimalGameTests {
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void netherStaysAsItIs(GameTestHelper helper) {
         try (PlayerSession session = barn(helper, 15f)) {
+            Surroundings surroundings = Exposures.INSTANCE.surroundings();
             ServerLevel nether = session.server.getLevel(Level.NETHER);
             nether.getChunk(0, 0);
             for (int y : new int[] {100, 20}) {
@@ -412,7 +413,7 @@ public final class AnimalGameTests {
                     animal.setInvulnerable(true); // it can be inside a wall or in lava
                     assertVanilla(animal, type + " in the Nether at y = " + y);
                     helper.assertValueEqual(
-                            Exposures.INSTANCE.surroundings().animalPlace(nether, pos, AnimalClimate.range(type)),
+                            surroundings.animalPlace(surroundings.at(nether, pos), AnimalClimate.range(type)),
                             AnimalPlace.AS_USUAL,
                             type + " in the Nether");
                 }

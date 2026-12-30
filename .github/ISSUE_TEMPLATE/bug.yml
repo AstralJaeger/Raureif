@@ -6,13 +6,14 @@ body:
     id: mod
     attributes:
       label: Affected mod
-      options: ["Kern", "Wetter", "Hitze", "Wasser", "Dunst", "Zeit", "Weite", "Not sure"]
+      options: ["Kern", "Wetter", "Hitze", "Wasser", "Dunst", "Zeit", "Weite", "Brücke Create", "Not sure"]
     validations:
       required: true
   - type: input
     id: versions
     attributes:
       label: "Versions of the mod, NeoForge and Minecraft"
+      description: "For a Brücke, also the version of the other mod, such as Create"
     validations:
       required: true
   - type: textarea

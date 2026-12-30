@@ -14,4 +14,5 @@ The settings of each mod:
 - [Raureif: Wasser](settings-wasser.md)
 - [Raureif: Dunst](settings-dunst.md)
 - [Raureif: Zeit](settings-zeit.md)
+- [Raureif: Brücke Create](../guide/with-create.md#trains-and-other-contraptions)
 - [Raureif: Weite](settings-weite.md). Its file ends with `-common.toml` instead, and you can change it in the main menu before there is a world. A copy in `serverconfig` has no effect.

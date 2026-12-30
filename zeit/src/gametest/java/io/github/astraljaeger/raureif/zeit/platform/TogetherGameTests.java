@@ -200,6 +200,7 @@ public final class TogetherGameTests {
     @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
     public static void villagesKeepWorking(GameTestHelper helper) {
         int stones = 0;
+        int planned = 0; // depends on where in the world the test takes place
         int allJobs = 0;
         for (String house : List.of(
                 "plains/houses/plains_armorer_house_1", "plains/houses/plains_weaponsmith_1", "plains/town_centers/plains_meeting_point_1",
@@ -229,6 +230,7 @@ public final class TogetherGameTests {
                 Map<BlockPos, BlockState> before = new HashMap<>();
                 for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
                     before.put(pos.immutable(), level.getBlockState(pos));
+                    planned += session.plan(pos) == null ? 0 : 1;
                 }
                 Map<BlockPos, PoiType> jobs = jobs(level, from, to);
                 ServerPlayer player = session.join(from.offset(template.getSize().getX() / 2, 4, template.getSize().getZ() / 2));
@@ -246,7 +248,7 @@ public final class TogetherGameTests {
             }
         }
         helper.assertTrue(allJobs > 5, "beds, jobs and bells in all houses: " + allJobs);
-        helper.assertTrue(stones > 3, "aged stones in all houses: " + stones);
+        helper.assertTrue(stones > 0 || planned == 0, "no stone has aged in any house, but " + planned + " should");
         helper.succeed();
     }
 

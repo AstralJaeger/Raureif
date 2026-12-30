@@ -142,8 +142,8 @@ public final class ExposureGameTests {
             session.set(above, GLASS);
             player.moveTo(deep.getX() + 0.5, 39, deep.getZ() + 0.5);
             assertClose(helper, surroundings.discomfort(player), 0, "underground");
-            assertClose(helper, surroundings.felt(session.level, deep, -40), 12, "underground");
-            assertClose(helper, surroundings.felt(session.level, deep.above(), -40), -12.5f, "at y = 40");
+            assertClose(helper, Surroundings.felt(surroundings.at(session.level, deep), -40), 12, "underground");
+            assertClose(helper, Surroundings.felt(surroundings.at(session.level, deep.above()), -40), -12.5f, "at y = 40");
             session.set(above, AIR);
             assertClose(helper, surroundings.discomfort(player), -40, "in an open pit");
         }
