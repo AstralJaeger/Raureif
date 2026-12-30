@@ -30,6 +30,9 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Dunst | [Acid rain](guide/acid-rain.md) | What it does to crops, and how to protect them |
 | Zeit | [Aging blocks](guide/aging.md) | Which stones turn mossy or crack, how to prevent it, and how to make them new |
 | Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, and what happens with maps |
+| All | [With Create](guide/with-create.md) | Water wheels, Blaze Burners and pumps |
+| All | [With Mekanism](guide/with-mekanism.md) | MekaSuit, heaters and generators |
+| All | [With Immersive Engineering](guide/with-immersive-engineering.md) | Ovens, the Diesel Generator and electric furnaces |
 | All | [Advancements](guide/advancements.md) | How to earn them |
 
 ## Reference for pack makers
@@ -37,6 +40,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Mod | Page | What it is about |
 | --- | --- | --- |
 | All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md) and [Weite](packs/settings-weite.md) |
+| All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
 | All | [Commands](packs/commands.md) | For operators and for players |
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |

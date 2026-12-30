@@ -12,6 +12,7 @@
 | `smoke.hazeFrom` | Smoke in a chunk from which on there is haze, from 1 to 2000 | `40` |
 | `smoke.smogFrom` | The same for smog, in which rain is acid. Never less than for haze. | `120` |
 | `smoke.heavySmogFrom` | The same for heavy smog. Never less than for smog. | `360` |
+| `smoke.ignoredMods` | IDs of mods whose machines give off no [smoke](emissions.md), such as `create`. A change counts at once. | None |
 | `clearing.dryPercent` | Percent of the smoke that is gone after each minute without rain, from 0.1 to 100 | `1.0` |
 | `clearing.coldPercent` | The same where it is 5 °C or colder by day | `0.5` |
 | `clearing.rainPercent` | The same in rain | `8.0` |
@@ -31,4 +32,4 @@
 - **Machines that stand still** give off nothing, for example in chunks that are loaded but too far away from players.
 - **You can remove Dunst at any time.** It has no blocks or items, and changes none. The log then says that it skips `raureif_dunst:air` in chunks with smoke.
 - **Next to Pollution of the Realms** (`adpother`), that mod decides about the air. Dunst then makes no smoke and says so in the log.
-- **Performance:** each chunk is looked at once a minute, spread evenly over all ticks.
+- **Performance:** each chunk is looked at once a minute, spread evenly over all ticks. Machines whose [entry](emissions.md#saved-data) asks for saved data are asked in the same turn, and never more than once a minute.

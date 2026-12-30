@@ -43,5 +43,8 @@
   "raureif_kern.configuration.pauseWhenEmpty.tooltip": "Stops the calendar while no player is online.",
   "raureif_kern.configuration.climate": "Climate",
   "raureif_kern.configuration.altitudeCooling": "Altitude cooling",
-  "raureif_kern.configuration.altitudeCooling.tooltip": "Makes it colder high up, by 1 °C per 16 blocks above y = 80. Turn this off for skyblock worlds."
+  "raureif_kern.configuration.altitudeCooling.tooltip": "Makes it colder high up, by 1 °C per 16 blocks above y = 80. Turn this off for skyblock worlds.",
+  "raureif_kern.configuration.heat": "Heat sources",
+  "raureif_kern.configuration.ignoredMods": "Mods without heat",
+  "raureif_kern.configuration.ignoredMods.tooltip": "IDs of mods whose blocks give no heat, such as create or mekanism. A change counts at once."
 }

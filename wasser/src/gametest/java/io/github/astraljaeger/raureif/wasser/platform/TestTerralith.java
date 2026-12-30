@@ -6,6 +6,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.gametest.GameTestHooks;
@@ -19,6 +20,9 @@ public final class TestTerralith {
     public TestTerralith(IEventBus modBus) {
         if (!GameTestHooks.isGametestServer()) {
             return;
+        }
+        if (ModList.get().isLoaded("terralith")) {
+            return; // in the project packtest, where the real biomes are
         }
         modBus.addListener((AddPackFindersEvent event) -> event.addPackFinders(
                 ResourceLocation.fromNamespaceAndPath(WasserMod.ID, "gametest_terralith"),

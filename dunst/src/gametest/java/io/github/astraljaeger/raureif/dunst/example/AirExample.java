@@ -22,7 +22,7 @@ public final class AirExample {
         return level.getBlockState(source.above()).is(Blocks.WHITE_WOOL) ? smoke / 4 : smoke;
     }
 
-    /** For a generator that does not show in its block state that it burns something. Call it from its ticker. */
+    /** For a generator that shows nowhere that it burns something. Call it from its ticker. */
     public static void tickGenerator(ServerLevel level, BlockPos pos, boolean isBurning) {
         if (isBurning && level.getGameTime() % 1_200 == 0) {
             AirApi.get().emit(level, pos, 2); // twice as much as a furnace in a minute

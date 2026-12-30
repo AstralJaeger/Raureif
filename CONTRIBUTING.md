@@ -22,7 +22,14 @@ Weite is the exception. It has nothing to do with seasons, and if it switched it
 
 Next to another mod with a body temperature, only the player part of Hitze is off. The list is in `OtherTemperatureMods`. Add a mod there if it has a file for our Minecraft version and lets players suffer from heat or cold by default. Take its ID from `META-INF/neoforge.mods.toml` in that file, not from its name or its page. Leave out thirst mods, libraries and addons that need a listed mod anyway. Then add it to `OtherTemperatureModsGameTests` and to the table in the [wiki](wiki/packs/other-temperature-mods.md).
 
-Dunst never calls code of other mods to find out whether a machine burns, it only reads the state of its block. Add a machine of another mod to `emissions.json` only if that state shows that it burns fuel and not only that it runs, and with a condition that the mod is loaded. Look into the source or the jar of that mod for it.
+Raureif never compiles against other mods, and the mods themselves never name their classes. What it knows about their machines and armour is data: `emissions.json` of Dunst, `heat_sources.json` of Kern and `protection.json` of Hitze. The only code of a machine that Dunst calls is the one that saves it, only if its entry asks for `data`, at most once a minute and on the server thread. To add a machine:
+
+1. Look into the source or the jar of the mod in the version for our Minecraft. Find out which state of the block shows that it **burns fuel**, not only that it runs. Many electric machines have `lit` or `active` too.
+2. If no state shows it, look at what it saves. Take the simplest value, such as `BurnTime`, and always name the states that are known, so that machines that stand still are not asked. Saving must not change the machine or be slow. If a mod does something else while it saves, leave the machine out.
+3. Take the smoke from the fuel that it uses: as much as a furnace per minute is 1. Round it, and never take more than 16, or 8 for a furnace. If only the main block of a structure has the fuel, only that one may give off smoke.
+4. Add the entry with a condition that the mod is loaded. If the block also gets hot, add it to `heat_sources.json`.
+5. Add the mod to `packtest/mods.txt` if it is not there, and a test to `PackGameTests` of Dunst that feeds the real machine and lets it run. Do not trust the source alone.
+6. Add it to the [table](wiki/packs/machines.md) in the wiki. A test of `together` checks that all entries are there.
 
 Zeit changes what players have built, so it must never change more than the look. All of it depends on three things: `SameBlock` rejects pairs of blocks that differ in anything else, `Fate` decides by seed and position alone, and nothing is updated around a changed block. Never change the numbers of `Fate`: they are saved nowhere, so all buildings would age a second time in other spots. Do not add entries for blocks of other mods without a condition that the mod is loaded, and not for blocks that a multiblock structure uses.
 
@@ -38,6 +45,13 @@ In that run, all tests share one world. `TestWorld` keeps them apart: before eac
 - A test that goes on for several ticks needs a batch of its own.
 
 `./gradlew :together:runGameTestServer -PtestSeed=random` also runs the tests in a random order, and begins each at a random date and time. The log says how to repeat it: `-PtestSeed=<number>`. The place in the world and some random numbers of the game still differ each time.
+
+`./gradlew :packtest:packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build` or of the CI for each change, but has a workflow of its own, which runs once a week, by hand, and if entries or `packtest` change. `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched.
+
+- `packtest/mods.txt` names the exact files. Gradle downloads them from Modrinth and stops if the SHA-512 is another one. **They must never get into the repository, an artifact, a cache of the CI or a release,** because some of their licences do not allow it. The logs of a failed run are the only thing that the workflow keeps.
+- To take a new version, download it from the page of the mod, look at what has changed, then put the ID of the version, the file name and the hash into the line. Add new libraries that it needs.
+- The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Never add a mod to a classpath of Gradle.
+- If a download is gone or a mod does not start, only this workflow fails. Fix the line, or take the mod out until there is a new version.
 
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 

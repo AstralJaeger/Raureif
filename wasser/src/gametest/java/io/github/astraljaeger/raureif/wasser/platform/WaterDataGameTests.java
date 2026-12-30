@@ -206,6 +206,11 @@ public final class WaterDataGameTests {
     /** Stand-ins with the numbers and tags of Terralith 2.5.8. Without entries of their own, all of them would have another supply. */
     @GameTest(template = TEMPLATE)
     public static void oddBiomesAreCorrected(GameTestHelper helper) {
+        assertTerralith(helper);
+        helper.succeed();
+    }
+
+    static void assertTerralith(GameTestHelper helper) {
         Supply dry = Supply.perMinute(50, 0.25f, 0);
         Supply oasis = Supply.perMinute(400, 2, 0);
         Supply fromSnow = Supply.perMinute(200, 3, 0);
@@ -226,7 +231,6 @@ public final class WaterDataGameTests {
                 helper.assertValueEqual(BiomeWater.supply(session.chunkAt(session.at(0, 0, 0))), supply, name);
             }
         });
-        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)

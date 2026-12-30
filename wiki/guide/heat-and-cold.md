@@ -19,7 +19,7 @@ The slower walking and mining and the hunger end when you are 5% below their sta
 | --- | --- | --- |
 | **A roof**, such as a house, glass or a tree | Brings the temperature halfway to 15 °C. Enough down to -15 °C outside. | The same. Enough up to 49 °C outside. |
 | **Underground**, below y = 40 with a roof | Always 12 °C | Always 12 °C |
-| **A heat source** within 8 blocks, such as a lit campfire or furnace, fire, lava or magma | Enough in any cold, also without a roof and through walls | No |
+| **A heat source** within 8 blocks, such as a lit campfire or furnace, fire, lava, magma, or a [hot machine](../packs/machines.md) | Enough in any cold, also without a roof and through walls | No |
 | **Touching water** | No, but it does not make you colder | Enough in any heat |
 | **Drinking a water bottle** | No | Takes away 25% at once |
 | **Fire Resistance** | No | Enough in any heat |

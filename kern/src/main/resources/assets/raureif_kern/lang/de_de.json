@@ -43,5 +43,8 @@
   "raureif_kern.configuration.pauseWhenEmpty.tooltip": "Hält den Kalender an, solange kein Spieler online ist.",
   "raureif_kern.configuration.climate": "Klima",
   "raureif_kern.configuration.altitudeCooling": "Abkühlung in der Höhe",
-  "raureif_kern.configuration.altitudeCooling.tooltip": "In der Höhe wird es kälter, um 1 °C pro 16 Blöcke über y = 80. Für Skyblock-Welten ausschalten."
+  "raureif_kern.configuration.altitudeCooling.tooltip": "In der Höhe wird es kälter, um 1 °C pro 16 Blöcke über y = 80. Für Skyblock-Welten ausschalten.",
+  "raureif_kern.configuration.heat": "Wärmequellen",
+  "raureif_kern.configuration.ignoredMods": "Mods ohne Wärme",
+  "raureif_kern.configuration.ignoredMods.tooltip": "IDs von Mods, deren Blöcke keine Wärme abgeben, zum Beispiel create oder mekanism. Eine Änderung gilt sofort."
 }

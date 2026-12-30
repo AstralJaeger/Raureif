@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server settings, stored in the config folder. A copy in a world's serverconfig folder overrides them there. */
@@ -8,6 +9,7 @@ final class KernConfig {
     static final ModConfigSpec.IntValue START_DAY;
     static final ModConfigSpec.BooleanValue PAUSE_WHEN_EMPTY;
     static final ModConfigSpec.BooleanValue ALTITUDE_COOLING;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> IGNORED_MODS;
     static final ModConfigSpec SPEC;
 
     static {
@@ -30,6 +32,11 @@ final class KernConfig {
                         "Makes it colder high up, by 1 °C per 16 blocks above y = 80.",
                         "Turn this off for skyblock worlds.")
                 .define("altitudeCooling", true);
+        builder.pop();
+        builder.push("heat");
+        IGNORED_MODS = builder.comment(
+                        "IDs of mods whose blocks give no heat, such as create or mekanism. A change counts at once.")
+                .defineListAllowEmpty("ignoredMods", List.of(), () -> "yourmod", id -> id instanceof String text && text.matches("[a-z][a-z0-9_]{1,63}"));
         builder.pop();
         SPEC = builder.build();
     }

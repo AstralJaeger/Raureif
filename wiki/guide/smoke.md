@@ -24,7 +24,7 @@ A stage ends at nine tenths of its number, so the air does not change back and f
 | Campfire | 0.2, so fewer than five in a chunk make no difference |
 
 - **Only burning fuel counts.** Lava, fire, TNT, candles and machines that run on electricity give off nothing.
-- **Machines of other mods** give off 1 if they are built on the furnace of the game. For all others, it depends on the pack, see [Machines that give off smoke](../packs/emissions.md).
+- **Machines of other mods** that burn fuel give off smoke too, up to 16 for a large generator. [This list](../packs/machines.md) has those of Create, Mekanism, Immersive Engineering, Powah, Iron Furnaces and EnderIO. Others give off 1 if they are built on the furnace of the game, or what the pack has chosen.
 - **The kind of fuel** makes no difference.
 
 ## Where it goes

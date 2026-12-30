@@ -24,3 +24,5 @@
 - If another mod has changed the flowing water of the game so much that Wasser cannot count, all water behaves as in vanilla. The log says so at the start.
 
 To make the water of a mod endless, its developer can use the [API](../api/limited-water.md). A pack can only choose [by biome](limited-water.md).
+
+What else changes for machines is on the pages about [Create](../guide/with-create.md), [Mekanism](../guide/with-mekanism.md) and [Immersive Engineering](../guide/with-immersive-engineering.md).

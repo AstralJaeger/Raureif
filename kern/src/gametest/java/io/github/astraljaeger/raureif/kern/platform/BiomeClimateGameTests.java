@@ -120,26 +120,34 @@ public final class BiomeClimateGameTests {
      */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void oddBiomesAreCorrected(GameTestHelper helper) {
-        Map<String, Float> expected = Map.ofEntries(
-                Map.entry("minecraft:mangrove_swamp", 20f),
-                Map.entry("minecraft:warm_ocean", 20f),
-                Map.entry("minecraft:lukewarm_ocean", 12f),
-                Map.entry("minecraft:deep_lukewarm_ocean", 12f),
-                Map.entry("minecraft:deep_frozen_ocean", -5f),
-                Map.entry("terralith:deep_warm_ocean", 20f),
-                Map.entry("terralith:warm_river", 20f),
-                Map.entry("terralith:basalt_cliffs", 20f),
-                Map.entry("terralith:hot_shrubland", 20f),
-                Map.entry("terralith:ashen_savanna", 19f),
-                Map.entry("terralith:fractured_savanna", 19f),
-                Map.entry("terralith:savanna_badlands", 19f),
-                Map.entry("terralith:savanna_slopes", 19f),
-                Map.entry("terralith:skylands_autumn", 19f),
-                Map.entry("terralith:skylands_spring", 19f),
-                Map.entry("terralith:skylands_summer", 26f),
+        assertTemperatures(helper, Map.of(
+                "minecraft:mangrove_swamp", 20f,
+                "minecraft:warm_ocean", 20f,
+                "minecraft:lukewarm_ocean", 12f,
+                "minecraft:deep_lukewarm_ocean", 12f,
+                "minecraft:deep_frozen_ocean", -5f,
                 // As in the game without the mod Terralith, whose other savannas are not as hot.
-                Map.entry("minecraft:windswept_savanna", 35f),
-                Map.entry("minecraft:savanna_plateau", 35f));
+                "minecraft:windswept_savanna", 35f,
+                "minecraft:savanna_plateau", 35f));
+        assertTemperatures(helper, TERRALITH);
+        helper.succeed();
+    }
+
+    static final Map<String, Float> TERRALITH = Map.ofEntries(
+            Map.entry("terralith:deep_warm_ocean", 20f),
+            Map.entry("terralith:warm_river", 20f),
+            Map.entry("terralith:basalt_cliffs", 20f),
+            Map.entry("terralith:hot_shrubland", 20f),
+            Map.entry("terralith:ashen_savanna", 19f),
+            Map.entry("terralith:fractured_savanna", 19f),
+            Map.entry("terralith:savanna_badlands", 19f),
+            Map.entry("terralith:savanna_slopes", 19f),
+            Map.entry("terralith:skylands_autumn", 19f),
+            Map.entry("terralith:skylands_spring", 19f),
+            Map.entry("terralith:skylands_summer", 26f));
+
+    /** At noon in spring. */
+    static void assertTemperatures(GameTestHelper helper, Map<String, Float> expected) {
         BlockPos pos = belowAltitudeCooling(helper);
         expected.forEach((name, temperature) -> {
             try (SpringNoon world = new SpringNoon(helper.getLevel())) {
@@ -155,7 +163,6 @@ public final class BiomeClimateGameTests {
                 }
             }
         });
-        helper.succeed();
     }
 
     /** They only count next to the mod Terralith, which is not here. So this only shows that they are right for that case. */

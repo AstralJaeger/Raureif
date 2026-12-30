@@ -7,10 +7,12 @@ import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import io.github.astraljaeger.raureif.hitze.api.ComfortRangeEvent;
 import io.github.astraljaeger.raureif.hitze.api.ExposureApi;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -23,11 +25,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -54,6 +57,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.registries.datamaps.DataMapFile;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 
 /** What armour and linings do for a player, and what happens to a lining in the rest of the game. */
 @GameTestHolder(HitzeMod.ID)
@@ -468,6 +476,103 @@ public final class GearGameTests {
         helper.succeed();
     }
 
+    private static ItemStack empty(Supplier<ArmorItem> item) {
+        ItemStack stack = new ItemStack(item.get());
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Empty"));
+        return stack;
+    }
+
+    /** By data alone, for every item that has energy for NeoForge. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void poweredArmourNeedsEnergy(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            ItemStack suit = new ItemStack(TestGear.POWERED.get());
+            session.wear(player, suit);
+            helper.assertValueEqual(range(player), new ComfortRange(-9, 39), "with energy");
+            suit.set(DataComponents.CUSTOM_NAME, Component.literal("Empty"));
+            helper.assertValueEqual(range(player), new ComfortRange(0, 32), "at once without energy");
+            session.wear(player, TestGear.lined(suit, Linings.WARM.get()));
+            helper.assertValueEqual(range(player), new ComfortRange(-3, 31), "a lining needs no energy");
+            session.wear(player, new ItemStack(TestGear.STACKABLE.get()));
+            helper.assertValueEqual(range(player), new ComfortRange(0, 32), "an item that cannot have energy at all");
+
+            session.override(HitzeConfig.IGNORED_MODS, List.of(HitzeMod.ID));
+            session.wear(player, TestGear.lined(new ItemStack(TestGear.POWERED.get()), Linings.WARM.get()));
+            helper.assertValueEqual(range(player), new ComfortRange(-3, 31), "an ignored mod, whose lining still counts");
+            session.wear(player, new ItemStack(Items.LEATHER_HELMET));
+            helper.assertValueEqual(range(player), new ComfortRange(-1, 32), "a mod that is not ignored");
+        }
+        helper.succeed();
+    }
+
+    /** It is asked again, because another one of the kind could work, but the log says it once. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void armourThatFailsDoesNotProtect(GameTestHelper helper) {
+        List<String> lines = new ArrayList<>();
+        AbstractAppender log = new AbstractAppender("raureif-hitze-test", null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                lines.add(event.getMessage().getFormattedMessage());
+            }
+        };
+        Logger logger = (Logger) LogManager.getLogger(Protection.class.getName());
+        log.start();
+        logger.addAppender(log);
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            int before = TestGear.timesAsked;
+            session.wear(player, new ItemStack(TestGear.POWERED.get()), ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(TestGear.BROKEN.get()));
+            helper.assertValueEqual(range(player), new ComfortRange(-9, 39), "only what works");
+            range(player);
+            helper.assertTrue(TestGear.timesAsked > before + 1, "the test needs armour that is asked several times");
+            // None if another test had it first.
+            helper.assertTrue(lines.size() <= 1, "messages: " + lines);
+        } finally {
+            logger.removeAppender(log);
+            log.stop();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void playersAreToldThatEnergyIsMissing(GameTestHelper helper) {
+        List<Component> full = ProtectionTexts.lines(new ItemStack(TestGear.POWERED.get()), true);
+        helper.assertValueEqual(
+                full.stream().map(GearGameTests::key).toList(),
+                List.of("protection.raureif_hitze.needs_energy", "protection.raureif_hitze.cold", "protection.raureif_hitze.heat"),
+                "tooltip with energy");
+        ItemStack out = TestGear.lined(empty(TestGear.POWERED), Linings.WARM.get());
+        helper.assertValueEqual(
+                ProtectionTexts.lines(out, true).stream().map(GearGameTests::key).toList(),
+                List.of(
+                        "item.raureif_hitze.warm_lining",
+                        "protection.raureif_hitze.no_energy",
+                        "protection.raureif_hitze.cold",
+                        "protection.raureif_hitze.heat"),
+                "tooltip without energy, only with what the lining does");
+        helper.assertValueEqual(
+                ProtectionTexts.lines(new ItemStack(Items.LEATHER_HELMET), true).size(), 1, "lines of armour that needs none");
+        helper.assertValueEqual(ProtectionTexts.lines(empty(TestGear.POWERED), false), List.of(), "where nobody feels anything");
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            String line = "commands.raureif_hitze.warmth.no_energy";
+            session.wear(player, new ItemStack(TestGear.POWERED.get()));
+            helper.assertTrue(
+                    session.run(player, "raureif warmth").stream().noneMatch(text -> key(text).equals(line)), "with energy");
+            session.wear(player, empty(TestGear.POWERED));
+            List<Component> answer = session.run(player, "raureif warmth");
+            helper.assertTrue(
+                    answer.stream().anyMatch(text -> key(text).equals(line) && text.getString().contains("Empty")),
+                    "names it: " + answer);
+        }
+        helper.succeed();
+    }
+
+    private static String key(Component text) {
+        return text.getContents() instanceof TranslatableContents contents ? contents.getKey() : text.getString();
+    }
+
     /** ARM-4, and nothing else has protection of its own. The datapack of the tests adds one lining. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void valuesOfTheGame(GameTestHelper helper) {
@@ -476,6 +581,8 @@ public final class GearGameTests {
         expected.put(Linings.COOL.get(), new Protection(-1, 3));
         expected.put(Items.PHANTOM_MEMBRANE, new Protection(2, 2));
         TestGear.LEATHER.forEach(item -> expected.put(item, new Protection(1, 0)));
+        // From the datapack of the tests, and only while there is energy.
+        expected.put(TestGear.POWERED.get(), new Protection(9, 7, true));
         for (Item item : BuiltInRegistries.ITEM) {
             helper.assertValueEqual(
                     Protection.of(new ItemStack(item)),
@@ -497,6 +604,8 @@ public final class GearGameTests {
         // Those of the wiki
         valid.put("{ \"cold\": 9, \"heat\": 7 }", new Protection(9, 7));
         valid.put("{ \"cold\": 2, \"heat\": 2 }", new Protection(2, 2));
+        valid.put("{ \"cold\": 9, \"heat\": 7, \"needs_energy\": true }", new Protection(9, 7, true));
+        valid.put("{ \"cold\": 9, \"needs_energy\": false }", new Protection(9, 0));
         valid.forEach((json, expected) -> {
             Protection entry = parse(json).getOrThrow();
             helper.assertValueEqual(entry, expected, json);
@@ -530,7 +639,9 @@ public final class GearGameTests {
         invalid.put("{\"heat\": 1e30}", "outside of range");
         invalid.put("{\"cold\": 100.5}", "outside of range");
         invalid.put("{\"cold\": 3, \"heat\": -101}", "outside of range");
-        invalid.put("{\"cold\": 3, \"hot\": 3}", "Unknown fields [hot], only [cold, heat] exist");
+        invalid.put("{\"cold\": 3, \"hot\": 3}", "Unknown fields [hot], only [cold, heat, needs_energy] exist");
+        invalid.put("{\"cold\": 3, \"needs_energy\": 1}", "Not a boolean");
+        invalid.put("{\"cold\": 3, \"needs_energy\": \"true\"}", "Not a boolean");
         invalid.forEach((json, message) -> {
             String error = parse(json).error().map(DataResult.Error::message).orElse("accepted");
             helper.assertTrue(error.contains(message), json + ": " + error);

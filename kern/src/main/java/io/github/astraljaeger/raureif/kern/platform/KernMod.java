@@ -76,7 +76,11 @@ public final class KernMod {
         DeferredRegister<CriterionTrigger<?>> triggers = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
         triggers.register("season", () -> SeasonTrigger.INSTANCE);
         triggers.register(modBus);
-        modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(BiomeClimate.DATA_MAP));
+        modBus.addListener((RegisterDataMapTypesEvent event) -> {
+            event.register(BiomeClimate.DATA_MAP);
+            event.register(HeatSource.DATA_MAP);
+        });
+        NeoForge.EVENT_BUS.addListener(HeatSources::onDataMaps);
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         CalendarPayload.TYPE,

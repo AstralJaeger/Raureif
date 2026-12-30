@@ -149,7 +149,7 @@ public final class DisplayGameTests {
                     "message of the damage type");
         }
         for (String key : List.of(
-                "here", "options", "exposure", "protected", "game_mode", "switched_off", "other_mods", "advice.good", "advice.heated",
+                "here", "options", "no_energy", "exposure", "protected", "game_mode", "switched_off", "other_mods", "advice.good", "advice.heated",
                 "advice.roof", "advice.heat", "advice.shade", "advice.water", "advice.drink", "advice.in_water",
                 "advice.fire_resistance")) {
             needed.add(PREFIX + key);
@@ -157,7 +157,7 @@ public final class DisplayGameTests {
         for (AnimalPlace place : AnimalPlace.values()) {
             needed.add(PREFIX + "animals." + place.key());
         }
-        for (String setting : List.of("exposure", "display", "animals", "mode", "rate", "damage", "hud", "screenEdge", "protectionTooltip",
+        for (String setting : List.of("exposure", "display", "animals", "mode", "rate", "damage", "ignoredMods", "hud", "screenEdge", "protectionTooltip",
                 "inventoryRange", "animals.enabled", "speed")) {
             needed.add("raureif_hitze.configuration." + setting);
             if (!Set.of("exposure", "display", "animals").contains(setting)) {
@@ -178,6 +178,8 @@ public final class DisplayGameTests {
                 "item.raureif_hitze.lining.no_effect",
                 "protection.raureif_hitze.cold",
                 "protection.raureif_hitze.heat",
+                "protection.raureif_hitze.needs_energy",
+                "protection.raureif_hitze.no_energy",
                 "comfort.raureif_hitze.limit",
                 "comfort.raureif_hitze.range"));
         JsonObject english = json("/assets/raureif_hitze/lang/en_us.json");

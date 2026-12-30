@@ -13,3 +13,22 @@ A block with a `lit` state only gives heat while it is lit. All other blocks in 
   "values": ["minecraft:lava_cauldron"]
 }
 ```
+
+## By state
+
+If a machine shows in another way than with `lit` that it is hot, give it an entry in the data map `raureif_kern:heat_sources` instead. [Machines of other mods](machines.md) lists those that Kern brings. Put a file at `data/raureif_kern/data_maps/block/heat_sources.json` in a datapack:
+
+```json
+{
+  "values": {
+    "yourmod:heater": { "state": { "active": "true" } },
+    "yourmod:stove": { "state": { "heat": ["low", "high"] } }
+  }
+}
+```
+
+- **All values are texts,** also `"true"`. With a list, one of them is enough. Several states must all fit. Without `state`, the block always gives heat.
+- **An entry wins against the tag:** a block with an entry only gives heat in these states.
+- **To switch off all blocks of a mod,** use the setting [`heat.ignoredMods`](settings-kern.md). It counts for the tag too.
+- **For mods that may be missing,** add a [condition](emissions.md). Otherwise the log has an error for each entry.
+- Keys are blocks or block tags. If several entries match a block, only the last one counts. `/reload` applies changes. If a field is misspelled, the log shows an error and the whole file is skipped. If a block does not have such a state, the log says so once, and the block gives no heat.

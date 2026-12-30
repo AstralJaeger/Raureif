@@ -6,13 +6,16 @@ import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import io.github.astraljaeger.raureif.hitze.domain.Comfort;
 import io.github.astraljaeger.raureif.hitze.domain.PlayerExposure;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * {@code /raureif warmth}: how warm it feels to the player, and what would help. For every player, so that nobody has to guess
@@ -69,6 +72,13 @@ final class WarmthCommand {
         float roof = Comfort.felt(outside, true, pos.getY());
         if (roofsHelp) {
             send(source, "options", result, degrees(outside, range), degrees(roof, range), degrees(Comfort.nearHeat(outside), range));
+        }
+        List<Component> withoutEnergy = player.getInventory().armor.stream()
+                .filter(Protection::isOutOfEnergy)
+                .map(ItemStack::getHoverName)
+                .toList();
+        if (!withoutEnergy.isEmpty()) {
+            send(source, "no_energy", result, ComponentUtils.formatList(withoutEnergy, ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR));
         }
         PlayerExposure exposure = player.getData(ExposureData.TYPE);
         if (exposure.shown() != 0) {

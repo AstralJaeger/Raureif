@@ -1,0 +1,17 @@
+# Mods of others for the tests with the real thing. `./gradlew :packtest:packtest` downloads them from Modrinth and compares the hash.
+# They stay in the cache of Gradle and in packtest/build. Never put them into the repository, an artifact or a release.
+# To take a new version, look at it first, then change its line. CONTRIBUTING.md says how.
+#
+# set      project              version   file                                              SHA-512
+machines   create               UjX6dr61  create-1.21.1-6.0.10.jar                          11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b
+machines   mekanism             5KzzycBT  Mekanism-1.21.1-10.7.19.85.jar                    66745825330a98f3e4a5ea3a44aff8b00870f715c144edc38dd2f61b4240589600b58ae89efac3b54dbb5aa430b1059dac1a28fd71cac5cc9002bbeb5ba3f22b
+machines   mekanism-generators  a6gl7srE  MekanismGenerators-1.21.1-10.7.19.85.jar          6c3d5b7ea2f67f43c3d169c97de2855a7085f38019cf426e015ccc8ca9bc4f66e96b1cdf4a9afdc92bef7b2e236f16c81415ed5e48736805d5961d29525316d6
+machines   immersiveengineering uNRARSH2  ImmersiveEngineering-1.21.1-12.4.2-194.jar        862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3
+machines   powah                1prWLuga  Powah-6.2.10.jar                                  41d616d3d944faaee2cde4d15b3fc35cdd154690169f43d8436e6432df50db90355ca5fef78bd0f7864d97d9a14039280c8fb78d8c3e1d407618c7ccff47d97f
+machines   iron-furnaces        WZ25JeYB  ironfurnaces-neoforge-1.21.1-4.3.2.jar            88edbca1bd136dddba6da253973800771d5ca3c5632429c4d502326d640da2868f47a41f752492b4bbaf15357652a31c944af23f398b5d480a2e5318860fe7ea
+machines   enderio              9kbAHooJ  enderio-8.2.10-beta.jar                           0897bf835b8f2282ffb98df59bfcc261ab97bc522ecbb20bfc3186af556ba02652f130538aa1d17e39eb4cd89b3f7c822e95f227d7d256a1db6f91f24b657d7e
+machines   cloth-config         hKRoaPL6  cloth-config-15.0.166-neoforge.jar                4060291c22073df88e5f79e5f458dc9f3b98ac70d4ea4f13f18bf774a8b18edba7e4c2cb7d9a6ecde28e688164fac9d4e61296f1fc1df28ac80576337392e1ac
+machines   guideme              QeYKsstN  guideme-21.1.22.jar                               2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24
+world      terralith            MuJMtPGQ  Terralith_1.21.x_v2.5.8.jar                       f862ed5435ce4c11a97d2ea5c40eee9f817c908f3223b5fd3e3fff0562a55111d7429dc73a2f1ca0b1af7b1ff6fa0470ed6efebb5de13336c40bb70fb357dd60
+world      tectonic             iCGkqnnx  tectonic-3.0.22-neoforge-21.1.jar                 a02d3f2bfd8aa099512005df23b45ec723694c397b4224a69ffd47b41cd06bb3d56a0f10bbfd81e8159e0fc55f61d0729656f91231410a74ed55e6fc16fd18ec
+world      lithostitched        cZu4cHY3  lithostitched-1.8.1-neoforge-21.1.jar             6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57

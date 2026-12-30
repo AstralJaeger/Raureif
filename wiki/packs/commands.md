@@ -24,7 +24,7 @@ Every player can use these:
 | Mod | Command | Effect |
 | --- | --- | --- |
 | Wetter | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
-| Hitze | `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. The last line says whether ordinary animals are comfortable there. |
+| Hitze | `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. It also names armour that needs energy and has none. The last line says whether ordinary animals are comfortable there. |
 | Kern, with Wetter or Wasser | `/raureif water` | Shows what the mods know about the water where you stand, and what would help. Wasser: how much the chunk can still renew, and how fast it comes back. Wetter: whether still and flowing water freeze. |
 | Dunst | `/raureif air` | Shows how the air is in the chunk where you stand: how much smoke there is, how much burns, how fast it clears, whether rain is acid, and what helps. |
 | Zeit | `/raureif aging` | Shows what will become of the block that you look at, and why. If [honeycomb](../guide/aging.md#keep-it-as-it-is) protects it, particles show the area. |

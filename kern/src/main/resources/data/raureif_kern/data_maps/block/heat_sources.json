@@ -1,0 +1,103 @@
+{
+  "values": {
+    "create:blaze_burner": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create" } ],
+      "state": { "blaze": ["smouldering", "fading", "kindled", "seething"] }
+    },
+    "create:lit_blaze_burner": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create" } ]
+    },
+    "enderio:stirling_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "enderio" } ],
+      "state": { "powered": "true" }
+    },
+    "immersiveengineering:advanced_blast_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "state": { "active": "true" }
+    },
+    "immersiveengineering:alloy_smelter": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "state": { "active": "true" }
+    },
+    "immersiveengineering:blast_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "state": { "active": "true" }
+    },
+    "immersiveengineering:coke_oven": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "state": { "active": "true" }
+    },
+    "immersiveengineering:furnace_heater": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "immersiveengineering" } ],
+      "state": { "active": "true" }
+    },
+    "ironfurnaces:allthemodium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:copper_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:crystal_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:diamond_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:emerald_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:gold_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:iron_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:million_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:netherite_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:obsidian_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:silver_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:unobtainium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "ironfurnaces:vibranium_furnace": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ironfurnaces" } ],
+      "state": { "lit": "true" }
+    },
+    "mekanism:fuelwood_heater": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "state": { "active": "true" }
+    },
+    "mekanism:resistive_heater": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "state": { "active": "true" }
+    },
+    "mekanismgenerators:bio_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanismgenerators" } ],
+      "state": { "active": "true" }
+    },
+    "mekanismgenerators:heat_generator": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanismgenerators" } ],
+      "state": { "active": "true" }
+    }
+  }
+}

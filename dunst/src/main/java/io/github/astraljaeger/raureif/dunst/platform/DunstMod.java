@@ -37,6 +37,10 @@ public final class DunstMod {
     /** Ticks since the game was started. Only decides which chunks have their turn. */
     private static long ticks;
 
+    static long ticks() {
+        return ticks;
+    }
+
     public DunstMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, DunstConfig.SPEC);
         DeferredRegister<AttachmentType<?>> attachments =

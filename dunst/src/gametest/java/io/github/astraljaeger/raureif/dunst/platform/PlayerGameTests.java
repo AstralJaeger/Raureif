@@ -345,7 +345,7 @@ public final class PlayerGameTests {
             needed.add("raureif_dunst.configuration." + section);
         }
         for (String setting : List.of(
-                "smoke.enabled", "amount", "spreadPercent", "hazeFrom", "smogFrom", "heavySmogFrom", "dryPercent", "coldPercent",
+                "smoke.enabled", "amount", "spreadPercent", "ignoredMods", "hazeFrom", "smogFrom", "heavySmogFrom", "dryPercent", "coldPercent",
                 "rainPercent", "snowPercent", "forestFactor", "acidRain.enabled", "growthInSmog", "growthInHeavySmog", "smokeProtects",
                 "conditions", "messages.enabled", "haze", "hud", "rainWarning")) {
             needed.add("raureif_dunst.configuration." + setting);

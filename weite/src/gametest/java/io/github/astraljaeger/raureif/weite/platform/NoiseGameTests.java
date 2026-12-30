@@ -44,11 +44,11 @@ public final class NoiseGameTests {
 
     private NoiseGameTests() {}
 
-    private static NoiseGeneratorSettings settings(LevelStem stem) {
+    static NoiseGeneratorSettings settings(LevelStem stem) {
         return ((NoiseBasedChunkGenerator) stem.generator()).generatorSettings().value();
     }
 
-    private static HolderGetter<NormalNoise.NoiseParameters> noises(TestLevels levels) {
+    static HolderGetter<NormalNoise.NoiseParameters> noises(TestLevels levels) {
         return levels.server.registryAccess().lookupOrThrow(Registries.NOISE);
     }
 
@@ -85,7 +85,7 @@ public final class NoiseGameTests {
     }
 
     /** Whether a noise is the same, only this many times as large. */
-    private static void assertLarger(
+    static void assertLarger(
             GameTestHelper helper, RandomState larger, RandomState usual, ResourceKey<NormalNoise.NoiseParameters> noise, double factor) {
         for (int i = 1; i < 50; i++) {
             double x = i * 37.3;

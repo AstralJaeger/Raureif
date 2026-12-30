@@ -3,6 +3,20 @@
     "minecraft:phantom_membrane": {
       "cold": 2,
       "heat": 2
+    },
+    "raureif_hitze:gametest_powered_helmet": {
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
+    },
+    "raureif_hitze:gametest_broken_boots": {
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
+    },
+    "raureif_hitze:gametest_stackable_helmet": {
+      "cold": 5,
+      "needs_energy": true
     }
   }
 }

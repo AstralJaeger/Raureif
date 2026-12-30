@@ -19,6 +19,30 @@
     },
     "minecraft:leather_boots": {
       "cold": 1
+    },
+    "mekanism:mekasuit_helmet": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
+    },
+    "mekanism:mekasuit_bodyarmor": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
+    },
+    "mekanism:mekasuit_pants": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
+    },
+    "mekanism:mekasuit_boots": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "mekanism" } ],
+      "cold": 9,
+      "heat": 7,
+      "needs_energy": true
     }
   }
 }
