@@ -1,0 +1,20 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:mossy_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.raureif_zeit.tooth_of_time.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_zeit.tooth_of_time.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tooth_of_time": {
+      "trigger": "raureif_zeit:block_aged"
+    }
+  }
+}

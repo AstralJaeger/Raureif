@@ -1,6 +1,6 @@
 # Commands
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Operators can use these commands, also from the console:
 
@@ -15,6 +15,8 @@ Operators can use these commands, also from the console:
 | Wetter | `/raureif event preview <event>` | Shows you 15 seconds of the warning and 15 seconds of the event, with icon, sound and sky, and for a blizzard also fog and wind where it is cold enough for snow. Nobody else notices it and the plan stays the same. It works for all events, but not from the console and not while a real event is shown. |
 | Dunst | `/raureif air set <smoke>` | Sets the smoke in the chunk where you stand, from 0 to 2000 |
 | Dunst | `/raureif air sources` | Lists machines in this chunk that seem to run but have no entry for [smoke](emissions.md) |
+| Zeit | `/raureif aging finish <radius>` | Lets all blocks within 1 to 32 blocks that will [age](../guide/aging.md) do so at once |
+| Zeit | `/raureif aging restore <radius>` | Makes mossy and cracked blocks new again where Zeit could have aged them. That can include some that a player has placed. What honeycomb, a mod or a machine nearby protects stays as it is. |
 | Weite | `/raureif biomes` | Shows how large climate zones, mountain areas and continents are in this world, and whether something went wrong |
 
 Every player can use these:
@@ -25,3 +27,5 @@ Every player can use these:
 | Hitze | `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. The last line says whether ordinary animals are comfortable there. |
 | Kern, with Wetter or Wasser | `/raureif water` | Shows what the mods know about the water where you stand, and what would help. Wasser: how much the chunk can still renew, and how fast it comes back. Wetter: whether still and flowing water freeze. |
 | Dunst | `/raureif air` | Shows how the air is in the chunk where you stand: how much smoke there is, how much burns, how fast it clears, whether rain is acid, and what helps. |
+| Zeit | `/raureif aging` | Shows what will become of the block that you look at, and why. If [honeycomb](../guide/aging.md#keep-it-as-it-is) protects it, particles show the area. |
+| Zeit | `/raureif aging preview` | Shows you particles on the blocks within 16 blocks that will age some day, for 10 seconds and at most 128 of them. Nobody else sees them. |

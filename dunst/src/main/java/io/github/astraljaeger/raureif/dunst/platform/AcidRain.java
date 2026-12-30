@@ -32,7 +32,16 @@ final class AcidRain {
     /** Ticks of ordinary rain before it, in which players are warned. */
     static final int WARNING = 1_200;
 
+    /** For mods that ask Kern and do not know Dunst, such as Zeit. */
+    static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(DunstMod.ID, "acid_rain");
+
     private AcidRain() {}
+
+    /** Whether acid rain falls on a position. Never loads a chunk. */
+    boolean falls(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = AirRules.chunk(level, pos.getX() >> 4, pos.getZ() >> 4);
+        return chunk != null && falls(level, chunk, pos);
+    }
 
     /** Whether acid rain falls on a position in a loaded chunk. */
     boolean falls(ServerLevel level, LevelChunk chunk, BlockPos pos) {

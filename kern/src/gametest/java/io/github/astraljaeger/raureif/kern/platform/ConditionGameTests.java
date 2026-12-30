@@ -9,6 +9,7 @@ import io.github.astraljaeger.raureif.kern.api.DayChangedEvent;
 import io.github.astraljaeger.raureif.kern.api.SeasonChangedEvent;
 import io.github.astraljaeger.raureif.kern.application.ConditionService;
 import io.github.astraljaeger.raureif.kern.application.DimensionConditions;
+import io.github.astraljaeger.raureif.kern.application.PlaceConditions;
 import io.github.astraljaeger.raureif.kern.domain.CalendarDate;
 import io.github.astraljaeger.raureif.kern.domain.Season;
 import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
@@ -103,6 +104,60 @@ public final class ConditionGameTests {
             session.assertEvents();
         }
         helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void placeConditionsAreOnlyActiveInPlaces(GameTestHelper helper) {
+        ClimateApi climate = ClimateApi.get();
+        try (Session session = new Session(helper)) {
+            BlockPos pos = session.pos;
+            helper.assertFalse(climate.isActiveAt(session.level, pos, TestConditions.PLACE), "at first");
+            TestConditions.place = pos;
+            session.tick();
+            helper.assertTrue(climate.isActiveAt(session.level, pos, TestConditions.PLACE), "in the place");
+            helper.assertFalse(climate.isActiveAt(session.level, pos.above(), TestConditions.PLACE), "above it");
+            session.assertConditions(session.level); // not one of the dimension
+            session.assertEvents();
+
+            WARM.start(12f);
+            session.tick();
+            helper.assertTrue(climate.isActiveAt(session.level, pos.above(), WARM.id), "a condition of the dimension");
+            helper.assertFalse(climate.isActiveAt(session.nether, pos, WARM.id), "in another dimension");
+            ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("not_installed", "fog");
+            helper.assertFalse(climate.isActiveAt(session.level, pos, unknown), "unknown");
+
+            OtherSeasonMods.setInstalled(List.of("sereneseasons"));
+            for (ResourceLocation id : List.of(TestConditions.PLACE, WARM.id)) {
+                helper.assertFalse(climate.isActiveAt(session.level, pos, id), "while Raureif is off: " + id);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void brokenPlaceConditionsAreNotAskedAgain(GameTestHelper helper) {
+        PlaceConditions conditions = new PlaceConditions();
+        ResourceLocation broken = ResourceLocation.fromNamespaceAndPath(KernMod.ID, "gametest_broken");
+        ResourceLocation works = ResourceLocation.fromNamespaceAndPath(KernMod.ID, "gametest_works");
+        int[] asked = new int[1];
+        conditions.register(broken, (level, pos) -> {
+            asked[0]++;
+            throw new NoSuchMethodError("on purpose, for a test");
+        });
+        conditions.register(works, (level, pos) -> true);
+        for (int i = 0; i < 3; i++) {
+            helper.assertFalse(conditions.isActive(helper.getLevel(), BlockPos.ZERO, broken), "broken");
+            helper.assertTrue(conditions.isActive(helper.getLevel(), BlockPos.ZERO, works), "the other one");
+        }
+        helper.assertValueEqual(asked[0], 1, "questions to the broken one");
+        try {
+            conditions.register(works, (level, pos) -> false);
+        } catch (IllegalArgumentException e) {
+            helper.assertTrue(conditions.isActive(helper.getLevel(), BlockPos.ZERO, works), "the first one stays");
+            helper.succeed();
+            return;
+        }
+        helper.fail("The same ID was accepted twice");
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH)
@@ -544,6 +599,8 @@ public final class ConditionGameTests {
             restore.push(() -> {
                 WARM.reset();
                 COLD.reset();
+                TestConditions.place = null;
+                OtherSeasonMods.setInstalled(List.of());
             });
             boolean pause = KernConfig.PAUSE_WHEN_EMPTY.getAsBoolean();
             restore.push(() -> KernConfig.PAUSE_WHEN_EMPTY.set(pause));

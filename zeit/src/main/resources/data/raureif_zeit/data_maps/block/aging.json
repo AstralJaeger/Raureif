@@ -1,0 +1,41 @@
+{
+  "values": {
+    "minecraft:cobblestone": {
+      "mossy": "minecraft:mossy_cobblestone"
+    },
+    "minecraft:cobblestone_stairs": {
+      "mossy": "minecraft:mossy_cobblestone_stairs"
+    },
+    "minecraft:cobblestone_slab": {
+      "mossy": "minecraft:mossy_cobblestone_slab"
+    },
+    "minecraft:cobblestone_wall": {
+      "mossy": "minecraft:mossy_cobblestone_wall"
+    },
+    "minecraft:stone_bricks": {
+      "mossy": "minecraft:mossy_stone_bricks",
+      "cracked": "minecraft:cracked_stone_bricks"
+    },
+    "minecraft:stone_brick_stairs": {
+      "mossy": "minecraft:mossy_stone_brick_stairs"
+    },
+    "minecraft:stone_brick_slab": {
+      "mossy": "minecraft:mossy_stone_brick_slab"
+    },
+    "minecraft:stone_brick_wall": {
+      "mossy": "minecraft:mossy_stone_brick_wall"
+    },
+    "minecraft:deepslate_bricks": {
+      "cracked": "minecraft:cracked_deepslate_bricks"
+    },
+    "minecraft:deepslate_tiles": {
+      "cracked": "minecraft:cracked_deepslate_tiles"
+    },
+    "minecraft:nether_bricks": {
+      "cracked": "minecraft:cracked_nether_bricks"
+    },
+    "minecraft:polished_blackstone_bricks": {
+      "cracked": "minecraft:cracked_polished_blackstone_bricks"
+    }
+  }
+}

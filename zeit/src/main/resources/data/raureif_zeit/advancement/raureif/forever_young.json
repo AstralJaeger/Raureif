@@ -1,0 +1,20 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:honeycomb"
+    },
+    "title": {
+      "translate": "advancements.raureif_zeit.forever_young.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_zeit.forever_young.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "forever_young": {
+      "trigger": "raureif_zeit:protected"
+    }
+  }
+}

@@ -57,6 +57,7 @@ public final class DunstMod {
                         (payload, context) -> ClientAir.accept(payload)));
         ClimateApi climate = ClimateApi.get();
         climate.registerModifier(FrostWarmth.ID, FrostWarmth.INSTANCE);
+        climate.registerPlaceCondition(AcidRain.ID, AcidRain.INSTANCE::falls);
         NeoForge.EVENT_BUS.addListener(Burning::onDataMaps);
         NeoForge.EVENT_BUS.addListener(LoadedChunks::onLoad);
         NeoForge.EVENT_BUS.addListener(LoadedChunks::onUnload);

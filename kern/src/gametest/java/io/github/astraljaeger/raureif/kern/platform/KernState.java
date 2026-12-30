@@ -20,6 +20,7 @@ final class KernState implements ModState {
         OtherSeasonMods.setInstalled(List.of());
         TestConditions.WARM.reset();
         TestConditions.COLD.reset();
+        TestConditions.place = null;
         CalendarData.of(server)
                 .calendar()
                 .moveTo(new WorldCalendar((long) TestWorld.day() * WorldCalendar.TICKS_PER_DAY)
@@ -31,6 +32,7 @@ final class KernState implements ModState {
     @Override
     public void describe(MinecraftServer server, Report report) {
         report.add("other season mods", OtherSeasonMods.isAnyInstalled());
+        report.add("place of a test", TestConditions.place != null);
         report.add("date", CalendarData.of(server).calendar().day());
         // The others can come and go by themselves, so they belong to their mods.
         report.add(
@@ -46,6 +48,7 @@ final class KernState implements ModState {
                         (TestWorld.day() + 40L) * WorldCalendar.TICKS_PER_DAY)
                 .date(KernConfig.SEASON_LENGTH.getAsInt()));
         TestConditions.WARM.behaviour = everywhere -> true;
+        TestConditions.place = chunk.getPos().getWorldPosition();
         KernMod.CONDITIONS.tick(level.getServer().getAllLevels());
         OtherSeasonMods.setInstalled(List.of("sereneseasons"));
     }

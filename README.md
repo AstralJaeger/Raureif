@@ -8,10 +8,11 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
 | Raureif: Wasser | Small ponds and pools only renew as long as there is water left, and rain fills them up. Rivers, oceans and large lakes are endless. In summer, there can be a drought. Needs Kern. | In development |
 | Raureif: Dunst | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. Needs Kern. | In development |
+| Raureif: Zeit | Some stones outside slowly turn mossy or crack, depending on climate. An axe makes them new, and honeycomb keeps them as they are. Needs Kern. | In development |
 | Raureif: Weite | New worlds have larger climate zones and mountain areas, also with biome mods such as Terralith. Works without Kern, and only on the server if you like. | In development |
 | Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
 
-Wetter, Hitze, Wasser and Dunst work without each other, and Weite without all others. Target: Minecraft 1.21.1 on NeoForge.
+Wetter, Hitze, Wasser, Dunst and Zeit work without each other, and Weite without all others. Target: Minecraft 1.21.1 on NeoForge.
 
 ## Install
 
@@ -42,6 +43,7 @@ You need a Java 21 JDK.
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
 ./gradlew :wasser:runClient         # start the game with Kern and Wasser
 ./gradlew :dunst:runClient          # start the game with Kern and Dunst
+./gradlew :zeit:runClient           # start the game with Kern and Zeit
 ./gradlew :weite:runClient          # start the game with Weite only
 ./gradlew :together:runClient       # start the game with all mods
 ```

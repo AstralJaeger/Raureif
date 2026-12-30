@@ -4,6 +4,7 @@ package io.github.astraljaeger.raureif.dunst.platform;
 import io.github.astraljaeger.raureif.dunst.api.AcidRainStartingEvent;
 import io.github.astraljaeger.raureif.dunst.api.AirApi;
 import io.github.astraljaeger.raureif.dunst.domain.Stages;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -41,6 +43,11 @@ public final class AcidRainGameTests {
         return (double) grown / ATTEMPTS;
     }
 
+    /** What mods hear that only know Kern. */
+    private static boolean isAcidForKern(AirSession session, BlockPos pos) {
+        return ClimateApi.get().isActiveAt(session.level, pos, ResourceLocation.parse("raureif_dunst:acid_rain"));
+    }
+
     private static void assertGrowth(AirSession session, BlockPos pos, double expected, String when) {
         double growth = growth(session, pos, WHEAT);
         // Exact where nothing is left to chance.
@@ -60,6 +67,8 @@ public final class AcidRainGameTests {
             session.pass(AcidRain.WARNING);
             session.setSmoke(200);
             assertGrowth(session, crop, 0.5, "in smog");
+            helper.assertTrue(isAcidForKern(session, crop.above()), "mods that only know Kern hear of it");
+            helper.assertFalse(isAcidForKern(session, crop.below()), "in the ground");
             session.setSmoke(500);
             assertGrowth(session, crop, 0.25, "in heavy smog");
             session.setSmoke(100);
@@ -95,6 +104,7 @@ public final class AcidRainGameTests {
                 protection.accept(session);
                 assertGrowth(session, crop[0], 1, "with " + name);
                 helper.assertFalse(AirApi.get().isInAcidRain(session.level, crop[0].above()), "in the API with " + name);
+                helper.assertFalse(isAcidForKern(session, crop[0].above()), "in Kern with " + name);
             }
         });
         try (AirSession session = new AirSession(helper)) {

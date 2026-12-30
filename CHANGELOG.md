@@ -25,6 +25,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Mods can show a line with an icon below the season. This part of the API is experimental.
 - `/raureif climate` also shows what else changes the temperature in a place, such as smoke in a frost. Mods can ask how much of the temperature comes from a single condition. This part of the API is experimental.
 - Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
+- Mods can tell others about something that is only true in some places, such as acid rain, without knowing each other. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
@@ -42,6 +43,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - There are advancements for acid rain and for clear air after heavy smog. Packs can use the triggers `raureif_dunst:acid_rain` and `raureif_dunst:air_cleared`.
 - Next to Pollution of the Realms, that mod decides about the air, and Dunst makes no smoke.
 - Dunst has an API of its own, `raureif_dunst-api`. Other mods can ask how the air is, give off smoke, hold it back with a filter, and prevent acid rain. It is experimental.
+- Mods that only know Kern can ask it whether acid rain falls on a place.
 - Dunst adds no blocks or items, so you can remove it from a world at any time.
 - Dunst must be installed on both the server and every client. It works with Kern alone, and together with Wetter, Hitze and Wasser.
 
@@ -142,6 +144,21 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Pack makers can set the temperatures and the speed of each crop and sapling, or let it grow as in vanilla, with the data map `raureif_wetter:crop_growth`. They can choose which crops refuse bone meal with the block tag `raureif_wetter:crops`.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.
+
+## zeit 0.1.0-alpha.1
+
+- First version. Outside, some stones slowly turn mossy where it is damp, or crack in frost and great heat: cobblestone and stone bricks with their stairs, slabs and walls, and the bricks of deepslate, the Nether and blackstone. It uses only blocks of the game.
+- Only about 7% of a high wall of stone bricks ages, and more of a low one, most of it at the foot, near plants and water. It takes about a year in plains, less in a jungle, and it ends: a place that is not chosen never ages. Indoors, below a roof, below y = 40, in the Nether and in the End, nothing changes. Time only counts while a player is near.
+- An axe makes aged blocks new, as with copper. Mossy blocks that somebody has placed on purpose usually need sneaking. A mossy block also becomes a new one in the crafting grid, and a cracked one together with a clay ball.
+- Honeycomb protects everything within 8 blocks. Only a player can end that, with an axe or by breaking the block.
+- Every player can use `/raureif aging preview` to see on the first day which blocks will age, and `/raureif aging` to find out why a block does or does not. Operators can let everything age at once with `/raureif aging finish`, and undo it with `/raureif aging restore`.
+- Blocks with a content never change, nothing ages within 8 blocks of machines of other mods, and no block around a changed one is updated.
+- With Dunst, moss does not grow in acid rain, and bricks crack faster.
+- Pack makers can add blocks with the data map `raureif_zeit:aging`. Entries that would change more than the look are rejected. The block tags `raureif_zeit:damp` and `raureif_zeit:keeps_new` decide what stands beside them.
+- There are advancements for the first block that ages and for the first honeycomb. Packs can use the triggers `raureif_zeit:block_aged` and `raureif_zeit:protected`.
+- Zeit has an API of its own, `raureif_zeit-api`. Other mods can ask what a block turns into, protect places, and prevent a change. It is experimental.
+- Next to Immersive Weathering, that mod decides how blocks age, and Zeit does nothing.
+- Zeit adds no blocks or items, so you can remove it from a world at any time. It must be installed on both the server and every client, and works with Kern alone.
 
 ## bom 0.1.0-alpha.1
 

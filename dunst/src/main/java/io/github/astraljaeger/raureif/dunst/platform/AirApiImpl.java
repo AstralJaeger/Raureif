@@ -33,8 +33,7 @@ public final class AirApiImpl implements AirApi {
 
     @Override
     public boolean isInAcidRain(ServerLevel level, BlockPos pos) {
-        LevelChunk loaded = AirRules.chunk(level, pos.getX() >> 4, pos.getZ() >> 4);
-        return loaded != null && AcidRain.INSTANCE.falls(level, loaded, pos);
+        return AcidRain.INSTANCE.falls(level, pos);
     }
 
     @Override

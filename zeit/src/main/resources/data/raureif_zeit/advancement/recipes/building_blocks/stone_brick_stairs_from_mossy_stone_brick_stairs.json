@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aged": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:mossy_stone_brick_stairs"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "raureif_zeit:stone_brick_stairs_from_mossy_stone_brick_stairs"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aged"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "raureif_zeit:stone_brick_stairs_from_mossy_stone_brick_stairs"
+    ]
+  }
+}

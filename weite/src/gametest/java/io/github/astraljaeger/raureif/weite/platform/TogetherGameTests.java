@@ -114,6 +114,7 @@ public final class TogetherGameTests {
                 helper.assertTrue(water.stream().anyMatch(answer -> answer.contains("raureif_wasser")), "Wasser says: " + water);
                 helper.assertTrue(water.stream().anyMatch(answer -> answer.contains("raureif_wetter")), "Wetter says: " + water);
                 assertAnswers(helper, level, place, "raureif air", "commands.raureif_dunst.");
+                assertAnswers(helper, level, place, "raureif aging finish 32", "commands.raureif_zeit.");
                 String biome = level.getBiome(place).getRegisteredName();
                 float expected = 20 * level.getBiome(place).value().getBaseTemperature() - 5;
                 List<String> climate = answers(level, place, "raureif climate");

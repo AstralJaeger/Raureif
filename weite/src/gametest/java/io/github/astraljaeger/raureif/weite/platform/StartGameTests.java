@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -57,9 +58,17 @@ public final class StartGameTests {
         return data;
     }
 
+    /**
+     * On the ground in the chunk of the start. The game puts the bonus chest on a random column of it, which can be much higher or
+     * lower than the start, so this looks at all of them.
+     */
     private static long chests(ServerLevel level, BlockPos start) {
-        return BlockPos.betweenClosedStream(start.offset(-24, -8, -24), start.offset(24, 8, 24))
-                .filter(pos -> level.getBlockState(pos).is(Blocks.CHEST))
+        level.getChunk(start); // without it, there would be no heights
+        ChunkPos chunk = new ChunkPos(start);
+        return BlockPos.betweenClosedStream(
+                        chunk.getMinBlockX(), 0, chunk.getMinBlockZ(), chunk.getMaxBlockX(), 0, chunk.getMaxBlockZ())
+                .map(column -> level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below())
+                .filter(ground -> level.getBlockState(ground).is(Blocks.CHEST))
                 .count();
     }
 

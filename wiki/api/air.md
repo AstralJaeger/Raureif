@@ -55,6 +55,7 @@ public final class AirExample {
 - **Machines that run on electricity** should give off nothing.
 - **A filter** is asked once a minute for each burning block, and for each call of `emit`. It can only make smoke less. `/raureif air` does not ask it, and shows the smoke before all filters. If it throws an error, Dunst logs it once and does not ask it again until the game is restarted.
 - **`AcidRainStartingEvent`** comes once for each chunk and rain, in the first minute of the rain if a player is there to be warned, and otherwise when the rain gets acid. It comes again if the chunk or the world was loaded again. If you cancel it, this rain stays ordinary rain in this chunk.
+- **If your mod only knows Kern,** ask `ClimateApi.get().isActiveAt(level, pos, ResourceLocation.parse("raureif_dunst:acid_rain"))`. It gives the same answer as `isInAcidRain`, and false without Dunst.
 - **To protect a kind of crop,** use the block tag `raureif_dunst:acid_resistant`. To protect a place, cancel the event for its chunk.
 - **Small amounts** from `emit` count together. If less than 0.5 is in a chunk at the end of a minute, it disappears.
 - **Smoke in a frost** changes the temperature of Kern, so ask Kern as usual.
