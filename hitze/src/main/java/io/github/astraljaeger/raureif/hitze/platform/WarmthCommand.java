@@ -33,18 +33,19 @@ final class WarmthCommand {
 
     private static int show(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        int result = showPlayer(source, player);
+        Place here = Exposures.INSTANCE.surroundings().at(player);
+        int result = showPlayer(source, player, here);
         if (Animals.INSTANCE.isOn()) {
             AnimalPlace place = Exposures.INSTANCE
                     .surroundings()
-                    .animalPlace(player.serverLevel(), player.blockPosition(), AnimalClimate.ORDINARY);
+                    .animalPlace(here, AnimalClimate.ORDINARY);
             send(source, "animals." + place.key(), result);
         }
         return result;
     }
 
     /** @return the temperature that the player feels, in whole degrees */
-    private static int showPlayer(CommandSourceStack source, ServerPlayer player) {
+    private static int showPlayer(CommandSourceStack source, ServerPlayer player, Place here) {
         if (!Exposures.INSTANCE.isOn()) {
             if (HitzeConfig.MODE.get() == HitzeConfig.Mode.AUTO) {
                 source.sendSuccess(OtherTemperatureMods::message, false);
@@ -55,20 +56,19 @@ final class WarmthCommand {
         if (!Exposures.INSTANCE.affects(player)) {
             return send(source, "game_mode", 0);
         }
-        Surroundings surroundings = Exposures.INSTANCE.surroundings();
         ServerLevel level = player.serverLevel();
-        BlockPos pos = player.blockPosition();
+        BlockPos pos = here.pos();
         ComfortRange range = Surroundings.comfortRange(player);
         float outside = ClimateApi.get().temperature(level, pos);
-        float withoutHeat = surroundings.felt(level, pos, outside);
+        float withoutHeat = Surroundings.felt(here, outside);
         boolean tooCold = withoutHeat < range.coldest();
-        boolean heated = tooCold && surroundings.isHeated(player, pos);
+        boolean heated = tooCold && (player.isOnFire() || here.isHeated());
         float felt = heated ? Comfort.nearHeat(withoutHeat) : withoutHeat;
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
         int result = degrees(felt, range);
 
         send(source, "here", result, result, degrees(outside, range), WarmthTexts.coldest(range), WarmthTexts.hottest(range));
-        boolean roofsHelp = surroundings.roofsHelp(level);
+        boolean roofsHelp = here.roofsHelp();
         float roof = Comfort.felt(outside, true, pos.getY());
         if (roofsHelp) {
             send(source, "options", result, degrees(outside, range), degrees(roof, range), degrees(Comfort.nearHeat(outside), range));
@@ -85,7 +85,7 @@ final class WarmthCommand {
             send(source, "exposure", result, WarmthTexts.exposure(exposure.shown(), exposure.trend()));
         }
         boolean roofIsEnough = roofsHelp
-                && !surroundings.hasRoof(level, pos)
+                && !here.hasRoof()
                 && Comfort.discomfort(roof, range.coldest(), range.hottest()) == 0;
         if (exposure.protectedTicks() > 0 && discomfort != 0) {
             int minutes = Math.ceilDiv(exposure.protectedTicks(), 60 * 20);

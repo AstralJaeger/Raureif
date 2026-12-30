@@ -62,6 +62,7 @@ public final class HeatSourceGameTests {
             helper.getLevel().setBlock(pos, state, FLAGS);
             helper.assertValueEqual(
                     ClimateApi.get().hasHeatSourceNearby(helper.getLevel(), pos.east(2), 3), expected, "heat of " + what);
+            helper.assertValueEqual(ClimateApi.get().isHeatSource(state), expected, "heat of " + what + ", without a place");
         }
 
         @Override

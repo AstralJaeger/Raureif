@@ -140,7 +140,7 @@ final class HeatSources {
         return false;
     }
 
-    private static boolean givesHeat(BlockState state) {
+    static boolean givesHeat(BlockState state) {
         return isHot(state) && !isIgnored(state.getBlock());
     }
 

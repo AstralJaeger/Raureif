@@ -550,6 +550,10 @@ public final class EffectsGameTests {
             suit.set(DataComponents.CUSTOM_NAME, Component.literal("Empty"));
             helper.assertValueEqual(
                     ExposureApi.get().comfortRange(player), new ComfortRange(0, 32), "with an empty suit");
+
+            helper.assertFalse(Exposures.INSTANCE.surroundings().at(player).hasRoof(), "a roof under the open sky");
+            player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BIG_DRIPLEAF));
+            helper.assertTrue(Exposures.INSTANCE.surroundings().at(player).hasRoof(), "below an umbrella");
         }
         helper.succeed();
     }

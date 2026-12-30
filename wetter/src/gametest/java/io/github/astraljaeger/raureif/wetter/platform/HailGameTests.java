@@ -578,12 +578,13 @@ public final class HailGameTests {
             }
             session.set(pos, AIR);
 
-            // One player, a storm of 3 minutes. Only part of the area is loaded and at the right height.
+            // One player, a storm of 3 minutes, and good ground wherever ice can fall, so chance only decides where it lies.
+            wideFloor(session, STONE);
             session.join(session.at(8, 0, 8));
             int chunks = session.level.getChunkSource().getLoadedChunksCount();
             session.hail(3_600);
             List<ItemEntity> ice = session.items();
-            helper.assertTrue(ice.size() >= 4 && ice.size() <= 12, "pieces of ice: " + ice.size());
+            helper.assertValueEqual(ice.size(), 3_600 / HailStorm.ICE_INTERVAL, "pieces of ice");
             for (ItemEntity item : ice) {
                 helper.assertTrue(
                         item.getItem().is(Items.ICE) && item.getItem().getCount() == 1, "item " + item.getItem());
@@ -606,6 +607,10 @@ public final class HailGameTests {
             helper.assertValueEqual(session.items().size(), HailStorm.MOST_ICE, "pieces around 21 players");
 
             session.items().forEach(ItemEntity::discard);
+            wideFloor(session, FARMLAND);
+            session.hail(1_000);
+            helper.assertValueEqual(session.items().size(), 0, "on fields");
+            wideFloor(session, STONE);
             session.rule(GameRules.RULE_DOMOBLOOT, false);
             session.hail(1_000);
             helper.assertValueEqual(session.items().size(), 0, "without doMobLoot");
@@ -617,6 +622,15 @@ public final class HailGameTests {
             helper.assertValueEqual(session.items().size(), 0, "for players deep below the ground");
         }
         helper.succeed();
+    }
+
+    /** As far as ice falls around the middle of the chunk. The chunks beside it tick too. */
+    private static void wideFloor(EventSession session, BlockState state) {
+        for (BlockPos pos : BlockPos.betweenClosed(
+                session.at(8, -1, 8).offset(-HailStorm.ICE_RANGE, 0, -HailStorm.ICE_RANGE),
+                session.at(8, -1, 8).offset(HailStorm.ICE_RANGE, 0, HailStorm.ICE_RANGE))) {
+            session.set(pos.immutable(), state);
+        }
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)

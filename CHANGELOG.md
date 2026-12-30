@@ -8,6 +8,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
+- Mods can ask whether a block that is not in the world, such as one in a vehicle, would give heat. They can also run code for another mod in a guard, which switches it off if that mod has changed. Both parts of the API are experimental.
 - Kern tells other mods the exact time of its calendar and when it has started, and the temperature by day, which leaves out the colder nights.
 - Kern tells other mods the usual temperature by day and at night on another date, and whether it is night now. This part of the API is experimental.
 - Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
@@ -29,6 +30,15 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Mods can tell others about something that is only true in some places, such as acid rain, without knowing each other. This part of the API is experimental.
 - Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
+
+## bruecke-create 0.1.0-alpha.1
+
+- First version, for Create 6.0.10 and later 6.0 versions. It needs Kern and Create, and does nothing without Hitze.
+- On trains, elevators and all other contraptions, a roof above you counts as a roof, and a hot block within 8 blocks as a heat source, such as a Blaze Burner with a blaze. This is so for players and animals, sitting or standing.
+- `/raureif warmth` and the icon on the screen are right in a train.
+- Servers can switch it off with the setting `contraptions.shelter`.
+- If an update of Create 6.0 does not fit, it switches itself off with one line in the log, and the game goes on. Create 6.1 needs a new version of it.
+- On a server, only the server needs it.
 
 ## dunst 0.1.0-alpha.1
 
@@ -69,6 +79,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - There are advancements for a comfortable barn, four linings and, together with Wetter, a campfire in a blizzard. Packs can use the triggers `raureif_hitze:exposure` and `raureif_hitze:animal_bred` in advancements of their own.
 - Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage or protect a player, for example with a suit that has energy. It is experimental.
+- Mods can tell Hitze about a roof or a heat source that is no block of the world, such as in a vehicle. Together with Raureif: Brücke Create, those of trains count.
+- For somebody who sits, the seat itself is no roof any more.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
 
 ## wasser 0.1.0-alpha.1

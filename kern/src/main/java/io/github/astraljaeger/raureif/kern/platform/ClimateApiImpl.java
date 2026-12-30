@@ -19,6 +19,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
@@ -136,6 +137,11 @@ public final class ClimateApiImpl implements ClimateApi {
             throw new IllegalArgumentException("radius must be 0 to " + MAX_HEAT_RADIUS + ": " + radius);
         }
         return HeatSources.isNearby(level, pos, radius);
+    }
+
+    @Override
+    public boolean isHeatSource(BlockState state) {
+        return HeatSources.givesHeat(state);
     }
 
     @Override

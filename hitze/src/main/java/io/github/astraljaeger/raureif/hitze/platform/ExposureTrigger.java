@@ -3,16 +3,13 @@ package io.github.astraljaeger.raureif.hitze.platform;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
-import io.github.astraljaeger.raureif.hitze.domain.Comfort;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -39,10 +36,11 @@ final class ExposureTrigger extends SimpleCriterionTrigger<ExposureTrigger.Condi
     void trigger(ServerPlayer player, ExposureStage before, ExposureStage now, boolean hot) {
         int step = Integer.signum(now.ordinal() - before.ordinal());
         Kind kind = hot ? Kind.HEAT : Kind.COLD;
+        Place place = new Surroundings(climate).at(player);
         for (int i = before.ordinal(); i != now.ordinal(); i += step) {
             ExposureStage from = STAGES[i];
             ExposureStage stage = STAGES[i + step];
-            trigger(player, conditions -> conditions.matches(climate, player, from, stage, kind));
+            trigger(player, conditions -> conditions.matches(climate, place, from, stage, kind));
         }
     }
 
@@ -90,16 +88,13 @@ final class ExposureTrigger extends SimpleCriterionTrigger<ExposureTrigger.Condi
 
         /** The search for a heat source is by far the slowest, so it comes last. */
         private boolean matches(
-                ClimateApi climate, ServerPlayer player, ExposureStage before, ExposureStage now, Kind current) {
-            ServerLevel level = player.serverLevel();
-            BlockPos pos = player.blockPosition();
+                ClimateApi climate, Place place, ExposureStage before, ExposureStage now, Kind current) {
             return (stage.isEmpty() || stage.get() == now)
                     && (from.isEmpty() || from.get() == before)
                     && (kind.isEmpty() || kind.get() == current)
-                    && (condition.isEmpty() || climate.conditions(level).contains(condition.get()))
-                    && (sheltered.isEmpty() || sheltered.get() == climate.isSheltered(level, pos))
-                    && (nearHeatSource.isEmpty()
-                            || nearHeatSource.get() == climate.hasHeatSourceNearby(level, pos, Comfort.HEAT_RADIUS));
+                    && (condition.isEmpty() || climate.conditions(place.level()).contains(condition.get()))
+                    && (sheltered.isEmpty() || sheltered.get() == place.isSheltered())
+                    && (nearHeatSource.isEmpty() || nearHeatSource.get() == place.isHeated());
         }
     }
 }

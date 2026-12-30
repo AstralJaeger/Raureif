@@ -1,3 +1,4 @@
+import java.util.Properties
 import net.neoforged.moddevgradle.internal.RunGameTask
 import org.cyclonedx.gradle.CyclonedxDirectTask
 
@@ -25,6 +26,10 @@ val minecraftVersion = prop("minecraft_version")
 val kernVersionRange = findProperty("kern_version_range")?.toString()
 // A mod without a public API publishes no API artifact.
 val hasApi = file("src/api").exists()
+
+// Its own, without those of the root project.
+val ownProperties = Properties().apply { file("gradle.properties").inputStream().use(::load) }
+    .map { (name, value) -> name.toString() to value.toString() }.toMap()
 
 version = "$modVersion+mc$minecraftVersion"
 description = modDescription
@@ -125,9 +130,9 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "neo_version" to prop("neo_version"),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "loader_version_range" to prop("loader_version_range"),
-        kernVersionRange?.let { "kern_version_range" to it },
-    ).toMap()
+    ).toMap() + ownProperties.filterKeys { it.endsWith("_version_range") }
     inputs.properties(values)
+    filteringCharset = "UTF-8"
     expand(values)
     from("src/main/templates")
     into(layout.buildDirectory.dir("generated/sources/modMetadata"))

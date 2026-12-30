@@ -14,6 +14,8 @@ val artifacts = rootProject.subprojects.flatMap { mod ->
     val file = mod.projectDir.resolve("gradle.properties")
     val values = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
     val id = values.getProperty("mod_id") ?: return@flatMap emptyList()
+    // A Brücke follows the versions of the other mod, and nobody compiles against it.
+    if (values.containsKey("other_mod")) return@flatMap emptyList()
     val full = "${values.getProperty("mod_version")}+mc${property("minecraft_version")}"
     val hasApi = mod.projectDir.resolve("src/api").exists()
     listOfNotNull("$group:$id:$full", "$group:$id-api:$full".takeIf { hasApi })

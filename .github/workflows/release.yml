@@ -1,5 +1,5 @@
 name: Release
-# Tags look like kern/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1.
+# Tags look like kern/v1.2.0+mc1.21.1, bruecke-create/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1.
 on:
   push:
     tags: ["*/v*"]
@@ -33,7 +33,12 @@ jobs:
           module="${TAG%%/v*}"
           version="${TAG#*/v}"
           [[ "$module" =~ ^[a-z-]+$ ]] || { echo "::error::Unknown module in tag $TAG"; exit 1; }
-          actual="$(./gradlew -q ":$module:printVersion" | tail -n 1)"
+          # A Brücke needs a download of another mod, all others must not depend on it.
+          case "$module" in
+            bruecke-*) folder="bruecken/${module#bruecke-}"; options=; tasks=":packtest:packtest" ;;
+            *) folder="$module"; options=-PwithoutBruecken; tasks= ;;
+          esac
+          actual="$(./gradlew -q $options ":$module:printVersion" | tail -n 1)"
           [[ "$actual" == "$version" ]] || { echo "::error::Tag says $version, the build says $actual"; exit 1; }
           awk -v heading="## $module ${version%%+*}" '
             /^## / { found = ($0 == heading); next }
@@ -43,16 +48,17 @@ jobs:
             "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> "$RUNNER_TEMP/notes.md"
           channel=central
           [[ "$version" == *-alpha* ]] && channel=github
-          { echo "MODULE=$module"; echo "VERSION=$version"; echo "CHANNEL=$channel"; } >> "$GITHUB_ENV"
+          { echo "MODULE=$module"; echo "FOLDER=$folder"; echo "OPTIONS=$options"; echo "MORE_TESTS=$tasks"; echo "VERSION=$version"; echo "CHANNEL=$channel"; } >> "$GITHUB_ENV"
 
+      # A Brücke also next to the real mods.
       - name: Test
-        run: ./gradlew build runGameTestServer
+        run: ./gradlew $OPTIONS build runGameTestServer $MORE_TESTS
 
       - name: Build and sign
         env:
           ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
-        run: ./gradlew --no-configuration-cache -Prelease ":$MODULE:centralBundle"
+        run: ./gradlew --no-configuration-cache -Prelease $OPTIONS ":$MODULE:centralBundle"
 
       - name: Publish alpha to GitHub Packages
         if: env.CHANNEL == 'github'
@@ -61,7 +67,7 @@ jobs:
           ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
           ORG_GRADLE_PROJECT_gitHubPackagesUsername: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gitHubPackagesPassword: ${{ github.token }}
-        run: ./gradlew --no-configuration-cache -Prelease ":$MODULE:publishAllPublicationsToGitHubPackagesRepository"
+        run: ./gradlew --no-configuration-cache -Prelease $OPTIONS ":$MODULE:publishAllPublicationsToGitHubPackagesRepository"
 
       # Uploads only. A version on Central can never be deleted, so the last step is a click in the portal.
       - name: Upload to Maven Central
@@ -73,7 +79,7 @@ jobs:
           token="$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)"
           echo "::add-mask::$token"
           id="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
-            -F bundle=@"$MODULE/build/central/central-bundle.zip" \
+            -F bundle=@"$FOLDER/build/central/central-bundle.zip" \
             "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")"
           for _ in $(seq 60); do
             status="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
@@ -90,7 +96,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -t files < <(find "$MODULE/build/staging" -type f \
+          mapfile -t files < <(find "$FOLDER/build/staging" -type f \
             \( -name '*.jar' -o -name '*.zip' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) | sort)
           flags=()
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)

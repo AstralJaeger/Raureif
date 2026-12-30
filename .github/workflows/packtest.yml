@@ -8,6 +8,7 @@ on:
     paths:
       - "packtest/**"
       - "build-logic/**"
+      - "bruecken/**"
       - "**/data_maps/**"
       - "**/tags/block/**"
       # What reads them, and the tests that only run here.

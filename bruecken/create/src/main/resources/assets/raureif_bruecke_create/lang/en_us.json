@@ -1,0 +1,5 @@
+{
+  "raureif_bruecke_create.configuration.contraptions": "Contraptions",
+  "raureif_bruecke_create.configuration.shelter": "Roofs and heat sources",
+  "raureif_bruecke_create.configuration.shelter.tooltip": "On trains and other contraptions, their own roofs and heat sources count for players and animals. A change counts at once."
+}

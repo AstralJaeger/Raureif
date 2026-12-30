@@ -118,8 +118,8 @@ This one is for a crop that was planted outdoors too early:
 | `from` | The stage right before, so it tells the direction |
 | `kind` | `heat` or `cold`. For `comfortable`, it is what the player has recovered from. |
 | `condition` | ID of a [condition](../api/conditions.md) that is active in the dimension, such as `raureif_wetter:blizzard`. An unknown ID never matches, without a message. |
-| `sheltered` | Whether the player has a roof |
-| `near_heat_source` | Whether a heat source is within 8 blocks |
+| `sheltered` | Whether the player has a roof. Those that other mods add count too, such as in a [train](../guide/with-create.md#trains-and-other-contraptions). |
+| `near_heat_source` | Whether a heat source is within 8 blocks, also on a train |
 
 This one is for overheating to 75%:
 

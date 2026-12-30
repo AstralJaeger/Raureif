@@ -47,6 +47,7 @@ The times are in minutes and seconds, at y = 80 or below. Higher up it gets cold
 - **Dangerous weather** means [heatwaves](heatwaves.md) and [blizzards](blizzards.md). A heatwave only makes heat dangerous, and a blizzard only cold. Frosts and hail never cost you health.
 - **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. The armour value and enchantments do not help against it, but a totem works. [Linings](clothes.md) only delay or prevent that it comes so far.
 - **In Creative and Spectator,** you feel nothing. Heat and cold never harm animals, villagers and monsters. Animals can only gain from a [comfortable barn](animals.md).
+- **Trains of Create** are no shelter without a [small extra mod](with-create.md#trains-and-other-contraptions).
 - **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.
 
 An icon below the season shows how cold or hot you are, and whether it gets worse. To change what you see, open Mods in the pause menu, select Raureif: Hitze and click Config, or edit `config/raureif_hitze-client.toml`:

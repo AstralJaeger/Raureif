@@ -1,0 +1,49 @@
+import net.neoforged.moddevgradle.internal.RunGameTask
+
+// A Brücke: a mod of its own that connects Raureif with one other mod, if data is not enough. Its gradle.properties also has:
+//   other_mod                  the other mod, as packtest/mods.txt calls it. The Brücke is compiled against exactly that file.
+//   other_mod_libraries        optional: more lines of packtest/mods.txt that the other mod needs to start
+//   other_mod_version_range    versions of the other mod that players may have
+//   kern_version_range         as for every mod that needs Kern
+//   feature_mods               optional: Raureif mods whose API it uses. They are there when the game runs, but players do
+//                              not have to install them. Each one also needs its <name>_version_range.
+// Several names are separated by commas. All ranges can be used in the template of neoforge.mods.toml. The file of the other
+// mod never gets into a jar or an artifact of ours.
+plugins {
+    id("raureif.mod")
+}
+
+repositories { modrinth() }
+
+fun names(property: String) = findProperty(property)?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+val others = listOf(property("other_mod").toString()) + names("other_mod_libraries")
+val allPinned = readPinnedMods(rootProject.file("packtest/mods.txt"))
+val pinned = others.map { other ->
+    allPinned.filter { it.project == other }.distinctBy { it.hash }.singleOrNull()
+        ?: error("packtest/mods.txt must have exactly one file for $other")
+}
+val features = names("feature_mods")
+
+val otherModFile = configurations.create("otherMod") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val featureRuntime = configurations.create("featureRuntime") {
+    isCanBeConsumed = false
+    isCanBeResolved = false
+}
+pinned.forEach { dependencies.add(otherModFile.name, it.coordinates) }
+configurations.runtimeClasspath { extendsFrom(otherModFile, featureRuntime) }
+listOf(sourceSets.main.get(), sourceSets["gametest"]).forEach { sources ->
+    configurations[sources.compileOnlyConfigurationName].extendsFrom(otherModFile)
+    features.forEach {
+        dependencies.add(sources.compileOnlyConfigurationName, dependencies.project(":$it", configuration = "apiOnly"))
+    }
+}
+// Tests may also need the libraries that the other mod brings inside of its file.
+dependencies.add(sourceSets["gametest"].compileOnlyConfigurationName, librariesInside(otherModFile))
+features.forEach { dependencies.add(featureRuntime.name, project(":$it")) }
+
+tasks.withType<JavaCompile>().configureEach { doFirst(objects.newInstance<CheckPinnedMods>(otherModFile, pinned)) }
+tasks.withType<RunGameTask>().configureEach { doFirst(objects.newInstance<CheckPinnedMods>(otherModFile, pinned)) }
