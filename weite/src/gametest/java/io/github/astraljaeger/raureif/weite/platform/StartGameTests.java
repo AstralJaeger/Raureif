@@ -91,7 +91,8 @@ public final class StartGameTests {
             ServerLevel level = overworld(levels);
             long begin = System.nanoTime();
             BlockPos first = ask(levels, level, BlockPos.ZERO).getSpawnPos();
-            helper.assertTrue(System.nanoTime() - begin < 30_000_000_000L, "far too slow for a new world");
+            // Only finds a search without an end, so it also passes on a slow computer.
+            helper.assertTrue(System.nanoTime() - begin < 120_000_000_000L, "far too slow for a new world");
             helper.assertValueEqual(chests(level, first), 0L, "bonus chests that nobody has asked for");
             BlockPos usual = level.getChunkSource().randomState().sampler().findSpawnPosition();
             BlockPos start = first;

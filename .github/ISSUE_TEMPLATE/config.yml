@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Guide and reference
-    url: https://github.com/AstralJaeger/Raureif/tree/main/wiki
+    url: https://github.com/AstralJaeger/Raureif#readme
     about: How everything works, for players, pack makers and mod developers.
   - name: Question
     url: https://github.com/AstralJaeger/Raureif/discussions
-    about: Ask in Discussions.
+    about: You are not sure whether something is a bug, or how it works? Ask here.
   - name: Security problem
     url: https://github.com/AstralJaeger/Raureif/security/advisories/new
     about: Report it privately.

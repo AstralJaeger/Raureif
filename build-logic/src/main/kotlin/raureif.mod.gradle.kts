@@ -52,6 +52,7 @@ fun lib(alias: String) = libs.findLibrary(alias).get()
 repositories {
     mavenCentral()
 }
+releasedFiles()
 
 dependencies {
     implementation(domain.output)
@@ -76,11 +77,16 @@ if (kernVersionRange != null) {
         isCanBeResolved = false
     }
     configurations.runtimeClasspath { extendsFrom(kernRuntime) }
+    // With -PoldestKern, the released file of the oldest version in the range takes the place of the one from here.
+    val oldestKern = if (hasProperty("oldestKern")) oldestToTest(modules().single { it.project == name }, "kern") else null
     dependencies {
         listOf(api, main, gametest).forEach {
-            add(it.compileOnlyConfigurationName, project(":kern", configuration = "apiOnly"))
+            add(
+                it.compileOnlyConfigurationName,
+                oldestKern?.let { version -> released("kern", "raureif_kern-api", version) } ?: project(":kern", configuration = "apiOnly"),
+            )
         }
-        add(kernRuntime.name, project(":kern"))
+        add(kernRuntime.name, oldestKern?.let { released("kern", "raureif_kern", it) } ?: project(":kern"))
     }
 }
 
@@ -203,6 +209,23 @@ if (hasApi) {
         isCanBeResolved = false
     }
     artifacts.add(apiOnly.name, apiJar)
+
+    val japicmp = configurations.create("japicmp") { isCanBeConsumed = false }
+    dependencies.add(japicmp.name, lib("japicmp"))
+    // Not a part of `check`, because it needs the tags and downloads the last release.
+    tasks.register<CheckApi>("checkApi") {
+        group = "verification"
+        description = "Compares the public API with that of the last release."
+        val last = lastRelease(project.name)
+        tool.from(japicmp)
+        if (last != null) {
+            oldVersion = last
+            old.from(configurations.detachedConfiguration(dependencies.create(released(project.name, "$modId-api", last))))
+        }
+        new.from(apiJar)
+        newVersion = project.version.toString()
+        report = layout.buildDirectory.file("reports/api/${project.name}.md")
+    }
 }
 
 tasks.test {

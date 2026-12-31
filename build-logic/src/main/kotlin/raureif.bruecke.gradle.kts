@@ -34,17 +34,25 @@ val featureRuntime = configurations.create("featureRuntime") {
     isCanBeConsumed = false
     isCanBeResolved = false
 }
+// With -PoldestKern, also the oldest version of each of these mods that it accepts.
+val own = modules().single { it.project == name }
+val oldestFeatures = features.associateWith { if (hasProperty("oldestKern")) oldestToTest(own, it) else null }
 pinned.forEach { dependencies.add(otherModFile.name, it.coordinates) }
 configurations.runtimeClasspath { extendsFrom(otherModFile, featureRuntime) }
 listOf(sourceSets.main.get(), sourceSets["gametest"]).forEach { sources ->
     configurations[sources.compileOnlyConfigurationName].extendsFrom(otherModFile)
-    features.forEach {
-        dependencies.add(sources.compileOnlyConfigurationName, dependencies.project(":$it", configuration = "apiOnly"))
+    oldestFeatures.forEach { (feature, oldest) ->
+        dependencies.add(
+            sources.compileOnlyConfigurationName,
+            oldest?.let { released(feature, "raureif_$feature-api", it) } ?: dependencies.project(":$feature", configuration = "apiOnly"),
+        )
     }
 }
 // Tests may also need the libraries that the other mod brings inside of its file.
 dependencies.add(sourceSets["gametest"].compileOnlyConfigurationName, librariesInside(otherModFile))
-features.forEach { dependencies.add(featureRuntime.name, project(":$it")) }
+oldestFeatures.forEach { (feature, oldest) ->
+    dependencies.add(featureRuntime.name, oldest?.let { released(feature, "raureif_$feature", it) } ?: project(":$feature"))
+}
 // For tests that read files of the repository, such as the examples of the wiki.
 neoForge.runs.configureEach { systemProperty("raureif.repository", rootDir.path) }
 

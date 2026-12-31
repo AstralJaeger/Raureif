@@ -1,73 +1,141 @@
 name: Release
-# Tags look like kern/v1.2.0+mc1.21.1, bruecke-create/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1.
+run-name: Release ${{ github.ref_name }}
+# Tags look like kern/v1.2.0+mc1.21.1, bruecke-create/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1. No job has more rights than it
+# needs, and nothing of the repository runs in the one with the keys.
 on:
   push:
     tags: ["*/v*"]
+  # For a tag that GitHub has missed, as it does with more than three at once: gh workflow run release.yml --ref <tag>
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
+
+# Unlike the default, this also stops if something fails before the end of a pipe.
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: release-${{ github.ref }}
 
+env:
+  TAG: ${{ github.ref_name }}
+
 jobs:
-  release:
+  check:
+    name: Tag and changelog
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    environment: release
-    env:
-      TAG: ${{ github.ref_name }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-disabled: true
-
-      - name: Check tag and changelog
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only what is merged can be released
         run: |
-          module="${TAG%%/v*}"
-          version="${TAG#*/v}"
-          [[ "$module" =~ ^[a-z-]+$ ]] || { echo "::error::Unknown module in tag $TAG"; exit 1; }
-          # A Brücke needs a download of another mod, all others must not depend on it.
-          case "$module" in
-            bruecke-*) folder="bruecken/${module#bruecke-}"; options=; tasks=":packtest:packtest" ;;
-            *) folder="$module"; options=-PwithoutBruecken; tasks= ;;
-          esac
-          actual="$(./gradlew -q $options ":$module:printVersion" | tail -n 1)"
-          [[ "$actual" == "$version" ]] || { echo "::error::Tag says $version, the build says $actual"; exit 1; }
-          awk -v heading="## $module ${version%%+*}" '
-            /^## / { found = ($0 == heading); next }
-            found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md has no entry for $module ${version%%+*}"; exit 1; }
-          printf '\nGuide and reference for this version: %s/%s/tree/%s/wiki\n' \
-            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> "$RUNNER_TEMP/notes.md"
-          channel=central
-          [[ "$version" == *-alpha* ]] && channel=github
-          { echo "MODULE=$module"; echo "FOLDER=$folder"; echo "OPTIONS=$options"; echo "MORE_TESTS=$tasks"; echo "VERSION=$version"; echo "CHANNEL=$channel"; } >> "$GITHUB_ENV"
-
-      # A Brücke also next to the real mods.
-      - name: Test
-        run: ./gradlew $OPTIONS build runGameTestServer $MORE_TESTS
-
-      - name: Build and sign
+          git branch --remotes --contains "$GITHUB_SHA" --format '%(refname:lstrip=3)' | grep -xE 'main|mc/.+' ||
+            { echo "::error::$TAG is on no branch that has releases"; exit 1; }
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      - run: ./gradlew checkRelease "-Ptag=$TAG"
+      - name: What it needs is not only tagged, but released
         env:
-          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
-        run: ./gradlew --no-configuration-cache -Prelease $OPTIONS ":$MODULE:centralBundle"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -ra tags < <(sed -n 's/^NEEDS=//p' build/workflows/release.txt)
+          for needed in "${tags[@]}"; do
+            [[ "$(gh release view "$needed" --json isDraft --jq .isDraft)" == false ]] ||
+              { echo "::error::$needed has a tag, but is not released yet"; exit 1; }
+          done
 
-      - name: Publish alpha to GitHub Packages
-        if: env.CHANNEL == 'github'
+  # All tests, also next to the real mods.
+  test:
+    name: Tests
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  # Nothing from a cache gets into a release.
+  build:
+    name: Build
+    needs: test
+    # Not only `needs`, because GitHub also skips a job if one was left out long before it, such as the tests with an older Kern.
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      MODULE: ${{ steps.plan.outputs.MODULE }}
+      VERSION: ${{ steps.plan.outputs.VERSION }}
+      TITLE: ${{ steps.plan.outputs.TITLE }}
+      OPTIONS: ${{ steps.plan.outputs.OPTIONS }}
+      CHANNEL: ${{ steps.plan.outputs.CHANNEL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      - name: Read what to release
+        id: plan
+        run: |
+          ./gradlew checkRelease "-Ptag=$TAG"
+          cat build/workflows/release.txt | tee -a "$GITHUB_OUTPUT"
+      - name: Build
         env:
-          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
-          ORG_GRADLE_PROJECT_gitHubPackagesUsername: ${{ github.actor }}
-          ORG_GRADLE_PROJECT_gitHubPackagesPassword: ${{ github.token }}
-        run: ./gradlew --no-configuration-cache -Prelease $OPTIONS ":$MODULE:publishAllPublicationsToGitHubPackagesRepository"
+          MODULE: ${{ steps.plan.outputs.MODULE }}
+          FOLDER: ${{ steps.plan.outputs.FOLDER }}
+          OPTIONS: ${{ steps.plan.outputs.OPTIONS }}
+        run: |
+          ./gradlew ${OPTIONS:+"$OPTIONS"} ":$MODULE:stageRelease"
+          mkdir release
+          cp -R "$FOLDER/build/staging" build/workflows/notes.md release/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned files
+          path: release/
+          if-no-files-found: error
+          overwrite: true
+
+  # The only job with the keys. The environment lets nothing in but the tags of releases, and asks the maintainer first.
+  sign:
+    name: Sign
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      actions: read # to look at the environment
+    env:
+      CHANNEL: ${{ needs.build.outputs.CHANNEL }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned files
+          path: release
+      # An alpha may be without signatures. Maven Central takes nothing without one.
+      - name: Sign
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [[ -z "$SIGNING_KEY" ]]; then
+            [[ "$CHANNEL" == github ]] || { echo "::error::Only an alpha can be released without a key"; exit 1; }
+            echo "Without signatures, because there is no key." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/environments/release/deployment-branch-policies" \
+            --jq '(.branch_policies | length > 0) and all(.branch_policies[]; .name == "*/v*" and .type == "tag")' | grep -qx true ||
+            { echo "::error::More than the tags of releases can use the key. Run .github/repository/setup.sh --apply"; exit 1; }
+          gpg --batch --quiet --import <<< "$SIGNING_KEY"
+          find release/staging -type f ! -name '*.md5' ! -name '*.sha*' ! -name 'maven-metadata*' -print0 |
+            while IFS= read -r -d '' file; do
+              gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --armor --detach-sign "$file" 3<<< "$SIGNING_PASSWORD"
+            done
 
       # Uploads only. A version on Central can never be deleted, so the last step is a click in the portal.
       - name: Upload to Maven Central
@@ -76,29 +144,91 @@ jobs:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
         run: |
+          cd release/staging
+          pom="$(find . -name '*.pom' | sort | head -n 1)"
+          if curl -fsSIo /dev/null "https://repo1.maven.org/maven2/${pom#./}"; then
+            echo "This version is already on Central."
+            exit 0
+          fi
+          zip -qr "$RUNNER_TEMP/bundle.zip" . -x '*/maven-metadata.xml*'
           token="$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)"
           echo "::add-mask::$token"
-          id="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
-            -F bundle=@"$FOLDER/build/central/central-bundle.zip" \
-            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")"
+          central() {
+            curl --fail-with-body -sS -X POST -H @<(printf 'Authorization: Bearer %s' "$token") "$@"
+          }
+          id="$(central -F bundle=@"$RUNNER_TEMP/bundle.zip" "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")"
           for _ in $(seq 60); do
-            status="$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
-              "https://central.sonatype.com/api/v1/publisher/status?id=$id")"
+            status="$(central "https://central.sonatype.com/api/v1/publisher/status?id=$id")"
             case "$(jq -r .deploymentState <<< "$status")" in
               VALIDATED) echo "Publish it at https://central.sonatype.com/publishing/deployments" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
               FAILED) echo "::error::Central rejected the bundle"; jq .errors <<< "$status"; exit 1 ;;
             esac
             sleep 10
           done
-          echo "::error::Central did not finish validating deployment $id"; exit 1
+          echo "::error::Central did not finish validating deployment $id. Drop it in the portal before you run this again."; exit 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files to publish
+          path: release/
+          if-no-files-found: error
+          overwrite: true
 
+  github:
+    name: GitHub release
+    needs: [build, sign]
+    if: ${{ !cancelled() && needs.sign.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # for the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: files to publish
+          path: release
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ needs.build.outputs.TITLE }}
+          VERSION: ${{ needs.build.outputs.VERSION }}
         run: |
-          mapfile -t files < <(find "$FOLDER/build/staging" -type f \
-            \( -name '*.jar' -o -name '*.zip' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) | sort)
-          flags=()
-          [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
-          gh release create "$TAG" --verify-tag --title "$MODULE $VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}" "${files[@]}"
+          mapfile -t files < <(find release/staging -type f \
+            \( -name '*.jar' -o -name '*.zip' -o -name '*.json' -o -name '*.pom' -o -name '*.asc' \) ! -name '*.module.asc' | sort)
+          [[ "${#files[@]}" -gt 0 ]]
+          prerelease=false
+          if [[ "$VERSION" == *-* ]]; then prerelease=true; fi
+          options=(--title "$TITLE" --notes-file release/notes.md "--prerelease=$prerelease")
+          # It is already there after a second try, or as a draft if its tag was deleted and made again.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "${files[@]}"
+            gh release edit "$TAG" --draft=false "${options[@]}"
+          else
+            gh release create "$TAG" --verify-tag "${options[@]}" "${files[@]}"
+          fi
+
+  # Last, because a version there cannot be uploaded twice, and players do not need it.
+  packages:
+    name: GitHub Packages
+    needs: [build, github]
+    if: ${{ !cancelled() && needs.github.result == 'success' && needs.build.outputs.CHANNEL == 'github' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # for the files that developers build against
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      # Without the configuration cache, because Gradle would write the token into it.
+      - name: Publish
+        env:
+          MODULE: ${{ needs.build.outputs.MODULE }}
+          OPTIONS: ${{ needs.build.outputs.OPTIONS }}
+          ORG_GRADLE_PROJECT_gitHubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_gitHubPackagesPassword: ${{ github.token }}
+        run: ./gradlew --no-configuration-cache ${OPTIONS:+"$OPTIONS"} ":$MODULE:publishAllPublicationsToGitHubPackagesRepository"

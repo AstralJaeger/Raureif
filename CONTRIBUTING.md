@@ -46,12 +46,12 @@ In that run, all tests share one world. `TestWorld` keeps them apart: before eac
 
 `./gradlew :together:runGameTestServer -PtestSeed=random` also runs the tests in a random order, and begins each at a random date and time. The log says how to repeat it: `-PtestSeed=<number>`. The place in the world and some random numbers of the game still differ each time.
 
-`./gradlew :packtest:packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build` or of the CI for each change, but has a workflow of its own, which runs once a week, by hand, and if entries or `packtest` change. Each set of files is a run: `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched. A [Brücke](#writing-a-brücke) is there if its other mod is.
+`./gradlew :packtest:packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build`. On GitHub, it runs for each change, and once a week without one, because downloads can disappear. Each set of files is a run: `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched. A [Brücke](#writing-a-brücke) is there if its other mod is.
 
 - `packtest/mods.txt` names the exact files. Gradle downloads them from Modrinth and stops if the SHA-512 is another one. **They must never get into the repository, an artifact, a cache of the CI or a release,** because some of their licences do not allow it. The logs of a failed run are the only thing that the workflow keeps.
 - To take a new version, download it from the page of the mod, look at what has changed, then put the ID of the version, the file name and the hash into the line. Add new libraries that it needs.
 - The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Only a Brücke has another mod on its classpath.
-- If a download is gone or a mod does not start, only this workflow fails. Fix the line, or take the mod out until there is a new version.
+- If a download is gone or a mod does not start, fix the line, or take the mod out until there is a new version. Nothing can be merged until then.
 
 `./gradlew :benchmark:benchmark` measures how long the server takes with all Raureif mods and without them, always in the same world and situations: ten players far apart, 1,000 animals, 3,200 crops and 200 furnaces in snowfall, hail, a heatwave and so on. `:benchmark:benchmarkWithMods` does the same next to the real mods of `packtest`. It is not a part of `build` or of the CI, and should run before each release. All situations take more than an hour for each version of the code, so choose one or two with `-Pscenarios` while you work on something. The reports are in `benchmark/build/benchmark/`.
 
@@ -79,7 +79,7 @@ Milliseconds of Raureif per tick on 31 December 2026 (Apple M3 with other progra
 | With real mods: heatwave and drought | 0.81 | 0.54 | 9.8 | 2.7 |
 | With real mods: factory, rain | 1.46 | 1.04 | 8.7 | 3.9 |
 
-Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
+Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. On GitHub, the logs and crash reports of a failed job are attached to the workflow run. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
 The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of `together` checks both. The build adds them to Kern as a zip.
 
@@ -94,9 +94,31 @@ A Brücke, German for bridge, is a small mod of its own that connects Raureif wi
 5. If a feature mod is missing, its part does nothing. Classes with events of that mod must not be loaded then, see `Shelter`.
 6. Keep the rules in classes that know nothing of the other mod, and test them with stand-ins. `:bruecke-<name>:runGameTestServer` runs them, with the other mod installed. Add a class `PackGameTests` for the real thing: it runs in `packtest`, next to all other mods of its set, with `@GameTestHolder("raureif_packtest_<set>")`. For a new set, copy the empty structure of another one in `packtest/src/main/resources`. It may use classes of the other mod.
 7. If scripts or other files of a user belong to it, keep examples as real files, as in `bruecken/kubejs/examples/`. Its tests load them, check what they do, and compare them with the wiki. In `packtest`, all tests of a Brücke run too.
-8. Add it to the README, to the page of the wiki about the other mod, to the form for bugs, and to the job for the Brücken in `ci.yml`.
+8. Add it to the README, to the page of the wiki about the other mod, and to the form for bugs. The CI finds it by itself. Run `.github/repository/setup.sh` for its label.
 
-The run of `together` leaves the Brücken out, because they do not start without the other mod. `-PwithoutBruecken` leaves them out of the whole build. The CI builds the other mods like that, so they do not depend on a download, and has a job of its own for the Brücken.
+The run of `together` leaves the Brücken out, because they do not start without the other mod. `-PwithoutBruecken` leaves them out of the whole build. The CI builds the other mods like that, so they do not depend on a download, and has a job of its own for each Brücke.
+
+## Checks on GitHub
+
+`ci.yml` runs for each pull request, for each change of `main`, and before each release. All of its jobs run at the same time, each on a computer of its own, and `All checks` sums them up. That is the only one that the rules for branches ask for.
+
+| Job | What it runs |
+| --- | --- |
+| Plan | Asks the build for all mods, with `ciPlan`, and puts Minecraft and NeoForge into the cache if they are not there yet |
+| Build, unit tests, wiki and API | `build -PwithoutBruecken`, then `checkApi` |
+| Kern, Wetter and so on | `:<mod>:runGameTestServer`, one job for each mod and each Brücke |
+| Hitze with Kern 0.1.0 and so on | The same with the oldest Kern that the mod accepts. There is none as long as that is the Kern in this repository. |
+| All mods together | `:together:runGameTestServer` |
+| Real mods | `:packtest:run<Set>`, one job for each set in `packtest/mods.txt` |
+
+- **At night,** `nightly.yml` runs all mods together in a random order. The name of the run has the seed. Start it by hand with that number to repeat it, or use `-PtestSeed`.
+- **The cache only has Minecraft, NeoForge and libraries.** Only the job Plan writes it, before it looks at anything of other mods. Those are downloaded each time.
+- **`checkApi` compares the API of each mod with its last release.** It fails if something is gone that other mods may use, unless the version says so: 0.2.0 after 0.1.x, or 2.0.0 after 1.x. What is marked with `@ApiStatus.Experimental` may change at any time, and is only listed. It needs the tags of the repository.
+- **GitHub is slower than most computers of developers.** Tests must not depend on how fast something is. Wait for what must happen, as `TestChunks` does, and use a clock of your own where time matters.
+- **All actions are pinned to a full hash.** Nothing gets secrets or a right to write except the last jobs of a release.
+- **A pull request brings its own checks.** So before you merge one of somebody else, look first at what it changes in `.github/`, `build-logic/`, `gradle/` and all files of Gradle, whatever `All checks` says.
+
+`.github/repository/setup.sh` has the labels, rules for branches and tags, and other settings of the repository. It lists what is different on GitHub, and only changes it with `--apply`.
 
 ## Wiki
 
@@ -107,17 +129,21 @@ The third line of each page names the mods and versions it applies to. `./gradle
 ## Releasing
 
 1. Set `mod_version` in `<mod>/gradle.properties`, or `bruecken/<name>/gradle.properties`, run `./gradlew updateWiki` and add a changelog entry.
-2. Merge, then push a tag such as `kern/v0.1.0-alpha.1+mc1.21.1`, or `bruecke-create/v0.1.0-alpha.1+mc1.21.1` for a Brücke, whose changelog entry is called `bruecke-create` too.
-   A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`, and a Brücke also those of the feature mods whose API it uses. For now, the build only tests against the Kern in this repository. From the second Kern release on, it must test the lowest and highest version in the range.
-3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published. The Brücken are not in it. A release of a Brücke also runs `packtest`.
+2. Merge, then push one tag, and wait until it is released before you push the next. It looks like `kern/v0.1.0-alpha.1+mc1.21.1`, or `bruecke-create/v0.1.0-alpha.1+mc1.21.1` for a Brücke, whose changelog entry is called `bruecke-create` too.
+   A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`, and a Brücke also those of the feature mods whose API it uses. The CI tests each mod with the Kern in this repository, and from the second release of Kern on also with the oldest one in the range: `:<mod>:runGameTestServer -PoldestKern`.
+3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published. The Brücken are not in it.
 
-Versions with `-alpha` go to GitHub Packages. All others are uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).
+The workflow first checks the tag, the changelog, and whether everything that the mod needs is released: Kern comes first and the BOM last. `./gradlew checkRelease -Ptag=<tag>` does the same on your computer. Then all checks run, also next to the real mods. Only after that, the files are built again without any cache. Before they are signed and published, GitHub asks the maintainer. If something fails on the way, "Re-run failed jobs" goes on from there. If something in the repository has to change first, delete the tag, because other checks look for the files of every tag.
 
-Every published file has a GPG signature next to it (`.asc`), and every jar has a CycloneDX SBOM (`-cyclonedx.json`).
+Versions with `-alpha` go to the releases on GitHub and to GitHub Packages, and need nothing else. If only the last step for GitHub Packages failed halfway, delete that version there before you run it again, because it takes no file twice. All other versions are also uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).
+
+Every jar has a CycloneDX SBOM (`-cyclonedx.json`). Every file on Maven Central and in the releases on GitHub has a GPG signature next to it (`.asc`). Only alphas may be without one, if there is no key yet. Files in GitHub Packages have none.
 
 ### One-time setup
 
-1. Create a signing key that is only used for Raureif, and publish its public half:
+Run `.github/repository/setup.sh --apply` first. It creates the environment `release`, whose secrets only the tags of releases can use. An alpha needs nothing else.
+
+1. For betas and releases, create a signing key that is only used for Raureif, and publish its public half:
 
    ```sh
    gpg --quick-generate-key "Raureif Releases" rsa4096 sign 3y
@@ -125,6 +151,4 @@ Every published file has a GPG signature next to it (`.asc`), and every jar has 
    gpg --armor --export-secret-keys <fingerprint> | gh secret set SIGNING_KEY --env release
    gh secret set SIGNING_PASSWORD --env release
    ```
-
-   Create the `release` environment in the repository settings first, and limit it to tags matching `*/v*`.
 2. For Maven Central, register the namespace `io.github.astraljaeger` and create a user token in the [portal](https://central.sonatype.com). Store it as `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` in the same environment.
