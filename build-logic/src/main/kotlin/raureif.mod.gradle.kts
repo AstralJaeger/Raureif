@@ -45,6 +45,8 @@ val main = sourceSets.main.get()
 val domain = sourceSets.create("domain")
 val api = sourceSets.create("api")
 val gametest = sourceSets.create("gametest")
+// What only this mod can say or do when the project "pictures" takes a picture. In no jar and in no other run.
+val scene = if (file("src/scene").exists()) sourceSets.create("scene") else null
 
 val libs = versionCatalogs.named("libs")
 fun lib(alias: String) = libs.findLibrary(alias).get()
@@ -61,6 +63,10 @@ dependencies {
     add(gametest.implementationConfigurationName, main.output)
     add(gametest.implementationConfigurationName, domain.output)
     add(gametest.implementationConfigurationName, api.output)
+
+    if (scene != null) {
+        listOf(main, domain, api).forEach { add(scene.implementationConfigurationName, it.output) }
+    }
 
     // What the run with all mods asks of the tests of each mod. It is not there in the runs of a single mod.
     add(gametest.compileOnlyConfigurationName, project(":together")) { isTransitive = false }
@@ -80,7 +86,7 @@ if (kernVersionRange != null) {
     // With -PoldestKern, the released file of the oldest version in the range takes the place of the one from here.
     val oldestKern = if (hasProperty("oldestKern")) oldestToTest(modules().single { it.project == name }, "kern") else null
     dependencies {
-        listOf(api, main, gametest).forEach {
+        listOfNotNull(api, main, gametest, scene).forEach {
             add(
                 it.compileOnlyConfigurationName,
                 oldestKern?.let { version -> released("kern", "raureif_kern-api", version) } ?: project(":kern", configuration = "apiOnly"),
@@ -99,6 +105,7 @@ neoForge {
 
     addModdingDependenciesTo(api)
     addModdingDependenciesTo(gametest)
+    scene?.let(::addModdingDependenciesTo)
 
     runs {
         register("client") { client() }

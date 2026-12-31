@@ -1,0 +1,192 @@
+package io.github.astraljaeger.raureif.pictures;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
+import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
+import org.junit.jupiter.api.Test;
+
+/** Each check accepts what it is for, and notices when the effect is missing. The colours are like those in the game. */
+class ChecksTest {
+    private static final int WIDTH = 100;
+    private static final int PLACES = 60 * WIDTH;
+    private static final int SKY = 0xB5CFFF;
+    private static final int LEAF = 0x2F4A2F;
+    private static final int DARK_LEAF = 0x1C301C;
+    private static final int FROST = 0xC8D2DC;
+    private static final int GRASS = 0x5E8A3C;
+    private static final int SNOW = 0xE4ECF4;
+
+    private record Cell(String block, int detail, double distance, int colour) {
+        Cell(String block, int colour) {
+            this("minecraft:" + block, 0, 20, colour);
+        }
+
+        Cell painted(int other) {
+            return new Cell(block, detail, distance, other);
+        }
+    }
+
+    private static final Cell AIR = new Cell("", 0, 200, SKY);
+
+    private static Shot shot(IntFunction<Cell> cells) {
+        int[] colours = new int[PLACES];
+        List<Place> places = new ArrayList<>();
+        for (int i = 0; i < PLACES; i++) {
+            Cell cell = cells.apply(i);
+            colours[i] = cell.colour;
+            int x = i % WIDTH;
+            int y = i / WIDTH;
+            places.add(new Place(x, y, cell.block, cell.detail, x, 0, y, cell.distance, 30 - y));
+        }
+        return new Shot("test", new Picture(WIDTH, PLACES / WIDTH, colours), places);
+    }
+
+    private static void assertFine(Findings findings) {
+        assertEquals(List.of(), findings.problems());
+    }
+
+    private static void assertBad(Findings findings, String why) {
+        assertFalse(findings.problems().isEmpty(), why);
+    }
+
+    // The seasons
+
+    /** A third each: sky, leaves, ground. */
+    private static Shot forest(IntPredicate isWhite, Cell ground, IntUnaryOperator light) {
+        return shot(i -> {
+            Cell cell = i < PLACES / 3
+                    ? AIR
+                    : i < 2 * PLACES / 3
+                            ? new Cell("oak_leaves", isWhite.test(i) ? FROST : i % 2 == 0 ? LEAF : DARK_LEAF)
+                            : ground;
+            return cell.painted(light.applyAsInt(cell.colour));
+        });
+    }
+
+    private static final Cell MEADOW = new Cell("grass_block", GRASS);
+    private static final Cell DEEP_SNOW = new Cell("minecraft:snow", 4, 20, SNOW);
+    private static final IntPredicate NONE = i -> false;
+    private static final IntPredicate SOME = i -> i % 5 < 2;
+    private static final IntUnaryOperator DAY = colour -> colour;
+    private static final IntUnaryOperator BRIGHTER = colour -> Math.min(255, Picture.red(colour) + 40) << 16
+            | Math.min(255, Picture.green(colour) + 40) << 8
+            | Math.min(255, Picture.blue(colour) + 40);
+
+    @Test
+    void summerIsGreen() {
+        assertFine(Checks.summer(forest(NONE, MEADOW, DAY)));
+        assertBad(Checks.summer(forest(i -> true, MEADOW, DAY)), "white leaves");
+        assertBad(Checks.summer(forest(NONE, DEEP_SNOW, DAY)), "snow");
+    }
+
+    @Test
+    void frostIsOnlyOnLeaves() {
+        Shot before = forest(NONE, MEADOW, DAY);
+        assertFine(Checks.frost(before, forest(SOME, MEADOW, DAY)));
+        assertBad(Checks.frost(before, before), "no change");
+        assertBad(Checks.frost(forest(SOME, MEADOW, DAY), before), "frost that goes");
+        assertBad(Checks.frost(before, forest(NONE, MEADOW, BRIGHTER)), "a brighter day");
+        Shot meadow = shot(i -> MEADOW);
+        assertBad(Checks.frost(meadow, meadow), "no leaves");
+    }
+
+    @Test
+    void snowIsDeepAndWhite() {
+        assertFine(Checks.snow(forest(SOME, DEEP_SNOW, DAY), 0.3, 2.5));
+        assertBad(Checks.snow(forest(SOME, MEADOW, DAY), 0.3, 2.5), "no snow");
+        assertBad(Checks.snow(forest(SOME, new Cell("minecraft:snow", 1, 20, SNOW), DAY), 0.3, 2.5), "only one layer");
+        assertBad(Checks.snow(forest(SOME, DEEP_SNOW.painted(0x303030), DAY), 0.3, 2.5), "at night");
+    }
+
+    // The air
+
+    private static Shot hills(double left, int horizon) {
+        return shot(i -> {
+            if (i < PLACES / 2) {
+                return AIR.painted(horizon);
+            }
+            int light = (int) (150 + (i % 2 == 0 ? 30 : -30) * left);
+            return new Cell("minecraft:oak_leaves", 0, 90, light << 16 | light << 8 | light);
+        });
+    }
+
+    @Test
+    void fogHidesWhatIsFarAway() {
+        assertFine(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 64));
+        assertBad(Checks.shortSight(hills(1, SKY), hills(1, SKY), 64), "no fog");
+        assertBad(Checks.shortSight(hills(0, SKY), hills(0, SKY), 64), "nothing to see on a clear day");
+        assertBad(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 100), "nothing is far away");
+    }
+
+    @Test
+    void smogIsGrey() {
+        assertFine(Checks.greyHorizon(hills(1, SKY), hills(1, 0xA8A8A0)));
+        assertBad(Checks.greyHorizon(hills(1, SKY), hills(1, SKY)), "clean air");
+        assertBad(Checks.greyHorizon(hills(1, 0xA8A8A0), hills(1, 0xA8A8A0)), "grey from the beginning");
+    }
+
+    // What is built
+
+    private static final Cell BRICKS = new Cell("stone_bricks", 0x7A797A);
+    private static final Cell MOSSY = new Cell("mossy_stone_bricks", 0x737969);
+
+    @Test
+    void anAgedWallIsMossy() {
+        Shot fresh = shot(i -> BRICKS);
+        assertFine(Checks.aged(fresh, shot(i -> i % 5 == 0 ? MOSSY : BRICKS)));
+        assertBad(Checks.aged(fresh, fresh), "nothing has aged");
+        assertBad(Checks.aged(fresh, shot(i -> i % 5 == 0 ? MOSSY.painted(BRICKS.colour) : BRICKS)), "not to be seen");
+    }
+
+    private static Shot fields(int ripeInside, int ripeOutside, Cell ground) {
+        return shot(i -> {
+            boolean isInside = i % WIDTH < 50;
+            if (i % 4 == 0) {
+                return new Cell("minecraft:wheat", isInside ? ripeInside : ripeOutside, 12, isInside ? 0x9AA84A : 0x6A7A5A);
+            }
+            return isInside ? new Cell("farmland", 0x5A4030) : ground;
+        });
+    }
+
+    @Test
+    void cropsOnlyGrowBelowTheGlass() {
+        Predicate<Place> isInside = place -> place.blockX() < 50;
+        assertFine(Checks.greenhouse(fields(100, 0, DEEP_SNOW), isInside));
+        assertBad(Checks.greenhouse(fields(0, 0, DEEP_SNOW), isInside), "nothing grows");
+        assertBad(Checks.greenhouse(fields(100, 100, DEEP_SNOW), isInside), "everything grows");
+        assertBad(Checks.greenhouse(fields(100, 0, MEADOW), isInside), "no winter");
+    }
+
+    // The sign
+
+    private static final int WOOD = 0xB08850;
+
+    /** A board of 1 to 0.5 blocks, seen from 2 blocks away. */
+    private static final double[][] BOARD = {{0.5, 0.25, 2}, {-0.5, 0.25, 2}, {0.5, -0.25, 2}};
+
+    private static Findings sign(boolean hasText, double[][] board) {
+        Lens lens = new Lens(0, 0, 60, (double) WIDTH * WIDTH / PLACES);
+        Shot shot = shot(i -> {
+            double[] at = lens.at((i % WIDTH + 0.5) / WIDTH, (i / WIDTH + 0.5) * WIDTH / PLACES);
+            double x = 2 * at[0] / at[2];
+            double y = 2 * at[1] / at[2];
+            boolean isText = hasText && Math.abs(x) < 0.4 && Math.abs(y) < 0.15 && i % 4 == 0;
+            return Math.abs(x) <= 0.5 && Math.abs(y) <= 0.25 ? new Cell("oak_sign", isText ? 0x181410 : WOOD) : AIR;
+        });
+        return Checks.sign(shot, lens, board);
+    }
+
+    @Test
+    void aSignHasText() {
+        assertFine(sign(true, BOARD));
+        assertBad(sign(false, BOARD), "nothing on it");
+        assertBad(sign(true, new double[][] {{2.5, 0.25, 2}, {1.5, 0.25, 2}, {2.5, -0.25, 2}}), "beside the picture");
+        assertBad(sign(true, new double[][] {{0.5, 0.25, -2}, {-0.5, 0.25, -2}, {0.5, -0.25, -2}}), "behind the camera");
+    }
+}

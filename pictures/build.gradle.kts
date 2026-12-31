@@ -10,12 +10,11 @@ repositories {
     mavenCentral()
 }
 
-// They can say when all snow is done, and never are in a released file.
-val testsOfWetter = rootProject.project(":wetter").extensions.getByType<SourceSetContainer>()["gametest"]
-
 dependencies {
     compileOnly(project(":kern", configuration = "apiOnly"))
-    compileOnly(testsOfWetter.output)
+    listOf("dunst", "wege", "wetter").forEach {
+        compileOnly(rootProject.project(":$it").extensions.getByType<SourceSetContainer>()["scene"].output)
+    }
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
@@ -27,9 +26,10 @@ neoForge.runs {
         client()
         gameDirectory = layout.buildDirectory.dir("game")
         programArguments.addAll("--width", "1280", "--height", "720")
-        jvmArgument("-Xmx3G")
-        // The tests of the mods are there too, and would only take time.
-        systemProperty("neoforge.enabledGameTestNamespaces", "raureif_pictures")
+        jvmArgument("-Xmx4G")
+        // -Pscenes=bridge,wall only takes those. -Pscout also takes the second best views, to choose from.
+        systemProperty("raureif.pictures.scenes", providers.gradleProperty("scenes").getOrElse(""))
+        systemProperty("raureif.pictures.scout", hasProperty("scout").toString())
         disableIdeRun()
     }
 }

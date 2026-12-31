@@ -6,7 +6,8 @@
 #   .github/repository/setup.sh --offline  lists everything as for a new repository, without asking GitHub
 #
 # It needs `gh`, logged in as an administrator, and `jq`. It can run again at any time, such as after a new mod was added. With
-# --apply, `main` only changes through pull requests with a green "All checks". So merge the ci.yml that has it first.
+# --apply, `main` only changes through pull requests with a green "All checks". So merge the ci.yml that has it first. In an
+# emergency, an administrator can merge a pull request although it is red.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -14,7 +15,7 @@ repo=AstralJaeger/Raureif
 mode="${1:-list}"
 case "$mode" in
   list | --apply | --offline) ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac
 count=0
 
@@ -151,7 +152,7 @@ for file in .github/repository/branches.json .github/repository/tags.json; do
     continue
   fi
   state="$(now "repos/$repo/rulesets/$id" '{}')"
-  # GitHub adds values of its own to the rules, but nobody may be added to those who can ignore them.
+  # GitHub adds values of its own to the rules, but nobody else may be added to those who can ignore them.
   if ! jq -e --slurpfile wanted "$file" '$wanted[0] as $w | contains($w) and .bypass_actors == $w.bypass_actors
     and .conditions == $w.conditions' <<< "$state" > /dev/null; then
     change "change \"$name\" to $file" -X PUT "repos/$repo/rulesets/$id" --input "$file"

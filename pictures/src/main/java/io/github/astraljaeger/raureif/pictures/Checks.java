@@ -1,0 +1,151 @@
+package io.github.astraljaeger.raureif.pictures;
+
+import java.util.Arrays;
+import java.util.function.Predicate;
+
+/**
+ * Whether a picture really shows what it is for. All limits lie well between what is measured with the effect and without it, so a
+ * small change of the land does not matter, but a missing effect does. Knows nothing about the game.
+ */
+final class Checks {
+    /** Farther away, a leaf is smaller than a pixel, and fog changes its colour. */
+    private static final double NEAR = 64;
+
+    /** From 0 to 255. Leaves are darker than this, also in the sun. */
+    private static final int WHITE = 110;
+
+    /** Fewer places say nothing. */
+    private static final int ENOUGH = 300;
+
+    private Checks() {}
+
+    private static Predicate<Place> land() {
+        return place -> !place.isSky();
+    }
+
+    /** Green leaves, and nothing of the winter. */
+    static Findings summer(Shot shot) {
+        Predicate<Place> leaves = place -> place.isLeaves() && place.distance() <= NEAR;
+        return new Findings()
+                .atLeast("leaves", shot.count(leaves), ENOUGH)
+                .atLeast("green of the leaves", shot.average(leaves, Picture::greenness), 12)
+                .atMost("share of snow", shot.share(Place::isSnow, land()), 0.01);
+    }
+
+    /** The same leaves are whiter, but nothing else is. */
+    static Findings frost(Shot without, Shot with) {
+        Shot[] leaves = without.both(
+                with, (before, after) -> before.isLeaves() && after.isLeaves() && before.distance() <= NEAR);
+        Shot[] others = without.both(
+                with,
+                (before, after) -> !before.isSky()
+                        && !before.isLeaves()
+                        && before.block().equals(after.block())
+                        && before.distance() <= NEAR);
+        Predicate<Place> all = place -> true;
+        Predicate<Place> first = place -> Picture.whiteness(leaves[0].colour(place)) >= WHITE;
+        Predicate<Place> second = place -> Picture.whiteness(leaves[1].colour(place)) >= WHITE;
+        double whiter = leaves[1].average(all, Picture::whiteness) - leaves[0].average(all, Picture::whiteness);
+        double other = others[1].average(all, Picture::whiteness) - others[0].average(all, Picture::whiteness);
+        return new Findings()
+                .atLeast("leaves in both", leaves[0].places().size(), ENOUGH)
+                .atLeast("how much whiter they are", whiter, 15)
+                .atLeast("more white places on them", leaves[1].share(second, all) - leaves[0].share(first, all), 0.1)
+                .atMost("change of everything else", Math.abs(other), whiter / 2);
+    }
+
+    /** @param depth layers on average */
+    static Findings snow(Shot shot, double share, double depth) {
+        Predicate<Place> snow = place -> place.isSnow() && place.distance() <= NEAR;
+        return new Findings()
+                .atLeast("share of snow", shot.share(Place::isSnow, land()), share)
+                .atLeast("its layers", shot.averageDetail(place -> place.block().equals("minecraft:snow")), depth)
+                .atLeast("how white it is", shot.average(snow, Picture::whiteness), 120);
+    }
+
+    /** What is far away can hardly be seen any more. */
+    static Findings shortSight(Shot clear, Shot thick, double from) {
+        Shot[] far = clear.both(thick, (before, after) -> !before.isSky() && !after.isSky() && before.distance() >= from);
+        double before = far[0].contrast(place -> true);
+        return new Findings()
+                .atLeast("places farther away than " + (int) from + " blocks", far[0].places().size(), ENOUGH)
+                .atLeast("contrast there on a clear day", before, 4)
+                .atMost("what is left of it", far[1].contrast(place -> true) / Math.max(0.01, before), 0.6);
+    }
+
+    /** The horizon has lost its colour. */
+    static Findings greyHorizon(Shot clean, Shot smog) {
+        Shot[] horizon = clean.both(smog, (before, after) -> before.isSky() && before.elevation() <= 8);
+        double before = horizon[0].average(place -> true, Picture::saturation);
+        return new Findings()
+                .atLeast("places of sky close to the horizon", horizon[0].places().size(), ENOUGH / 3)
+                .atLeast("their colour in clean air", before, 30)
+                .atMost("what is left of it", horizon[1].average(place -> true, Picture::saturation) / Math.max(0.01, before), 0.6);
+    }
+
+    /** Some blocks of the wall have turned mossy, and those are greener. All others look as before. */
+    static Findings aged(Shot fresh, Shot old) {
+        Predicate<Place> wall = place -> place.block().matches("minecraft:(stone_bricks?|cobblestone)(_.*)?");
+        Shot[] all = fresh.both(old, (before, after) -> wall.test(before));
+        Shot[] mossy = fresh.both(old, (before, after) -> wall.test(before) && after.block().contains(":mossy_"));
+        Shot[] same = fresh.both(old, (before, after) -> wall.test(before) && before.block().equals(after.block()));
+        double greener = mossy[1].average(place -> true, Picture::greenness) - mossy[0].average(place -> true, Picture::greenness);
+        double change = same[1].average(place -> true, Picture::greenness) - same[0].average(place -> true, Picture::greenness);
+        return new Findings()
+                .atLeast("places on the wall", all[0].places().size(), ENOUGH)
+                .atLeast("share that has turned mossy", (double) mossy[0].places().size() / Math.max(1, all[0].places().size()), 0.05)
+                .atLeast("how much greener it is", greener, 4)
+                .atMost("change of the rest", Math.abs(change), 2);
+    }
+
+    /** Crops are ripe and green below the glass, and have not grown in the field outside, where there is snow. */
+    static Findings greenhouse(Shot shot, Predicate<Place> isInside) {
+        Predicate<Place> crop = place -> place.block().matches("minecraft:(wheat|carrots|potatoes|beetroots)");
+        Predicate<Place> inside = crop.and(isInside);
+        Predicate<Place> outside = crop.and(isInside.negate());
+        return new Findings()
+                .atLeast("crops below the glass", shot.count(inside), ENOUGH / 2)
+                .atLeast("how ripe they are", shot.averageDetail(inside), 90)
+                .atLeast("how green", shot.average(inside, Picture::greenness), 5)
+                .atLeast("crops outside", shot.count(outside), 20)
+                .atMost("how ripe those are", shot.averageDetail(outside), 10)
+                .atLeast("share of snow outside", shot.share(Place::isSnow, land().and(isInside.negate())), 0.25);
+    }
+
+    /**
+     * A sign is in the picture, and there is something on it.
+     *
+     * @param lens of the picture
+     * @param corners of its board, from the camera: upper left, upper right, lower left
+     */
+    static Findings sign(Shot shot, Lens lens, double[][] corners) {
+        int columns = 240;
+        int rows = 120;
+        double[] brightness = new double[columns * rows];
+        int inside = 0;
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                double[] offset = new double[3];
+                for (int i = 0; i < 3; i++) {
+                    offset[i] = corners[0][i]
+                            + (corners[1][i] - corners[0][i]) * (column + 0.5) / columns
+                            + (corners[2][i] - corners[0][i]) * (row + 0.5) / rows;
+                }
+                double[] point = lens.find(offset);
+                if (point != null && point[0] >= 0 && point[0] < 1 && point[1] >= 0 && point[1] < 1) {
+                    brightness[inside++] = Picture.brightness(shot.picture()
+                            .at((int) (point[0] * shot.picture().width()), (int) (point[1] * shot.picture().height())));
+                }
+            }
+        }
+        double[] sorted = Arrays.copyOf(brightness, inside);
+        Arrays.sort(sorted);
+        double wood = inside == 0 ? 0 : sorted[inside * 3 / 4];
+        double dark = Arrays.stream(sorted).filter(value -> value < 0.5 * wood).count() / (double) Math.max(1, inside);
+        return new Findings()
+                .atLeast("places on the sign", shot.count(place -> place.block().endsWith("_sign")), 120)
+                .atLeast("part of its board in the picture", inside / (double) brightness.length, 0.999)
+                .atLeast("dark part of it, which is the text", dark, 0.03)
+                .atMost("dark part of it", dark, 0.45);
+    }
+}

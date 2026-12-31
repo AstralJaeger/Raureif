@@ -1,6 +1,8 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import io.github.astraljaeger.raureif.wetter.domain.HoarFrost;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
@@ -26,5 +28,11 @@ public final class WetterScene {
     /** As the setting of a player, but only until the game ends. */
     public static void showHoarfrost(boolean show) {
         WetterClientConfig.HOARFROST.set(show);
+    }
+
+    /** Hoarfrost comes and goes slowly. After this, it is as for a player who joins now. */
+    public static void skipFrost() {
+        HoarFrost frost = ObfuscationReflectionHelper.getPrivateValue(HoarFrostOnScreen.class, null, "FROST");
+        Objects.requireNonNull(frost).forget();
     }
 }

@@ -13,9 +13,6 @@ record Picture(int width, int height, int[] colours) {
     /** From 0 to 255. Even a night is brighter than this. */
     private static final double BLACK = 20;
 
-    /** Of all pixels. Also counts similar ones as the same. */
-    private static final double ONE_COLOUR = 0.7;
-
     /** Of all pixels. A single block without a texture is larger, unless it is far away. */
     private static final double PINK = 0.0005;
 
@@ -31,6 +28,20 @@ record Picture(int width, int height, int[] colours) {
         return colour & 255;
     }
 
+    static double brightness(int colour) {
+        return 0.3 * red(colour) + 0.59 * green(colour) + 0.11 * blue(colour);
+    }
+
+    /** Below 0 for red and blue. */
+    static double greenness(int colour) {
+        return green(colour) - (red(colour) + blue(colour)) / 2.0;
+    }
+
+    /** From 0 to 255. 0 for every kind of grey. */
+    static double saturation(int colour) {
+        return Math.max(red(colour), Math.max(green(colour), blue(colour))) - whiteness(colour);
+    }
+
     /** From 0 to 255. Low for black, but also for every strong colour, such as that of leaves. */
     static int whiteness(int colour) {
         return Math.min(red(colour), Math.min(green(colour), blue(colour)));
@@ -40,8 +51,11 @@ record Picture(int width, int height, int[] colours) {
         return colours[y * width + x];
     }
 
-    /** @return texts for a log. Empty if it looks like a picture of a world. */
-    List<String> problems() {
+    /**
+     * @param oneColour how much of the picture may have almost the same colour, from 0 to 1
+     * @return texts for a log. Empty if it looks like a picture of a world.
+     */
+    List<String> problems(double oneColour) {
         int[] similar = new int[1 << 12];
         double brightness = 0;
         int pink = 0;
@@ -58,7 +72,7 @@ record Picture(int width, int height, int[] colours) {
         if (brightness / colours.length < BLACK) {
             problems.add(String.format(Locale.ROOT, "It is black, with a brightness of %.1f", brightness / colours.length));
         }
-        if (most > ONE_COLOUR * colours.length) {
+        if (most > oneColour * colours.length) {
             problems.add(String.format(Locale.ROOT, "%.0f%% of it has the same colour", 100.0 * most / colours.length));
         }
         if (pink > PINK * colours.length) {

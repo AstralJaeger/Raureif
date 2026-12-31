@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.pictures;
 
+import java.util.List;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -11,9 +12,11 @@ public final class PicturesMod {
     static final String ID = "raureif_pictures";
 
     public PicturesMod() {
+        // First, so that a wrong name is an error at once.
+        List<Scene> scenes = Scenes.named(System.getProperty("raureif.pictures.scenes", ""));
         Watchdog watchdog = new Watchdog();
         watchdog.start();
-        Director director = new Director(watchdog);
+        Director director = new Director(watchdog, scenes, Boolean.getBoolean("raureif.pictures.scout"));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> director.tick());
     }
 }
