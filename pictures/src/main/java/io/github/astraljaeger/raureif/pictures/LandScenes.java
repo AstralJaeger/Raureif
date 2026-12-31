@@ -9,7 +9,6 @@ import java.util.stream.Stream;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -38,6 +37,9 @@ final class LandScenes {
 
     /** The sun is still at the horizon. */
     private static final int SUNRISE = 300;
+
+    /** With more forest around it than all others within 10,000 blocks. */
+    private static final BlockPos FOREST_VILLAGE = new BlockPos(-8_880, 0, 5_680);
 
     /** How many views to keep. All but the first one are only for -Pscout. */
     private static final int VIEWS = 5;
@@ -123,15 +125,9 @@ final class LandScenes {
         stage.showHoarfrost(true);
         stage.date("winter", 18, EVENING);
         stage.place("a village", level -> village[0] = Places.village(level));
-        // Some houses are close enough that they are left in a blizzard.
-        Taste taste = new Taste(8, 0.25, 0.4, 0.05, sample -> 4 * Math.min(0.15, sample.share(Kind.BUILDING, 0, 18))
-                + 2 * Math.min(0.35, sample.share(Kind.BUILDING))
-                + 2 * Math.min(0.15, sample.leaves(20, 140))
-                + 0.4 * sample.skyline()
-                - 2 * sample.share(Kind.WATER)
-                - 2 * sample.leaves(0, 12));
-        stage.camera("village", level -> Search.best(
-                level, Search.towards(level, village[0], new int[] {16, 22, 28, 34, 40}, new int[] {6, 9, 12}), taste, VIEWS));
+        // Chosen by hand from what the search has found: the well, the lake, and the way that everybody takes home.
+        stage.camera(() -> new View(
+                new Vec3(village[0].getX() - 14.95, 82.5, village[0].getZ() + 4.64), -85, 28, View.USUAL_FIELD));
         stage.waitForVillagers(0, 1);
         stage.time(DUSK);
         stage.take("village-snow", shot -> shots[0] = shot);
@@ -147,26 +143,12 @@ final class LandScenes {
     /** A village at a forest, four times for a title picture. In each slice of it, there are houses. */
     static void forestVillage(Stage stage) {
         Shot[] shots = new Shot[4];
-        BlockPos[] village = new BlockPos[1];
         stage.world(World.LAND);
         stage.showHoarfrost(true);
         stage.date("summer", 26, FORENOON);
-        stage.place("a village at a forest", level -> village[0] = Places.village(level));
-        Taste taste = new Taste(5, 0.3, 0.35, 0.05, sample -> {
-            double score = 3 * Math.min(0.2, sample.leaves(20, 140)) + 0.4 * sample.skyline() - 3 * sample.leaves(0, 12);
-            for (int slice = 0; slice < shots.length; slice++) {
-                score += 2 * Math.min(0.25, sample.part(slice, shots.length).share(Kind.BUILDING, 0, 50));
-            }
-            // The last one is the blizzard, in which one only sees what is close.
-            return score + 5 * Math.min(0.25, sample.part(shots.length - 1, shots.length).share(Kind.BUILDING, 0, 16));
-        });
-        stage.camera("forest-village", level -> Search.best(
-                level,
-                Search.towards(level, village[0], new int[] {12, 18, 24, 30, 36, 44}, new int[] {3, 6, 9}).stream()
-                        .filter(LandScenes::isLitByTheSun)
-                        .toList(),
-                taste,
-                VIEWS));
+        stage.place("a village at a forest", level -> Places.inhabited(level, FOREST_VILLAGE));
+        // Chosen by hand: there are trees in the slice with frost, and a roof is close in the one with the blizzard.
+        stage.camera(() -> new View(new Vec3(-8_844.73, 76.5, 5_671.18), 55, 16, View.USUAL_FIELD));
         stage.waitForVillagers(0, 0.25);
         stage.take("forest-village-summer", shot -> shots[0] = shot);
 
@@ -191,11 +173,6 @@ final class LandScenes {
         stage.check("snow", () -> Checks.snow(shots[2], 0.15, 2.5));
         stage.check("the sight in a blizzard", () -> Checks.sight(shots[2], shots[3]));
         stage.check("the blizzard", () -> Checks.shortSight(shots[2], shots[3], HIDDEN, LEFT_IN_BLIZZARD));
-    }
-
-    /** In the morning, the sun is in the east. So this looks west, or a little to one side. */
-    private static boolean isLitByTheSun(View view) {
-        return Math.abs(Mth.wrapDegrees(view.yaw() - 90)) <= 75;
     }
 
     /** All of it from the side, and its sign so close that one can read it. */

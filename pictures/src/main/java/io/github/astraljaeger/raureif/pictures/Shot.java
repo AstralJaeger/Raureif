@@ -1,6 +1,8 @@
 package io.github.astraljaeger.raureif.pictures;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.IntToDoubleFunction;
@@ -55,6 +57,44 @@ record Shot(String name, Picture picture, List<Place> places) {
             }
         }
         return sum / Math.max(1, count);
+    }
+
+    /**
+     * The largest group of places that lie side by side.
+     *
+     * @param what for each place whether it can belong to one, in the same order
+     */
+    int largestArea(boolean[] what) {
+        int columns = (int) places.stream().filter(place -> place.y() == places.getFirst().y()).count();
+        boolean[] left = what.clone();
+        int largest = 0;
+        for (int start = 0; start < left.length; start++) {
+            Deque<Integer> next = new ArrayDeque<>();
+            next.add(start);
+            int size = 0;
+            while (!next.isEmpty()) {
+                int i = next.remove();
+                if (!left[i]) {
+                    continue;
+                }
+                left[i] = false;
+                size++;
+                if (i % columns > 0) {
+                    next.add(i - 1);
+                }
+                if (i % columns < columns - 1) {
+                    next.add(i + 1);
+                }
+                if (i >= columns) {
+                    next.add(i - columns);
+                }
+                if (i + columns < left.length) {
+                    next.add(i + columns);
+                }
+            }
+            largest = Math.max(largest, size);
+        }
+        return largest;
     }
 
     /** Only the places for which something is true in this shot and in the later one, as two shots with only those. */

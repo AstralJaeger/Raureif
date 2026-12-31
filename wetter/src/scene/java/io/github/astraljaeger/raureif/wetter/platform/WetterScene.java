@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import io.github.astraljaeger.raureif.wetter.domain.FrostRedraw;
 import io.github.astraljaeger.raureif.wetter.domain.HoarFrost;
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +29,16 @@ public final class WetterScene {
     /** As the setting of a player, but only until the game ends. */
     public static void showHoarfrost(boolean show) {
         WetterClientConfig.HOARFROST.set(show);
+    }
+
+    /**
+     * Parts of the land whose leaves the game does not know yet that it has to draw again.
+     *
+     * @return 0 only if there will be no more of them
+     */
+    public static int leavesWaiting() {
+        FrostRedraw redraw = ObfuscationReflectionHelper.getPrivateValue(HoarFrostOnScreen.class, null, "REDRAW");
+        return Objects.requireNonNull(redraw).isDone() ? 0 : Math.max(1, redraw.waiting());
     }
 
     /** Hoarfrost comes and goes slowly. After this, it is as for a player who joins now. */

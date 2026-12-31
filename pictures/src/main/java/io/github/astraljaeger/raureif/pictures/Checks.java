@@ -14,6 +14,18 @@ final class Checks {
     /** From 0 to 255. Leaves are darker than this, also in the sun. */
     private static final int WHITE = 110;
 
+    /** Farther away, fog changes the colour of leaves more than frost does. */
+    private static final double VISIBLE = 150;
+
+    /** A place that has turned whiter by less than this, from 0 to 255, has no frost. */
+    private static final double BARE = 6;
+
+    /** Of the height of a picture, for a block that is one block away. This is for the usual field of view. */
+    private static final double HALF_BLOCK = 0.36;
+
+    /** In places. A single tree 100 blocks away has more. */
+    private static final int LARGEST_BARE = 6;
+
     /** Fewer places say nothing. */
     private static final int ENOUGH = 300;
 
@@ -51,7 +63,27 @@ final class Checks {
                 .atLeast("leaves in both", leaves[0].places().size(), ENOUGH)
                 .atLeast("how much whiter they are", whiter, 15)
                 .atLeast("more white places on them", leaves[1].share(second, all) - leaves[0].share(first, all), 0.1)
-                .atMost("change of everything else", Math.abs(other), whiter / 2);
+                .atMost("change of everything else", Math.abs(other), whiter / 2)
+                .atMost("largest area without any frost", largestBareArea(without, with), LARGEST_BARE);
+    }
+
+    /** How many places side by side have leaves that have not turned whiter at all, also far away. */
+    static int largestBareArea(Shot without, Shot with) {
+        boolean[] bare = new boolean[without.places().size()];
+        for (int i = 0; i < bare.length; i++) {
+            Place place = without.places().get(i);
+            bare[i] = place.isLeaves()
+                    && with.places().get(i).isLeaves()
+                    && place.distance() <= VISIBLE
+                    && whitenessOfBlock(with, place) - whitenessOfBlock(without, place) < BARE;
+        }
+        return without.largestArea(bare);
+    }
+
+    /** Of an area as large as a block is there. In a smaller one, there can be a gap in the frost. */
+    private static double whitenessOfBlock(Shot shot, Place place) {
+        int reach = (int) (HALF_BLOCK * shot.picture().height() / place.distance());
+        return shot.picture().whitenessAround(place.x(), place.y(), Math.max(Math.max(4, shot.picture().height() / 180), reach));
     }
 
     /** @param depth layers on average */

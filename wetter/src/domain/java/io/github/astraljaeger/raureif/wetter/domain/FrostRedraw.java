@@ -24,6 +24,12 @@ public final class FrostRedraw {
     /** While the game is always busy, for example on a fast journey, one at a time gets its turn anyway. */
     static final int LONGEST_WAIT = 100;
 
+    /**
+     * Whoever has begun to draw a section with the old frost is done after this many ticks. Until then, some renderers, such as
+     * that of Sodium, forget the wish to draw it again if they have never finished it before. It would stay as it is.
+     */
+    static final int LONGEST_DRAWING = 40;
+
     /** To look at a chunk takes about 0.03 ms, and there are thousands. */
     static final int COLUMNS_PER_TICK = 32;
 
@@ -37,6 +43,9 @@ public final class FrostRedraw {
 
         /** The same number for the same look. 0 if the section is not loaded any more. */
         int look(long section, float shift);
+
+        /** Whether the game has ever finished drawing it. */
+        boolean isDrawn(long section);
     }
 
     /** All chunks around the middle, from near to far. */
@@ -45,6 +54,10 @@ public final class FrostRedraw {
     private int spiralRadius = -1;
 
     private final Queue<Long> queue = new ArrayDeque<>();
+
+    /** Those that were not drawn yet when it was their turn. */
+    private final Queue<Long> postponed = new ArrayDeque<>();
+
     private final Set<Long> queued = new HashSet<>();
 
     /** How each section was drawn last. New ones are not in it. */
@@ -59,6 +72,9 @@ public final class FrostRedraw {
     private int centerZ;
     private int waited;
 
+    /** Ticks since the frost has changed. */
+    private int age;
+
     /**
      * Must be called once per tick.
      *
@@ -69,6 +85,7 @@ public final class FrostRedraw {
      */
     public void tick(int chunkX, int chunkZ, int viewDistance, float shift, Land land, boolean isBusy, LongConsumer redraw) {
         if (place < 0 && (Float.compare(shift, now) != 0 || hasMoved(chunkX, chunkZ))) {
+            age = Float.compare(shift, now) != 0 ? 0 : age;
             before = now;
             now = shift;
             place = 0;
@@ -80,10 +97,20 @@ public final class FrostRedraw {
         if (place >= 0) {
             look(land);
         }
+        age++;
         waited = isBusy ? waited + 1 : 0;
         int budget = !isBusy ? PER_TICK : waited > LONGEST_WAIT ? 1 : 0;
-        while (budget > 0 && !queue.isEmpty()) {
-            long section = queue.remove();
+        while (budget > 0 && waiting() > 0) {
+            boolean isSure = age > LONGEST_DRAWING;
+            Queue<Long> first = isSure && !postponed.isEmpty() ? postponed : queue;
+            if (first.isEmpty()) {
+                return;
+            }
+            long section = first.remove();
+            if (!isSure && !land.isDrawn(section)) {
+                postponed.add(section);
+                continue;
+            }
             queued.remove(section);
             if (land.look(section, now) != 0) {
                 redraw.accept(section);
@@ -95,6 +122,7 @@ public final class FrostRedraw {
     /** After leaving a world. */
     public void clear() {
         queue.clear();
+        postponed.clear();
         queued.clear();
         drawn = new HashMap<>();
         before = Float.NaN;
@@ -107,8 +135,14 @@ public final class FrostRedraw {
         return now;
     }
 
+    /** Sections that still have to be drawn again. */
     public int waiting() {
-        return queue.size();
+        return queue.size() + postponed.size();
+    }
+
+    /** Whether the game knows of all that has to be drawn again. */
+    public boolean isDone() {
+        return place < 0 && waiting() == 0;
     }
 
     private boolean hasMoved(int chunkX, int chunkZ) {

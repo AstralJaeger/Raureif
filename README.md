@@ -116,3 +116,9 @@ The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/l
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 You have a question or a problem? Create an [issue](https://github.com/AstralJaeger/Raureif/issues) in this repository.
+
+## Support
+
+All mods are free and stay free, and a donation unlocks nothing, not even better weather. It only keeps the developer warm until the next blizzard.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T11B137) [GitHub Sponsors](https://github.com/sponsors/AstralJaeger)

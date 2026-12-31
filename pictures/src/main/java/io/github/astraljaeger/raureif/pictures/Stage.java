@@ -62,8 +62,8 @@ final class Stage {
     /** One hardly sees a villager who is farther away, in blocks. */
     private static final int VILLAGER_SIGHT = 45;
 
-    /** Pixels between two places that are looked at. */
-    private static final int GRID = 8;
+    /** Places that are looked at in each line of a picture, however large it is. */
+    private static final int COLUMNS = 160;
 
     private static final double MOST_OF_ONE_COLOUR = 0.8;
 
@@ -85,6 +85,7 @@ final class Stage {
     private int ticks;
 
     private int quiet;
+    private int settled;
     private int waiting;
     private int sameWaiting;
     private boolean isSkipped;
@@ -105,6 +106,7 @@ final class Stage {
     void begin(Step step) {
         ticks = 0;
         quiet = 0;
+        settled = 0;
         waiting = Integer.MAX_VALUE;
         sameWaiting = 0;
         isSkipped = false;
@@ -376,12 +378,18 @@ final class Stage {
             minecraft.getToasts().clear();
         }, () -> {
             boolean isThere = minecraft.player.getEyePosition().distanceTo(view.eye()) < 0.05 && missingChunks() == 0;
+            int leaves = WetterScene.leavesWaiting();
             quiet = isThere && minecraft.levelRenderer.hasRenderedAllSections() ? quiet + 1 : 0;
-            if (isThere && quiet < QUIET && ticks > RESTLESS) {
+            if (quiet == QUIET && leaves > 0) {
+                // Hoarfrost comes a few sections at a time, and the game cannot know of the others. Sodium draws those at once.
+                report.say("    All is drawn, but hoarfrost still has to change in " + leaves + " sections");
+            }
+            settled = quiet > 0 && leaves == 0 ? settled + 1 : 0;
+            if (isThere && leaves == 0 && settled < QUIET && ticks > RESTLESS) {
                 report.say("Something changes all the time here");
                 return true;
             }
-            return quiet >= QUIET;
+            return settled >= QUIET;
         });
     }
 
@@ -410,6 +418,9 @@ final class Stage {
 
     private void take(String name, boolean isPublished, Consumer<Shot> result) {
         step("take " + name, 60, () -> {
+            if (hasShaders && !areShadersOn()) {
+                throw new IllegalStateException("Iris does not use the shader pack. The log says why");
+            }
             Picture picture = picture((isPublished ? "pictures/" : "compare/") + name);
             report.say(String.format(Locale.ROOT, "%s: one frame took %.0f ms", name, minecraft.getFrameTimeNs() / 1e6));
             List<String> problems = picture.problems(MOST_OF_ONE_COLOUR);
@@ -419,7 +430,7 @@ final class Stage {
             if (isPublished) {
                 report.publish(name, picture);
             }
-            result.accept(new Shot(name, picture, view.places(minecraft.level, picture.width(), picture.height(), GRID)));
+            result.accept(new Shot(name, picture, view.places(minecraft.level, picture.width(), picture.height(), picture.width() / COLUMNS)));
         }, () -> true);
     }
 
@@ -433,6 +444,16 @@ final class Stage {
             }
             report.publish(name, title);
         }, () -> true);
+    }
+
+    /** If a shader pack does not work, Iris goes on without it. By reflection, because Iris is mostly not there. */
+    private static boolean areShadersOn() {
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            return (boolean) api.getMethod("isShaderPackInUse").invoke(api.getMethod("getInstance").invoke(null));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** What the last frame has shown. @param name without the ending */

@@ -64,6 +64,19 @@ record Picture(int width, int height, int[] colours) {
         return new Picture(width / 2, height / 2, result);
     }
 
+    /** @param reach pixels from the middle of a square to its sides, over which this is the average */
+    double whitenessAround(int x, int y, int reach) {
+        int sum = 0;
+        int count = 0;
+        for (int row = Math.max(0, y - reach); row < Math.min(height, y + reach); row++) {
+            for (int column = Math.max(0, x - reach); column < Math.min(width, x + reach); column++) {
+                sum += whiteness(at(column, row));
+                count++;
+            }
+        }
+        return (double) sum / count;
+    }
+
     int at(int x, int y) {
         return colours[y * width + x];
     }

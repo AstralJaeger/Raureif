@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /** Finds places in natural land by what the noises say, without any chunk. Only on the server thread. */
 final class Places {
@@ -168,6 +169,18 @@ final class Places {
                 .max(Comparator.comparingDouble(Rated::score))
                 .orElseThrow(() -> new IllegalStateException("There is no village in which somebody lives"))
                 .pos;
+    }
+
+    /** @return the same place, if there is a village in which somebody lives */
+    static BlockPos inhabited(ServerLevel level, BlockPos pos) {
+        Structure village =
+                level.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.VILLAGE_PLAINS);
+        StructureStart start = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS)
+                .getStartForStructure(village);
+        if (start == null || !start.isValid() || isAbandoned(level, pos, village)) {
+            throw new IllegalStateException("Nobody lives at " + pos.toShortString());
+        }
+        return pos;
     }
 
     /** Some villages have zombies, cobwebs and no doors. The game builds those of parts of their own. */

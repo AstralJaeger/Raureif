@@ -6,6 +6,7 @@ import io.github.astraljaeger.raureif.wetter.domain.HoarFrost;
 import java.util.function.LongConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
@@ -61,7 +62,7 @@ final class HoarFrostOnScreen {
                 SectionPos.blockToSectionCoord(player.getZ()),
                 minecraft.options.getEffectiveRenderDistance(),
                 FROST.shift(),
-                new Leaves(level),
+                new Leaves(level, minecraft.levelRenderer),
                 !minecraft.levelRenderer.hasRenderedAllSections(),
                 section -> minecraft.levelRenderer.setSectionDirty(
                         SectionPos.x(section), SectionPos.y(section), SectionPos.z(section)));
@@ -97,7 +98,7 @@ final class HoarFrostOnScreen {
                 : 0;
     }
 
-    private record Leaves(ClientLevel level) implements FrostRedraw.Land {
+    private record Leaves(ClientLevel level, LevelRenderer renderer) implements FrostRedraw.Land {
         @Override
         public void leaves(int chunkX, int chunkZ, LongConsumer sections) {
             LevelChunk chunk = level.getChunkSource().getChunk(chunkX, chunkZ, false);
@@ -110,6 +111,11 @@ final class HoarFrostOnScreen {
                     sections.accept(SectionPos.asLong(chunkX, chunk.getSectionYFromSectionIndex(i), chunkZ));
                 }
             }
+        }
+
+        @Override
+        public boolean isDrawn(long section) {
+            return renderer.isSectionCompiled(SectionPos.of(section).origin());
         }
 
         @Override

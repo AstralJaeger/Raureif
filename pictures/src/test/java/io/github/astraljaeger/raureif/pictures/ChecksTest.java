@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.pictures;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,6 +95,30 @@ class ChecksTest {
         assertBad(Checks.frost(before, forest(NONE, MEADOW, BRIGHTER)), "a brighter day");
         Shot meadow = shot(i -> MEADOW);
         assertBad(Checks.frost(meadow, meadow), "no leaves");
+    }
+
+    /** As with Sodium: most trees are white, but a few far away are still green. The average does not notice. */
+    @Test
+    void aTreeWithoutFrostIsFound() {
+        Shot before = forest(NONE, MEADOW, DAY);
+        // 24 places wide and 12 high, in the middle of the leaves
+        IntPredicate isGreenTree = i -> i % WIDTH >= 40 && i % WIDTH < 64 && i / WIDTH >= 24 && i / WIDTH < 36;
+        Findings findings = Checks.frost(before, forest(SOME.and(isGreenTree.negate()), MEADOW, DAY));
+        assertEquals(1, findings.problems().size(), findings.problems().toString());
+        assertTrue(findings.problems().getFirst().startsWith("largest area without any frost"));
+    }
+
+    @Test
+    void onlyPlacesSideBySideAreOneArea() {
+        Shot shot = shot(i -> MEADOW);
+        boolean[] what = new boolean[PLACES];
+        // The end of one line and the beginning of the next one are not neighbours. Neither are corners.
+        what[WIDTH - 1] = true;
+        what[WIDTH] = true;
+        what[2 * WIDTH + 1] = true;
+        assertEquals(1, shot.largestArea(what));
+        what[2 * WIDTH] = true;
+        assertEquals(3, shot.largestArea(what));
     }
 
     @Test

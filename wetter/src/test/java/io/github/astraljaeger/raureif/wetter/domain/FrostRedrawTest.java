@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -39,6 +40,11 @@ class FrostRedrawTest {
             return Math.abs(x) > farthest || Math.abs((int) section) > farthest
                     ? 0
                     : 1 + HoarFrost.step(x > 0 ? 10 : 0, shift);
+        }
+
+        @Override
+        public boolean isDrawn(long section) {
+            return true;
         }
 
         void tick(FrostRedraw redraw, int ticks, int x, boolean isBusy) {
@@ -83,6 +89,7 @@ class FrostRedrawTest {
         forest.shift = -12;
         forest.tick(redraw, 1, 0, false);
         assertEquals(FrostRedraw.PER_TICK, forest.redrawn.size());
+        assertFalse(redraw.isDone());
         assertEquals(Forest.key(0, 0), forest.redrawn.getFirst());
         forest.tick(redraw, FrostRedraw.LONGEST_WAIT, 0, true);
         assertEquals(FrostRedraw.PER_TICK, forest.redrawn.size(), "while the game is busy");
@@ -90,6 +97,7 @@ class FrostRedrawTest {
         assertEquals(FrostRedraw.PER_TICK + 10, forest.redrawn.size(), "but not for ever");
         forest.tick(redraw, 500, 0, false);
         assertEquals(ALL, forest.drawn.size());
+        assertTrue(redraw.isDone());
         double last = 0;
         for (long section : forest.redrawn) {
             double distance = Math.hypot((int) (section >> 32), (int) section);
@@ -126,6 +134,34 @@ class FrostRedrawTest {
         forest.shift = -30;
         forest.tick(redraw, 100, 0, false);
         assertEquals(11 * 11, forest.redrawn.size(), "in another world, which was drawn before anything was known");
+    }
+
+    /**
+     * Sodium leaves out what it has not finished for the first time. If it has begun before the frost came, the section would stay
+     * green for hours.
+     */
+    @Test
+    void whatIsBeingDrawnForTheFirstTimeIsNotForgotten() {
+        int[] time = {0};
+        Forest forest = new Forest() {
+            /** Takes longer to draw the closer it is. The last ones are never in sight, so nobody ever draws them. */
+            @Override
+            public boolean isDrawn(long section) {
+                int distance = Math.max(Math.abs((int) (section >> 32)), Math.abs((int) section));
+                return distance < VIEW && time[0] > 30 - distance;
+            }
+        };
+        FrostRedraw redraw = new FrostRedraw();
+        Map<Long, Integer> seen = new HashMap<>();
+        for (time[0] = 0; time[0] < 500; time[0]++) {
+            redraw.tick(0, 0, VIEW, -12, forest, false, section -> {
+                if (forest.isDrawn(section)) {
+                    seen.put(section, forest.look(section, -12));
+                }
+            });
+        }
+        assertEquals((2 * VIEW - 1) * (2 * VIEW - 1), seen.size());
+        assertTrue(redraw.isDone(), "what is never drawn must not wait for ever");
     }
 
     /** Far away, nobody sees it. Whoever goes there does. */

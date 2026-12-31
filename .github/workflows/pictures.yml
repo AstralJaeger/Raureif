@@ -81,7 +81,7 @@ jobs:
         env:
           MODS: ${{ matrix.mods }}
           SCENES: ${{ matrix.scenes || inputs.scenes }}
-          SCOUT: ${{ inputs.scout || github.event_name == 'push' }}
+          SCOUT: ${{ inputs.scout }}
         run: |
           options=("-Pmods=$MODS" "-Pscenes=$SCENES")
           if [[ "$SCOUT" == true ]]; then options+=(-Pscout); fi
