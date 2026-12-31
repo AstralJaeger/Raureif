@@ -9,10 +9,10 @@ The settings are in `config/raureif_weite-common.toml`, not in a file that ends 
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | `size.climate` | How many times as long and wide as usual [climate zones](../guide/larger-biomes.md) are, from 1 to 4 | `3.0` |
-| `size.mountains` | The same for areas with mountains and for plains | `3.0` |
-| `size.continents` | The same for continents and oceans | `1.0` |
+| `size.mountains` | The same for areas with mountains and for plains | `2.0` |
+| `size.continents` | The same for continents and oceans | `2.0` |
 | `size.dimensions` | IDs of the dimensions in which this is so. All others stay as usual. | `["minecraft:overworld"]` |
-| `start.mild` | A new world begins in a mild place if there is no mild land within 500 blocks of the usual start | `true` |
+| `start.mild` | A new world that would begin in the sea, on a small island, or with too little mild land within 500 blocks begins at the nearest place on mild land | `true` |
 | `search.limit` | Where the game gives up long searches: `LARGER_WORLDS` is only in dimensions that are larger, `ALWAYS` is everywhere, and `NEVER` is as in the normal game | `"LARGER_WORLDS"` |
 | `search.maxSeconds` | After how many seconds, from 1 to 600. All searches of one moment share the time, but each gets at least a tenth of it. | `20` |
 
@@ -20,14 +20,14 @@ The settings are in `config/raureif_weite-common.toml`, not in a file that ends 
 
 | You want | `climate` | `mountains` | `continents` |
 | --- | --- | --- | --- |
-| **Long journeys on familiar coasts.** Large climate zones and wide mountain areas, the sea stays close. The default. | 3 | 3 | 1 |
-| **Only the climate.** Land and sea are exactly as with the same seed without Weite, but it is farther to the desert and the snow. Single biomes grow the least. | 3 | 1 | 1 |
-| **Large continents.** Wide land and wide oceans. You sometimes begin on the coast of an ocean that takes long to cross. | 3 | 2 | 2 |
-| **A world for aircraft and ships.** Everything is far away. A world can begin on an island or far from land. | 3 | 3 | 3 |
+| **Large continents.** Long journeys on wide land, and wide oceans that take long to cross. The default. | 3 | 2 | 2 |
+| **Familiar coasts.** Large climate zones and wide mountain areas, but the sea stays close. | 3 | 3 | 1 |
+| **Only the climate.** Land and sea are exactly as with the same seed without Weite, but it is farther to the desert and the snow. Single biomes grow less than with the default. | 3 | 1 | 1 |
+| **A world for aircraft and ships.** Everything is far away, also across the sea. | 3 | 3 | 3 |
 | **As in the world type Large Biomes** | 4 | 4 | 4 |
 | **A little more room** | 2 | 2 | 1 |
 
-Numbers in between are possible, such as `2.5`. With the default, the area of a single biome is about four times as large. It is not nine times, because rivers, coasts and valleys still divide it.
+Numbers in between are possible, such as `2.5`. With the default, the area of a single biome is about six times as large. It is not nine times, because rivers, coasts and valleys still divide it.
 
 ## Good to know
 

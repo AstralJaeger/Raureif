@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.weite.platform;
 
 import com.mojang.logging.LogUtils;
+import io.github.astraljaeger.raureif.weite.domain.Land;
 import io.github.astraljaeger.raureif.weite.domain.Rings;
 import io.github.astraljaeger.raureif.weite.domain.StartRule;
 import java.util.Optional;
@@ -12,6 +13,7 @@ import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.PlayerRespawnLogic;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
@@ -21,21 +23,25 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Where players begin in a new, larger world. The game takes the first good place without looking at the climate, which can now
- * be the middle of a very large desert, or an ocean with land far away.
+ * be the middle of a very large desert. If it finds no land, it even begins in the ocean, far away from any coast.
  */
 final class MildStart {
     static final TagKey<Biome> NO_START =
             TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(WeiteMod.ID, "no_start"));
 
-    /** With mild land this close, players begin where the game wants, in blocks. */
+    /** With enough mild land this close, on the same side of the sea, players begin where the game wants, in blocks. */
     static final int NEAR = 500;
 
     private static final int NEAR_STEP = 50;
+
+    /** The game looks for dry ground in 5 chunks around its start. */
+    private static final int REACH_OF_THE_GAME = 80;
 
     /** Farther away, nobody looks. */
     private static final int FARTHEST = 6_000;
@@ -97,11 +103,16 @@ final class MildStart {
     static BlockPos find(ServerLevel level) {
         BlockPos usual = level.getChunkSource().randomState().sampler().findSpawnPosition();
         MildStart search = new MildStart(level);
-        if (Rings.find(0, NEAR, NEAR_STEP, place -> search.isMild(usual, place)).isPresent()) {
+        if (search.isRoomy(usual) && search.isDry(usual)) {
             return null;
         }
-        Optional<Rings.Place> place =
-                Rings.find(NEAR + STEP, FARTHEST, STEP, next -> search.isMild(usual, next) && search.isGood(usual, next));
+        Optional<Rings.Place> place = Rings.find(
+                0,
+                FARTHEST,
+                STEP,
+                next -> search.land(usual, next) == Land.MILD
+                        && search.isRoomy(usual.offset(next.x(), 0, next.z()))
+                        && search.isGood(usual, next));
         if (place.isEmpty() || search.found == null) {
             LogUtils.getLogger().info("Found no mild and even place to begin, so the start is as usual. Looked at {} places and {} chunks, at most {} blocks away.",
                             search.grounds,
@@ -111,14 +122,28 @@ final class MildStart {
         }
         LogUtils.getLogger()
                 .info(
-                        "Players begin at {}, {} blocks away from the usual start, because there is no mild land around that.",
+                        "Players begin at {}, {} blocks away from the usual start, because there is too little mild land around that.",
                         search.found.toShortString(),
                         Math.round(Math.sqrt(search.found.distSqr(usual.atY(search.found.getY())))));
         return search.found;
     }
 
+    private boolean isRoomy(BlockPos from) {
+        return Land.isRoomy(NEAR, NEAR_STEP, place -> land(from, place));
+    }
+
+    /** Whether the game finds a place that is not below water. */
+    private boolean isDry(BlockPos start) {
+        return Rings.find(
+                        0,
+                        REACH_OF_THE_GAME,
+                        16,
+                        place -> height(start.getX() + place.x(), start.getZ() + place.z()) >= generator.getSeaLevel())
+                .isPresent();
+    }
+
     /** Only asks the noises, which is fast. */
-    private boolean isMild(BlockPos from, Rings.Place place) {
+    private Land land(BlockPos from, Rings.Place place) {
         Holder<Biome> biome = generator
                 .getBiomeSource()
                 .getNoiseBiome(
@@ -126,7 +151,10 @@ final class MildStart {
                         QuartPos.fromBlock(generator.getSeaLevel() + ABOVE_SEA),
                         QuartPos.fromBlock(from.getZ() + place.z()),
                         state.sampler());
-        return isMild(biome);
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(Tags.Biomes.IS_OCEAN)) {
+            return Land.SEA;
+        }
+        return isMild(biome) ? Land.MILD : Land.HARSH;
     }
 
     private static boolean isMild(Holder<Biome> biome) {

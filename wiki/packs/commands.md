@@ -2,13 +2,15 @@
 
 [Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
 
+`/raureif` alone lists the commands that somebody can use, with a word about each. A click on one writes it into the chat.
+
 Operators can use these commands, also from the console:
 
 | Mod | Command | Effect |
 | --- | --- | --- |
 | Kern | `/raureif season` | Shows the date |
 | Kern | `/raureif season set <season> [day]` | Changes the date to the start of a day, by default the first one of the season. The seasons are `spring`, `summer`, `fall` and `winter`. |
-| Kern | `/raureif climate [pos]` | Shows the temperature right now, the value of the biome, conditions such as rain while they are active, and anything else that changes the temperature there, such as smoke in a frost |
+| Kern | `/raureif climate [pos]` | Shows the temperature right now, the value of the biome, conditions such as rain while they are active with their IDs, which some settings ask for, and anything else that changes the temperature there, such as smoke in a frost |
 | Wetter | `/raureif event` | Shows what is coming in the current dimension this season: the running or announced event, the next five, and the next rain or snow |
 | Wetter | `/raureif event start <event>` | Starts an event at once, in any season and without a warning. It ends the running event, and removes planned events that would be too close. A blizzard cannot be started while `/weather clear` lasts or `doWeatherCycle` is off. |
 | Wetter | `/raureif event stop` | Ends the running event, or cancels the announced one |

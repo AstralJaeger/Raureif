@@ -11,7 +11,7 @@
 | Stairs, slabs and walls of stone bricks | Yes | No |
 | Deepslate bricks, deepslate tiles, nether bricks, polished blackstone bricks | No | Yes |
 
-- **Only a few blocks age, and then it ends.** Each place decides once and for all whether a block there can age. In the end, that is about 7% of a stone brick wall that is 12 blocks high and stands on grass, and more of a low one: most of them at its foot, and only a few higher up. After about 200 hours, hardly anything changes any more.
+- **Most blocks never change.** The world decides which places can age, and that stays the same. In the end, about 7% of a stone brick wall that is 12 blocks high and stands on grass have aged, and more of a low one: most of them at its foot, and only a few higher up. After about 200 hours, your wall is as old as it gets.
 - **Only the look changes.** Shape, direction, water, light and redstone stay the same. Mossy stone brick slabs break a little faster, as in vanilla.
 - **Copper** ages as in vanilla.
 
@@ -26,7 +26,7 @@
 | In the middle of a wall | 1.5% | 2% |
 | Below a roof, in a closed room, or below y = 40 | Never | Never |
 
-A roof is anything above that keeps off rain, also glass, a slab or water. Only leaves are none. It must reach over the space beside the block. So the walls of a house age on their outer side, unless the roof juts out over them. In the Nether and the End, nothing ages.
+A roof is anything above that keeps off rain, also glass, a slab or water. Leaves do not count as a roof here. It must reach over the space beside the block. So the walls of a house age on their outer side, unless the roof juts out over them. In the Nether and the End, nothing ages.
 
 This is how long it takes on average until a block that can age has aged. Only hours count in which a player is within 8 chunks and not a spectator, or closer if the simulation distance of the server is smaller, so nothing changes while everybody is away:
 
@@ -43,7 +43,7 @@ This is how long it takes on average until a block that can age has aged. Only h
 
 ## See it before it happens
 
-- **`/raureif aging preview`** shows particles on the blocks within 16 blocks of you that will age some day, or on the nearest 128 of them: green for moss, orange for cracks. Only you see them. If you change something nearby, such as planting a bush at a wall, it can change too.
+- **`/raureif aging preview`** shows particles on the blocks within 16 blocks of you that will age some day, or on the nearest 128 of them: green sparks for moss, orange dots for cracks. Only you see them. If you change something nearby, such as planting a bush at a wall, it can change too.
 - **`/raureif aging`** tells you what will become of the block that you look at, and why.
 
 ## Make it new
@@ -67,4 +67,4 @@ This is how long it takes on average until a block that can age has aged. Only h
 - **Chests, furnaces and everything else with a content** never change.
 - **Machines of other mods:** nothing within 8 blocks of them ages, because their structure could need exactly these blocks.
 - **Beside lava, pistons, observers, dispensers and droppers,** nothing ages, so cobblestone generators stay clean.
-- **Without Zeit,** all blocks stay as they are then. They are ordinary blocks of the game.
+- **If you remove Zeit,** mossy and cracked blocks stay as they are. They are ordinary blocks of the game.

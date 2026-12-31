@@ -12,6 +12,7 @@ final class HitzeConfig {
     static final ModConfigSpec.DoubleValue RATE;
     static final ModConfigSpec.BooleanValue DAMAGE;
     static final ModConfigSpec.ConfigValue<List<? extends String>> IGNORED_MODS;
+    static final ModConfigSpec.BooleanValue LININGS;
     static final ModConfigSpec.BooleanValue ANIMALS;
     static final ModConfigSpec.DoubleValue ANIMAL_SPEED;
     static final ModConfigSpec SPEC;
@@ -36,6 +37,13 @@ final class HitzeConfig {
                         "change counts at once.")
                 .defineListAllowEmpty("ignoredMods", List.of(), () -> "yourmod", id -> id instanceof String text && text.matches("[a-z][a-z0-9_]{1,63}"));
         builder.pop();
+        builder.push("linings");
+        LININGS = builder.comment(
+                        "Linings in armour protect from cold and heat. If this is off, they stay in the armour without an effect,",
+                        "and nobody can put in new ones. A change counts at once.")
+                .translation(HitzeMod.ID + ".configuration.linings.enabled")
+                .define("enabled", true);
+        builder.pop();
         builder.push("animals");
         ANIMALS = builder.comment(
                         "Animals grow up and can breed again sooner where they are comfortable, which needs a roof. Heat and",
@@ -50,6 +58,11 @@ final class HitzeConfig {
     }
 
     private HitzeConfig() {}
+
+    /** The setting is that of the server, also on a client. In the main menu there is none. */
+    static boolean hasLinings() {
+        return !SPEC.isLoaded() || LININGS.getAsBoolean();
+    }
 
     /** Whether players feel heat and cold. */
     enum Mode implements TranslatableEnum {

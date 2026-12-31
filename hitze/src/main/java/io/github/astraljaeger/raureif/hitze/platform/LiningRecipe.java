@@ -32,7 +32,10 @@ final class LiningRecipe extends SmithingTransformRecipe {
         this.addition = addition;
     }
 
-    /** Not if the lining would be used up for nothing: while nobody feels heat and cold, or if the armour already has it. */
+    /**
+     * Not if the lining would be used up for nothing: while linings are switched off or nobody feels heat and cold, or if the
+     * armour already has it.
+     */
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
         if (!isOn(level.isClientSide) || !super.matches(input, level)) {
@@ -45,7 +48,7 @@ final class LiningRecipe extends SmithingTransformRecipe {
 
     /** A client only shows the result in advance. Its own mods and settings can be different ones. */
     static boolean isOn(boolean isClient) {
-        return isClient ? !ClientComfort.current().isOff() : Exposures.INSTANCE.isOn();
+        return HitzeConfig.hasLinings() && (isClient ? !ClientComfort.current().isOff() : Exposures.INSTANCE.isOn());
     }
 
     /** One piece, because the table also takes only one of each from its slots. */

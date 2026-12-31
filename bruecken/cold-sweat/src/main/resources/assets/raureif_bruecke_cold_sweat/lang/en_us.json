@@ -1,5 +1,6 @@
 {
+  "fml.menu.mods.info.description.raureif_bruecke_cold_sweat": "Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif.",
   "raureif_bruecke_cold_sweat.configuration.cold_sweat": "Cold Sweat",
   "raureif_bruecke_cold_sweat.configuration.temperature": "Temperature of Raureif",
-  "raureif_bruecke_cold_sweat.configuration.temperature.tooltip": "Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. If this is off, it uses its own again. A change counts within seconds for players."
+  "raureif_bruecke_cold_sweat.configuration.temperature.tooltip": "Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. Off: it uses its own again. For players, a change takes effect within seconds."
 }

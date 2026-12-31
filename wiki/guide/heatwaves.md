@@ -2,7 +2,16 @@
 
 [Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
 
-A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minutes of play. There are 3 to 6 each summer, and the sky stays dry. It is a trade: **good for fields with water, bad for dry ones.**
+A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minutes of play. There are 3 to 6 each summer, and the sky stays dry. **It is good for fields with water and bad for dry ones, and with Hitze, it can kill you.**
+
+**What to do when the warning comes**
+
+- **In most places, go below a roof.** A house, a cave or a tree is enough. At night, it is mild in plains.
+- **In a desert, savanna or badlands, a house is only enough with two [cool linings](clothes.md).** Without them, get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
+- **On the way,** each water bottle takes away 25%, and Fire Resistance protects you as long as it lasts.
+- **Water your fields.** They need water within 4 blocks.
+
+**What it does to fields**
 
 | Speed of wheat in the middle of summer | Usually | Heatwave, dry farmland | Heatwave, wet farmland |
 | --- | --- | --- | --- |
@@ -18,7 +27,7 @@ A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minut
 - **Snow and ice** melt as if there were no heatwave, so mountains stay white. Bees that rest stay in their hive.
 - **Sleeping** does not make it shorter.
 
-**With Hitze, a heatwave can kill you.** Animals, villagers and monsters are never harmed. This is how long you can stay outside by day in the middle of summer, without any gear:
+**How much time you have with Hitze.** Animals, villagers and monsters are never harmed. This is how long you can stay outside by day in the middle of summer, without any gear:
 
 | Place | Open sky, until 100% | Below a roof |
 | --- | --- | --- |
@@ -27,10 +36,6 @@ A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minut
 | Desert, savanna, badlands | 1:12 minutes | 6:04 minutes |
 | Taiga, snowy plains, snowy mountains | No limit | No limit |
 
-From 100% on, you lose half a heart every 4 seconds. See [Heat and cold with Hitze](heat-and-cold.md). So when the warning comes:
-
-- **In most places, go below a roof.** A house, a cave or a tree is enough. At night, it is mild in plains.
-- **In a desert, savanna or badlands, a house is only enough with two [cool linings](clothes.md).** Without them, get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
-- **On the way,** each water bottle takes away 25%, and Fire Resistance protects you as long as it lasts.
+From 100% on, you lose half a heart every 4 seconds. See [Heat and cold](heat-and-cold.md).
 
 For what all weather events together take from a harvest, see [What it costs a farm](weather-events.md#what-it-costs-a-farm).

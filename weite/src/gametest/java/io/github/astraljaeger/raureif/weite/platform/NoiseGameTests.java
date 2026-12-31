@@ -40,7 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class NoiseGameTests {
     private static final String TEMPLATE = "empty";
     private static final long SEED = 42;
-    private static final Factors B = new Factors(3, 3, 1);
+    private static final Factors C = new Factors(3, 2, 2);
 
     private NoiseGameTests() {}
 
@@ -103,7 +103,7 @@ public final class NoiseGameTests {
         try (TestLevels levels = new TestLevels(helper)) {
             LevelStem stem = levels.overworld();
             RandomState usual = RandomState.create(settings(stem), noises(levels), SEED);
-            for (Factors factors : List.of(B, new Factors(3, 1, 1), new Factors(4, 2, 2), new Factors(1.5, 1, 4), new Factors(1, 4, 1))) {
+            for (Factors factors : List.of(C, new Factors(3, 1, 1), new Factors(3, 3, 1), new Factors(1.5, 1, 4), new Factors(1, 4, 1))) {
                 ResourceKey<Level> dimension = TestLevels.next();
                 WorldFactors world = levels.world(factors, List.of(dimension));
                 RandomState larger = state(levels, dimension, stem, settings(stem));
@@ -160,7 +160,7 @@ public final class NoiseGameTests {
                     Level.NETHER, levels.stem(WorldPresets.NORMAL, LevelStem.NETHER),
                     Level.END, levels.stem(WorldPresets.NORMAL, LevelStem.END),
                     TestLevels.dimension("of_another_mod"), levels.overworld());
-            WorldFactors world = levels.world(B, List.of(Level.OVERWORLD));
+            WorldFactors world = levels.world(C, List.of(Level.OVERWORLD));
             dimensions.forEach((dimension, stem) -> {
                 RandomState usual = RandomState.create(settings(stem), noises(levels), SEED);
                 helper.assertTrue(
@@ -179,15 +179,15 @@ public final class NoiseGameTests {
                 helper.assertTrue(Math.abs(expected - found) < 1e-9, "the Nether is not three times as large");
             }
             // It has no mountain areas, and the End has no climate at all. That is no problem that somebody could solve.
-            WorldFactors both = levels.world(B, List.of(Level.NETHER, Level.END));
+            WorldFactors both = levels.world(C, List.of(Level.NETHER, Level.END));
             for (ResourceKey<Level> dimension : List.of(Level.NETHER, Level.END)) {
                 state(levels, dimension, dimensions.get(dimension), settings(dimensions.get(dimension)));
             }
             helper.assertValueEqual(
                     both.sizes(),
                     Map.of(
-                            Level.NETHER, new WorldFactors.Size(new Factors(3, 1, 1), B, WorldFactors.Note.LARGER),
-                            Level.END, new WorldFactors.Size(Factors.USUAL, B, WorldFactors.Note.NO_NOISES)),
+                            Level.NETHER, new WorldFactors.Size(new Factors(3, 1, 1), C, WorldFactors.Note.LARGER),
+                            Level.END, new WorldFactors.Size(Factors.USUAL, C, WorldFactors.Note.NO_NOISES)),
                     "what the Nether and the End have");
             helper.assertFalse(both.hasProblem(), "that is no problem");
         }
@@ -200,7 +200,7 @@ public final class NoiseGameTests {
         try (TestLevels levels = new TestLevels(helper).seed(SEED)) {
             ResourceKey<Level> larger = TestLevels.next();
             ResourceKey<Level> usual = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(larger));
+            WorldFactors world = levels.world(C, List.of(larger));
             LevelStem stem = levels.overworld();
             ServerLevel level = levels.level(larger, stem);
             world.loaded(larger);
@@ -269,11 +269,11 @@ public final class NoiseGameTests {
                             Noises.CONTINENTALNESS, Part.CONTINENTS),
                     "what each noise is for");
             ResourceKey<Level> dimension = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(dimension));
+            WorldFactors world = levels.world(C, List.of(dimension));
             RandomState larger = state(levels, dimension, stem, settings);
             assertLarger(helper, larger, RandomState.create(settings, noises(levels), SEED), Noises.ICEBERG_PILLAR, 3);
             assertLarger(helper, larger, RandomState.create(settings, noises(levels), SEED), Noises.TEMPERATURE, 1);
-            helper.assertValueEqual(world.factors(dimension), B, "written down");
+            helper.assertValueEqual(world.factors(dimension), C, "written down");
         }
         helper.succeed();
     }
@@ -303,13 +303,13 @@ public final class NoiseGameTests {
                             router.veinRidged(),
                             router.veinGap()));
             ResourceKey<Level> dimension = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(dimension));
+            WorldFactors world = levels.world(C, List.of(dimension));
             RandomState larger = state(levels, dimension, stem, settings);
             RandomState usual = RandomState.create(settings, noises(levels), SEED);
-            assertLarger(helper, larger, usual, Noises.EROSION, 3);
-            assertLarger(helper, larger, usual, Noises.TEMPERATURE, 3);
+            assertLarger(helper, larger, usual, Noises.EROSION, C.mountains());
+            assertLarger(helper, larger, usual, Noises.TEMPERATURE, C.climate());
             assertLarger(helper, larger, usual, Noises.RIDGE, 1);
-            helper.assertValueEqual(world.factors(dimension), B, "written down");
+            helper.assertValueEqual(world.factors(dimension), C, "written down");
         }
         helper.succeed();
     }
@@ -321,30 +321,30 @@ public final class NoiseGameTests {
             LevelStem stem = levels.overworld();
             NoiseRouter router = settings(stem).noiseRouter();
             ResourceKey<Level> dimension = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(dimension));
+            WorldFactors world = levels.world(C, List.of(dimension));
             NoiseGeneratorSettings flat =
                     with(settings(stem), with(router, router.temperature(), DensityFunctions.constant(0.5)));
             state(levels, dimension, stem, flat);
             helper.assertValueEqual(
                     world.sizes().get(dimension),
-                    new WorldFactors.Size(new Factors(3, 1, 1), B, WorldFactors.Note.LARGER),
+                    new WorldFactors.Size(new Factors(3, 1, 2), C, WorldFactors.Note.LARGER),
                     "a world without mountain areas");
             helper.assertFalse(world.hasProblem(), "nothing is wrong there");
             // Half of the climate would grow, and the other half does not come from noises.
             ResourceKey<Level> half = TestLevels.next();
-            WorldFactors other = levels.world(B, List.of(half));
+            WorldFactors other = levels.world(C, List.of(half));
             NoiseGeneratorSettings strange =
                     with(settings(stem), with(router, DensityFunctions.endIslands(1), router.erosion()));
             RandomState state = state(levels, half, stem, strange);
             helper.assertValueEqual(
                     other.sizes().get(half),
-                    new WorldFactors.Size(new Factors(1, 3, 1), B, WorldFactors.Note.FAILED),
+                    new WorldFactors.Size(new Factors(1, 2, 2), C, WorldFactors.Note.FAILED),
                     "without a noise for the temperature");
             assertLarger(helper, state, RandomState.create(strange, noises(levels), SEED), Noises.VEGETATION, 1);
             helper.assertTrue(other.hasProblem(), "nobody is told");
             // If that happens to a world that had it, it keeps what it can.
             ResourceKey<Level> later = TestLevels.next();
-            other = levels.world(B, List.of(later));
+            other = levels.world(C, List.of(later));
             state(levels, later, stem, settings(stem));
             state = state(levels, later, stem, strange);
             helper.assertValueEqual(other.broken(later), Set.of(Part.CLIMATE), "what no longer works");
@@ -385,7 +385,7 @@ public final class NoiseGameTests {
                     }));
             for (Supplier<RandomState> other : others) {
                 ResourceKey<Level> dimension = TestLevels.next();
-                WorldFactors world = levels.world(B, List.of(dimension));
+                WorldFactors world = levels.world(C, List.of(dimension));
                 helper.assertTrue(
                         isSame(Stretching.whileCreating(dimension, stem.generator(), other), RandomState.create(settings(stem), noises(levels), SEED)),
                         "the world has other noises than what is written down");
@@ -398,7 +398,7 @@ public final class NoiseGameTests {
             // Not even the first mixin is there, so nobody has said anything until the dimension is loaded.
             ResourceKey<Level> dimension = TestLevels.next();
             ServerLevel level = levels.level(dimension, stem);
-            WorldFactors world = levels.world(B, List.of(dimension));
+            WorldFactors world = levels.world(C, List.of(dimension));
             levels.later(() -> NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level)));
             NeoForge.EVENT_BUS.post(new LevelEvent.Load(level));
             assertFailed(helper, world, dimension);
@@ -409,7 +409,7 @@ public final class NoiseGameTests {
     private static void assertFailed(GameTestHelper helper, WorldFactors world, ResourceKey<Level> dimension) {
         helper.assertValueEqual(
                 world.sizes().get(dimension),
-                new WorldFactors.Size(Factors.USUAL, B, WorldFactors.Note.FAILED),
+                new WorldFactors.Size(Factors.USUAL, C, WorldFactors.Note.FAILED),
                 "a new world that cannot be larger");
         helper.assertTrue(world.hasProblem(), "nobody is told");
     }
@@ -419,15 +419,15 @@ public final class NoiseGameTests {
         try (TestLevels levels = new TestLevels(helper).seed(SEED)) {
             ResourceKey<Level> flat = TestLevels.next();
             ResourceKey<Level> large = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(flat, large));
+            WorldFactors world = levels.world(C, List.of(flat, large));
             levels.level(flat, levels.stem(WorldPresets.FLAT, LevelStem.OVERWORLD));
             LevelStem stem = levels.stem(WorldPresets.LARGE_BIOMES, LevelStem.OVERWORLD);
             RandomState state = levels.level(large, stem).getChunkSource().randomState();
             helper.assertValueEqual(
                     world.sizes(),
                     Map.of(
-                            flat, new WorldFactors.Size(Factors.USUAL, B, WorldFactors.Note.NO_NOISES),
-                            large, new WorldFactors.Size(Factors.USUAL, B, WorldFactors.Note.LARGE_BIOMES)),
+                            flat, new WorldFactors.Size(Factors.USUAL, C, WorldFactors.Note.NO_NOISES),
+                            large, new WorldFactors.Size(Factors.USUAL, C, WorldFactors.Note.LARGE_BIOMES)),
                     "worlds that stay as they are");
             helper.assertTrue(isSame(state, RandomState.create(settings(stem), noises(levels), SEED)), "large biomes twice");
             helper.assertFalse(world.hasProblem(), "that is no problem");

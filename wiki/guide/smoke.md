@@ -13,7 +13,15 @@ Smoke never harms players, villagers, animals, machines or buildings.
 | Smog | 120 | You see less far, an icon shows it, and [rain gets acid](acid-rain.md) |
 | Heavy smog | 360 | You see even less far, but always at least 64 blocks, and acid rain is stronger |
 
-A stage ends at nine tenths of its number, so the air does not change back and forth. Deep in caves, the view stays clear. You can make the haze weaker or turn it off, and hide the icon, in the settings of the client.
+A stage ends at nine tenths of its number, so the air does not change back and forth. Deep in caves, the view stays clear.
+
+To change what you see, open Mods in the pause menu, select Raureif: Dunst and click Config, or edit `config/raureif_dunst-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `display.haze` | How much smoke clouds your view, from 0 to 100. 0 turns it off. | `100` |
+| `display.hud` | Shows smog and acid rain with an icon below the season | `true` |
+| `display.rainWarning` | Warns you above the hotbar before rain turns [acid](acid-rain.md) | `true` |
 
 ## Where it comes from
 

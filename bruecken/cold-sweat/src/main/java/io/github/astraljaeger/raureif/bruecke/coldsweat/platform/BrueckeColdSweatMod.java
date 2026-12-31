@@ -10,14 +10,21 @@ import net.neoforged.fml.config.ModConfig;
 public final class BrueckeColdSweatMod {
     public static final String ID = "raureif_bruecke_cold_sweat";
 
+    static final String NAME = "Raureif: Brücke Cold Sweat";
+
     static final Guard GUARD = new Guard(
-            "Raureif: Brücke Cold Sweat",
+            NAME,
             "temperatures of Raureif in Cold Sweat",
             // A client also calculates for thermometers in item frames, and has no settings on a server without the Brücke.
             () -> BrueckeColdSweatConfig.SPEC.isLoaded() && BrueckeColdSweatConfig.TEMPERATURE.getAsBoolean());
 
     public BrueckeColdSweatMod(ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, BrueckeColdSweatConfig.SPEC);
+        Guard.noteNewerVersion(NAME, "cold_sweat", testedVersion(container));
         GUARD.keepUp(() -> WorldTemperature.register());
+    }
+
+    static String testedVersion(ModContainer container) {
+        return (String) container.getModInfo().getModProperties().get("testedVersion");
     }
 }

@@ -11,7 +11,7 @@
 | `water.refillPerMinute` | Sources per chunk that come back in each minute without rain, from 0 to 10000 | `1.0` |
 | `water.rainPerMinute` | The same while it rains or snows. Never less than without rain. | `10.0` |
 | `water.largeFrom` | Water with this many connected sources is endless, from 16 to 4096 | `512` |
-| `water.smallestPool` | Pools with fewer connected sources than this always renew, from 0 to 16. With 4, a pool of 2 x 2 is as in vanilla, so nobody can lose their last water. | `0` |
+| `water.smallestPool` | Pools with at most this many connected sources always renew, from 0 to 16. With 4, a pool of 2 x 2 is as in vanilla, so nobody can lose their last water. | `0` |
 | `drought.enabled` | There are [droughts](../guide/droughts.md) | `true` |
 | `drought.dryDays` | In summer, a drought starts once it has not rained for this many days, from 1 to 1000 | `4` |
 | `drought.heatConditions` | IDs of [conditions](../api/conditions.md) that start a drought at once. `/raureif climate` shows those that are active. | `["raureif_wetter:heatwave"]` |

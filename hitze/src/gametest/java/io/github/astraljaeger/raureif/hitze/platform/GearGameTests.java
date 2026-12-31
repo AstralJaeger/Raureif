@@ -33,11 +33,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -48,6 +52,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -462,7 +468,6 @@ public final class GearGameTests {
             ItemFrame loaded = new ItemFrame(session.level, pos, Direction.NORTH);
             loaded.load(saved);
             assertLining(helper, loaded.getItem(), warm, "in an item frame");
-            helper.assertTrue(new ItemCost(Items.IRON_CHESTPLATE).test(worn), "a trader takes it like any other");
 
             // Different linings must not end up in one stack.
             ItemStack stack = new ItemStack(TestGear.STACKABLE.get());
@@ -472,6 +477,46 @@ public final class GearGameTests {
             helper.assertTrue(
                     ItemStack.isSameItemSameComponents(TestGear.lined(stack, warm), TestGear.lined(stack, warm)),
                     "the same linings are the same");
+        }
+        helper.succeed();
+    }
+
+    /** With a real villager, also after it was saved: it takes a lined piece like any other, and sells one with its lining. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void tradingALinedPiece(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            Item warm = Linings.WARM.get();
+            ItemStack lined = TestGear.lined(new ItemStack(Items.IRON_CHESTPLATE), warm);
+            MerchantOffers offers = new MerchantOffers();
+            offers.add(new MerchantOffer(new ItemCost(Items.IRON_CHESTPLATE), new ItemStack(Items.EMERALD, 3), 9, 1, 0));
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 5), lined.copy(), 9, 1, 0));
+            Villager before = EntityType.VILLAGER.create(session.level);
+            before.setVillagerData(before.getVillagerData().setProfession(VillagerProfession.ARMORER));
+            before.setOffers(offers);
+            CompoundTag saved = before.saveWithoutId(new CompoundTag());
+            Villager trader = EntityType.VILLAGER.create(session.level);
+            trader.load(saved);
+            trader.setPos(player.position());
+            helper.assertValueEqual(trader.getOffers().size(), 2, "offers after loading");
+            trader.setTradingPlayer(player);
+            MerchantMenu menu = new MerchantMenu(1, player.getInventory(), trader);
+
+            menu.getSlot(0).set(lined.copy());
+            helper.assertTrue(menu.getSlot(2).getItem().is(Items.EMERALD), "the trader takes a lined piece");
+            menu.clicked(2, 0, ClickType.PICKUP, player);
+            helper.assertTrue(menu.getCarried().is(Items.EMERALD) && menu.getSlot(0).getItem().isEmpty(), "the piece is sold");
+            menu.setCarried(ItemStack.EMPTY);
+
+            menu.setSelectionHint(1);
+            menu.getSlot(0).set(new ItemStack(Items.EMERALD, 5));
+            menu.clicked(2, 0, ClickType.PICKUP, player);
+            assertLining(helper, menu.getCarried(), warm, "bought from a villager");
+            menu.setCarried(ItemStack.EMPTY);
+            // Each trade gives experience
+            session.level
+                    .getEntitiesOfClass(ExperienceOrb.class, trader.getBoundingBox().inflate(3))
+                    .forEach(ExperienceOrb::discard);
         }
         helper.succeed();
     }

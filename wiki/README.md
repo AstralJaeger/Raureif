@@ -1,13 +1,14 @@
 # Raureif wiki
 
-This wiki has a guide for players, a reference for pack makers and one for mod developers. Every other page names the versions it applies to. To read it for another version, select the tag of that version on GitHub.
+**New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings.
+
+Below it are a [guide for players](#guide-for-players), a [reference for pack makers](#reference-for-pack-makers) and one for [mod developers](#reference-for-mod-developers).
 
 ## Guide for players
 
-New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather events](guide/weather-events.md). If you have Wetter, read [Farming](guide/farming.md) next.
-
 | Mod | Page | What it is about |
 | --- | --- | --- |
+| All | [Your first year](guide/your-first-year.md) | What to do on day 1 and before each season, what is dangerous, and what helps |
 | Kern | [Seasons and temperature](guide/seasons.md) | How warm it is where and when, and the season on the screen |
 | All | [Other season mods](guide/other-season-mods.md) | Why Raureif can be switched off |
 | Wetter | [Farming](guide/farming.md) | How fast crops and trees grow, roofs, heat and bone meal |
@@ -23,13 +24,14 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Hitze | [Heat and cold](guide/heat-and-cold.md) | What players feel, and what helps |
 | Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
 | Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
-| Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat, and winter in Cold Sweat |
+| Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
 | Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
 | Wasser | [Droughts](guide/droughts.md) | When no water comes back |
 | Dunst | [Smoke and smog](guide/smoke.md) | Where smoke comes from, where it goes, and what helps |
 | Dunst | [Acid rain](guide/acid-rain.md) | What it does to crops, and how to protect them |
 | Zeit | [Aging blocks](guide/aging.md) | Which stones turn mossy or crack, how to prevent it, and how to make them new |
-| Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, and what happens with maps |
+| Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, how far away deserts, snow and jungles are, and what happens with maps |
+| Kern | [With Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) | Seasons and weather in Cold Sweat, and how to survive winter there |
 | All | [With Create](guide/with-create.md) | Water wheels, Blaze Burners, pumps, and how to stay warm in a train |
 | All | [With Mekanism](guide/with-mekanism.md) | MekaSuit, heaters and generators |
 | All | [With Immersive Engineering](guide/with-immersive-engineering.md) | Ovens, the Diesel Generator and electric furnaces |
@@ -47,6 +49,7 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | All | [Advancements and quests](packs/advancements.md) | IDs and triggers, and how to have no tab |
 | Kern | [Heat sources](packs/heat-sources.md) | Which blocks give warmth |
 | Kern | [Biome temperature](packs/biome-temperature.md) | How warm a biome is |
+| Kern | [Dimensions with seasons](packs/dimensions.md) | How to give seasons to a dimension of another mod |
 | Wetter | [Crop and sapling growth](packs/crop-growth.md) | Temperatures and speed of each plant |
 | Wetter | [Bone meal in cold and heat](packs/bone-meal.md) | Which crops refuse it |
 | Wetter | [Weather events by season](packs/weather-plan.md) | How many events are planned, and how rain fits in |
@@ -79,3 +82,5 @@ New here? Start with [Seasons and temperature](guide/seasons.md) and [Weather ev
 | Wasser | [Limited water](api/limited-water.md) | Whether water renews, and how to protect it |
 | Dunst | [Smoke and air](api/air.md) | How the air is, and machines and filters of your mod |
 | Zeit | [Aging of blocks](api/aging.md) | What a block turns into, and how to protect a place |
+
+All other pages name the versions they apply to. For older versions, select the matching tag on GitHub.

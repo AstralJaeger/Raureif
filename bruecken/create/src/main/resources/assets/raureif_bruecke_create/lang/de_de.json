@@ -1,5 +1,6 @@
 {
+  "fml.menu.mods.info.description.raureif_bruecke_create": "Dächer und Wärmequellen auf Zügen und anderen bewegten Bauwerken von Create zählen für Raureif: Hitze.",
   "raureif_bruecke_create.configuration.contraptions": "Bewegte Bauwerke",
   "raureif_bruecke_create.configuration.shelter": "Dächer und Wärmequellen",
-  "raureif_bruecke_create.configuration.shelter.tooltip": "Auf Zügen und anderen bewegten Bauwerken zählen deren eigene Dächer und Wärmequellen für Spieler und Tiere. Eine Änderung gilt sofort."
+  "raureif_bruecke_create.configuration.shelter.tooltip": "Auf Zügen und anderen bewegten Bauwerken zählen deren eigene Dächer und Wärmequellen für Spieler und Tiere. Änderungen wirken sofort."
 }

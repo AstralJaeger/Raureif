@@ -517,6 +517,40 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
+    /**
+     * Sleeping skips the night, but not the calendar. So a farm gets as many harvests out of ten days of the season, whether
+     * somebody sleeps in each night or never. In dry weather: a rain that sleeping ends takes its bonus with it.
+     */
+    @GameTest(template = TEMPLATE, skyAccess = true, timeoutTicks = 2_000)
+    public static void sleepingCostsNoHarvest(GameTestHelper helper) {
+        int[] harvests = new int[2];
+        long[] calendar = new long[2];
+        long[] mornings = new long[2];
+        for (int sleeps = 0; sleeps < 2; sleeps++) {
+            try (Session session = new Session(helper)) {
+                session.override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
+                session.override(WetterConfig.RAIN, false);
+                WetterConfig.MAXIMUM.values().forEach(setting -> session.override(setting, 0));
+                session.setDate("summer", 10);
+                TestClimate.fix(24f);
+                session.setDayTime(0);
+                WheatField field = new WheatField(session, 2);
+                long start = ClimateApi.get().calendarTime(session.level);
+                harvests[sleeps] = field.harvests(240_000, sleeps == 1);
+                calendar[sleeps] = ClimateApi.get().calendarTime(session.level) - start;
+                mornings[sleeps] = session.level.getDayTime() / 24_000;
+            }
+        }
+        helper.assertValueEqual(calendar[0], 240_000L, "ticks of the calendar without sleep");
+        helper.assertValueEqual(calendar[1], 240_000L, "ticks of the calendar with sleep");
+        helper.assertTrue(mornings[0] == 10 && mornings[1] >= 18, "mornings: " + mornings[0] + ", " + mornings[1]);
+        helper.assertTrue(harvests[0] > 200, "harvests: " + harvests[0]);
+        helper.assertTrue(
+                Math.abs(harvests[1] - harvests[0]) < 0.1 * harvests[0],
+                "harvests without and with sleep: " + harvests[0] + ", " + harvests[1]);
+        helper.succeed();
+    }
+
     /** The rain bonus is a quarter more speed. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void hydratedWheatIsFasterInConstantRain(GameTestHelper helper) {
@@ -656,6 +690,33 @@ public final class CropGrowthGameTests {
                 }
             }
             session.seedRandom();
+        }
+
+        /** What the server does with the field, the time and the calendar. Whoever sleeps does so as soon as the game allows it. */
+        int harvests(int ticks, boolean sleeps) {
+            int[] harvests = {0};
+            Consumer<CropGrowEvent.Post> onGrow = event -> {
+                if (plants.containsKey(event.getPos()) && event.getState().getValue(CropBlock.AGE) == CropBlock.MAX_AGE) {
+                    harvests[0]++;
+                    level.setBlock(event.getPos(), WHEAT, Block.UPDATE_CLIENTS);
+                }
+            };
+            NeoForge.EVENT_BUS.addListener(CropGrowEvent.Post.class, onGrow);
+            try {
+                for (int i = 0; i < ticks; i++) {
+                    level.tickChunk(chunk, RANDOM_TICK_SPEED);
+                    long now = level.getDayTime();
+                    boolean isBedtime = now % 24_000 == 12_542;
+                    level.setDayTime(
+                            sleeps && isBedtime
+                                    ? EventHooks.onSleepFinished(level, (now / 24_000 + 1) * 24_000, now)
+                                    : now + 1);
+                    EventHooks.fireServerTickPost(() -> true, level.getServer());
+                }
+            } finally {
+                NeoForge.EVENT_BUS.unregister(onGrow);
+            }
+            return harvests[0];
         }
 
         /** Harvests every plant the same number of times, so that slow ones are not left out of the average. */

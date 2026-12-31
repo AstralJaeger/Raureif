@@ -41,6 +41,17 @@ public final class AboardGameTests {
 
     private AboardGameTests() {}
 
+    /** Or the log would call it newer, or stay silent about a version that nobody has tested. */
+    @GameTest(template = TEMPLATE)
+    public static void testedVersionIsTheOneHere(GameTestHelper helper) {
+        var mods = ModList.get();
+        helper.assertValueEqual(
+                BrueckeCreateMod.testedVersion(mods.getModContainerById(BrueckeCreateMod.ID).orElseThrow()),
+                mods.getModContainerById("create").orElseThrow().getModInfo().getVersion().toString(),
+                "version");
+        helper.succeed();
+    }
+
     /** Somewhere in the world, with an origin of its own. */
     private static class Raft implements MovingBlocks {
         final Map<BlockPos, BlockState> blocks = new HashMap<>();
@@ -369,7 +380,13 @@ public final class AboardGameTests {
         }
         String prefix = BrueckeCreateMod.ID + ".configuration.";
         helper.assertValueEqual(
-                keys.get(0), Set.of(prefix + "contraptions", prefix + "shelter", prefix + "shelter.tooltip"), "texts");
+                keys.get(0),
+                Set.of(
+                        prefix + "contraptions",
+                        prefix + "shelter",
+                        prefix + "shelter.tooltip",
+                        "fml.menu.mods.info.description." + BrueckeCreateMod.ID),
+                "texts");
         helper.assertValueEqual(keys.get(1), keys.get(0), "German texts");
         helper.assertValueEqual(
                 ModList.get().getModContainerById(BrueckeCreateMod.ID).orElseThrow().getModInfo().getDisplayName(),

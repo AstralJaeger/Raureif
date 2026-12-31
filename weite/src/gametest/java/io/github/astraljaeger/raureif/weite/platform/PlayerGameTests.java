@@ -105,7 +105,7 @@ public final class PlayerGameTests {
             world.created(Level.OVERWORLD, Set.of(Part.MOUNTAINS), Set.of());
             List<Component> broken = answers(helper, 2);
             helper.assertValueEqual(keys(broken), List.of("larger", "broken", "larger", "failed", "settings"), "a world that broke");
-            helper.assertTrue(broken.get(1).getString().contains("no longer works: climate zones."), "what broke");
+            helper.assertTrue(broken.get(1).getString().contains("does not work any more: climate zones."), "what broke");
             levels.world(Factors.USUAL, List.of(Level.OVERWORLD));
             helper.assertValueEqual(keys(answers(helper, 2)), List.of("all_usual", "settings"), "a usual world");
             WorldFactors.setCurrent(WorldFactors.open(levels.folder(), true, B, List.of(Level.OVERWORLD)));
@@ -187,7 +187,7 @@ public final class PlayerGameTests {
     public static void theDefaultsAreWhatTheMaintainerChose(GameTestHelper helper) {
         helper.assertValueEqual(
                 new Factors(WeiteConfig.CLIMATE.getDefault(), WeiteConfig.MOUNTAINS.getDefault(), WeiteConfig.CONTINENTS.getDefault()),
-                new Factors(3, 3, 1),
+                new Factors(3, 2, 2),
                 "factors");
         helper.assertValueEqual(WeiteConfig.dimensions(), List.of(Level.OVERWORLD), "dimensions");
         helper.succeed();

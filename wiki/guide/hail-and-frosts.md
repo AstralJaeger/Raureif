@@ -14,8 +14,8 @@ Both are announced, and both only slow your farm down. **They never harm players
 **Hail** lasts 2 to 4 minutes, in spring and summer.
 
 - **Each crop under the open sky loses one growth stage,** once per storm. A crop in its first stage stays as it is, and none is ever uprooted. So harvest what is ripe when the warning comes.
-- **Hit are** wheat, carrots, potatoes, beetroot, melon and pumpkin stems, torchflowers and pitcher plants while they grow, sweet berries, cocoa, and most crops from other mods. **Not hit are** melons, pumpkins and stems that carry one, saplings, sugar cane, cactus, bamboo and nether wart.
-- **As a roof counts** everything that keeps off rain: glass, panes, leaves, slabs, trapdoors, also open ones, and water. Carpets, snow, rails and torches do not count. Glass never breaks.
+- **Hail damages** wheat, carrots, potatoes, beetroot, melon and pumpkin stems, torchflowers and pitcher plants while they grow, sweet berries, cocoa, and most crops from other mods. **It does not damage** melons, pumpkins and stems that carry one, saplings, sugar cane, cactus, bamboo and nether wart.
+- **Anything that keeps rain off counts as a roof:** glass, panes, leaves, slabs, trapdoors (even open ones) and water. Carpets, snow, rails and torches do not count. Glass never breaks.
 - **It only falls where it would rain:** not in deserts, and not where it is 0 °C or colder.
 - **It leaves ice,** about 12 pieces around each player per storm. They lie on firm ground, not on fields, in water or on machines, and vanish after 5 minutes like all items.
 - **Only near you:** within 128 blocks of a player. Fields that nobody is near lose nothing, and nothing is made up for later.
@@ -34,7 +34,7 @@ Both are announced, and both only slow your farm down. **They never harm players
 - **Still water** can freeze from the shore inwards where it is 0 °C or colder by day, in plains in about four of ten frosts. Farmland without crops can then dry out. Flowing water stays liquid. A heat source helps here too. See [Ice](ice.md).
 - **Bees** fly home where it gets below 6 °C, unless their hive has a roof and a heat source.
 - **Players** with Hitze feel the cold too, but it never costs them health, and any roof is enough in most places. See [Heat and cold with Hitze](heat-and-cold.md).
-- **Smoke** keeps out a frost with Dunst. In smog, it is as if there were none, also below a roof. See [Smoke against frost](smoke.md#smoke-against-frost).
+- **Smoke** keeps out a frost with Dunst. In smog, it is as if there were no frost, outdoors and below a roof. See [Smoke against frost](smoke.md#smoke-against-frost).
 - **Sleeping** does not make a frost shorter.
 
-**How much does it cost?** Together with heatwaves, a watered field in plains loses about 2 to 5% of the harvests of a year. See [What it costs a farm](weather-events.md#what-it-costs-a-farm). In places as cold as snowy plains, which have fewer than 4 harvests a year, hail can take more than a quarter in a bad year.
+**How much does it cost?** Not much in plains, see [What it costs a farm](weather-events.md#what-it-costs-a-farm). In places as cold as snowy plains, which only have about 4 harvests a year, hail can take more than a quarter in a bad year.

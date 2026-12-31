@@ -93,11 +93,11 @@ record Protection(float cold, float heat, boolean needsEnergy) {
         return !mods.isEmpty() && mods.contains(BuiltInRegistries.ITEM.getKey(item).getNamespace());
     }
 
-    /** Of the lining in an item. None if there is no lining, or if its mod or datapack is gone. */
+    /** Of the lining in an item. None if there is no lining, if its mod or datapack is gone, or if linings are switched off. */
     static Protection ofLining(ItemStack stack) {
         ResourceLocation lining = stack.get(Linings.COMPONENT);
         // The registry answers with air for an ID that it does not know.
-        return lining == null ? NONE : of(BuiltInRegistries.ITEM.get(lining));
+        return lining == null || !HitzeConfig.hasLinings() ? NONE : of(BuiltInRegistries.ITEM.get(lining));
     }
 
     @SuppressWarnings("deprecation") // The holder is the only way to a data map.

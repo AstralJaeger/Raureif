@@ -81,7 +81,7 @@ public final class TogetherGameTests {
         BlockPos place;
         try {
             ResourceKey<Level> dimension = TestLevels.next();
-            WorldFactors world = levels.world(new Factors(3, 3, 1), List.of(dimension));
+            WorldFactors world = levels.world(new Factors(3, 2, 2), List.of(dimension));
             level = levels.level(dimension, levels.overworld());
             levels.later(() -> {
                 levels.server.forgeGetWorldMap().remove(dimension);

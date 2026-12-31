@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.dunst.platform;
 
 import io.github.astraljaeger.raureif.dunst.domain.Stages;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -121,7 +122,9 @@ public final class FrostGameTests {
             session.step(1);
             String climate = climate(session, pos);
             helper.assertTrue(
-                    climate.contains("modifiers") && climate.contains("modifier.raureif_dunst.smoke") && climate.contains("+4.0"),
+                    climate.contains("modifiers")
+                            && climate.contains("modifier.raureif_dunst.smoke")
+                            && climate.contains("literal{+}[siblings=[" + LocalNumbers.exactly(4, 1) + "]]"),
                     "in a frost: " + climate);
             helper.assertTrue(session.report(pos).contains("frost[4]"), "for players: " + session.report(pos));
         }

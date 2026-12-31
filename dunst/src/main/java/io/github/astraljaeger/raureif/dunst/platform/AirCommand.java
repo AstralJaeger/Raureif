@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.astraljaeger.raureif.dunst.domain.Air;
 import io.github.astraljaeger.raureif.dunst.domain.Clearing;
 import io.github.astraljaeger.raureif.dunst.domain.Stages;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -144,9 +145,8 @@ final class AirCommand {
     }
 
     /** One decimal place at most, and none if it is zero. */
-    private static String number(double value) {
-        String text = String.format(Locale.ROOT, "%.1f", value);
-        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    private static Component number(double value) {
+        return LocalNumbers.atMost(value, 1);
     }
 
     private static void send(CommandSourceStack source, String key, Object... arguments) {

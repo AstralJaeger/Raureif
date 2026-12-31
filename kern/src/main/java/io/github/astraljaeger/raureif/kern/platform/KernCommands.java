@@ -8,16 +8,21 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.tree.CommandNode;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 
 /**
  * {@code /raureif season}, {@code /raureif season set <season> [day]} and {@code /raureif climate [pos]}, and also
- * {@link WaterCommand} if a mod has something to say there.
+ * {@link WaterCommand} if a mod has something to say there. {@code /raureif} alone lists all branches that a player can use.
  *
  * <p>Other Raureif mods register the same {@code raureif} literal, and the game merges their branches. Some of
  * those are for every player. So each branch has to ask for its own permission.
@@ -50,6 +55,7 @@ final class KernCommands {
         }
         dispatcher.register(Commands.literal("raureif")
                 .requires(source -> canUseAny(dispatcher, source))
+                .executes(context -> showHelp(dispatcher, context.getSource()))
                 .then(Commands.literal("season")
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> showSeason(context.getSource()))
@@ -67,6 +73,30 @@ final class KernCommands {
     private static boolean canUseAny(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {
         return dispatcher.getRoot().getChild("raureif").getChildren().stream()
                 .anyMatch(branch -> branch.canUse(source));
+    }
+
+    /**
+     * One line for each command that can be used. The mod that has it brings the text, with the key
+     * {@code commands.raureif.help.<name>}.
+     *
+     * @return the number of commands
+     */
+    private static int showHelp(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {
+        List<String> names = dispatcher.getRoot().getChild("raureif").getChildren().stream()
+                .filter(branch -> branch.canUse(source))
+                .map(CommandNode::getName)
+                .sorted()
+                .toList();
+        source.sendSuccess(() -> Component.translatable("commands.raureif_kern.help"), false);
+        for (String name : names) {
+            String command = "/raureif " + name;
+            Component clickable = Component.literal(command)
+                    .withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command)));
+            source.sendSuccess(
+                    () -> Component.translatableWithFallback("commands.raureif.help." + name, "%s", clickable), false);
+        }
+        return names.size();
     }
 
     /** Replaces all commands while Raureif is switched off. Every player may ask why. */
@@ -132,16 +162,15 @@ final class KernCommands {
 
     private static Component describeModifier(Map.Entry<ResourceLocation, Float> modifier) {
         ResourceLocation id = modifier.getKey();
-        String degrees = formatDegrees(modifier.getValue());
+        Component degrees = formatDegrees(modifier.getValue());
         return Component.translatable(
                 "commands.raureif_kern.climate.modifier",
                 Component.translatableWithFallback(id.toLanguageKey("modifier"), id.toString()),
-                degrees.startsWith("-") ? degrees : "+" + degrees);
+                degrees.getString().startsWith("-") ? degrees : Component.literal("+").append(degrees));
     }
 
-    /** One decimal place. Rounds first, because the format alone would turn small negative numbers into "-0.0". */
-    private static String formatDegrees(float degrees) {
-        return String.format(Locale.ROOT, "%.1f", Math.round(degrees * 10f) / 10f);
+    private static Component formatDegrees(float degrees) {
+        return LocalNumbers.exactly(degrees, 1);
     }
 
     private static Component describe(String translationKey, SeasonInfo info) {
@@ -153,9 +182,13 @@ final class KernCommands {
                 info.year());
     }
 
-    /** Other mods can translate their conditions, but do not have to. */
+    /** With the ID, because some settings ask for it. Other mods can translate their conditions, but do not have to. */
     private static Component conditionName(ResourceLocation condition) {
-        return Component.translatableWithFallback(condition.toLanguageKey("condition"), condition.toString());
+        String id = condition.toString();
+        return Component.translatable(
+                "commands.raureif_kern.climate.condition",
+                Component.translatableWithFallback(condition.toLanguageKey("condition"), id),
+                id);
     }
 
     static Component seasonName(Season season) {

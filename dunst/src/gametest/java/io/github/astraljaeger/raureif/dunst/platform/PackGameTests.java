@@ -2,12 +2,15 @@ package io.github.astraljaeger.raureif.dunst.platform;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -25,9 +28,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -120,6 +128,73 @@ public final class PackGameTests {
             helper.assertValueEqual(smoke, expected, "smoke of all parts of " + what);
             helper.assertValueEqual(master.isHot(), hot, "heat of " + what);
         }
+    }
+
+    /** A cloche grows plants by itself. So it takes as long in a blizzard in the middle of winter as in summer. */
+    @GameTest(template = TEMPLATE, batch = "real_gardenCloche", timeoutTicks = 400, skyAccess = true)
+    public static void gardenCloche(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SeasonInfo date = ClimateApi.get().season(level);
+        run(level, "raureif season set summer 18");
+        int inSummer = ticksOfCloche(helper, 0);
+        helper.assertTrue(inSummer > 20, "ticks in summer: " + inSummer);
+        run(level, "raureif season set winter 18");
+        boolean cycle = level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
+        // Servers for tests hold the sky clear in two ways, and then there would be no blizzard.
+        run(level, "gamerule doWeatherCycle true");
+        level.setWeatherParameters(0, 0, false, false);
+        helper.runAfterDelay(2, () -> run(level, "raureif event start blizzard"));
+        helper.runAfterDelay(20, () -> {
+            try {
+                helper.assertTrue(
+                        ClimateApi.get().conditions(level).contains(ResourceLocation.parse("raureif_wetter:blizzard")), "a blizzard");
+                BlockPos outside = helper.absolutePos(BlockPos.ZERO).above(35);
+                helper.assertFalse(
+                        CommonHooks.canCropGrow(level, outside, Blocks.WHEAT.defaultBlockState(), true), "wheat beside the cloche");
+                helper.assertValueEqual(ticksOfCloche(helper, 10), inSummer, "ticks in the blizzard");
+            } finally {
+                run(level, "raureif event stop");
+                run(level, "gamerule doWeatherCycle " + cycle);
+                level.setWeatherParameters(20_000_000, 20_000_000, false, false);
+                run(level, "raureif season set " + date.season().name().toLowerCase(Locale.ROOT) + " " + date.dayOfSeason());
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void run(ServerLevel level, String command) {
+        level.getServer()
+                .getCommands()
+                .performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
+    }
+
+    /** @return ticks until the first wheat of a new cloche */
+    private static int ticksOfCloche(GameTestHelper helper, int up) {
+        RealMachine ground = RealMachine.place(helper, up, "minecraft:stone");
+        ground.use("immersiveengineering:cloche");
+        RealMachine cloche = new RealMachine(helper, ground.pos.north()); // the side that is clicked
+        helper.assertTrue(cloche.state().is(RealMachine.state("immersiveengineering:cloche").getBlock()), "a cloche, not " + cloche.state());
+        cloche.load("{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1},{Slot:1b,id:\"minecraft:wheat_seeds\",count:1}]}");
+        helper.assertTrue(cloche.fill(cloche.pos, "minecraft:water", 4_000), "it takes water");
+        int ticks = 0;
+        while (!cloche.saved().toString().contains("\"minecraft:wheat\"") && ticks < 5_000) {
+            cloche.charge(1_000);
+            tick(helper.getLevel(), cloche.level.getBlockEntity(cloche.pos));
+            ticks++;
+        }
+        helper.assertTrue(ticks < 5_000, "no wheat: " + cloche.saved());
+        for (int y = 2; y >= 0; y--) {
+            helper.getLevel().removeBlock(cloche.pos.above(y), false);
+        }
+        helper.getLevel().removeBlock(ground.pos, false);
+        return ticks;
+    }
+
+    private static <T extends BlockEntity> void tick(ServerLevel level, T entity) {
+        @SuppressWarnings("unchecked")
+        BlockEntityTicker<T> ticker =
+                (BlockEntityTicker<T>) entity.getBlockState().getTicker(level, entity.getType());
+        ticker.tick(level, entity.getBlockPos(), entity.getBlockState(), entity);
     }
 
     /** All stages of the burner of Create. */

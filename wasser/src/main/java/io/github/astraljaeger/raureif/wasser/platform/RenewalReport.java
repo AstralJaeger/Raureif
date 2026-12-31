@@ -1,10 +1,10 @@
 package io.github.astraljaeger.raureif.wasser.platform;
 
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.WaterReport;
 import io.github.astraljaeger.raureif.wasser.domain.Supply;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -66,9 +66,8 @@ final class RenewalReport implements WaterReport {
     }
 
     /** Without decimals that say nothing. */
-    private static String perMinute(float perTick) {
-        String number = String.format(Locale.ROOT, "%.2f", perTick * TICKS_PER_MINUTE);
-        return number.replaceAll("\\.?0+$", "");
+    private static Component perMinute(float perTick) {
+        return LocalNumbers.atMost(perTick * TICKS_PER_MINUTE, 2);
     }
 
     private static Component text(String key, Object... arguments) {

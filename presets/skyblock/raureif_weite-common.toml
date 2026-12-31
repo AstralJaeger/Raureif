@@ -1,6 +1,7 @@
 [size]
 climate = 1.0
 mountains = 1.0
+continents = 1.0
 
 [start]
 mild = false

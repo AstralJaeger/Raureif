@@ -2,21 +2,29 @@ package io.github.astraljaeger.raureif.weite.platform;
 
 import io.github.astraljaeger.raureif.weite.domain.Factors;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
 
 /**
  * Common settings, not those of a server: they can be changed in the main menu before the first world exists, and a server does
  * not send them to players, who may not have this mod.
  */
 final class WeiteConfig {
-    enum Limit {
+    enum Limit implements TranslatableEnum {
         LARGER_WORLDS,
         ALWAYS,
-        NEVER
+        NEVER;
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable(WeiteMod.ID + ".configuration.limit." + name().toLowerCase(Locale.ROOT));
+        }
     }
 
     static final ModConfigSpec.DoubleValue CLIMATE;
@@ -38,9 +46,9 @@ final class WeiteConfig {
                         "1 is the usual size.")
                 .defineInRange("climate", 3.0, Factors.LEAST, Factors.MOST);
         MOUNTAINS = builder.comment("The same for areas with mountains and for plains. Single mountains keep their height.")
-                .defineInRange("mountains", 3.0, Factors.LEAST, Factors.MOST);
-        CONTINENTS = builder.comment("The same for continents and oceans. With more than 1, a new world can begin far from land.")
-                .defineInRange("continents", 1.0, Factors.LEAST, Factors.MOST);
+                .defineInRange("mountains", 2.0, Factors.LEAST, Factors.MOST);
+        CONTINENTS = builder.comment("The same for continents and oceans. The larger, the longer it takes to cross an ocean.")
+                .defineInRange("continents", 2.0, Factors.LEAST, Factors.MOST);
         DIMENSIONS = builder.comment("Dimensions in which this is so. All others are as usual.")
                 .defineListAllowEmpty(
                         "dimensions",
@@ -50,8 +58,8 @@ final class WeiteConfig {
         builder.pop();
         builder.push("start");
         MILD_START = builder.comment(
-                        "If there is no mild land within 500 blocks of the start of a new world that is larger than usual, players begin",
-                        "at the nearest place that has it. A start that another mod or a pack has chosen stays.")
+                        "If a new world that is larger than usual would begin in the sea, on a small island, or with too little mild land",
+                        "within 500 blocks, players begin at the nearest place on mild land. A start that another mod or a pack has chosen stays.")
                 .define("mild", true);
         builder.pop();
         builder.push("search");

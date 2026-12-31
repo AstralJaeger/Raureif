@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("raureif_packtest_world")
 @PrefixGameTestTemplate(false)
 public final class PackWorldGameTests {
-    private static final Factors B = new Factors(3, 3, 1);
+    private static final Factors C = new Factors(3, 2, 2);
 
     private PackWorldGameTests() {}
 
@@ -56,12 +56,12 @@ public final class PackWorldGameTests {
         try (TestLevels levels = new TestLevels(helper).seed(42)) {
             ResourceKey<Level> name = TestLevels.next();
             ResourceKey<Level> other = TestLevels.next();
-            WorldFactors world = levels.world(B, List.of(name));
+            WorldFactors world = levels.world(C, List.of(name));
             LevelStem stem = overworld(levels);
             ServerLevel larger = levels.level(name, stem);
             ServerLevel usual = levels.level(other, stem);
             helper.assertValueEqual(
-                    world.sizes().get(name), new WorldFactors.Size(B, B, WorldFactors.Note.LARGER), "what is written down");
+                    world.sizes().get(name), new WorldFactors.Size(C, C, WorldFactors.Note.LARGER), "what is written down");
             helper.assertFalse(world.hasProblem(), "a problem");
 
             RandomState large = larger.getChunkSource().randomState();
@@ -69,7 +69,7 @@ public final class PackWorldGameTests {
             Map<ResourceKey<NormalNoise.NoiseParameters>, Part> parts =
                     Stretching.parts(NoiseGameTests.settings(stem).noiseRouter());
             helper.assertTrue(parts.values().containsAll(List.of(Part.values())), "parts: " + parts);
-            parts.forEach((noise, part) -> NoiseGameTests.assertLarger(helper, large, normal, noise, B.of(part)));
+            parts.forEach((noise, part) -> NoiseGameTests.assertLarger(helper, large, normal, noise, C.of(part)));
 
             long own = biomes(stem).filter(biome -> biome.startsWith("terralith:")).count();
             helper.assertTrue(own > 80, "biomes of Terralith: " + own);
@@ -129,7 +129,7 @@ public final class PackWorldGameTests {
     public static void chunksOfTheLargerLandAreMade(GameTestHelper helper) {
         try (TestLevels levels = new TestLevels(helper).seed(42)) {
             ResourceKey<Level> name = TestLevels.next();
-            levels.world(B, List.of(name));
+            levels.world(C, List.of(name));
             ServerLevel level = levels.level(name, overworld(levels));
             for (int i = 0; i < 3; i++) {
                 ChunkAccess chunk = level.getChunk(i * 700, i * -900, ChunkStatus.FULL);

@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
 import io.github.astraljaeger.raureif.wetter.domain.CropPlace;
@@ -107,7 +108,7 @@ final class GrowthCommand {
     }
 
     /** One decimal place, but never 0.0 for a crop that does grow. */
-    private static String format(float speed) {
-        return String.format(Locale.ROOT, "%.1f", speed > 0 ? Math.max(speed, 0.1f) : 0f);
+    private static Component format(float speed) {
+        return LocalNumbers.exactly(speed > 0 ? Math.max(speed, 0.1f) : 0f, 1);
     }
 }

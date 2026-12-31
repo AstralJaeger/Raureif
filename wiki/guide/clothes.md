@@ -33,7 +33,7 @@ This is how long you can stay in dangerous weather until 100%, by day and at nig
 
 - **In a desert,** two cool linings and a roof are enough in every heatwave. **In the Nether,** one cool lining is enough everywhere.
 - **Wear what fits the season.** Four warm linings halve your time in a heatwave in plains, to 4:10, and make a house in a desert too hot in summer.
-- **The inventory shows** what you can stand, to the right of the button for the recipe book. Tooltips show what each piece does. Neither shows any degrees in Creative. Where players do not feel heat and cold, linings do nothing. Their tooltip then says so, and the smithing table does not use them up.
+- **The inventory shows** from which (≥) and up to which (≤) temperature you are comfortable, to the right of the button for the recipe book. Tooltips show what each piece does. Neither shows any degrees in Creative. Where players do not feel heat and cold, or where the server has switched linings off, they do nothing. Their tooltip then says so, and the smithing table does not use them up.
 - **The MekaSuit** of Mekanism protects by itself [while it has energy](with-mekanism.md).
 - **Elytra, pumpkins and heads** cannot have a lining. Animals and monsters gain nothing from one.
 

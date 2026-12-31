@@ -322,7 +322,8 @@ public final class PlayerGameTests {
     /** Every text that the code can ask for, with the same arguments in both languages. */
     @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
-        Set<String> needed = new TreeSet<>(Set.of("modifier.raureif_dunst.smoke"));
+        Set<String> needed = new TreeSet<>(Set.of(
+                "modifier.raureif_dunst.smoke", "commands.raureif.help.air", "fml.menu.mods.info.description.raureif_dunst"));
         for (AirQuality air : AirQuality.values()) {
             needed.add("air.raureif_dunst." + air.name().toLowerCase(Locale.ROOT));
         }

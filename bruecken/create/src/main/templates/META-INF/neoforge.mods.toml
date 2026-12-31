@@ -10,6 +10,9 @@ displayName = "${mod_name}"
 displayURL = "https://github.com/AstralJaeger/Raureif/blob/main/wiki/guide/with-create.md"
 description = "${mod_description}"
 
+[modproperties.${mod_id}]
+testedVersion = "${other_mod_tested_version}"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
