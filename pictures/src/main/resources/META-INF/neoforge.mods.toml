@@ -1,0 +1,8 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "raureif_pictures"
+version = "0"
+displayName = "Raureif: pictures of the game"

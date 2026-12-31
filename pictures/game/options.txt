@@ -1,0 +1,17 @@
+version:3955
+onboardAccessibility:false
+tutorialStep:none
+skipMultiplayerWarning:true
+joinedFirstServer:true
+pauseOnLostFocus:false
+narrator:0
+soundCategory_master:0.0
+enableVsync:false
+maxFps:10
+graphicsMode:1
+renderDistance:10
+simulationDistance:8
+renderClouds:"false"
+fov:0.0
+fovEffectScale:0.0
+bobView:false

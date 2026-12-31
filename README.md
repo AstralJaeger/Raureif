@@ -94,3 +94,7 @@ The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/l
 ## License
 
 [Apache 2.0](LICENSE)
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+
+<!-- For the maintainer: Mojang also asks for a line that says who is responsible for this project and how to reach them. A link to a chat or forum is not enough. -->
