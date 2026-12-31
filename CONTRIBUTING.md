@@ -92,11 +92,17 @@ To add a scene:
 
 `pictures/mods.txt` names Sodium, Iris and shader packs, by the same rules as `packtest/mods.txt`. `-Pmods=sodium` takes pictures with Sodium alone, and `-Pmods=photon` with that shader pack. Read the licence of a shader pack before you show a picture with it. With shaders, checks only report what they measure.
 
-**The title picture of the README** is the only one that GitHub does not make, because shaders need a real graphics card. Three of its slices are with Photon. The blizzard is without it, because Photon does not show its fog. To make it again, on a computer that nobody uses:
+**The title picture of the README** is the only one there that GitHub does not make, because shaders need a real graphics card. Three of its slices are with Photon. The blizzard is without it, because Photon does not show its fog. The `title.jpg` of each run on GitHub is another one, of the landscape without shaders. To make the one for the README again, on a computer that nobody uses:
 
 1. Run `./gradlew -PwithoutBruecken :pictures:runPictures -Pmods=photon -Pscenes=forest-village`, and then the same without `-Pmods=photon`. Each one opens the game and closes it again. Do not change the camera in between, or the slices do not fit together.
 2. Run `./gradlew -PwithoutBruecken :pictures:mixedTitle`. It does not start the game. `title-village.jpg` is then in `pictures/build/title`. On a screen with twice as many pixels, there is also `title-village-large.jpg`.
-3. Look at it, and add it by hand to the pre-release with the other pictures: `gh release upload pictures-NUMBER pictures/build/title/title-village.jpg`.
+3. Put the [logo](logo/README.md) over the large one, for example with ImageMagick. The layers only fit to that size, so this needs a screen with twice as many pixels. The second picture is the preview that GitHub shows for links. The maintainer uploads it in the settings of the repository.
+
+   ```
+   magick pictures/build/title/title-village-large.jpg logo/title-layer-readme.png -composite -quality 92 pictures/build/title/title-readme.jpg
+   magick pictures/build/title/title-village-large.jpg logo/title-layer-preview.png -composite -resize 50% -quality 90 pictures/build/title/title-preview.jpg
+   ```
+4. Look at it, and add it by hand to the pre-release with the other pictures: `gh release upload pictures-NUMBER pictures/build/title/title-readme.jpg`.
 
 With `scenes`, a run only takes those that you name, such as `bridge,wall`. In the README, pictures come from a pre-release that `pictures.yml` creates on `main`, if you ask for it there with `publish`.
 

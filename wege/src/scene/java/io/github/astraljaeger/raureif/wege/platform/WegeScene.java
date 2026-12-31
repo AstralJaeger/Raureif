@@ -32,15 +32,13 @@ public final class WegeScene {
      * on the server thread.
      *
      * @param narrowest blocks from bank to bank
-     * @param skip how many to leave out first
      */
     @Nullable
-    public static Bridge bridgeWithSign(ServerLevel level, int narrowest, int widest, int skip) {
+    public static Bridge bridgeWithSign(ServerLevel level, int narrowest, int widest) {
         StructureSet set = level.registryAccess()
                 .registryOrThrow(Registries.STRUCTURE_SET)
                 .get(ResourceLocation.fromNamespaceAndPath(WegeMod.ID, "remains"));
         RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) set.placement();
-        int left = skip;
         for (int ring = 0; ring < FARTHEST; ring++) {
             for (int i = -ring; i <= ring; i++) {
                 for (int j = -ring; j <= ring; j += Math.abs(i) == ring ? 1 : 2 * ring) {
@@ -52,7 +50,7 @@ public final class WegeScene {
                             && bridge.width() >= narrowest
                             && bridge.width() <= widest) {
                         BlockPos sign = sign(level, bridge.sign());
-                        if (sign != null && left-- == 0) {
+                        if (sign != null) {
                             boolean alongX = bridge.getBoundingBox().getXSpan() > bridge.getBoundingBox().getZSpan();
                             return new Bridge(sign, bridge.middle(), bridge.width(), alongX);
                         }

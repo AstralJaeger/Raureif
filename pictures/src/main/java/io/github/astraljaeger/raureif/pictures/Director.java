@@ -75,7 +75,7 @@ final class Director {
 
     private void go() {
         stage.tick();
-        if (minecraft.screen instanceof ErrorScreen || minecraft.screen instanceof DisconnectedScreen) {
+        if (isErrorShown()) {
             throw new IllegalStateException("The game shows an error");
         }
         if (step.isDone().getAsBoolean()) {
@@ -91,6 +91,10 @@ final class Director {
         } else if (secondsSince(stepBegin) > step.seconds()) {
             throw new IllegalStateException("It took longer than " + step.seconds() + " seconds");
         }
+    }
+
+    private boolean isErrorShown() {
+        return minecraft.screen instanceof ErrorScreen || minecraft.screen instanceof DisconnectedScreen;
     }
 
     private void next() {
@@ -119,6 +123,10 @@ final class Director {
             stage.picture("failed/" + name);
         } catch (RuntimeException | Error second) {
             LOGGER.error("There is no picture of it", second);
+        }
+        if (isErrorShown()) {
+            // It would stop the next scene too.
+            minecraft.setScreen(new TitleScreen());
         }
         step = null;
         steps.clear();

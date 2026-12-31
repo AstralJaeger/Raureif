@@ -134,26 +134,6 @@ final class Search {
         return views;
     }
 
-    /** Towards a place, from all sides. */
-    static List<View> towards(ClientLevel level, BlockPos middle, int[] distances, int[] heights) {
-        List<View> views = new ArrayList<>();
-        Vec3 target = new Vec3(middle.getX() + 0.5, ground(level, middle.getX(), middle.getZ()) + 3, middle.getZ() + 0.5);
-        for (int distance : distances) {
-            for (int angle = 0; angle < 360; angle += 15) {
-                double x = target.x + distance * Math.cos(Math.toRadians(angle));
-                double z = target.z + distance * Math.sin(Math.toRadians(angle));
-                int ground = ground(level, (int) Math.floor(x), (int) Math.floor(z));
-                for (int height : heights) {
-                    View straight = View.at(new Vec3(x, ground + height + 0.5, z), target, View.USUAL_FIELD);
-                    for (int turn = -20; turn <= 20; turn += 20) {
-                        views.add(new View(straight.eye(), straight.yaw() + turn, straight.pitch(), View.USUAL_FIELD));
-                    }
-                }
-            }
-        }
-        return views;
-    }
-
     /** The highest block of the land itself, below trees. */
     static int ground(ClientLevel level, int x, int z) {
         BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);

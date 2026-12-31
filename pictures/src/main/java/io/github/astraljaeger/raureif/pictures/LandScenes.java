@@ -168,7 +168,6 @@ final class LandScenes {
         stage.event("blizzard");
         stage.drawn();
         stage.take("forest-village-blizzard", shot -> shots[3] = shot);
-        stage.title("title-village", () -> Stream.of(shots).map(Shot::picture).toList());
 
         stage.check("summer", () -> Checks.summer(shots[0]));
         stage.check("the first frost", () -> Checks.frost(shots[0], shots[1]));
@@ -185,7 +184,7 @@ final class LandScenes {
         stage.date("summer", 4, MORNING);
         stage.place("a ruined bridge", level -> {
             // At least four spans, from 25 blocks on
-            bridge[0] = WegeScene.bridgeWithSign(level, 25, 48, 0);
+            bridge[0] = WegeScene.bridgeWithSign(level, 25, 48);
             if (bridge[0] == null) {
                 throw new IllegalStateException("There is no bridge");
             }

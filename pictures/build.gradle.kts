@@ -45,7 +45,6 @@ neoForge.runs {
         systemProperty("raureif.pictures.scout", hasProperty("scout").toString())
         // Colours are different with shaders, so checks only say what they have measured.
         systemProperty("raureif.pictures.shaders", hasShaders(mods).toString())
-        systemProperty("raureif.pictures.minutes", if (mods.isEmpty()) "30" else "13")
         disableIdeRun()
     }
 }

@@ -442,16 +442,9 @@ final class Stage {
         }, () -> true);
     }
 
-    /** One picture for the top of the README, made of others. On a screen with twice as many pixels, also a large one. */
+    /** One picture made of others, without shaders. The one in the README comes from {@link MixedTitle}. */
     void title(String name, Supplier<List<Picture>> slices) {
-        step("put " + name + " together", 60, () -> {
-            Picture title = Title.of(slices.get());
-            if (title.width() == 2 * Title.WIDTH) {
-                report.publish(name + "-large", title);
-                title = title.half();
-            }
-            report.publish(name, title);
-        }, () -> true);
+        step("put " + name + " together", 60, () -> report.publish(name, Title.of(slices.get())), () -> true);
     }
 
     /** If a shader pack does not work, Iris goes on without it. By reflection, because Iris is mostly not there. */

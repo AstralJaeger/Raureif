@@ -19,7 +19,8 @@ final class Report {
         this.folder = folder;
     }
 
-    void say(String line) {
+    /** Also from the thread of the server. */
+    synchronized void say(String line) {
         LOGGER.info("PICTURES {}", line);
         lines.add(line);
         // Each time, so that it is there if the game is ended from outside.

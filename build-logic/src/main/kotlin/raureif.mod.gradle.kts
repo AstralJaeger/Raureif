@@ -153,6 +153,12 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
 main.resources.srcDir(generateModMetadata)
 neoForge.ideSyncTask(generateModMetadata)
 
+// Also for game tests, so a mod without it fails everywhere.
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.file("logo/icon.png"))
+    doLast(objects.newInstance<HasIcon>("icon.png"))
+}
+
 val licenseFile = rootProject.layout.projectDirectory.file("LICENSE")
 
 tasks.withType<JavaCompile>().configureEach {
