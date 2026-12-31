@@ -8,6 +8,7 @@ final class WetterClientConfig {
     static final ModConfigSpec.BooleanValue SOUND;
     static final ModConfigSpec.BooleanValue SKY;
     static final ModConfigSpec.IntValue BLIZZARD_FOG;
+    static final ModConfigSpec.BooleanValue HOARFROST;
     static final ModConfigSpec SPEC;
 
     static {
@@ -23,6 +24,13 @@ final class WetterClientConfig {
         BLIZZARD_FOG = builder.comment(
                         "How thick the fog of a blizzard is, in percent. With 100, players see 32 blocks far. 0 turns it off.")
                 .defineInRange("fog", 100, 0, 100);
+        builder.pop();
+        builder.push("hoarfrost");
+        HOARFROST = builder.comment(
+                        "Shows hoarfrost on leaves where it is cold. If it was off when the game started, turning it on needs a restart, or",
+                        "F3 and T together.")
+                .translation(WetterMod.ID + ".configuration.hoarfrost.enabled")
+                .define("enabled", true);
         builder.pop();
         SPEC = builder.build();
     }

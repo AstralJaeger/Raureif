@@ -39,7 +39,7 @@ Numbers in between are possible, such as `2.5`. With the default, the area of a 
 - **`/raureif biomes`** shows operators the size of the world, and whether something went wrong. If Weite cannot change what it needs, for example because another mod has changed the same place of the game, a new world gets the usual size for good. The log and the command say so, and operators see a message when they join.
 - **If the log says that new land does not fit to the old,** stop the server and undo the last change of mods. The world itself is fine, and continues as before once the cause is gone.
 - **If `raureif_weite.dat` cannot be read,** the server does not start, because it would make land that does not fit. Replace the file with a copy of `raureif_weite.dat_old` next to it, or take it from a backup of the world.
-- **Next to another season mod,** Weite stays on, unlike the other Raureif mods. Otherwise the land would change.
+- **Next to another season mod,** Weite stays on, unlike most Raureif mods. Otherwise the land would change.
 - **Weite works alone.** It does not need Kern.
 - **Performance:** new chunks take as long as without Weite.
 

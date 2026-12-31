@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.kern.platform;
 import com.mojang.authlib.GameProfile;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
+import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.domain.CalendarDate;
 import io.github.astraljaeger.raureif.kern.domain.Season;
 import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
@@ -13,6 +14,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
@@ -34,6 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -205,6 +208,13 @@ public final class TemperatureSyncGameTests {
                 ClientClimate.tick();
             }
             session.assertClose(ClientClimate.temperature(session.level, pos), warm - 10f, "at the end");
+            // What stays the same in a place, so without the change of the last seconds.
+            float base = ClientClimate.baseTemperature(session.level, session.level.getBiome(pos), pos.getY());
+            session.assertClose(base, warm - 5f, "without what changes");
+            session.assertClose(ClientClimate.generalOffset(session.level), -6f, "without what is only here");
+            helper.assertTrue(Float.isNaN(ClientClimate.generalOffset(nether)), "what another dimension adds");
+            helper.assertTrue(
+                    Float.isNaN(ClientClimate.baseTemperature(nether, nether.getBiome(pos), pos.getY())), "without another dimension");
 
             session.accept(Level.NETHER, 1f);
             helper.assertTrue(Float.isNaN(ClientClimate.temperature(session.level, pos)), "the old dimension is forgotten");
@@ -216,6 +226,21 @@ public final class TemperatureSyncGameTests {
             session.assertClose(ClientClimate.temperature(session.level, pos), warm - 2f, "on another server, no easing");
             // A server must not get an answer that belongs to a client.
             helper.assertTrue(Float.isNaN(ClimateApi.get().clientTemperature(session.level, pos)), "for a server");
+        }
+        helper.succeed();
+    }
+
+    /** Such as smoke, which is only in one place. A client must be able to leave it out for everything farther away. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void modifiersAreSentOnTheirOwn(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            TemperaturePayload before = TemperatureSync.measure(session.level, session.pos);
+            session.setModifier((level, pos) -> pos.equals(session.pos) ? 8f : 0f);
+            TemperaturePayload here = TemperatureSync.measure(session.level, session.pos);
+            session.assertClose(here.local() - before.local(), 8f, "what the modifier adds");
+            session.assertClose(here.offset() - here.local(), before.offset() - before.local(), "the rest");
+            TemperaturePayload beside = TemperatureSync.measure(session.level, session.pos.east());
+            session.assertClose(beside.local(), before.local(), "beside it");
         }
         helper.succeed();
     }
@@ -236,11 +261,11 @@ public final class TemperatureSyncGameTests {
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void payloadSurvivesTheNetwork(GameTestHelper helper) {
         for (TemperaturePayload payload : List.of(
-                new TemperaturePayload(Level.OVERWORLD, -12.25f, true),
-                new TemperaturePayload(Level.NETHER, 0f, false))) {
+                new TemperaturePayload(Level.OVERWORLD, -12.25f, 1.5f, true),
+                new TemperaturePayload(Level.NETHER, 0f, 0f, false))) {
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
             TemperaturePayload.STREAM_CODEC.encode(buffer, payload);
-            helper.assertTrue(buffer.readableBytes() < 30, "bytes: " + buffer.readableBytes());
+            helper.assertTrue(buffer.readableBytes() < 34, "bytes: " + buffer.readableBytes());
             TemperaturePayload decoded = TemperaturePayload.STREAM_CODEC.decode(buffer);
             helper.assertValueEqual(decoded, payload, "decoded");
             // The client compares it without looking at the text.
@@ -350,6 +375,16 @@ public final class TemperatureSyncGameTests {
         }
 
         /** Always the same names, because NeoForge keeps a list of all it has seen. */
+        /** Until the end of the test. A registered one would stay for good. */
+        void setModifier(ClimateModifier added) {
+            ClimateApiImpl climate = (ClimateApiImpl) ClimateApi.get();
+            ClimateModifier[] before = ObfuscationReflectionHelper.getPrivateValue(ClimateApiImpl.class, climate, "active");
+            restore.push(() -> ObfuscationReflectionHelper.setPrivateValue(ClimateApiImpl.class, climate, before, "active"));
+            ClimateModifier[] all = Arrays.copyOf(before, before.length + 1);
+            all[before.length] = added;
+            ObfuscationReflectionHelper.setPrivateValue(ClimateApiImpl.class, climate, all, "active");
+        }
+
         Player join(boolean withChannel) {
             String name = "temperature-" + joined++;
             GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name);
@@ -388,7 +423,8 @@ public final class TemperatureSyncGameTests {
         }
 
         void accept(ResourceKey<Level> dimension, float offset) {
-            ClientClimate.accept(new TemperaturePayload(dimension, offset, true));
+            // One degree of it is only so where the player stands.
+            ClientClimate.accept(new TemperaturePayload(dimension, offset, 1f, true));
         }
 
         void assertOffsets(Player player, String when, Float... expected) {

@@ -6,13 +6,14 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 
 | Mod | The name means | What it does |
 | --- | --- | --- |
-| Raureif: Kern | Core | The calendar with four seasons, and how warm it is in each place. All other mods except Weite need it. |
+| Raureif: Kern | Core | The calendar with four seasons, and how warm it is in each place. All other mods except Weite and Wege need it. |
 | Raureif: Wetter | Weather | Crops, trees and bees follow the temperature. Rain, snow and ice follow the season. Hail, frosts, heatwaves and blizzards are announced, so you can prepare. |
 | Raureif: Hitze | Heat | You feel heat, and cold too. A roof, a fire, water and linings for your armour help. Animals grow up sooner in a comfortable barn. |
 | Raureif: Wasser | Water | Small ponds only refill slowly once their water is used up, and in most places faster in rain. Rivers, oceans and large lakes are endless. In summer, there can be a drought. |
 | Raureif: Dunst | Haze | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. |
 | Raureif: Zeit | Time | Some stones outside slowly turn mossy or crack. An axe makes them new, and honeycomb keeps them as they are. |
 | Raureif: Weite | Wide open space | New worlds have larger climate zones, mountain areas, continents and oceans, also with biome mods such as Terralith. Works without Kern. |
+| Raureif: Wege | Ways | New land has remains of ancient roads: broken bridges, short pieces of path, and signs that point to villages. Works without Kern. |
 
 Wetter, Hitze, Wasser, Dunst and Zeit do not need each other. Start with Kern, Wetter and Hitze if you only want a few.
 
@@ -29,10 +30,10 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 **There is no download yet.** The first release will be on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until then, you can only [build](#build) the mods yourself, which needs some experience with a terminal.
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
-2. Put Kern and the mods you want into the `mods` folder. Only Weite does not need Kern.
-3. On a server, every player needs the same Raureif mods as the server. Only Weite and the Brücken are different: there, the server is enough.
+2. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
+3. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken are different: there, the server is enough.
 
-**Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Running them side by side is not supported: next to one of them, all Raureif mods except Weite switch themselves off. Keep Weite if your world was created with it. [More about this](wiki/guide/other-season-mods.md)
+**Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Running them side by side is not supported: next to one of them, all Raureif mods except Weite and Wege switch themselves off. Keep Weite if your world was created with it. [More about this](wiki/guide/other-season-mods.md)
 
 Next to Cold Sweat, Tough As Nails and similar mods, Hitze lets the other mod decide how warm or cold you are. [More about this](wiki/guide/other-temperature-mods.md)
 
@@ -42,13 +43,14 @@ You can add every mod to an existing world, and remove it again. The one excepti
 
 | Mod | If you add it | If you remove it |
 | --- | --- | --- |
-| Kern | The calendar begins on the first day of spring. | The other mods except Weite need it, so remove them too. |
+| Kern | The calendar begins on the first day of spring. | The other mods except Weite and Wege need it, so remove them too. |
 | Wetter | Snow and ice soon fit the season, also in old places. Snow that you have placed outdoors can melt. | **Wait for summer first.** Snow and ice that are left never melt in warm places, frozen streams stay packed ice, and grass below deep snow turns to dirt. |
 | Hitze | Nothing changes in the world. | Armour only loses its linings. Loose linings are gone. |
 | Wasser | Small ponds are limited from now on, and full at first. | All water renews again. |
 | Dunst | The air is clean at first. | Nothing is left. |
 | Zeit | Your buildings begin to age. | Mossy and cracked blocks stay as they are. |
 | Weite | Nothing changes. Only new worlds are larger. | **Never remove it from a world that was created with it.** New land would no longer fit to the old, with cliffs and straight borders. |
+| Wege | Remains only appear in land that nobody has seen yet. | Remains stay. They are ordinary blocks of the game. |
 | Brücken | They work at once. | Nothing is left. |
 
 ## Where to find what
@@ -78,6 +80,7 @@ You need a Java 21 JDK.
 ./gradlew :dunst:runClient          # start the game with Kern and Dunst
 ./gradlew :zeit:runClient           # start the game with Kern and Zeit
 ./gradlew :weite:runClient          # start the game with Weite only
+./gradlew :wege:runClient           # start the game with Wege only
 ./gradlew :bruecke-cold-sweat:runClient # start the game with Kern, Cold Sweat and the Brücke
 ./gradlew :bruecke-create:runClient # start the game with Kern, Hitze, Create and the Brücke
 ./gradlew :bruecke-kubejs:runClient # start the game with Kern, Wetter, Hitze, Wasser, Dunst, Zeit, KubeJS and the Brücke

@@ -41,7 +41,7 @@ public final class KernMod {
     public static final String ID = "raureif_kern";
 
     /** Raise this when a payload changes. Client and server must have the same one to connect. */
-    private static final String NETWORK_VERSION = "2";
+    private static final String NETWORK_VERSION = "3";
 
     /** Dimension types where the season and the time of day affect the temperature. */
     static final TagKey<DimensionType> HAS_SEASONS =

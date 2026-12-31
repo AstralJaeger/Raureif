@@ -15,8 +15,9 @@ import net.minecraft.world.level.Level;
  *
  * @param dimension where it applies, so that a client that has just travelled does not use it for the wrong one
  * @param offset degrees Celsius for season, night, modifiers and conditions together, at the position of the player
+ * @param local how much of it comes from modifiers, which can be different a few blocks away, such as smoke
  */
-record TemperaturePayload(ResourceKey<Level> dimension, float offset, boolean altitudeCooling)
+record TemperaturePayload(ResourceKey<Level> dimension, float offset, float local, boolean altitudeCooling)
         implements CustomPacketPayload {
     static final Type<TemperaturePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(KernMod.ID, "temperature"));
@@ -26,6 +27,8 @@ record TemperaturePayload(ResourceKey<Level> dimension, float offset, boolean al
             TemperaturePayload::dimension,
             ByteBufCodecs.FLOAT,
             TemperaturePayload::offset,
+            ByteBufCodecs.FLOAT,
+            TemperaturePayload::local,
             ByteBufCodecs.BOOL,
             TemperaturePayload::altitudeCooling,
             TemperaturePayload::new);

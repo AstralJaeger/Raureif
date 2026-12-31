@@ -1,0 +1,6 @@
+{
+  "type": "raureif_wege:remain",
+  "biomes": "#raureif_wege:has_remains",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

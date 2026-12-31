@@ -37,3 +37,19 @@ With Wetter, the season decides when rain or snow falls, and the temperature dec
 - **Hail** comes with rain, and a [blizzard](blizzards.md) with snow. Frosts and heatwaves are dry.
 - **Bees** stay in their hive while it rains or snows anywhere in the dimension, as in vanilla.
 - **Servers** can go back to vanilla's rule for snow with the setting `snow.enabled`. See [Server settings](../packs/settings-wetter.md).
+
+## Hoarfrost on trees
+
+Leaves turn white where it is below 0 °C. This only changes what you see: leaves, sheep, bees and light do not notice it, and the server has nothing to do.
+
+- **When:** in plains, you see it in cold nights of early spring and late fall until about sunrise, and all day in the middle of winter. It comes and goes within about a minute, in two steps.
+- **Where:** on all kinds of leaves, also those of other mods. Higher up and in colder biomes, there is more of it. In dry biomes such as deserts, there is none.
+- **A frost or a blizzard** brings it too, so white trees in spring are a warning for your crops. A [roof with a heat source](hail-and-frosts.md) protects them.
+- **Smoke and heat sources** do not remove it from trees, even where they keep your crops warm.
+- **With snow** on top of a tree, you still see it on the sides.
+
+To turn it off, open Mods in the pause menu, select Raureif: Wetter and click Config, or edit `config/raureif_wetter-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `hoarfrost.enabled` | Hoarfrost on leaves. If it was off when the game started, turn it on and press F3 + T. | `true` |

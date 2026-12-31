@@ -237,8 +237,8 @@ public final class OtherSeasonModsGameTests {
             // Whoever also removes Weite would damage a world that was created with it.
             helper.assertTrue(
                     language.equals("en_us")
-                            ? chat.contains("except Weite. Keep Weite:")
-                            : chat.contains("außer Weite. Behalte Weite:"),
+                            ? chat.contains("except Weite and Wege. Keep Weite:")
+                            : chat.contains("außer Weite und Wege. Behalte Weite:"),
                     "Weite in " + language);
         }
         try (Session session = new Session(helper)) {
