@@ -1,0 +1,2 @@
+# The window while mods are loaded can open a question about graphics drivers, which nobody would answer.
+earlyWindowControl = false

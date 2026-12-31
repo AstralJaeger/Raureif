@@ -39,7 +39,7 @@ class BlizzardViewTest {
 
     /** For the usual fog, that of the sky, of the Nether, and of blind players and those in darkness. */
     @ParameterizedTest
-    @CsvSource({"460.8, 512", "172.8, 192", "28, 32", "0, 192", "9.6, 96", "24, 32.5", "1.25, 5", "0, 4", "11.25, 15", "-8, 96"})
+    @CsvSource({"460.8, 512", "172.8, 192", "28, 32", "18, 21", "0, 192", "9.6, 96", "15, 21.5", "1.25, 5", "0, 4", "11.25, 15", "-8, 96"})
     void neverShowsMoreAndNeverHidesTooMuch(float start, float end) {
         float lastEnd = end;
         float lastStart = start;
@@ -48,15 +48,15 @@ class BlizzardViewTest {
             float newEnd = BlizzardView.end(end, amount);
             float newStart = BlizzardView.start(start, end, amount);
             assertTrue(newEnd <= lastEnd && newStart <= lastStart, "further at " + percent);
-            assertTrue(newEnd >= Math.min(end, 31.99f), "too close at " + percent + ": " + newEnd);
+            assertTrue(newEnd >= Math.min(end, 20.99f), "too close at " + percent + ": " + newEnd);
             assertTrue(newStart < newEnd, "the fog must begin before its end");
             lastEnd = newEnd;
             lastStart = newStart;
         }
         assertEquals(end, BlizzardView.end(end, 0), 0.001);
         assertEquals(start, BlizzardView.start(start, end, 0), 0.001);
-        assertEquals(Math.min(end, 32), lastEnd, 0.001);
-        if (end <= 32) {
+        assertEquals(Math.min(end, 21), lastEnd, 0.001);
+        if (end <= 21) {
             assertEquals(start, lastStart, "fog that is closer must stay as it is");
         }
     }
@@ -80,6 +80,6 @@ class BlizzardViewTest {
             view.tick(true);
         }
         float end = BlizzardView.end(192, view.amount(strength, 0.5f));
-        assertEquals(192 * Math.pow(32 / 192.0, strength), end, 0.01);
+        assertEquals(192 * Math.pow(21 / 192.0, strength), end, 0.01);
     }
 }

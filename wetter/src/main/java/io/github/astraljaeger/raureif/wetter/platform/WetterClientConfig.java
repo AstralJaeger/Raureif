@@ -22,7 +22,7 @@ final class WetterClientConfig {
         builder.pop();
         builder.push("blizzard");
         BLIZZARD_FOG = builder.comment(
-                        "How thick the fog of a blizzard is, in percent. With 100, players see 32 blocks far. 0 turns it off.")
+                        "How thick the fog of a blizzard is, in percent. With 100, players see 21 blocks far. 0 turns it off.")
                 .defineInRange("fog", 100, 0, 100);
         builder.pop();
         builder.push("hoarfrost");

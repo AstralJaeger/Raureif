@@ -8,6 +8,8 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "https://github.com/AstralJaeger/Raureif/blob/main/wiki/guide/other-temperature-mods.md"
+logoFile = "icon.png"
+logoBlur = true
 description = "${mod_description}"
 
 [modproperties.${mod_id}]

@@ -8,6 +8,8 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "https://github.com/AstralJaeger/Raureif/tree/main/wiki"
+logoFile = "icon.png"
+logoBlur = true
 description = "${mod_description}"
 
 [[dependencies.${mod_id}]]

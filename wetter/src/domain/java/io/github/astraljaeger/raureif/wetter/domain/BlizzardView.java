@@ -6,7 +6,7 @@ package io.github.astraljaeger.raureif.wetter.domain;
  */
 public final class BlizzardView {
     /** Blocks. */
-    static final float SHORTEST = 32f;
+    static final float SHORTEST = 21f;
 
     static final int FADE_TICKS = 100;
 

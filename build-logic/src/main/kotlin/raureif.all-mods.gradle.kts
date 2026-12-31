@@ -34,7 +34,11 @@ neoForge {
         raureifMods.forEach { (mod, id) ->
             register(id) {
                 val sources = mod.extensions.getByType<SourceSetContainer>()
-                listOfNotNull("main", "domain", "api", "gametest".takeUnless { hasProperty("without_tests") }).forEach { sourceSet(sources[it]) }
+                listOfNotNull(
+                    "main", "domain", "api",
+                    "gametest".takeUnless { hasProperty("without_tests") },
+                    "scene".takeIf { hasProperty("with_scenes") && it in sources.names },
+                ).forEach { sourceSet(sources[it]) }
             }
         }
         register("raureif_${project.name}") { sourceSet(sourceSets.main.get()) }

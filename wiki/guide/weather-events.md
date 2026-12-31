@@ -35,7 +35,7 @@ You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter 
 | `warnings.hud` | Icon and time left, and the text above the hotbar, which the narrator also reads | `true` |
 | `warnings.sound` | A sound once per event | `true` |
 | `warnings.sky` | Another colour for the sky and the fog | `true` |
-| `blizzard.fog` | How thick the fog of a blizzard is, from 0 to 100. With 100, you see 32 blocks far, and with 50 about 80 blocks if you usually see 192. 0 turns it off. | `100` |
+| `blizzard.fog` | How thick the fog of a blizzard is, from 0 to 100. With 100, you see 21 blocks far, and with 50 about 63 blocks if you usually see 192. 0 turns it off. | `100` |
 
 Shader packs that draw their own sky or fog may ignore the colour and the fog. Falling grains of hail are only drawn with the video setting Particles at All.
 

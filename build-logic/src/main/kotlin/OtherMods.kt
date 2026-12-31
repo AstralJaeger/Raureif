@@ -10,12 +10,14 @@ import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.file.FileCollection
 import org.gradle.kotlin.dsl.newInstance
 
-/** A line of packtest/mods.txt: exactly one file of another mod that somebody has looked at. */
+/** A line of packtest/mods.txt or pictures/mods.txt: exactly one file of somebody else that we have looked at. */
 data class PinnedMod(val set: String, val project: String, val version: String, val file: String, val hash: String) : java.io.Serializable {
-    val coordinates get() = "maven.modrinth:$project:$version"
+    private val type get() = file.substringAfterLast('.')
+    val isShaderPack get() = type == "zip"
+    val coordinates get() = "maven.modrinth:$project:$version@$type"
 
     /** As Modrinth calls it. */
-    val download get() = "$project-$version.jar"
+    val download get() = "$project-$version.$type"
 
     fun check(file: File) {
         val digest = MessageDigest.getInstance("SHA-512")
@@ -24,7 +26,7 @@ data class PinnedMod(val set: String, val project: String, val version: String, 
             generateSequence { input.read(buffer).takeIf { it > 0 } }.forEach { digest.update(buffer, 0, it) }
         }
         if (digest.digest().joinToString("") { "%02x".format(it) } != hash) {
-            throw GradleException("$file is not the file that packtest/mods.txt names. Do not use it, and find out why.")
+            throw GradleException("$file is not the file that mods.txt names. Do not use it, and find out why.")
         }
     }
 }

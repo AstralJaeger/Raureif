@@ -1,5 +1,13 @@
 # Raureif
 
+<!--
+Pictures of the game. Take them out of their comments when a pre-release has them, and write its number instead of NUMBER.
+
+![The logo of Raureif, a snowflake and the name with hoarfrost on them, over the same village four times, in slices: green trees in summer, white leaves in the first frost, a house in the snow, and a blizzard that hides everything but the closest tree](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/title-readme.jpg)
+
+*Summer, frost and snow are shown with the shader pack [Photon](https://modrinth.com/shader/photon-shader) 1.4 by SixthSurge, and the blizzard without it. No shader pack comes with the mods.*
+-->
+
 Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. Raureif is German for hoarfrost, and the names of the mods are German too. Everything is in development, for Minecraft 1.21.1 on NeoForge.
 
 **New here?** [Your first year](wiki/guide/your-first-year.md) tells you what to do on day 1, and what to have ready before winter.
@@ -14,6 +22,18 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Zeit | Time | Some stones outside slowly turn mossy or crack. An axe makes them new, and honeycomb keeps them as they are. |
 | Raureif: Weite | Wide open space | New worlds have larger climate zones, mountain areas, continents and oceans, also with biome mods such as Terralith. Works without Kern. |
 | Raureif: Wege | Ways | New land has remains of ancient roads: broken bridges, short pieces of path, and signs that point to villages. Works without Kern. |
+
+<!--
+More pictures of the game, from the same pre-release as the one at the top.
+
+| | |
+| --- | --- |
+| ![Hoarfrost on the leaves of several kinds of trees at sunrise](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/hoarfrost.jpg) Wetter: hoarfrost on a cold morning | ![A greenhouse with ripe crops in the snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/greenhouse.jpg) Wetter: a greenhouse with a fire. Outside, nothing grows. |
+| ![A village in deep snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/village-snow.jpg) Wetter: a village in winter | ![The same village in a blizzard](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/village-blizzard.jpg) Wetter: the same village in a blizzard |
+| ![A factory in clean air](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-clean.jpg) Dunst: a new factory | ![The same factory in smog](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-smog.jpg) Dunst: the same factory after its 344 blast furnaces have burned for 10 hours |
+| ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/wall-aged.jpg) Zeit: the same wall after a long time |
+| ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/bridge-sign.jpg) Wege: its sign shows the way to a village |
+-->
 
 Wetter, Hitze, Wasser, Dunst and Zeit do not need each other. Start with Kern, Wetter and Hitze if you only want a few.
 
@@ -94,3 +114,13 @@ The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/l
 ## License
 
 [Apache 2.0](LICENSE)
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+
+You have a question or a problem? Create an [issue](https://github.com/AstralJaeger/Raureif/issues) in this repository.
+
+## Support
+
+All mods are free and stay free, and a donation unlocks nothing, not even better weather. It only keeps the developer warm until the next blizzard.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T11B137) [GitHub Sponsors](https://github.com/sponsors/AstralJaeger)

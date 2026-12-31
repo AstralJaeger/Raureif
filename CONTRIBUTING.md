@@ -13,6 +13,7 @@ Each mod has three source sets, plus tests:
 | `main` | `application` (use cases) and `platform` (NeoForge events, storage, commands) | Everything |
 | `test` | Unit tests for the domain | |
 | `gametest` | Tests inside the game, not part of the mod jar | |
+| `scene` | Helps `pictures` to take a picture, not part of the mod jar. Only a few mods have it. | |
 
 Feature mods depend only on Kern's API, never on each other. Shared build logic is in `build-logic/`.
 
@@ -51,7 +52,7 @@ In that run, all tests share one world. `TestWorld` keeps them apart: before eac
 - `packtest/mods.txt` names the exact files. Gradle downloads them from Modrinth and stops if the SHA-512 is another one. **They must never get into the repository, an artifact, a cache of the CI or a release,** because some of their licences do not allow it. The logs of a failed run are the only thing that the workflow keeps.
 - To take a new version, download it from the page of the mod, look at what has changed, then put the ID of the version, the file name and the hash into the line. Add new libraries that it needs.
 - The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Only a Brücke has another mod on its classpath.
-- If a download is gone or a mod does not start, fix the line, or take the mod out until there is a new version. Nothing can be merged until then.
+- If a download is gone or a mod does not start, fix the line, or take the mod out until there is a new version. Until then, `All checks` is red, and only an administrator can merge.
 
 `./gradlew :benchmark:benchmark` measures how long the server takes with all Raureif mods and without them, always in the same world and situations: ten players far apart, 1,000 animals, 3,200 crops and 200 furnaces in snowfall, hail, a heatwave and so on. `:benchmark:benchmarkWithMods` does the same next to the real mods of `packtest`. It is not a part of `build` or of the CI, and should run before each release. All situations take more than an hour for each version of the code, so choose one or two with `-Pscenarios` while you work on something. The reports are in `benchmark/build/benchmark/`.
 
@@ -79,6 +80,32 @@ Milliseconds of Raureif per tick on 31 December 2026 (Apple M3 with other progra
 | With real mods: heatwave and drought | 0.81 | 0.54 | 9.8 | 2.7 |
 | With real mods: factory, rain | 1.46 | 1.04 | 8.7 | 3.9 |
 
+`pictures` takes the pictures for the README. GitHub starts the real game with all mods, which goes through the scenes by itself. **Do not start it on a computer that somebody uses,** because it opens the game and closes it again. Push to a branch and start `pictures.yml` by hand for it. The pictures and a report are attached to the run for 14 days. If one scene fails, the others are still taken, and the run fails at the end.
+
+To add a scene:
+
+1. Write a method in `LandScenes` for natural land, or in `MeadowScenes` for something that you build, and add it to the list in `Scenes`. It gets a `Stage` and only lists steps, which run later. It must set world, date and camera itself, because the scene before it may have failed.
+2. **Only show what a player can see.** Use the real rules, and only shorten the waiting. If a mod has to help with that, such as with smoke that needs hours, add a class in `<mod>/src/scene`. It is in no jar and in no other run.
+3. In natural land, let `Search` find good views, with a `Taste` for what should be in the picture. A run with `scout` takes a picture of each. Choose one and write it into the scene. It stays the same from then on, although the land is not exactly the same in each new world.
+4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
+5. Look at the picture yourself. A check cannot say whether it is beautiful.
+
+`pictures/mods.txt` names Sodium, Iris and shader packs, by the same rules as `packtest/mods.txt`. `-Pmods=sodium` takes pictures with Sodium alone, and `-Pmods=photon` with that shader pack. Read the licence of a shader pack before you show a picture with it. With shaders, checks only report what they measure.
+
+**The title picture of the README** is the only one there that GitHub does not make, because shaders need a real graphics card. Three of its slices are with Photon. The blizzard is without it, because Photon does not show its fog. The `title.jpg` of each run on GitHub is another one, of the landscape without shaders. To make the one for the README again, on a computer that nobody uses:
+
+1. Run `./gradlew -PwithoutBruecken :pictures:runPictures -Pmods=photon -Pscenes=forest-village`, and then the same without `-Pmods=photon`. Each one opens the game and closes it again. Do not change the camera in between, or the slices do not fit together.
+2. Run `./gradlew -PwithoutBruecken :pictures:mixedTitle`. It does not start the game. `title-village.jpg` is then in `pictures/build/title`. On a screen with twice as many pixels, there is also `title-village-large.jpg`.
+3. Put the [logo](logo/README.md) over the large one, for example with ImageMagick. The layers only fit to that size, so this needs a screen with twice as many pixels. The second picture is the preview that GitHub shows for links. The maintainer uploads it in the settings of the repository.
+
+   ```
+   magick pictures/build/title/title-village-large.jpg logo/title-layer-readme.png -composite -quality 92 pictures/build/title/title-readme.jpg
+   magick pictures/build/title/title-village-large.jpg logo/title-layer-preview.png -composite -resize 50% -quality 90 pictures/build/title/title-preview.jpg
+   ```
+4. Look at it, and add it by hand to the pre-release with the other pictures: `gh release upload pictures-NUMBER pictures/build/title/title-readme.jpg`.
+
+With `scenes`, a run only takes those that you name, such as `bridge,wall`. In the README, pictures come from a pre-release that `pictures.yml` creates on `main`, if you ask for it there with `publish`.
+
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. On GitHub, the logs and crash reports of a failed job are attached to the workflow run. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
 The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of `together` checks both. The build adds them to Kern as a zip.
@@ -100,7 +127,7 @@ The run of `together` leaves the Brücken out, because they do not start without
 
 ## Checks on GitHub
 
-`ci.yml` runs for each pull request, for each change of `main`, and before each release. All of its jobs run at the same time, each on a computer of its own, and `All checks` sums them up. That is the only one that the rules for branches ask for.
+`ci.yml` runs for each pull request, for each change of `main`, and before each release. All of its jobs run at the same time, each on a computer of its own, and `All checks` sums them up. That is the only one that the rules for branches ask for. In an emergency, an administrator can merge a pull request although it is red. Nobody can push to `main` directly.
 
 | Job | What it runs |
 | --- | --- |
