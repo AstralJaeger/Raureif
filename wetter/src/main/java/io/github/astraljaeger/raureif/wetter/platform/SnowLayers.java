@@ -6,8 +6,6 @@ import io.github.astraljaeger.raureif.wetter.domain.Falling;
 import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
 import io.github.astraljaeger.raureif.wetter.domain.SnowRule;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,12 +42,6 @@ public final class SnowLayers {
     /** Block changes per tick in each dimension, snow and ice together. Only reached if many players see their first snowfall far apart. */
     static final int CHANGES_PER_TICK = 64;
 
-    /**
-     * Without updates for the blocks around. So snow and ice trigger no observer or piston, let no sand fall, and
-     * break nothing that only stays because nobody has touched it.
-     */
-    static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-
     /** As in vanilla, where existing snow melts from a light level of 12. */
     private static final int BRIGHTEST_LIGHT = 9;
 
@@ -58,7 +50,7 @@ public final class SnowLayers {
     private final ClimateApi climate;
     private final Snowfall snowfall;
     private final Predicate<Part> inPlace;
-    private final Map<ServerLevel, ChangeBudget> budgets = new WeakHashMap<>();
+    private final PerLevel<ChangeBudget> budgets = new PerLevel<>(level -> new ChangeBudget(CHANGES_PER_TICK));
 
     /** @param inPlace whether the mixins for a part have found their place */
     SnowLayers(ClimateApi climate, Snowfall snowfall, Predicate<Part> inPlace) {
@@ -69,11 +61,6 @@ public final class SnowLayers {
 
     private static TagKey<Block> tag(String name) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(WetterMod.ID, name));
-    }
-
-    /** Called by the mixin when the game gives a random column its turn. */
-    public static void onTurn(ServerLevel level, BlockPos column) {
-        INSTANCE.turn(level, column.getX(), column.getZ(), level.random, INSTANCE.budget(level));
     }
 
     /** Called by the mixin when the game is about to place snow by its own rule. */
@@ -121,7 +108,7 @@ public final class SnowLayers {
     }
 
     ChangeBudget budget(ServerLevel level) {
-        return budgets.computeIfAbsent(level, key -> new ChangeBudget(CHANGES_PER_TICK));
+        return budgets.of(level);
     }
 
     /**
@@ -133,25 +120,42 @@ public final class SnowLayers {
             return;
         }
         LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        if (chunk == null) {
-            return;
+        if (chunk != null) {
+            BlockPos highest = GroundTurn.highest(chunk, x, z);
+            turn(level, chunk, highest, chunk.getBlockState(highest), random, budget);
         }
+    }
+
+    /**
+     * The same where it is on, for a column in a chunk that is loaded.
+     *
+     * @param highest the highest block that keeps off rain, see {@link GroundTurn#highest}
+     */
+    void turn(
+            ServerLevel level, LevelChunk chunk, BlockPos highest, BlockState state, RandomSource random, ChangeBudget budget) {
         // Snow does not count for the height, so it lies there and not below.
-        BlockPos top = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z);
-        turn(level, chunk, top, Blizzard.falling(climate, level), random, budget);
-        if (chunk.getBlockState(top.below()).is(BlockTags.LEAVES)) {
+        turn(level, chunk, highest.above(), state, Blizzard.falling(climate, level), random, budget);
+        if (state.is(BlockTags.LEAVES)) {
             // Old snow below a tree that has grown since.
-            int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
-            turn(level, chunk, top.atY(ground), Falling.NOTHING, random, budget);
+            BlockPos ground = GroundTurn.belowLeaves(chunk, highest);
+            if (ground.getY() < highest.getY()) {
+                turn(level, chunk, ground.above(), chunk.getBlockState(ground), Falling.NOTHING, random, budget);
+            }
         }
     }
 
     private void turn(
-            ServerLevel level, LevelChunk chunk, BlockPos pos, Falling falling, RandomSource random, ChangeBudget budget) {
+            ServerLevel level,
+            LevelChunk chunk,
+            BlockPos pos,
+            BlockState ground,
+            Falling falling,
+            RandomSource random,
+            ChangeBudget budget) {
         BlockState before = chunk.getBlockState(pos);
         boolean snow = before.is(Blocks.SNOW);
-        // Most columns end here on most days, so this comes before the temperature.
-        if (!snow && falling == Falling.NOTHING || level.isOutsideBuildHeight(pos) || !level.getBiome(pos).value().hasPrecipitation()) {
+        // Most columns end here on most days. The biome and its temperature take the longest, so they come last.
+        if (!snow && falling == Falling.NOTHING || level.isOutsideBuildHeight(pos) || !snow && !hasRoom(before, ground)) {
             return;
         }
         int layers = snow ? before.getValue(SnowLayerBlock.LAYERS) : 0;
@@ -163,7 +167,7 @@ public final class SnowLayers {
                 temperature - Heatwave.heat(climate, level),
                 SnowRule.isSnow(temperature) ? falling : Falling.NOTHING,
                 random.nextFloat());
-        if (next != layers) {
+        if (next != layers && level.getBiome(pos).value().hasPrecipitation()) {
             change(level, chunk, pos, before, next, random, budget);
         }
     }
@@ -204,9 +208,13 @@ public final class SnowLayers {
             Block.pushEntitiesUp(before, after, level, pos);
         }
         // What a pack lets snow replace may consist of two blocks, such as tall grass.
-        level.setBlock(pos, after, snow || before.isAir() ? QUIETLY : Block.UPDATE_ALL);
+        if (snow || before.isAir()) {
+            GroundBlocks.set(level, pos, after);
+        } else {
+            level.setBlock(pos, after, Block.UPDATE_ALL);
+        }
         if (changesGround) {
-            level.setBlock(pos.below(), ground.setValue(BlockStateProperties.SNOWY, next > 0), QUIETLY);
+            GroundBlocks.set(level, pos.below(), ground.setValue(BlockStateProperties.SNOWY, next > 0));
         }
         return true;
     }
@@ -214,10 +222,14 @@ public final class SnowLayers {
     private boolean canBuildUp(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState before) {
         return (before.isAir() || inPlace.test(Part.GRASS))
                 && level.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) > 0
-                && (before.isAir() || before.is(Blocks.SNOW) || isReplaceable(before))
+                && hasRoom(before, chunk.getBlockState(pos.below()))
                 && level.getBrightness(LightLayer.BLOCK, pos) <= BRIGHTEST_LIGHT
-                && carriesSnow(chunk.getBlockState(pos.below()))
                 && Blocks.SNOW.defaultBlockState().canSurvive(level, pos);
+    }
+
+    /** Whether snow can lie there at all, as far as the two blocks themselves decide it. */
+    private static boolean hasRoom(BlockState before, BlockState ground) {
+        return (before.isAir() || before.is(Blocks.SNOW) || isReplaceable(before)) && carriesSnow(ground);
     }
 
     private static boolean isReplaceable(BlockState state) {

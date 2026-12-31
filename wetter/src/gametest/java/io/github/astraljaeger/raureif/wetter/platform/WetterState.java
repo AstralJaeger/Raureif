@@ -7,7 +7,6 @@ import io.github.astraljaeger.raureif.wetter.domain.PlannedEvent;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +30,7 @@ final class WetterState implements ModState {
         TestClimate.fix(null);
         TestClimate.startEvent(null);
         // By game time. Tests that run in the same tick would share it.
-        Map<?, ?> budgets =
+        PerLevel<?> budgets =
                 ObfuscationReflectionHelper.getPrivateValue(SnowLayers.class, SnowLayers.INSTANCE, "budgets");
         Objects.requireNonNull(budgets).clear();
         for (ServerLevel level : server.getAllLevels()) {

@@ -1,6 +1,9 @@
 package io.github.astraljaeger.raureif.wetter.domain;
 
-/** How much time of a tick may be used to bring chunks up to date, for all dimensions together. */
+/**
+ * How much time of a tick may be used to bring chunks up to date, for all dimensions together. A chunk cannot be stopped in
+ * the middle, so it can take longer than that. The next ticks then get less, so on average it is hardly more.
+ */
 public final class CatchUpTime {
     private static final long MILLISECOND = 1_000_000;
 
@@ -12,6 +15,9 @@ public final class CatchUpTime {
 
     static final long USUAL = 2 * MILLISECOND;
     static final long MOST = 10 * MILLISECOND;
+
+    /** What the next ticks have to save at most. A garbage collection in the middle is not the fault of a chunk. */
+    static final long MOST_DEBT = MOST;
 
     private long tick = Long.MIN_VALUE;
     private long left;
@@ -33,7 +39,12 @@ public final class CatchUpTime {
      */
     public long share(long now, long averageTick, boolean hasTimeLeft, int others) {
         long most = perTick(averageTick, hasTimeLeft);
-        left = now == tick ? Math.min(left, most) : most;
+        if (now == tick) {
+            left = Math.min(left, most);
+        } else {
+            long debt = now == tick + 1 ? Math.clamp(-left, 0, MOST_DEBT) : 0;
+            left = most - debt;
+        }
         tick = now;
         return Math.max(0, left) / (others + 1);
     }

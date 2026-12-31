@@ -57,6 +57,9 @@ public final class FrozenWater {
 
     private final Int2ByteOpenHashMap kinds = new Int2ByteOpenHashMap();
 
+    /** Entries by column, because most have none. */
+    private final short[] inColumn = new short[256];
+
     /** When the chunk was saved while the entries were kept up to date. */
     private long savedAt;
 
@@ -92,14 +95,25 @@ public final class FrozenWater {
         return kind == STILL || kind == SPRING;
     }
 
-    /** The highest entry in a column, or {@code null}. It can lie below something that was built later. */
+    private void put(int key, byte kind) {
+        if (kinds.put(key, kind) == NONE) {
+            inColumn[key & 0xFF]++;
+        }
+    }
+
+    /**
+     * The highest entry in a column if it lies below something that was built later.
+     *
+     * @param top the highest block of the column
+     */
     @Nullable
-    static BlockPos highest(LevelChunk chunk, int x, int z) {
+    static BlockPos covered(LevelChunk chunk, BlockPos top) {
         FrozenWater data = chunk.getExistingDataOrNull(TYPE);
-        if (data == null) {
+        int column = column(top.getX(), top.getZ());
+        // In most columns with ice, it is the highest block itself.
+        if (data == null || data.inColumn[column] == 0 || data.kinds.containsKey(key(top))) {
             return null;
         }
-        int column = column(x, z);
         int highest = -1;
         for (IntIterator keys = data.kinds.keySet().iterator(); keys.hasNext(); ) {
             int key = keys.nextInt();
@@ -107,7 +121,8 @@ public final class FrozenWater {
                 highest = Math.max(highest, key);
             }
         }
-        return highest < 0 ? null : new BlockPos(x, (highest >> 8) + LOWEST_Y, z);
+        int y = (highest >> 8) + LOWEST_Y;
+        return y < top.getY() ? top.atY(y) : null;
     }
 
     /** All entries, those at the beginning of a stream first. */
@@ -138,14 +153,14 @@ public final class FrozenWater {
      * Counts ice as water that Wetter has frozen, without changing it. Only for ice that certainly nobody has placed.
      */
     static void adopt(LevelChunk chunk, BlockPos pos) {
-        chunk.getData(TYPE).kinds.put(key(pos), STILL);
+        chunk.getData(TYPE).put(key(pos), STILL);
         chunk.setUnsaved(true);
     }
 
     /** Turns water into ice, without updates for the blocks around, and remembers what it was. */
     static void freeze(ServerLevel level, LevelChunk chunk, BlockPos pos, byte kind) {
         set(level, pos, (isSource(kind) ? Blocks.ICE : Blocks.PACKED_ICE).defaultBlockState());
-        chunk.getData(TYPE).kinds.put(key(pos), kind);
+        chunk.getData(TYPE).put(key(pos), kind);
         chunk.setUnsaved(true);
     }
 
@@ -158,7 +173,7 @@ public final class FrozenWater {
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
         writing = true;
         try {
-            level.setBlock(pos, state, SnowLayers.QUIETLY);
+            GroundBlocks.set(level, pos, state);
         } finally {
             writing = false;
         }
@@ -170,6 +185,7 @@ public final class FrozenWater {
         if (data == null || data.kinds.remove(key(pos)) == NONE) {
             return false;
         }
+        data.inColumn[column(pos.getX(), pos.getZ())]--;
         chunk.setUnsaved(true);
         if (data.kinds.isEmpty()) {
             chunk.removeData(TYPE);
@@ -244,7 +260,7 @@ public final class FrozenWater {
                 for (int block : tag.getIntArray(BLOCKS_KEY)) {
                     byte kind = (byte) (block & (1 << KIND_BITS) - 1);
                     if (kind <= SPRING) {
-                        data.kinds.put(block >>> KIND_BITS, kind);
+                        data.put(block >>> KIND_BITS, kind);
                     }
                 }
             }

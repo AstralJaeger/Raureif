@@ -29,7 +29,7 @@ public final class Snowfall {
     /** Whether the temperature is being asked for. */
     private boolean asking;
 
-    private final Map<ServerLevel, Answers> answers = new WeakHashMap<>();
+    private final PerLevel<Answers> answers = new PerLevel<>(level -> new Answers());
 
     Snowfall(ClimateApi climate) {
         this.climate = climate;
@@ -40,13 +40,26 @@ public final class Snowfall {
         /** Ticks that an answer counts. So a change that nothing tells of, such as another biome, takes a second. */
         private static final int LIFETIME = 20;
 
-        /** Enough for about 2,000 creatures. More only make it slower. */
+        /** Enough for about 4,000 creatures. More only make it slower. */
         private static final int SIZE = 1 << 13;
 
-        private final long[] places = new long[SIZE];
+        /** Slots next to each other that a place can have. With one, every fifth of 2,000 places would lose its answer. */
+        static final int WAYS = 8;
 
-        /** Game time of the answer, doubled, plus 1 for snow. */
-        private final long[] entries = new long[SIZE];
+        /**
+         * Places above each other share their slots, 8 blocks high. The game asks for the feet and the head of a creature,
+         * and most of the time is spent waiting for the memory of the first one.
+         */
+        private static final long SAME_SLOTS = ~7L;
+
+        /**
+         * Two numbers for each slot: the place, and then the game time of the answer, doubled, plus 1 for snow. Next to each
+         * other for the same reason.
+         */
+        private final long[] slots = new long[2 * SIZE];
+
+        /** Game time of the last answer that was snow. Where it only rains, none has to be looked for. */
+        private long lastSnow = Long.MIN_VALUE;
 
         private Set<ResourceLocation> conditions = Set.of();
         private boolean night;
@@ -57,18 +70,67 @@ public final class Snowfall {
         }
 
         void forget() {
-            Arrays.fill(entries, Long.MIN_VALUE);
+            Arrays.fill(slots, Long.MIN_VALUE);
+            lastSnow = Long.MIN_VALUE;
         }
 
+        /** Whether any answer can still be snow. The game time can also be set back, and then all of them count again. */
+        boolean mayHaveSnow(long time) {
+            return lastSnow != Long.MIN_VALUE && time - lastSnow < LIFETIME;
+        }
+
+        private long place(int slot) {
+            return slots[2 * slot];
+        }
+
+        private long entry(int slot) {
+            return slots[2 * slot + 1];
+        }
+
+        /** The first slot that a place can have. */
         static int slot(long place) {
-            return (int) (place * 0x9E3779B97F4A7C15L >>> 64 - 13);
+            return (int) ((place & SAME_SLOTS) * 0x9E3779B97F4A7C15L >>> 64 - 13) & -WAYS;
         }
 
-        /** Whether the answer for a place is known and not too old. The game time can also be set back. */
-        boolean knows(int slot, long place, long time) {
-            long entry = entries[slot];
-            long age = time - (entry >> 1);
-            return places[slot] == place && entry != Long.MIN_VALUE && age >= 0 && age < LIFETIME;
+        /** The game time can also be set back. */
+        private boolean counts(int slot, long time) {
+            long age = time - (entry(slot) >> 1);
+            return entry(slot) != Long.MIN_VALUE && age >= 0 && age < LIFETIME;
+        }
+
+        /** The slot with the answer for a place, or -1 if it is not known or too old. */
+        int find(long place, long time) {
+            int first = slot(place);
+            for (int slot = first; slot < first + WAYS; slot++) {
+                if (place(slot) == place && counts(slot, time)) {
+                    return slot;
+                }
+            }
+            return -1;
+        }
+
+        boolean isSnow(int slot) {
+            return (entry(slot) & 1) != 0;
+        }
+
+        /** Replaces the last answer for the same place, or else one that does not count any more, or else the oldest. */
+        void remember(long place, long time, boolean snow) {
+            int first = slot(place);
+            int chosen = first;
+            for (int slot = first; slot < first + WAYS; slot++) {
+                if (place(slot) == place) {
+                    chosen = slot;
+                    break;
+                }
+                if (counts(chosen, time) && (!counts(slot, time) || entry(slot) < entry(chosen))) {
+                    chosen = slot;
+                }
+            }
+            if (snow) {
+                lastSnow = Math.max(lastSnow, time);
+            }
+            slots[2 * chosen] = place;
+            slots[2 * chosen + 1] = time << 1 | (snow ? 1 : 0);
         }
     }
 
@@ -96,14 +158,17 @@ public final class Snowfall {
                 && INSTANCE.remembersSnow(serverLevel, pos);
     }
 
-    private boolean remembersSnow(ServerLevel level, BlockPos pos) {
-        Answers known = answers.get(level);
+    boolean remembersSnow(ServerLevel level, BlockPos pos) {
+        Answers known = answers.known(level);
         if (known == null || !isByTemperature(level)) {
             return false;
         }
-        long place = pos.asLong();
-        int slot = Answers.slot(place);
-        return known.knows(slot, place, level.getGameTime()) && (known.entries[slot] & 1) != 0;
+        long time = level.getGameTime();
+        if (!known.mayHaveSnow(time)) {
+            return false;
+        }
+        int slot = known.find(pos.asLong(), time);
+        return slot >= 0 && known.isSnow(slot);
     }
 
     /**
@@ -114,17 +179,16 @@ public final class Snowfall {
         if (vanilla == Precipitation.NONE || asking || !isByTemperature(level)) {
             return vanilla;
         }
-        Answers known = answers.computeIfAbsent(level, key -> new Answers());
+        Answers known = answers.of(level);
         long place = pos.asLong();
-        int slot = Answers.slot(place);
         long time = level.getGameTime();
-        if (!known.knows(slot, place, time)) {
-            // First the answer, because a modifier of another mod can ask for rain meanwhile.
-            boolean snow = change(level, pos, vanilla) == Precipitation.SNOW;
-            known.places[slot] = place;
-            known.entries[slot] = time << 1 | (snow ? 1 : 0);
+        int slot = known.find(place, time);
+        if (slot >= 0) {
+            return known.isSnow(slot) ? Precipitation.SNOW : Precipitation.RAIN;
         }
-        return (known.entries[slot] & 1) != 0 ? Precipitation.SNOW : Precipitation.RAIN;
+        Precipitation answer = change(level, pos, vanilla);
+        known.remember(place, time, answer == Precipitation.SNOW);
+        return answer;
     }
 
     Precipitation change(ServerLevel level, BlockPos pos, Precipitation vanilla) {

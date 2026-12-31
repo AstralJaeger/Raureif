@@ -22,4 +22,4 @@
 - **Claims:** if a claim mod forbids a right-click, axes and honeycomb do nothing there. If it only forbids the use of tools, axes do nothing. Aging itself goes on, because no player does it. A claim mod can prevent it with the [API](../api/aging.md).
 - **Next to Immersive Weathering** (`immersive_weathering`), that mod decides how blocks age. Zeit then does nothing and says so in the log.
 - **You can remove Zeit at any time.** It has no blocks or items. The log then says that it skips `raureif_zeit:honeycombs` in chunks with honeycomb.
-- **Performance:** each second, one random block is looked at in each part of 16 x 16 x 16 blocks above y = 40 near players. Chunks that are not loaded are never loaded for this, and nothing is made up for later.
+- **Performance:** every 16 seconds, 16 random blocks are looked at in each part of 16 x 16 x 16 blocks above y = 40 near players. Parts without any block that can age are skipped. Chunks that are not loaded are never loaded for this, and nothing is made up for later.

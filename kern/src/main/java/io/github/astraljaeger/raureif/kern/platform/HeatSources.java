@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.kern.platform;
 
 import com.mojang.logging.LogUtils;
 import io.github.astraljaeger.raureif.kern.domain.HeatRange;
+import it.unimi.dsi.fastutil.objects.Reference2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /** Finds heat sources around a position. Allocates nothing per block, because it may run every tick. */
@@ -28,8 +30,6 @@ final class HeatSources {
     /** Blocks that warm their surroundings, if they are not off by their state {@code lit}. */
     static final TagKey<Block> TAG =
             TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(KernMod.ID, "heat_sources"));
-
-    private static final Predicate<BlockState> GIVES_HEAT = HeatSources::givesHeat;
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -46,7 +46,52 @@ final class HeatSources {
     /** Replaced as a whole. */
     static Entries entries = Entries.NONE;
 
+    /**
+     * Answers of {@link #givesHeat} by state, because a search asks for the same few states again and again, and tags are slow.
+     * They count as long as neither the entries nor the setting are replaced. Each thread needs its own.
+     */
+    private record Answers(Entries entries, List<? extends String> ignoredMods, Reference2ByteOpenHashMap<BlockState> known)
+            implements Predicate<BlockState> {
+        /** What the map says about a state that is not in it. */
+        private static final byte UNKNOWN = 0;
+
+        private static final byte NOT_HOT = 1;
+        private static final byte HOT = 2;
+
+        @Override
+        public boolean test(BlockState state) {
+            byte answer = known.getByte(state);
+            if (answer != UNKNOWN) {
+                return answer == HOT;
+            }
+            boolean hot = givesHeat(state);
+            known.put(state, hot ? HOT : NOT_HOT);
+            return hot;
+        }
+    }
+
+    @Nullable
+    private static Answers answers;
+
     private HeatSources() {}
+
+    /** Must be called when tags change. */
+    static void forget() {
+        answers = null;
+    }
+
+    private static Answers answers(ServerLevel level) {
+        List<? extends String> ignoredMods = KernConfig.IGNORED_MODS.get();
+        if (!level.getServer().isSameThread()) {
+            return new Answers(entries, ignoredMods, new Reference2ByteOpenHashMap<>());
+        }
+        Answers now = answers;
+        if (now == null || now.entries != entries || now.ignoredMods != ignoredMods) {
+            now = new Answers(entries, ignoredMods, new Reference2ByteOpenHashMap<>());
+            answers = now;
+        }
+        return now;
+    }
 
     static void onDataMaps(DataMapsUpdatedEvent event) {
         if (event.getCause() == DataMapsUpdatedEvent.UpdateCause.SERVER_RELOAD) {
@@ -73,6 +118,7 @@ final class HeatSources {
     }
 
     static boolean isNearby(ServerLevel level, BlockPos pos, int radius) {
+        Answers givesHeat = answers(level);
         int minX = pos.getX() - radius;
         int maxX = pos.getX() + radius;
         int minY = Math.max(pos.getY() - radius, level.getMinBuildHeight());
@@ -92,13 +138,14 @@ final class HeatSources {
                         sectionY++) {
                     LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sectionY));
                     // The palette may still list blocks that are gone, so a match only means that a scan is needed.
-                    if (section.hasOnlyAir() || !section.maybeHas(GIVES_HEAT)) {
+                    if (section.hasOnlyAir() || !section.maybeHas(givesHeat)) {
                         continue;
                     }
                     int originX = SectionPos.sectionToBlockCoord(chunkX);
                     int originY = SectionPos.sectionToBlockCoord(sectionY);
                     int originZ = SectionPos.sectionToBlockCoord(chunkZ);
                     if (scan(
+                            givesHeat,
                             section,
                             Math.max(minX, originX),
                             Math.min(maxX, originX + 15),
@@ -118,6 +165,7 @@ final class HeatSources {
 
     /** Checks the blocks of one section between the given world coordinates, all inclusive. */
     private static boolean scan(
+            Answers givesHeat,
             LevelChunkSection section,
             int minX,
             int maxX,
@@ -131,7 +179,7 @@ final class HeatSources {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int x = minX; x <= maxX; x++) {
                     if (HeatRange.contains(x - center.getX(), y - center.getY(), z - center.getZ(), radius)
-                            && givesHeat(section.getBlockState(x & 15, y & 15, z & 15))) {
+                            && givesHeat.test(section.getBlockState(x & 15, y & 15, z & 15))) {
                         return true;
                     }
                 }

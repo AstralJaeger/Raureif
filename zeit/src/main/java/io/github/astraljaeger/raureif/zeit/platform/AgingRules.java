@@ -8,6 +8,7 @@ import io.github.astraljaeger.raureif.zeit.domain.Exposure;
 import io.github.astraljaeger.raureif.zeit.domain.Fate;
 import io.github.astraljaeger.raureif.zeit.domain.Weathering;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,6 +54,8 @@ final class AgingRules {
 
     /** Each block has its turn about once in this time, because one of 4096 in its section has one every second. */
     static final double HOURS_PER_TURN = 4_096.0 / 3_600;
+
+    private static final Predicate<BlockState> CAN_AGE = state -> AgingBlocks.forms(state.getBlock()) != null;
 
     private static final int NEAR = 16;
 
@@ -128,20 +131,25 @@ final class AgingRules {
 
     // Time
 
-    /** One second of a chunk: one random block in each section that is not only air. */
+    /**
+     * One turn of a chunk: for each second since the last one, a random block in each section. Most sections have no block that
+     * can age, and one look at the list of their blocks is enough then. It may still name some that are gone.
+     */
     void turn(ServerLevel level, LevelChunk chunk) {
         int lowest = Math.max(chunk.getSectionIndex(LOWEST), 0);
         for (int i = chunk.getHighestFilledSectionIndex(); i >= lowest; i--) {
             LevelChunkSection section = chunk.getSection(i);
-            if (section.hasOnlyAir()) {
+            if (section.hasOnlyAir() || !section.maybeHas(CAN_AGE)) {
                 continue;
             }
-            int place = random.nextInt(4_096);
-            BlockState state = section.getBlockState(place & 15, place >> 8, place >> 4 & 15);
-            AgingBlocks.Forms forms = AgingBlocks.forms(state.getBlock());
-            if (forms != null) {
-                int bottom = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
-                turn(level, chunk.getPos().getBlockAt(place & 15, bottom + (place >> 8), place >> 4 & 15), state, forms);
+            int bottom = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+            for (int second = 0; second < NearbyChunks.SECONDS_PER_ROUND; second++) {
+                int place = random.nextInt(4_096);
+                BlockState state = section.getBlockState(place & 15, place >> 8, place >> 4 & 15);
+                AgingBlocks.Forms forms = AgingBlocks.forms(state.getBlock());
+                if (forms != null) {
+                    turn(level, chunk.getPos().getBlockAt(place & 15, bottom + (place >> 8), place >> 4 & 15), state, forms);
+                }
             }
         }
     }

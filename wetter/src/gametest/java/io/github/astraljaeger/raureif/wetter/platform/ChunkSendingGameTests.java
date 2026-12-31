@@ -64,6 +64,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
@@ -130,7 +131,7 @@ public final class ChunkSendingGameTests {
                     content[0] = session.data(chest[0]);
                     // As if the game had given it a turn.
                     session.forgetTime(center);
-                    CatchUp.onTurn(session.level, ground);
+                    GroundTurn.onTurn(session.level, ground);
                 })
                 .then("winter has come", () -> !session.isWaiting(center))
                 .run(() -> {
@@ -537,6 +538,240 @@ public final class ChunkSendingGameTests {
                 .start();
     }
 
+    /**
+     * If a chunk takes much longer than there is time for, the next ticks do nothing. But it always goes on, even if other
+     * dimensions use up everything in each tick.
+     */
+    @GameTest(template = TEMPLATE, batch = "chunks_13", timeoutTicks = 20_000)
+    public static void slowChunksAreSpreadOverManyTicks(GameTestHelper helper) {
+        Session session = new Session(helper, 13);
+        session.setDay(WINTER);
+        session.join(session.center);
+        session.then("chunks", session::hasEverything)
+                .run(() -> {
+                    List<Integer> done = chunksInSlowTicks(session, false, false);
+                    helper.assertValueEqual(done.get(0), 1, "chunks in the first tick");
+                    for (int i = 1; i < done.size(); i++) {
+                        helper.assertTrue(done.get(i) - done.get(i - 1) <= 1, "chunks in a single tick: " + done);
+                    }
+                    // It takes 5 to 20 ticks to save what a chunk has taken too long, depending on how slow the server is.
+                    helper.assertTrue(done.getLast() >= 5 && done.getLast() <= 21, "chunks in 100 ticks: " + done);
+
+                    List<Integer> withoutTime = chunksInSlowTicks(session, true, false);
+                    helper.assertValueEqual(
+                            withoutTime.getLast(), 100 / CatchUp.LONGEST_REST, "chunks without any time: " + withoutTime);
+
+                    List<Integer> withPlayer = chunksInSlowTicks(session, true, true);
+                    for (int i = 0; i < 20; i++) {
+                        helper.assertValueEqual(withPlayer.get(i), i + 1, "chunks that a player waits for: " + withPlayer);
+                    }
+                })
+                .start();
+    }
+
+    /** Also if all chunks in view are too old at the same time, again and again, and nobody moves. */
+    @GameTest(template = TEMPLATE, batch = "chunks_15", timeoutTicks = 20_000)
+    public static void everyChangeOfTheDateReachesDistantChunks(GameTestHelper helper) {
+        Session session = new Session(helper, 15);
+        CatchUp own = new CatchUp(ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, () -> 0);
+        session.setDay(WINTER);
+        session.join(session.center);
+        session.then("chunks", session::hasEverything)
+                .run(() -> {
+                    List<ChunkPos> view = new ArrayList<>();
+                    session.connection.player.getChunkTrackingView().forEach(view::add);
+                    view.forEach(session::forgetTime);
+                    assertUpToDate(session, own, view, "without any time");
+                    for (int day : new int[] {WINTER + 1, WINTER + 2, WINTER, SUMMER, SUMMER + 1}) {
+                        session.setDay(day);
+                        assertUpToDate(session, own, view, "on day " + day);
+                    }
+                    // One comes into view that is not too old yet, but will be long before all others.
+                    ChunkPos late = view.getFirst();
+                    GroundTime time = session.level.getChunk(late.x, late.z).getData(GroundTime.TYPE);
+                    time.ground -= CatchUp.SHORTEST / 2;
+                    own.onWatch(session.watch(late));
+                    time.ground -= CatchUp.DISTANT;
+                    assertUpToDate(session, own, view, "after another one has come into view");
+                })
+                .start();
+    }
+
+    private static void assertUpToDate(Session session, CatchUp catchUp, List<ChunkPos> view, String when) {
+        List<Integer> old = oldInTicks(session, catchUp, view, 2 * CatchUp.LOOK_AROUND);
+        session.helper.assertValueEqual(old.getLast(), 0, "old chunks of " + view.size() + " " + when);
+    }
+
+    /**
+     * How many chunks are too old at first and after each tick. All in one tick of the game, so that only looks find them,
+     * and neither turns nor the game itself.
+     */
+    private static List<Integer> oldInTicks(Session session, CatchUp catchUp, List<ChunkPos> view, int ticks) {
+        List<Integer> old = new ArrayList<>();
+        old.add(countOld(session, view));
+        int now = session.server.getTickCount();
+        String times = "aggregatedTickTimesNanos";
+        long time = ObfuscationReflectionHelper.getPrivateValue(MinecraftServer.class, session.server, times);
+        try {
+            // Or a slow computer would have less time for this.
+            ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, 0L, times);
+            for (int i = 0; i < ticks; i++) {
+                ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, now + i, "tickCount");
+                catchUp.tick(session.level, true);
+                old.add(countOld(session, view));
+            }
+        } finally {
+            ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, time, times);
+            ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, now, "tickCount");
+        }
+        return old;
+    }
+
+    private static int countOld(Session session, List<ChunkPos> view) {
+        long today = ClimateApi.get().calendarTime(session.level);
+        int era = WeatherLogData.of(session.level.getDataStorage()).log().era();
+        return (int) view.stream()
+                .map(pos -> session.level.getChunk(pos.x, pos.z).getExistingDataOrNull(GroundTime.TYPE))
+                .filter(ground -> ground == null || ground.isStale(today, era, CatchUp.SHORTEST))
+                .count();
+    }
+
+    /** What nobody waits for must not make a tick long. Everything after a new date still comes as fast as possible. */
+    @GameTest(template = TEMPLATE, batch = "chunks_16", timeoutTicks = 20_000)
+    public static void routineWorkIsSpreadOverMoreTicks(GameTestHelper helper) {
+        Session session = new Session(helper, 16);
+        AtomicLong clock = new AtomicLong();
+        CatchUp own = new CatchUp(
+                ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, () -> clock.addAndGet(CatchUp.ROUTINE));
+        session.setDay(WINTER);
+        session.join(session.center);
+        session.then("chunks", session::hasEverything)
+                .run(() -> {
+                    List<ChunkPos> view = new ArrayList<>();
+                    session.connection.player.getChunkTrackingView().forEach(view::add);
+                    view.forEach(session::forgetTime);
+                    int most = mostAtOnce(session, own, view);
+                    helper.assertTrue(most > 4, "chunks in a tick without any time: " + most);
+
+                    // It would not look again before their time is up, so it has to hear of another chunk first.
+                    own.onWatch(session.watch(view.getLast()));
+                    makeOlder(session, view, CatchUp.DISTANT + 400);
+                    most = mostAtOnce(session, own, view);
+                    helper.assertValueEqual(most, 1, "chunks in a tick when only their time is up");
+
+                    // Somebody comes who sees one of them, after a look has found them all.
+                    own.onWatch(session.watch(view.getLast()));
+                    makeOlder(session, view, CatchUp.DISTANT + 400);
+                    oldInTicks(session, own, view, CatchUp.LOOK_AROUND);
+                    ChunkPos corner = view.getLast();
+                    helper.assertValueEqual(
+                            oldInTicks(session, own, List.of(corner), 1).getLast(), 1, "the farthest chunk must still wait");
+                    own.onWatch(session.watch(corner));
+                    helper.assertValueEqual(
+                            oldInTicks(session, own, List.of(corner), 1).getLast(), 0, "but not if it comes into view");
+                    helper.assertValueEqual(mostAtOnce(session, own, view), 1, "chunks in a tick after that");
+
+                    own.onWatch(session.watch(view.getLast()));
+                    makeOlder(session, view, 3 * CatchUp.DISTANT);
+                    most = mostAtOnce(session, own, view);
+                    helper.assertTrue(most > 4, "chunks in a tick after a new date: " + most);
+                })
+                .start();
+    }
+
+    private static void makeOlder(Session session, List<ChunkPos> view, int ticks) {
+        for (ChunkPos pos : view) {
+            GroundTime time = session.level.getChunk(pos.x, pos.z).getData(GroundTime.TYPE);
+            time.ground -= ticks;
+            time.streams = time.ground;
+        }
+    }
+
+    /** The most chunks that are done in a single tick. After 100 of them, none may be left. */
+    private static int mostAtOnce(Session session, CatchUp catchUp, List<ChunkPos> view) {
+        List<Integer> old = oldInTicks(session, catchUp, view, 100);
+        session.helper.assertValueEqual(old.getLast(), 0, "chunks that are still old, after " + old);
+        int most = 0;
+        int before = old.getFirst();
+        for (int now : old) {
+            most = Math.max(most, before - now);
+            before = now;
+        }
+        return most;
+    }
+
+    /** Chunks that have to wait for a neighbour must not use up the only turn of a dimension that has no time left. */
+    @GameTest(template = TEMPLATE, batch = "chunks_14", timeoutTicks = 20_000)
+    public static void chunksThatAreNotReadyKeepNoOtherWaiting(GameTestHelper helper) {
+        Session session = new Session(helper, 14);
+        AtomicLong clock = new AtomicLong();
+        CatchUp slow = new CatchUp(
+                ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, () -> clock.addAndGet(10_000));
+        session.setDay(WINTER);
+        session.load(session.center);
+        session.then("chunks are loaded", () -> session.isLoaded(session.center))
+                .run(() -> {
+                    List<ChunkPos> edge = ChunkPos.rangeClosed(session.center, Session.SEEN)
+                            .filter(pos -> Math.abs(pos.x - session.center.x) == Session.SEEN
+                                    || Math.abs(pos.z - session.center.z) == Session.SEEN)
+                            .toList();
+                    helper.assertTrue(
+                            session.level.getChunkSource().getChunkNow(session.center.x + Session.SEEN + 1, session.center.z) == null,
+                            "the test needs a neighbour that is not loaded");
+                    session.forgetTime(session.center);
+                    edge.forEach(session::forgetTime);
+                    edge.forEach(pos -> slow.turn(session.level, session.level.getChunk(pos.x, pos.z)));
+                    slow.turn(session.level, session.level.getChunk(session.center.x, session.center.z));
+                    int now = session.server.getTickCount();
+                    slow.timePerTick.share(now, 0, false, 1);
+                    slow.timePerTick.use(60_000_000);
+                    slow.tick(session.level, false);
+                    helper.assertTrue(
+                            session.level.getChunk(session.center.x, session.center.z).hasData(GroundTime.TYPE),
+                            "the only chunk that is ready must have its turn");
+                    helper.assertTrue(
+                            edge.stream().noneMatch(pos -> session.level.getChunk(pos.x, pos.z).hasData(GroundTime.TYPE)),
+                            "chunks at the edge must wait");
+                })
+                .start();
+    }
+
+    /**
+     * How many chunks are up to date after each of 100 ticks. All at once, because the game itself brings the same chunks up
+     * to date in its next tick.
+     */
+    private static List<Integer> chunksInSlowTicks(Session session, boolean othersUseAllTime, boolean playerWaits) {
+        AtomicLong clock = new AtomicLong();
+        // Every look at the clock takes 6 milliseconds, and there are 2 for each tick.
+        CatchUp slow = new CatchUp(
+                ClimateApi.get(), SnowLayers.INSTANCE, WaterIce.INSTANCE, () -> clock.addAndGet(6_000_000));
+        List<ChunkPos> view = new ArrayList<>();
+        session.connection.player.getChunkTrackingView().forEach(view::add);
+        view.forEach(session::forgetTime);
+        view.forEach(pos -> slow.onWatch(session.watch(pos)));
+        List<Integer> done = new ArrayList<>();
+        int now = session.server.getTickCount();
+        try {
+            for (int i = 0; i < 100; i++) {
+                ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, now + i, "tickCount");
+                if (othersUseAllTime) {
+                    slow.timePerTick.share(now + i, 0, false, 1);
+                    slow.timePerTick.use(60_000_000);
+                }
+                if (playerWaits) {
+                    view.forEach(pos -> slow.holdsBack(session.level.getChunk(pos.x, pos.z)));
+                }
+                slow.tick(session.level, false);
+                done.add((int) view.stream()
+                        .filter(pos -> session.level.getChunk(pos.x, pos.z).hasData(GroundTime.TYPE))
+                        .count());
+            }
+        } finally {
+            ObfuscationReflectionHelper.setPrivateValue(MinecraftServer.class, session.server, now, "tickCount");
+        }
+        return done;
+    }
+
     @GameTest(template = TEMPLATE, batch = "chunks_8", timeoutTicks = 20_000)
     public static void switchedOffMeansNoWork(GameTestHelper helper) {
         Session session = new Session(helper, 8);
@@ -548,7 +783,7 @@ public final class ChunkSendingGameTests {
                     session.override(WetterConfig.SNOW, false);
                     session.forgetTime(session.center);
                     int snow = session.count(session.center, Blocks.SNOW);
-                    CatchUp.onTurn(session.level, session.center.getMiddleBlockPosition(0));
+                    GroundTurn.onTurn(session.level, session.center.getMiddleBlockPosition(0));
                     CatchUp.INSTANCE.onWatch(new ChunkWatchEvent.Watch(null, chunk, session.level));
                     CatchUp.INSTANCE.tick(session.level, true);
                     helper.assertFalse(chunk.hasData(GroundTime.TYPE), "nothing must be stored");
@@ -556,12 +791,12 @@ public final class ChunkSendingGameTests {
                     GroundTime time = new GroundTime();
                     time.live(5);
                     chunk.setData(GroundTime.TYPE, time);
-                    CatchUp.onTurn(session.level, session.center.getMiddleBlockPosition(0));
+                    GroundTurn.onTurn(session.level, session.center.getMiddleBlockPosition(0));
                     helper.assertValueEqual(chunk.getData(GroundTime.TYPE).ground, 5L, "stored time");
                     long recent = ClimateApi.get().calendarTime(session.level) - 10;
                     time.enter(recent, WeatherLogData.of(session.level.getDataStorage()).log().era());
                     time.live(recent);
-                    CatchUp.onTurn(session.level, session.center.getMiddleBlockPosition(0));
+                    GroundTurn.onTurn(session.level, session.center.getMiddleBlockPosition(0));
                     helper.assertValueEqual(time.ground, recent, "stored time that is still good");
                     session.override(WetterConfig.SNOW, true);
 
@@ -573,7 +808,7 @@ public final class ChunkSendingGameTests {
                     helper.assertFalse(CatchUp.INSTANCE.holdsBack(other), "in the Nether");
                     helper.assertFalse(other.hasData(GroundTime.TYPE), "stored in the Nether");
                     BlockPos far = session.center.getMiddleBlockPosition(0).offset(100_000, 0, 0);
-                    CatchUp.onTurn(session.level, far);
+                    GroundTurn.onTurn(session.level, far);
                     helper.assertTrue(
                             session.level.getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) == null,
                             "a turn must not load a chunk");

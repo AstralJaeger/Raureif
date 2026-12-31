@@ -53,6 +53,32 @@ In that run, all tests share one world. `TestWorld` keeps them apart: before eac
 - The tests are beside those of each mod, in `PackGameTests` and `PackWorldGameTests`, and only run there. They find blocks and items by name, and use capabilities, commands and saved data. Only the structures of Immersive Engineering are built with a class of that mod, which the test looks up by name. Only a Brücke has another mod on its classpath.
 - If a download is gone or a mod does not start, only this workflow fails. Fix the line, or take the mod out until there is a new version.
 
+`./gradlew :benchmark:benchmark` measures how long the server takes with all Raureif mods and without them, always in the same world and situations: ten players far apart, 1,000 animals, 3,200 crops and 200 furnaces in snowfall, hail, a heatwave and so on. `:benchmark:benchmarkWithMods` does the same next to the real mods of `packtest`. It is not a part of `build` or of the CI, and should run before each release. All situations take more than an hour for each version of the code, so choose one or two with `-Pscenarios` while you work on something. The reports are in `benchmark/build/benchmark/`.
+
+- **The goal** is at most 0.5 ms per tick for the whole suite on average.
+- **Nothing else may run meanwhile,** and the server needs 5 GB of free memory. If the whole tick of the report is far longer than usual, the numbers are worth nothing. Only compare runs from the same computer that were made in turn, old and new code, and look first at how much two runs of the same code differ.
+- `-Pscenarios=snowfall,Hail` only measures situations with these words in their name, and `-Prepeat=3` measures all of them three times. `:benchmark:runSuite` leaves out the run without Raureif.
+- An agent measures each method of Raureif that the game calls, such as a listener or a mixin. Of methods that are called very often, it only measures a random share, and it takes off the time of the clock itself. Work of Raureif between two ticks, such as for chunks that are loaded then, counts for the next one. The time of the whole tick is without it. Ticks with a garbage collection are left out and counted, because its time belongs to nobody.
+
+Milliseconds of Raureif per tick on 31 December 2026 (Apple M3 with other programs open, 5 GB for the server), before and after the step that made it faster. The average is from the third minute on, because the old code was still busy with the new season before that. The slowest 1% are from all five minutes. Travelling is only measured for one minute. Each number is from one run. Two runs of nearly the same code differed by up to 0.11 ms on average.
+
+| Situation | Average before | After | Slowest 1% before | After |
+| --- | --- | --- | --- | --- |
+| Summer, clear | 0.70 | 0.43 | 5.4 | 2.1 |
+| Winter, snowfall | 1.50 | 1.16 | 13.3 | 4.1 |
+| Blizzard | 1.83 | 1.24 | 6.8 | 3.6 |
+| Thaw in spring | 1.10 | 0.67 | 11.1 | 2.5 |
+| Heatwave and drought | 0.71 | 0.43 | 5.8 | 2.1 |
+| Hail over crops | 1.21 | 0.84 | 7.4 | 3.1 |
+| Factory with 500 machines, rain | 1.45 | 0.93 | 7.6 | 3.2 |
+| 50 nearly large ponds | 0.78 | 0.46 | 5.8 | 2.2 |
+| Travel in winter | 6.37 | 3.25 | 17.6 | 6.9 |
+| Travel in summer | 6.96 | 3.00 | 19.4 | 6.8 |
+| With real mods: winter, snowfall | 1.77 | 1.27 | 9.0 | 5.0 |
+| With real mods: blizzard | 2.10 | 1.41 | 5.9 | 4.5 |
+| With real mods: heatwave and drought | 0.81 | 0.54 | 9.8 | 2.7 |
+| With real mods: factory, rain | 1.46 | 1.04 | 8.7 | 3.9 |
+
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. In CI, the logs and crash reports of a failed run are attached to the workflow run as `game-test-logs`. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.
 
 The settings files for packs are in `presets/`, one folder for each kind of pack. They only hold what differs from the defaults, and the [wiki](wiki/packs/presets.md) shows the same content. `PresetGameTests` of `together` checks both. The build adds them to Kern as a zip.

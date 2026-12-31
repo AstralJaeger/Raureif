@@ -43,7 +43,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class TogetherGameTests {
     private static final String TEMPLATE = "empty";
     private static final BlockState BRICKS = Blocks.STONE_BRICKS.defaultBlockState();
-    private static final String WETTER = "io.github.astraljaeger.raureif.wetter.platform.";
 
     private TogetherGameTests() {}
 
@@ -60,10 +59,11 @@ public final class TogetherGameTests {
     }
 
     /** What Wetter does with a column when the game gives it its turn. */
-    private static void turns(AgingSession session, String type, BlockPos from, BlockPos to, int times) {
+    private static void turns(AgingSession session, BlockPos from, BlockPos to, int times) {
         ServerLevelData data = (ServerLevelData) session.level.getLevelData();
         try {
-            Method turn = Class.forName(WETTER + type).getDeclaredMethod("onTurn", ServerLevel.class, BlockPos.class);
+            Method turn = Class.forName("io.github.astraljaeger.raureif.wetter.platform.GroundTurn")
+                    .getMethod("onTurn", ServerLevel.class, BlockPos.class);
             for (int i = 0; i < times; i++) {
                 data.setGameTime(data.getGameTime() + 20); // Wetter changes only some blocks in each tick
                 for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
@@ -139,7 +139,7 @@ public final class TogetherGameTests {
             session.command("raureif season set winter 19");
             session.setRain(true);
             session.step(1);
-            turns(session, "SnowLayers", from.above(), to.above(), 8);
+            turns(session, from.above(), to.above(), 8);
             helper.assertValueEqual(count(session, from.above(), to.above(), Blocks.SNOW), 144, "snow on new bricks");
             int layers = layers(session, from.above(), to.above());
             session.command("raureif season set winter 2"); // it thaws by day, which cracks bricks
@@ -149,7 +149,7 @@ public final class TogetherGameTests {
             helper.assertTrue(aged(session, from, to) > 0, "aged below the snow: " + aged(session, from, to));
             helper.assertValueEqual(layers(session, from.above(), to.above()), layers, "layers of snow after aging");
             session.fill(from.above(), to.above(), Blocks.AIR.defaultBlockState());
-            turns(session, "SnowLayers", from.above(), to.above(), 8);
+            turns(session, from.above(), to.above(), 8);
             helper.assertValueEqual(count(session, from.above(), to.above(), Blocks.SNOW), 144, "snow on aged bricks");
         }
         helper.succeed();
@@ -179,14 +179,14 @@ public final class TogetherGameTests {
             helper.assertValueEqual(rim, 0, "aged at first");
             session.command("raureif season set winter 19");
             session.step(1);
-            turns(session, "WaterIce", from, to, 60);
+            turns(session, from, to, 60);
             int ice = count(session, from, to, Blocks.ICE);
             helper.assertTrue(ice > 40, "ice: " + ice);
             helper.assertTrue(session.ask(player, 2, "raureif aging finish 16").get(0).startsWith("finish["), "finish");
             session.command("raureif season set summer 19");
             session.step(1);
             helper.assertValueEqual(count(session, from, to, Blocks.ICE), ice, "ice after aging");
-            turns(session, "WaterIce", from, to, 100);
+            turns(session, from, to, 100);
             helper.assertValueEqual(count(session, from, to, Blocks.WATER), 64, "water in summer");
             session.ask(player, 2, "raureif aging finish 16");
             helper.assertTrue(aged(session, from, to) > 0, "the rim has aged: " + aged(session, from, to));

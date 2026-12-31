@@ -5,8 +5,10 @@ import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.zeit.api.AgingApi;
 import io.github.astraljaeger.raureif.zeit.api.BlockAgedEvent;
 import io.github.astraljaeger.raureif.zeit.api.BlockAgingEvent;
+import io.github.astraljaeger.raureif.zeit.domain.ChunkRound;
 import io.github.astraljaeger.raureif.zeit.domain.Exposure;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,6 +25,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -323,15 +326,23 @@ public final class AgingGameTests {
     /** Fortress mobs only spawn on nether bricks, so this must never depend on a pack. */
     @GameTest(template = TEMPLATE)
     public static void nothingAgesInTheNetherAndTheEnd(GameTestHelper helper) {
-        helper.assertTrue(AgingRules.hasAging(helper.getLevel()), "the Overworld");
-        for (ResourceKey<Level> dimension : List.of(Level.NETHER, Level.END)) {
-            ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
-            if (level != null) {
-                helper.assertFalse(AgingRules.hasAging(level), dimension.location().toString());
-                helper.assertFalse(AgingRules.hasSky(level), "clients in " + dimension.location());
-                LoadedChunks.onLoad(new ChunkEvent.Load(new LevelChunk(level, new ChunkPos(0, 0)), true));
-                helper.assertFalse(level.hasData(LoadedChunks.TYPE), "chunks of " + dimension.location());
+        MinecraftServer server = helper.getLevel().getServer();
+        GameRules.IntegerValue speed = server.getGameRules().getRule(GameRules.RULE_RANDOMTICKING);
+        int usual = speed.get();
+        try {
+            speed.set(3, server); // the server for tests has 0
+            helper.assertTrue(AgingRules.hasAging(helper.getLevel()), "the Overworld");
+            helper.assertTrue(ZeitMod.hasTurns(helper.getLevel()), "turns in the Overworld");
+            for (ResourceKey<Level> dimension : List.of(Level.NETHER, Level.END)) {
+                ServerLevel level = server.getLevel(dimension);
+                if (level != null) {
+                    helper.assertFalse(AgingRules.hasAging(level), dimension.location().toString());
+                    helper.assertFalse(AgingRules.hasSky(level), "clients in " + dimension.location());
+                    helper.assertFalse(ZeitMod.hasTurns(level), "turns in " + dimension.location());
+                }
             }
+        } finally {
+            speed.set(usual, server);
         }
         helper.succeed();
     }
@@ -429,7 +440,7 @@ public final class AgingGameTests {
         try (AgingSession session = new AgingSession(helper)) {
             session.hurry();
             ServerLevel level = session.level;
-            LevelChunk edge = LoadedChunks.all(level).stream()
+            LevelChunk edge = session.loadedAround().stream()
                     .filter(chunk -> level.getChunkSource().getChunkNow(chunk.getPos().x + 1, chunk.getPos().z) == null)
                     .findFirst()
                     .orElseThrow();
@@ -611,6 +622,76 @@ public final class AgingGameTests {
             helper.assertFalse(aged(session, before).isEmpty(), "nothing ages near a player");
         }
         helper.succeed();
+    }
+
+    /** As if each section had one random block per second, although a chunk only has its turn every 16 seconds. */
+    @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
+    public static void blocksAgeAsFastAsWithOneTurnPerSecond(GameTestHelper helper) {
+        try (AgingSession session = new AgingSession(helper)) {
+            session.hurry();
+            session.fill(session.at(0, -1, 0), session.at(15, -1, 15), Blocks.GRASS_BLOCK.defaultBlockState());
+            for (int z = 1; z < 16; z += 2) {
+                session.fill(session.at(0, 0, z), session.at(15, 3, z), Blocks.COBBLESTONE.defaultBlockState());
+            }
+            Map<BlockPos, BlockState> before = blocks(session);
+            // With this speed, each block that can age does so in its first turn.
+            int seconds = 2_048;
+            for (int i = 0; i < seconds * 20 / ChunkRound.TICKS; i++) {
+                AgingRules.INSTANCE.turn(session.level, session.chunk());
+            }
+            int early = aged(session, before).size();
+            for (int i = 0; i < 4_000; i++) {
+                AgingRules.INSTANCE.turn(session.level, session.chunk());
+            }
+            int all = aged(session, before).size();
+            double expected = 1 - Math.exp(-seconds / 4_096.0);
+            helper.assertTrue(all > 100, "blocks that can age: " + all);
+            helper.assertTrue(
+                    Math.abs((double) early / all - expected) < 0.12, "aged early: " + early + " of " + all + ", expected " + expected);
+        }
+        helper.succeed();
+    }
+
+    /** In one round, whoever is near it. */
+    @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
+    public static void eachChunkNearPlayersHasOneTurn(GameTestHelper helper) {
+        try (AgingSession session = new AgingSession(helper)) {
+            List<ServerPlayer> players = new ArrayList<>();
+            players.add(session.join(session.at(8, 5, 8)));
+            assertTurns(helper, session, players, "one player");
+            players.add(session.join(session.at(60, 5, -40)));
+            assertTurns(helper, session, players, "two players near the same chunks");
+            players.get(0).setGameMode(GameType.SPECTATOR);
+            assertTurns(helper, session, players, "a spectator and a player");
+            players.get(1).setGameMode(GameType.SPECTATOR);
+            assertTurns(helper, session, players, "two spectators");
+        }
+        helper.succeed();
+    }
+
+    private static void assertTurns(
+            GameTestHelper helper, AgingSession session, List<ServerPlayer> players, String when) {
+        players.forEach(player -> findPlayers(session, player));
+        ServerLevel level = session.level;
+        Map<ChunkPos, Integer> expected = new HashMap<>();
+        for (LevelChunk chunk : session.loadedAround()) {
+            ChunkPos pos = chunk.getPos();
+            boolean near = players.stream()
+                    .anyMatch(player -> !player.isSpectator()
+                            && Math.hypot(player.getX() - pos.getMiddleBlockX(), player.getZ() - pos.getMiddleBlockZ()) < 128);
+            if (near
+                    && level.shouldTickBlocksAt(pos.toLong())
+                    && level.getChunkSource().chunkMap.getDistanceManager().hasPlayersNearby(pos.toLong())) {
+                expected.put(pos, 1);
+            }
+        }
+        Map<ChunkPos, Integer> turns = new HashMap<>();
+        for (int tick = 1_000; tick < 1_000 + ChunkRound.TICKS; tick++) {
+            NearbyChunks.tick(level, tick, chunk -> turns.merge(chunk.getPos(), 1, Integer::sum));
+        }
+        helper.assertTrue(
+                players.stream().allMatch(ServerPlayer::isSpectator) == expected.isEmpty(), "chunks for " + when + ": " + expected.size());
+        helper.assertValueEqual(turns, expected, "turns with " + when);
     }
 
     /** 1,000 turns for each chunk. Only for Zeit, because in four days, Wetter could let it hail. */

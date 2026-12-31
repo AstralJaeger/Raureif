@@ -283,7 +283,30 @@ class AbsenceTest {
         assertEquals(CatchUpTime.USUAL, time.share(1, fast, false, 0), "the tick has become slow");
         time.use(3_000_000);
         assertEquals(0, time.share(1, fast, true, 0), "used up");
-        assertEquals(CatchUpTime.MOST, time.share(2, fast, true, 0), "next tick");
+        assertEquals(CatchUpTime.MOST - 1_000_000, time.share(2, fast, true, 0), "next tick, without what was too much");
+        assertEquals(CatchUpTime.MOST, time.share(3, fast, true, 0), "nothing was used");
+        time.use(5 * CatchUpTime.MOST);
+        assertEquals(0, time.share(4, fast, true, 0), "after a chunk that took very long");
+        assertEquals(CatchUpTime.MOST, time.share(5, fast, true, 0), "but not for ever");
+        time.use(5 * CatchUpTime.MOST);
+        assertEquals(CatchUpTime.MOST, time.share(7, fast, true, 0), "after a tick without work");
+    }
+
+    /** With a clock of its own: each chunk takes 3 ms, and the rest of the tick as long as given. */
+    @ParameterizedTest
+    @CsvSource({"5, 10", "45, 1.67", "55, 0.5", "200, 0.5"})
+    void averageStaysRightAlthoughChunksTakeLonger(double tickLength, double expected) {
+        CatchUpTime time = new CatchUpTime();
+        double spent = 0;
+        int ticks = 3_000;
+        for (int tick = 0; tick < ticks; tick++) {
+            long share = time.share(tick, (long) (tickLength * 1e6), true, 0);
+            for (long used = 0; used < share; used += 3_000_000) {
+                time.use(3_000_000);
+                spent += 3;
+            }
+        }
+        assertEquals(expected, spent / ticks, 0.1 * expected);
     }
 
     private static PlannedWeather weather(long seed) {

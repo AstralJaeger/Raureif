@@ -14,6 +14,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSource;
@@ -135,7 +136,15 @@ final class AgingSession implements AutoCloseable {
     }
 
     private void forgetHoneycombs() {
-        LoadedChunks.all(level).forEach(loaded -> loaded.removeData(Honeycombs.TYPE));
+        loadedAround().forEach(loaded -> loaded.removeData(Honeycombs.TYPE));
+    }
+
+    /** All chunks that this or an earlier test can have built in. */
+    List<LevelChunk> loadedAround() {
+        return ChunkPos.rangeClosed(chunk, 32)
+                .map(pos -> level.getChunkSource().getChunkNow(pos.x, pos.z))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private void resetAll(Object setting) {

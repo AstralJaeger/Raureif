@@ -39,7 +39,6 @@ import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -119,11 +118,6 @@ public final class WaterIce {
         return ResourceLocation.fromNamespaceAndPath(WetterMod.ID, name);
     }
 
-    /** Called by the mixin when the game gives a random column its turn. */
-    public static void onTurn(ServerLevel level, BlockPos column) {
-        INSTANCE.turn(level, column.getX(), column.getZ(), level.random, SnowLayers.INSTANCE.budget(level));
-    }
-
     /** Called by the mixin when the game is about to freeze water by its own rule. */
     public static boolean freezesItself(ServerLevel level, boolean vanilla) {
         return vanilla && !INSTANCE.isOn(level);
@@ -143,22 +137,29 @@ public final class WaterIce {
             return;
         }
         LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        if (chunk == null) {
-            return;
+        if (chunk != null) {
+            BlockPos highest = GroundTurn.highest(chunk, x, z);
+            turn(level, chunk, highest, chunk.getBlockState(highest), random, budget);
         }
-        BlockPos top = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+    }
+
+    /**
+     * The same where it is on, for a column in a chunk that is loaded.
+     *
+     * @param top the highest block that keeps off rain, see {@link GroundTurn#highest}
+     */
+    void turn(ServerLevel level, LevelChunk chunk, BlockPos top, BlockState state, RandomSource random, ChangeBudget budget) {
         if (level.isOutsideBuildHeight(top)) {
             return; // an empty column
         }
-        BlockState state = chunk.getBlockState(top);
         if (state.is(Blocks.WATER)) {
             freeze(level, chunk, top, random, budget);
         } else if (FrozenWater.isIce(state)) {
             iceTurn(level, chunk, top, state, random, budget);
         }
         // Someone may have built a roof or a bridge above ice.
-        BlockPos covered = FrozenWater.highest(chunk, x, z);
-        if (covered != null && covered.getY() < top.getY() && FrozenWater.kind(chunk, covered) != FrozenWater.NONE) {
+        BlockPos covered = FrozenWater.covered(chunk, top);
+        if (covered != null && FrozenWater.kind(chunk, covered) != FrozenWater.NONE) {
             iceTurn(level, chunk, covered, chunk.getBlockState(covered), random, budget);
         }
     }
@@ -441,7 +442,7 @@ public final class WaterIce {
             }
         }
         if (budget.take(level.getGameTime(), 1, random.nextFloat())) {
-            level.setBlock(pos, Blocks.WATER.defaultBlockState(), SnowLayers.QUIETLY);
+            GroundBlocks.set(level, pos, Blocks.WATER.defaultBlockState());
         }
     }
 

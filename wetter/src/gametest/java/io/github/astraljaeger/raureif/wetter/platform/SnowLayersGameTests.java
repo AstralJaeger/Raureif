@@ -789,7 +789,7 @@ public final class SnowLayersGameTests {
             try {
                 var budgets = SnowLayers.class.getDeclaredField("budgets");
                 budgets.setAccessible(true);
-                ((Map<?, ?>) budgets.get(SnowLayers.INSTANCE)).clear();
+                ((PerLevel<?>) budgets.get(SnowLayers.INSTANCE)).clear();
             } catch (ReflectiveOperationException e) {
                 throw new AssertionError(e);
             }

@@ -217,7 +217,7 @@ public final class TogetherGameTests {
             session.command("raureif event start late_frost");
             session.step(2);
             Method turn = method(
-                    "io.github.astraljaeger.raureif.wetter.platform.WaterIce", "onTurn", ServerLevel.class, BlockPos.class);
+                    "io.github.astraljaeger.raureif.wetter.platform.GroundTurn", "onTurn", ServerLevel.class, BlockPos.class);
             for (int i = 0; i < 60; i++) {
                 data.setGameTime(data.getGameTime() + 20); // Wetter changes only some blocks in each tick
                 for (BlockPos pos : BlockPos.betweenClosed(session.at(4, -1, 4), session.at(27, -1, 11))) {
