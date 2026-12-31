@@ -2,7 +2,7 @@
 
 [Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
 
-With Hitze, you are comfortable from 0 to 32 °C. Where it is colder, you get **chilled**, and where it is hotter, **overheated**: from 0 to 100%, as an icon below the season shows. **Everyday cold and heat are only a nuisance and stop at 75%.** Only [blizzards](blizzards.md) and [heatwaves](heatwaves.md) can kill you.
+With Hitze, you are comfortable from 0 to 32 °C. Where it is colder, you get **chilled**, and where it is hotter, **overheated**: from 0 to 100%, as an icon below the season shows. **Everyday cold and heat are only a nuisance and stop at 75%.** Only [blizzards](blizzards.md) and [heatwaves](heatwaves.md) can kill you, and they are good at it.
 
 **What to do**
 
@@ -18,9 +18,9 @@ With Hitze, you are comfortable from 0 to 32 °C. Where it is colder, you get **
 | 25% | The edge of the screen turns orange | Frost at the edge of the screen |
 | 50% | You get hungry 1.5 times as fast from what you do | You walk 10% slower |
 | 75% | You also mine 20% slower | You also mine 20% slower |
-| 100%, only in dangerous weather | You also lose half a heart every 4 seconds | You also lose half a heart every 4 seconds |
+| 100%, only in dangerous weather | You also lose health, again and again | You also lose health, again and again |
 
-The further it is from what is comfortable, the faster this goes. In a comfortable place, you recover from 75% to 0 in 38 seconds. The slower walking and mining and the hunger end when you are 5% below their start. The edge of the screen clears below 25%, and the damage ends below 100%.
+The further it is from what is comfortable, the faster this goes. In a comfortable place, you recover quickly. The slower walking and mining and the hunger end when you are 5% below their start. The edge of the screen clears below 25%, and the damage ends below 100%.
 
 **What helps**
 
@@ -36,25 +36,13 @@ The further it is from what is comfortable, the faster this goes. In a comfortab
 
 Torches and lava buckets in your hand do nothing. In a late or early frost, any roof is enough in plains and warmer places. In snowy plains, and at night in a taiga, light a fire too.
 
-**How long you can stay outside** until you notice something, which is at 25%. It takes twice as long until 50%, and three times as long until 75%. In plains, that is about 1 minute on a winter night. Where a cell has two values, the first is by day and the second at night:
+**How long you can stay outside** depends on the place, the season and the time of day. The first signs come slowly in plains, and within moments in frozen peaks. In winter, nights outside are cold everywhere except in deserts and other hot, dry places. This does not kill you without a blizzard or a heatwave. It only makes you wish that you had built a house. If you really want to know, see [Exact times and damage](../packs/danger-times.md#everyday-heat-and-cold).
 
-| Place | Day 1 of spring | Middle of spring and fall | Middle of summer | Middle of winter |
-| --- | --- | --- | --- | --- |
-| Plains | No limit / 2:05 | No limit | No limit | 4:10 / 1:03 |
-| Taiga | 0:56 / 0:34 | No limit / 1:24 | No limit | 0:39 / 0:27 |
-| Snowy plains | 0:36 / 0:25 | 1:40 / 0:46 | No limit | 0:28 / 0:21 |
-| Desert | No limit | 2:47 / no limit | 0:32 / 0:50 | No limit |
-| Jungle | No limit | No limit | No limit | No limit / 1:40 |
-| Frozen peaks | 0:18 / 0:15 | 0:27 / 0:20 | 1:24 / 0:42 | 0:16 / 0:14 |
-| Nether | 2:47 | 2:47 | 2:47 | 2:47 |
-
-The times are in minutes and seconds, at y = 80 or below. Higher up it gets colder.
-
-- **The first 5 minutes** in a world and after each respawn, you feel nothing. Only time in the game counts.
+- **At the start** of a world and after each respawn, you feel nothing for a short time. `/raureif warmth` shows how much of it is left.
 - **In plains, jungles and deserts, any roof is enough all year** without special clothes, except in a desert, savanna or badlands during a [heatwave](heatwaves.md), and in plains in the night of a [blizzard](blizzards.md). In snowy plains, you also need a fire on most days in winter, and at night from late fall to early spring. In a taiga, you need one in winter nights, also by day during a blizzard. In frozen peaks, you need one for most of the year.
 - **In the Nether,** it is too hot everywhere, and a roof does not help. Wear one [cool lining](clothes.md), bring water bottles or Fire Resistance, or live with the effects: it never harms you there.
 - **Dangerous weather** means [heatwaves](heatwaves.md) and [blizzards](blizzards.md). A heatwave only makes heat dangerous, and a blizzard only cold. Frosts and hail never cost you health.
-- **Damage** follows the rules of hunger: it stops at 5 hearts on Easy and at half a heart on Normal, and can kill you on Hard and in Hardcore. There is none on Peaceful. The armour value and enchantments do not help against it, but a totem works. With [linings](clothes.md), you reach 100% later or not at all.
+- **Damage** follows the rules of hunger. On Hard and in Hardcore, it kills you. On Easy and Normal, it stops before that, but on Normal you have almost no health left, so any small hit can kill you. There is none on Peaceful. The armour value and enchantments do not help against it, but a totem works. With [linings](clothes.md), you reach 100% later or not at all.
 - **In Creative and Spectator,** you feel nothing. Heat and cold never harm animals, villagers and monsters. Animals can only gain from a [comfortable barn](animals.md).
 - **Trains of Create** are no shelter without a [small extra mod](with-create.md#trains-and-other-contraptions).
 - **Powder snow** freezes you as in vanilla, and leather armour protects you from that as always. While that costs you health, Hitze does not take any in addition.

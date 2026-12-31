@@ -149,7 +149,7 @@ The run of `together` leaves the Brücken out, because they do not start without
 
 ## Wiki
 
-The pages are in [`wiki`](wiki/README.md) and change together with the code: `guide` for players, `packs` for pack makers and `api` for mod developers. Each page has one topic, and says nothing that another one already says. Link to it instead. If a weather event can harm somebody, the guide must say what helps.
+The pages are in [`wiki`](wiki/README.md) and change together with the code: `guide` for players, `packs` for pack makers and `api` for mod developers. Each page has one topic, and says nothing that another one already says. Link to it instead. If a weather event can harm somebody, the guide must say in plain words whether it can kill, and what helps. Exact times and damage of dangers are only in [Exact times and damage](wiki/packs/danger-times.md).
 
 The third line of each page names the mods and versions it applies to. `./gradlew updateWiki` writes the current ones. `./gradlew checkWiki` checks them, all links and anchors, and that each page is on the start page. It is a part of `build`, so CI runs it too.
 
