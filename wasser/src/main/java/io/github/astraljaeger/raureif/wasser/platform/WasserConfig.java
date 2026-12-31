@@ -38,7 +38,7 @@ final class WasserConfig {
         LARGE_FROM = builder.comment("Water with this many connected sources is a large lake, which is endless.")
                 .defineInRange("largeFrom", 512, 16, 4_096);
         SMALLEST_POOL = builder.comment(
-                        "Pools with fewer connected sources than this always renew, so that nobody can lose their last water.",
+                        "Pools with at most this many connected sources always renew, so that nobody can lose their last water.",
                         "With 4, a pool of 2x2 is as in the normal game. Made for skyblock worlds. With 0, there is no such",
                         "pool.")
                 .defineInRange("smallestPool", 0, 0, 16);

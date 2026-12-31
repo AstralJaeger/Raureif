@@ -2,7 +2,18 @@
 
 [Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
 
-With Wetter, crops grow more slowly than in vanilla, where wheat in rows takes 24 minutes, and **the temperature by day decides how fast**. So a farm depends on where it is and on the time of the year. To check a place, stand there and run `/raureif growth`. Every player can use it, and it tells you what would help.
+With Wetter, crops grow more slowly than in vanilla, and **the temperature by day decides how fast**. So a farm depends on where it is and on the time of the year.
+
+**What to do**
+
+- **Stand in your field and type `/raureif growth`.** It says how fast crops grow there, and what would help.
+- **In spring and fall, sow outdoors.** In plains, that works from day 10 of spring to day 28 of fall.
+- **In the cold, build a greenhouse:** a roof, for example of glass, and a lit campfire within 8 blocks. Crops then grow in every winter.
+- **In great heat, a roof gives shade.** Even glass is enough.
+- **Plant in rows,** with an empty row or another crop between them, and keep water within 4 blocks.
+- **Harvest what is ripe when hail is announced,** or build a roof above the field.
+
+The rest of this page has the numbers. In vanilla, wheat in rows takes 24 minutes.
 
 | Temperature by day | Speed | Wheat in rows takes |
 | --- | --- | --- |
@@ -50,10 +61,10 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 
 And some more tips:
 
-- **Plant in rows.** Leave every other row empty, or plant a different crop there. As in vanilla, a crop with the same crop on all sides grows only half as fast.
+- **Rows matter:** as in vanilla, a crop with the same crop on all sides grows only half as fast.
 - **Hail and frosts** cost you part of a harvest if a field has no protection. See [Hail and frosts](hail-and-frosts.md).
 - **A heatwave** is good for watered fields and bad for dry ones. See [Heatwaves](heatwaves.md).
-- **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. Below a roof alone, they stop too. In dry biomes such as deserts, crops do not notice it. See [Blizzards](blizzards.md).
+- **A blizzard** stops all crops outdoors in plains and colder places, where nothing grows in winter anyway. A roof alone is not enough then. In dry biomes such as deserts, crops do not notice it. See [Blizzards](blizzards.md).
 - **Rain helps.** While it rains on a crop, it grows 1.25 times as fast, but with Dunst not in [smog](acid-rain.md). Snow does not help. See [Rain, snow and thunderstorms](rain-and-snow.md).
 - **In dimensions without seasons,** such as the Nether and the End, all crops and saplings grow at 1.0×, whatever the temperature is.
 - **Not only food:** sugar cane, cactus, bamboo, cocoa, berries, nether wart, kelp, chorus and most vines follow the same rules.

@@ -14,10 +14,10 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 final class ProtectionTexts {
     private ProtectionTexts() {}
 
-    /** How to use a lining, except where nobody feels heat and cold. */
+    /** How to use a lining, except where it has no effect. */
     static Component hint(ComfortPayload comfort) {
-        return Component.translatable("item.raureif_hitze.lining." + (comfort.isOff() ? "no_effect" : "hint"))
-                .withStyle(ChatFormatting.GRAY);
+        String key = comfort.isOff() ? "no_effect" : HitzeConfig.hasLinings() ? "hint" : "switched_off";
+        return Component.translatable("item.raureif_hitze.lining." + key).withStyle(ChatFormatting.GRAY);
     }
 
     /**

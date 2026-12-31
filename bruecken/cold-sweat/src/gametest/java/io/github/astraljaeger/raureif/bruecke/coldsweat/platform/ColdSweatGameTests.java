@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -42,6 +43,18 @@ public final class ColdSweatGameTests {
     private static final double GROUND = 0.15;
 
     private ColdSweatGameTests() {}
+
+    /** Or the log would call it newer, or stay silent about a version that nobody has tested. */
+    @GameTest(template = TEMPLATE)
+    public static void testedVersionIsTheOneHere(GameTestHelper helper) {
+        var mods = ModList.get();
+        helper.assertValueEqual(
+                BrueckeColdSweatMod.testedVersion(
+                        mods.getModContainerById(BrueckeColdSweatMod.ID).orElseThrow()),
+                mods.getModContainerById("cold_sweat").orElseThrow().getModInfo().getVersion().toString(),
+                "version");
+        helper.succeed();
+    }
 
     /** Every season by day and at night: exactly Kern's degrees on open ground, and Cold Sweat's own if it is switched off. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)

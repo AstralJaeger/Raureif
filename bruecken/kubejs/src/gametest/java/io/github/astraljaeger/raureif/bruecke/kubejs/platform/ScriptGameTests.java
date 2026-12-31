@@ -56,6 +56,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -70,6 +71,17 @@ public final class ScriptGameTests {
     private static final BlockState MOSSY = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
 
     private ScriptGameTests() {}
+
+    /** Or the log would call it newer, or stay silent about a version that nobody has tested. */
+    @GameTest(template = TEMPLATE)
+    public static void testedVersionIsTheOneHere(GameTestHelper helper) {
+        var mods = ModList.get();
+        helper.assertValueEqual(
+                BrueckeKubeJsMod.testedVersion(mods.getModContainerById(BrueckeKubeJsMod.ID).orElseThrow()),
+                mods.getModContainerById("kubejs").orElseThrow().getModInfo().getVersion().toString(),
+                "version");
+        helper.succeed();
+    }
 
     /** On a date, and back to the current one at the end. */
     private static void setDate(ScriptSession session, String season, int day) {

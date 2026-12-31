@@ -125,6 +125,39 @@ public final class FrostGameTests {
         helper.succeed();
     }
 
+    /** 0 in the settings ends a frost at once, and none can start any more. The other frost stays. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void zeroSwitchesFrostsOff(GameTestHelper helper) {
+        for (WeatherEvent type : List.of(WeatherEvent.LATE_FROST, WeatherEvent.EARLY_FROST)) {
+            WeatherEvent other = type == WeatherEvent.LATE_FROST ? WeatherEvent.EARLY_FROST : WeatherEvent.LATE_FROST;
+            try (EventSession session = new EventSession(helper)) {
+                TestClimate.fix(null);
+                session.setBiome(Biomes.PLAINS);
+                BlockPos pos = session.at(8, 0, 8);
+                session.setDate(type == WeatherEvent.LATE_FROST ? "spring" : "fall", 17);
+                session.begin(type, FROST);
+                assertDifference(session, pos, -8, "before");
+                session.override(WetterConfig.MAXIMUM.get(type), 0);
+                session.step(1);
+                assertDifference(session, pos, 0, "after 0 in the settings");
+                helper.assertValueEqual(ClimateApi.get().conditions(session.level), Set.of(), "conditions");
+                session.step(1_000);
+                assertDifference(session, pos, 0, "later");
+                helper.assertValueEqual(
+                        session.run("raureif event start " + type.id()),
+                        List.of(Component.translatable(
+                                        "commands.raureif_wetter.event.switched_off",
+                                        Component.translatable("weather_event.raureif_wetter." + type.id()))
+                                .getString()),
+                        "answer of the command");
+                session.setDate(other == WeatherEvent.LATE_FROST ? "spring" : "fall", 17);
+                session.begin(other, FROST);
+                assertDifference(session, pos, -8, "the other frost");
+            }
+        }
+        helper.succeed();
+    }
+
     private static void assertDifference(EventSession session, BlockPos pos, float expected, String when) {
         ClimateApi climate = ClimateApi.get();
         float usual = climate.usualDayTemperature(session.level, pos, session.time());
@@ -199,6 +232,7 @@ public final class FrostGameTests {
             if (frost && open == 0) {
                 session.helper.assertValueEqual(
                         answers.get(1),
+                        // The console gets English numbers.
                         Component.translatable("commands.raureif_wetter.growth.options", "0.0", "0.0", "1.0")
                                 .getString(),
                         "command in " + where);

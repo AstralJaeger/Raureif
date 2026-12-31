@@ -32,3 +32,12 @@ Here the spruce loves the cold, melons love the heat, and the cactus grows as in
 - `/reload` applies changes. If a value is invalid or a field is misspelled, the log shows an error and the whole file is skipped.
 - To check an entry, stand in the plant and run `/raureif growth`. It then uses the temperatures of that plant. This does not work for saplings.
 - If another mod forces a crop to grow or not to grow through the same event, that decision stays.
+
+## Growth accelerators
+
+Blocks and items of other mods that speed up growth mostly give a plant more random ticks. Each of them then goes through the same rules: at 24 °C, only about one in three of these ticks lets the plant grow. So an accelerator still makes crops as many times faster as before, but from a slower start, and it does nothing where it is too cold or too hot. There is no setting for accelerators alone, because the game does not say where a tick comes from.
+
+- **To make everything faster,** lower `growth.slowdown` in the [settings](settings-wetter.md). With 1.5 instead of 3, all crops and saplings take half as long, with and without an accelerator. With 1, they grow at vanilla speed at 24 °C.
+- **To make one plant faster,** raise its `speed` in the data map above.
+- **Accelerators that work like bone meal** are not slowed down. They only fail where a crop refuses [bone meal](bone-meal.md).
+- **Machines that grow plants on their own,** such as a Garden Cloche, keep their full speed.

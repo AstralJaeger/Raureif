@@ -4,7 +4,7 @@
 
 **Small water renews itself only as long as its chunk has water left. Rain fills it up again. Rivers, oceans and large lakes never run out.**
 
-No water that is there ever disappears because of Wasser. It only decides whether a new source may form where you or a machine took one.
+Wasser never removes water that is already there. It only decides whether a new source may form where you or a machine took one.
 
 | Water | What happens |
 | --- | --- |
@@ -20,7 +20,14 @@ No water that is there ever disappears because of Wasser. It only decides whethe
 
 ## See what is left
 
-Stand at the water and run `/raureif water`. Every player can use it. It shows how much the chunk has left, how fast it comes back, and what helps. If you fill a bucket and less than a quarter is left, a message above the hotbar tells you, at most once a minute. You can turn it off in the settings of the client.
+Stand at the water and run `/raureif water`. Every player can use it. It shows how much the chunk has left, how fast it comes back, and what helps. If you fill a bucket and less than a quarter is left, a message above the hotbar tells you, at most once a minute.
+
+To change what you see, open Mods in the pause menu, select Raureif: Wasser and click Config, or edit `config/raureif_wasser-client.toml`:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `display.hud` | Shows a [drought](droughts.md) with an icon below the season | `true` |
+| `display.bucketMessages` | Tells you above the hotbar that the water runs out | `true` |
 
 ## What costs water
 

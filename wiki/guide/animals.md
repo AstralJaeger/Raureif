@@ -12,7 +12,7 @@ Below a roof and at a temperature that they like, animals grow up and can breed 
 
 **A barn needs a roof.** It brings the temperature by day halfway to 15 °C. If that is still too cold, add a heat source within 8 blocks, such as a lit campfire. Nights make no difference. This is what animals like, below the roof:
 
-| Animals | Comfortable at | So the days outside can have |
+| Animals | Comfortable at | Works if it is this warm outside by day |
 | --- | --- | --- |
 | Goats, foxes, polar bears | -15 to 12 °C | -45 to 9 °C |
 | Camels, armadillos, striders, hoglins | 15 to 40 °C | 15 to 65 °C |

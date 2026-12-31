@@ -3,6 +3,10 @@ package io.github.astraljaeger.raureif.kern.api;
 import com.mojang.logging.LogUtils;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforgespi.language.IModInfo;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.jetbrains.annotations.ApiStatus;
 import org.slf4j.Logger;
 
@@ -32,6 +36,29 @@ public final class Guard {
         this.mod = Objects.requireNonNull(mod, "mod");
         this.part = Objects.requireNonNull(part, "part");
         this.setting = Objects.requireNonNull(setting, "setting");
+    }
+
+    /**
+     * Writes one line to the log if the other mod is newer than the version that yours was tested with. A newer version does not
+     * have to be a problem, so do not forbid it: together with a guard, the game starts in any case.
+     *
+     * @param mod name of your mod, for the log
+     * @param otherMod ID of the other mod
+     * @param tested the newest version that you have tested
+     * @return whether it is newer. False if the other mod is not installed.
+     */
+    public static boolean noteNewerVersion(String mod, String otherMod, String tested) {
+        IModInfo other = ModList.get()
+                .getModContainerById(otherMod)
+                .map(ModContainer::getModInfo)
+                .orElse(null);
+        if (other == null || other.getVersion().compareTo(new DefaultArtifactVersion(tested)) <= 0) {
+            return false;
+        }
+        LOGGER.warn(
+                "{}: {} {} is newer than {}, the last version that was tested. Whatever no longer fits switches itself off.",
+                mod, other.getDisplayName(), other.getVersion(), tested);
+        return true;
     }
 
     /** Whether {@link #run} does anything. */

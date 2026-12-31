@@ -2,16 +2,16 @@
 
 [Wiki](../README.md) | Applies to Raureif: Weite 0.1.0-alpha.1 on Minecraft 1.21.1
 
-With Raureif: Weite, new worlds have larger climate zones and mountain areas. It is a real journey from the forests to the desert or into the snow, and each region has its own character. Mountains are as high as usual, and rivers, caves and ores are as usual too.
+With Raureif: Weite, new worlds have larger climate zones, mountain areas, continents and oceans. It is a real journey from the forests to the desert or into the snow, and each region has its own character. Mountains are as high as usual, and rivers, caves and ores are as usual too.
 
 **In a new world, you notice:**
 
 - **Forests, deserts and snowy regions go on for much longer.** By default, climate zones are three times as long and wide.
-- **Everyday things are close.** Oak, clay, sand, sugar cane and bees are about as near as usual, and so are villages and ancient cities.
-- **Rare things are far away.** A desert is often 1,000 to 4,000 blocks from the start, and jungles, mangroves, cherry trees and their temples can be even farther. A horse, a boat, the Nether or an aircraft pays off. On a journey, take seeds and saplings home.
-- **Oceans and continents have their usual size,** unless the pack or you have chosen otherwise.
+- **Continents, oceans and mountain areas are twice as long and wide.** An ocean takes about twice as long to cross, and from the start it can be 1,000 blocks or more to the coast. In half of all worlds, it is about 150 blocks or less.
+- **Everyday things are close.** You mostly find oak within a few hundred blocks, bees within 700, and clay right at the start.
+- **Rare things are far away.** A desert is often 1,000 to 4,500 blocks from the start, and snow 2,000 to 4,000. Jungles and cherry trees are mostly about 3,000 blocks away, and mangroves often 5,000 or more. A horse, a boat, the Nether or an aircraft pays off. On a journey, take seeds and saplings home.
 
-**The start:** if the world would begin in a large desert or in the snow, with no mild land within 500 blocks, you begin in the nearest mild place instead. That is a forest or a meadow, for example, and never an ocean, a cave or a cliff. If there is no such place within 6,000 blocks, or none is found after some tries, the start stays where it was. That did not happen in 400 worlds we tried, and about one in nine of them began somewhere else.
+**The start** is always on land with room for a first house, wood and food. If the world would begin in the sea, on a small island, in a large desert or in the snow, you begin at the nearest mild place instead, such as a forest or a meadow. From there, the land goes on for at least a few hundred blocks, with a river at most in between. The start only stays where it was if there is no such place within 6,000 blocks, or if none is found after some tries.
 
 **Maps and searches:** a search for a structure or biome stops the game while it runs. If it takes longer than 20 seconds, the game gives up, and players nearby see a message. Then:
 

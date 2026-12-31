@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,9 +24,11 @@ import org.joml.Vector3f;
 final class Shown {
     static final Shown INSTANCE = new Shown();
 
-    static final DustParticleOptions MOSSY = dust(0.35f, 0.85f, 0.25f);
-    static final DustParticleOptions CRACKED = dust(1f, 0.55f, 0.1f);
-    static final DustParticleOptions PROTECTED = dust(1f, 0.85f, 0.35f);
+    /** Not only another colour, but also another shape, for those who cannot tell green from orange. */
+    static final ParticleOptions MOSSY = ParticleTypes.HAPPY_VILLAGER;
+
+    static final ParticleOptions CRACKED = dust(1f, 0.55f, 0.1f);
+    static final ParticleOptions PROTECTED = dust(1f, 0.85f, 0.35f);
 
     /** Blocks that the preview looks at, in each direction. */
     static final int RADIUS = 16;
@@ -49,7 +53,7 @@ final class Shown {
     /** The tick of the last search. There is only one in each tick, for all players together. */
     private int searchedAt = -1;
 
-    record Dot(DustParticleOptions colour, Vec3 pos) {}
+    record Dot(ParticleOptions particle, Vec3 pos) {}
 
     record Picture(ServerLevel level, List<Dot> dots, int end) {}
 
@@ -137,7 +141,7 @@ final class Shown {
     private static void send(ServerPlayer player, Picture picture) {
         for (Dot dot : picture.dots()) {
             // Also for players who have turned particles down, because they have asked for it.
-            picture.level().sendParticles(player, dot.colour(), true, dot.pos().x, dot.pos().y, dot.pos().z, 1, 0, 0, 0, 0);
+            picture.level().sendParticles(player, dot.particle(), true, dot.pos().x, dot.pos().y, dot.pos().z, 1, 0, 0, 0, 0);
         }
     }
 

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class SearchGameTests {
     private static final String TEMPLATE = "empty";
-    private static final Factors B = new Factors(3, 3, 1);
+    private static final Factors C = new Factors(3, 2, 2);
     private static final long SEED = 42;
 
     private SearchGameTests() {}
@@ -50,7 +50,7 @@ public final class SearchGameTests {
     public static void findsTheSameAsTheGame(GameTestHelper helper) {
         try (TestLevels levels = new TestLevels(helper).seed(SEED)) {
             ResourceKey<Level> dimension = TestLevels.next();
-            levels.world(B, List.of(dimension));
+            levels.world(C, List.of(dimension));
             levels.set(WeiteConfig.LIMIT, WeiteConfig.Limit.NEVER);
             levels.set(WeiteConfig.MAX_SECONDS, 600);
             ServerLevel level = levels.level(dimension, levels.overworld());
@@ -70,7 +70,7 @@ public final class SearchGameTests {
         try (TestLevels levels = new TestLevels(helper).seed(SEED)) {
             ResourceKey<Level> larger = TestLevels.next();
             ResourceKey<Level> usual = TestLevels.next();
-            levels.world(B, List.of(larger));
+            levels.world(C, List.of(larger));
             levels.set(WeiteConfig.MAX_SECONDS, 1);
             ServerLevel level = levels.level(larger, levels.overworld());
             ServerLevel other = levels.level(usual, levels.overworld());

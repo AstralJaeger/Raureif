@@ -3,7 +3,8 @@ import net.neoforged.moddevgradle.internal.RunGameTask
 // A Brücke: a mod of its own that connects Raureif with one other mod, if data is not enough. Its gradle.properties also has:
 //   other_mod                  the other mod, as packtest/mods.txt calls it. The Brücke is compiled against exactly that file.
 //   other_mod_libraries        optional: more lines of packtest/mods.txt that the other mod needs to start
-//   other_mod_version_range    versions of the other mod that players may have
+//   other_mod_version_range    versions of the other mod that players may have. Without an upper end, see Guard in Kern.
+//   other_mod_tested_version   the version in packtest/mods.txt, as the other mod itself writes it
 //   kern_version_range         as for every mod that needs Kern
 //   feature_mods               optional: Raureif mods whose API it uses. They are there when the game runs, but players do
 //                              not have to install them. Each one also needs its <name>_version_range.

@@ -20,7 +20,7 @@ Very rare biomes are left to chance: there are fewer, but larger areas, so a rar
 Tectonic has scales of its own in `config/tectonic.json`: `temperature_scale`, `vegetation_scale`, `erosion_scale`, `continents_scale` and `ridge_scale`. A smaller number means larger areas.
 
 - **With Weite,** leave them at their defaults. Otherwise both multiply.
-- **Without Weite,** you can get almost the same with them. For three times as large climate zones and mountain areas, set the first three to `0.0833` instead of `0.25` before you create a world. But the file counts for all worlds, and if somebody changes it later, new land does not fit to the old.
+- **Without Weite,** you can get almost the same with them. For climate zones that are three times as large, set the first two to a third of their defaults before you create a world, and for mountain areas and continents that are twice as large, the next two to half of theirs. But the file counts for all worlds, and if somebody changes it later, new land does not fit to the old.
 - Its preset `large_biomes` makes climate zones about four times as large.
 
 ## TerraBlender

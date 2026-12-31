@@ -1,5 +1,6 @@
 {
+  "fml.menu.mods.info.description.raureif_bruecke_cold_sweat": "Cold Sweat übernimmt die Temperatur von Biomen, Jahreszeiten, Nächten und Wetter aus Raureif.",
   "raureif_bruecke_cold_sweat.configuration.cold_sweat": "Cold Sweat",
   "raureif_bruecke_cold_sweat.configuration.temperature": "Temperatur von Raureif",
-  "raureif_bruecke_cold_sweat.configuration.temperature.tooltip": "Cold Sweat übernimmt die Temperatur von Biomen, Jahreszeiten, Nächten und Wetter aus Raureif. Ist das aus, gilt wieder seine eigene. Für Spieler gilt eine Änderung nach wenigen Sekunden."
+  "raureif_bruecke_cold_sweat.configuration.temperature.tooltip": "Cold Sweat übernimmt die Temperatur von Biomen, Jahreszeiten, Nächten und Wetter aus Raureif. Aus: Es gilt wieder die Temperatur von Cold Sweat. Für Spieler wirkt eine Änderung nach wenigen Sekunden."
 }

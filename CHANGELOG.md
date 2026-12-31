@@ -8,7 +8,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every position has a temperature based on biome, date, time of day and altitude. It follows a smooth curve over the year. In plains, nights have frost from late fall to early spring, so a new world starts cold. Kern alone does not change gameplay with it.
 - Operators can use `/raureif season`, `/raureif season set <season> [day]` and `/raureif climate [pos]`, which shows the temperature, the yearly average of the biome, and conditions such as rain while they are active.
 - Kern can tell other mods whether a position is sheltered and whether a heat source is nearby. Glass counts as shelter. Fire, lava, magma blocks and lit campfires and furnaces count as heat sources. Kern alone does not change gameplay with it.
-- Mods can ask whether a block that is not in the world, such as one in a vehicle, would give heat. They can also run code for another mod in a guard, which switches it off if that mod has changed. Both parts of the API are experimental.
+- Mods can ask whether a block that is not in the world, such as one in a vehicle, would give heat. They can also run code for another mod in a guard, which switches it off if that mod has changed, and note in the log that the other mod is newer than the tested version. Both parts of the API are experimental.
 - Kern tells other mods the exact time of its calendar and when it has started, and the temperature by day, which leaves out the colder nights.
 - Kern tells other mods the usual temperature by day and at night on another date, and whether it is night now. This part of the API is experimental.
 - Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
@@ -28,26 +28,29 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - `/raureif climate` also shows what else changes the temperature in a place, such as smoke in a frost. Mods can ask how much of the temperature comes from a single condition. This part of the API is experimental.
 - Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
 - Mods can tell others about something that is only true in some places, such as acid rain, without knowing each other. This part of the API is experimental.
-- Raureif switches itself off if Serene Seasons, Homeostatic Seasons or Ecliptic Seasons is also installed, and asks you to uninstall one of the two. The game still starts and the date of the world is kept.
+- Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons. Next to one of them, all Raureif mods except Weite switch themselves off, and a warning says what to do. The game still starts and the date of the world is kept.
+- `/raureif` alone lists the commands that you can use. `/raureif climate` also shows the IDs of conditions, which some settings ask for.
+- Packs can give seasons to dimensions of other mods with the tag `raureif_kern:has_seasons`.
+- Numbers in the answers of commands have the decimal sign of the language of each player. Mods can use this too. This part of the API is experimental.
 - Kern must be installed on both the server and every client. Players without it cannot join, and players with it cannot join servers without it.
 
 ## bruecke-cold-sweat 0.1.0-alpha.1
 
-- First version, for Cold Sweat 2.4.5 and later 2.4 versions. It needs Kern and Cold Sweat.
+- First version, for Cold Sweat 2.4.5 and later. It needs Kern and Cold Sweat.
 - Where Raureif has seasons, Cold Sweat takes its temperature for the biome, the season, the night, the height and the weather. Shade, water, fires, clothes, caves and everything else stay with Cold Sweat.
 - Cold Sweat no longer melts the ice of winter.
 - Temperatures that a pack has set in Cold Sweat on purpose win.
 - Servers can switch it off with the setting `cold_sweat.temperature`.
-- If an update of Cold Sweat 2.4 does not fit, it switches itself off with one line in the log, and Cold Sweat uses its own temperature.
+- If a newer version of Cold Sweat does not fit, it switches itself off with one line in the log, and Cold Sweat uses its own temperature.
 - On a server, only the server needs it.
 
 ## bruecke-create 0.1.0-alpha.1
 
-- First version, for Create 6.0.10 and later 6.0 versions. It needs Kern and Create, and does nothing without Hitze.
+- First version, for Create 6.0.10 and later. It needs Kern and Create, and does nothing without Hitze.
 - On trains, elevators and all other contraptions, a roof above you counts as a roof, and a hot block within 8 blocks as a heat source, such as a Blaze Burner with a blaze. This is so for players and animals, sitting or standing.
 - `/raureif warmth` and the icon on the screen are right in a train.
 - Servers can switch it off with the setting `contraptions.shelter`.
-- If an update of Create 6.0 does not fit, it switches itself off with one line in the log, and the game goes on. Create 6.1 needs a new version of it.
+- If a newer version of Create does not fit, it switches itself off with one line in the log, and the game goes on.
 - On a server, only the server needs it.
 
 ## bruecke-kubejs 0.1.0-alpha.1
@@ -77,14 +80,14 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## hitze 0.1.0-alpha.1
 
-- First version. Players feel heat and cold: they are comfortable from 0 to 32 °C, and otherwise cool down or overheat from 0 to 100%.
+- First version. Players feel heat and cold: they are comfortable from 0 to 32 °C, and otherwise get chilled or overheated, from 0 to 100%.
 - From 25%, frost or an orange edge appears on the screen. From 50%, cold makes you 10% slower, and heat makes you hungry 1.5 times as fast. From 75%, you mine 20% slower.
 - Everyday heat and cold stop at 75% and never harm you. Beyond that, you lose half a heart every 4 seconds, by the same rules as hunger, but only in dangerous weather. With Wetter, heatwaves are dangerous. Frosts and hail never are.
 - A roof helps against both, also a tree. A heat source within 8 blocks stops the cold, and water stops the heat. A water bottle takes away 25% heat. Below y = 40, caves are comfortable all year. The Nether is too hot everywhere.
 - Any armour for players can have a warm or a cool lining, one per piece. Put it in at a smithing table, without a template. Four warm ones let you stand -12 °C instead of 0, four cool ones 44 °C instead of 32. The other end gets a little worse. Leather armour protects from 1 °C of cold per piece.
 - So clothes replace the fire but not the house: with warm linings, a roof alone is enough in most blizzards. Outside, they give you more time, and in plains by day they are enough.
 - A lining stays if you upgrade, trim, dye, enchant or repair the armour. It is lost if you combine two pieces in the crafting grid, or put in another one.
-- Tooltips show how much a piece protects, and the inventory shows the coldest and the hottest that you can stand. Each can be turned off in the settings of the client.
+- Tooltips show how much a piece protects, and the inventory shows from which and up to which temperature you are comfortable. Each can be turned off in the settings of the client.
 - Pack makers can give any armour protection of its own with the data map `raureif_hitze:protection`, choose which armour can have linings with the item tag `raureif_hitze:can_be_lined`, and add linings with a recipe of the type `raureif_hitze:lining`.
 - The MekaSuit of Mekanism protects from cold and heat while it has energy: 9 °C against cold and 7 °C against heat per piece. The tooltip and `/raureif warmth` say so if it has none. Pack makers can do the same for other powered armour with `needs_energy`, and leave out whole mods with the setting `exposure.ignoredMods`.
 - In the first 5 minutes in a world and after each respawn, you feel nothing. Players in Creative never do.
@@ -94,7 +97,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - An icon below the season shows how cold or hot you are. You can hide it, and make the edge of the screen weaker or turn it off.
 - Next to another mod with a body temperature, such as Cold Sweat or Tough As Nails, players do not feel the heat and cold of Hitze, and linings do nothing. Seasons, weather and comfortable animals go on. The log and `/raureif warmth` say so. With the setting `exposure.mode`, servers can choose `ON` to have both, or `OFF`.
 - There are advancements for a comfortable barn, four linings and, together with Wetter, a campfire in a blizzard. Packs can use the triggers `raureif_hitze:exposure` and `raureif_hitze:animal_bred` in advancements of their own.
-- Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, and change the speed with `exposure.rate`.
+- Servers can switch everything for players off with `exposure.mode`, only the damage with `exposure.damage`, only the linings with `linings.enabled`, and change the speed with `exposure.rate`.
 - Hitze has an API of its own, `raureif_hitze-api`. Other mods can ask how cold or hot a player is, are told when that changes, and can prevent the damage or protect a player, for example with a suit that has energy. It is experimental.
 - Mods can tell Hitze about a roof or a heat source that is no block of the world, such as in a vehicle. Together with Raureif: Brücke Create, those of trains count.
 - For somebody who sits, the seat itself is no roof any more.
@@ -119,11 +122,11 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## weite 0.1.0-alpha.1
 
-- New worlds have climate zones and mountain areas that are three times as long and wide. Continents, oceans, rivers, caves, ores and the height of mountains stay as usual. This also works with Terralith, Tectonic and other mods and datapacks that use the biome system of the game.
+- New worlds have climate zones that are three times as long and wide, and mountain areas, continents and oceans that are twice as long and wide. Rivers, caves, ores and the height of mountains stay as usual. This also works with Terralith, Tectonic and other mods and datapacks that use the biome system of the game.
 - Climate zones, mountain areas, and continents each have a factor from 1 to 4. You can set them in the main menu before you create a world.
 - A world remembers its size. It stays the same if somebody changes the settings, copies the world or moves it to a server. Older worlds are never changed.
 - Only the Overworld is larger. Packs can add other dimensions with the setting `size.dimensions`.
-- If a world would begin in a large desert or in the snow, it begins in the nearest mild place on land instead. Packs can turn this off with `start.mild`, and exclude biomes with the biome tag `raureif_weite:no_start`.
+- If a world would begin in the sea, on a small island, in a large desert or in the snow, it begins at the nearest mild place on land instead. Packs can turn this off with `start.mild`, and exclude biomes with the biome tag `raureif_weite:no_start`.
 - Searches for structures and biomes give up after 20 seconds in larger worlds, so that a map of a villager or `/locate` cannot stop a server for minutes. Players nearby see a message. Packs can change this with `search.limit` and `search.maxSeconds`.
 - Operators can see the size of a world with `/raureif biomes`. If another mod prevents the larger biomes, a new world keeps the usual size for good, and the log, the command and a message for operators say so.
 - Only the server needs Weite. Players can join with or without it, and it needs no other mod.
@@ -162,7 +165,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Players can make the fog of a blizzard thinner or turn it off with the setting `blizzard.fog`. It never leaves less than 32 blocks, and there is none below a roof.
 - With Hitze, players can lose health in a blizzard. A heat source within 8 blocks, such as a lit campfire, is always enough. A roof alone is enough by day in plains, forests and warmer places, but not in a taiga or colder.
 - Animals and villagers never drown or dry out near ice that Wetter has made.
-- With Hitze, players can lose health in a heatwave. A roof is enough in most places. In a desert, savanna or badlands, only water, a cellar below y = 40 or Fire Resistance is.
+- With Hitze, players can lose health in a heatwave. A roof is enough in most places. In a desert, savanna or badlands, a roof is only enough with two cool linings. Otherwise, use water, a cellar below y = 40 or Fire Resistance.
 - Neither hail nor frosts harm players. Hail, frosts, heatwaves and blizzards never harm animals, villagers or buildings.
 - Pack makers can protect crops from hail with the block tag `raureif_wetter:hail_proof`, and add others with `raureif_wetter:crops`. Crops from other mods work without setup if they extend the vanilla class.
 - Wetter has an API of its own, `raureif_wetter-api`. Other mods can see the current and the next weather event, are told when one is announced, starts and ends, and can prevent an event or protect a crop from hail. They can also start and stop events by the rules of the commands, with the usual warning first if they want. It is experimental.
@@ -193,4 +196,4 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## bom 0.1.0-alpha.1
 
-- First version, with Kern and Wetter and their APIs.
+- First version, with all mods except the Brücken, and their APIs.

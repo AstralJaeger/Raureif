@@ -31,5 +31,5 @@ If a machine shows in another way than with `lit` that it is hot, give it an ent
 - **It also counts on contraptions** of Create, if the [Brücke](../guide/with-create.md#trains-and-other-contraptions) is installed.
 - **An entry wins against the tag:** a block with an entry only gives heat in these states.
 - **To switch off all blocks of a mod,** use the setting [`heat.ignoredMods`](settings-kern.md). It counts for the tag too.
-- **For mods that may be missing,** add a [condition](emissions.md). Otherwise the log has an error for each entry.
+- **For mods that may be missing,** add a load condition, as in the [example for smoke](emissions.md). Otherwise the log has an error for each entry.
 - Keys are blocks or block tags. If several entries match a block, only the last one counts. `/reload` applies changes. If a field is misspelled, the log shows an error and the whole file is skipped. If a block does not have such a state, the log says so once, and the block gives no heat.

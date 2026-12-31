@@ -16,6 +16,7 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -200,7 +201,10 @@ public final class PlayerGameTests {
         return session.ask(pos, "raureif water").stream()
                 .map(line -> (TranslatableContents) line.getContents())
                 .filter(line -> line.getKey().startsWith(PREFIX))
-                .map(line -> line.getKey().substring(PREFIX.length()) + List.of(line.getArgs()))
+                .map(line -> line.getKey().substring(PREFIX.length())
+                        + Stream.of(line.getArgs())
+                                .map(argument -> argument instanceof Component text ? text.getString() : argument)
+                                .toList())
                 .toList();
     }
 
@@ -264,7 +268,10 @@ public final class PlayerGameTests {
     /** Every text that the code can ask for, with the same arguments in both languages. */
     @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
-        Set<String> needed = new TreeSet<>(Set.of("condition.raureif_wasser.drought", "hud.raureif_wasser.drought"));
+        Set<String> needed = new TreeSet<>(Set.of(
+                "condition.raureif_wasser.drought",
+                "hud.raureif_wasser.drought",
+                "fml.menu.mods.info.description.raureif_wasser"));
         for (Kind kind : Kind.values()) {
             needed.add(((TranslatableContents) new BucketHint(kind, 0).text().getContents()).getKey());
         }

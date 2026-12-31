@@ -2,6 +2,10 @@
 
 [Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1 on Minecraft 1.21.1
 
+**A season has 36 days and takes 12 hours of play. A year takes 48 hours,** because one day lasts 20 minutes. Sleeping skips the night, but not the calendar. The calendar pauses while nobody is online. A server can choose [another length](../packs/settings-kern.md).
+
+A new world begins on the first day of spring, and spring starts cold. [Your first year](your-first-year.md) tells you what to do then.
+
 The temperature follows a smooth curve over the year. It is warmest in the middle of summer and coldest in the middle of winter. These are the values in °C by day and at night, at y = 80 or below:
 
 | Biome | Spring starts | Mid spring | Summer starts | Mid summer | Fall starts | Mid fall | Winter starts | Mid winter |
@@ -12,9 +16,11 @@ The temperature follows a smooth curve over the year. It is warmest in the middl
 | Desert | 26 / 20 | 35 / 29 | 44 / 38 | 48 / 42 | 44 / 38 | 35 / 29 | 26 / 20 | 22 / 16 |
 | Frozen peaks | -28 / -34 | -19 / -25 | -10 / -16 | -6 / -12 | -10 / -16 | -19 / -25 | -28 / -34 | -32 / -38 |
 
-Spring starts cold: the first nine nights in plains have frost. A new world begins with them, unless the [server](../packs/settings-kern.md) has chosen another first day. With the default of 36 days per season, frost returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
+The first nine nights of spring have frost in plains, and frost returns on day 28 of fall. Higher up it gets colder, by 1 °C per 16 blocks. Dimensions without seasons, such as the Nether, keep the same temperature all year.
 
-With Hitze, the temperature right now decides whether [you feel comfortable](heat-and-cold.md). With Wetter, the temperature by day decides how fast [crops and trees grow](farming.md) and when [bees rest](bees.md). The temperature right now, which is lower at night, decides whether it [rains or snows](rain-and-snow.md). Operators can see it with `/raureif climate`, and every player sees the temperature by day with `/raureif growth`. While it rains or thunders, a second line says so.
+With Hitze, the temperature right now decides whether [you feel comfortable](heat-and-cold.md). With Wetter, the temperature by day decides how fast [crops and trees grow](farming.md) and when [bees rest](bees.md). The temperature right now, which is lower at night, decides whether it [rains or snows](rain-and-snow.md). Every player sees the temperature by day with `/raureif growth`, and operators see the one right now with `/raureif climate`.
+
+**`/raureif` alone** lists all commands that you can use, with a word about each.
 
 ## The season on the screen
 

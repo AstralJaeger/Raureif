@@ -547,16 +547,19 @@ public final class ConditionGameTests {
             List<Component> answer = session.climateCommand();
             helper.assertValueEqual(answer.size(), 2, "lines with conditions");
             Component names = ComponentUtils.formatList(
-                    List.of(
-                            Component.translatableWithFallback("condition.raureif_kern.rain", "raureif_kern:rain"),
-                            Component.translatableWithFallback(
-                                    "condition.raureif_kern.gametest_warm", "raureif_kern:gametest_warm")),
-                    name -> name);
+                    List.of("rain", "gametest_warm"),
+                    name -> Component.translatable(
+                            "commands.raureif_kern.climate.condition",
+                            Component.translatableWithFallback("condition.raureif_kern." + name, "raureif_kern:" + name),
+                            "raureif_kern:" + name));
             helper.assertValueEqual(
                     answer.get(1),
                     Component.translatable("commands.raureif_kern.climate.conditions", names),
                     "second line");
-            helper.assertTrue(names.getString().endsWith(", raureif_kern:gametest_warm"), "ID without a translation");
+            helper.assertValueEqual(
+                    names.getString(),
+                    "rain (raureif_kern:rain), raureif_kern:gametest_warm (raureif_kern:gametest_warm)",
+                    "the IDs that some settings ask for");
         }
         for (String language : List.of("en_us", "de_de")) {
             try (InputStreamReader reader = new InputStreamReader(

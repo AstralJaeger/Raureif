@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -135,18 +136,21 @@ public final class GrowthCommandGameTests {
             session.setClimate("winter", 0);
             session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
             session.assertAnswer(
-                    28, text("here", poppy, "0.3", 0), options("0.0", "0.3", "0.5"), text("advice.faster_with_heat"));
+                    28, text("here", poppy, number("0.3"), 0), options("0.0", "0.3", "0.5"), text("advice.faster_with_heat"));
             // Three times as fast. It could still grow much faster, although it is faster than wheat already.
             Component orchid = Blocks.BLUE_ORCHID.getName();
             session.set(session.pos, Blocks.BLUE_ORCHID.defaultBlockState());
             session.assertAnswer(
-                    169, text("here", orchid, "1.7", 0), options("0.0", "1.7", "3.0"), text("advice.faster_with_heat"));
+                    169, text("here", orchid, number("1.7"), 0), options("0.0", "1.7", "3.0"), text("advice.faster_with_heat"));
             session.set(session.pos.east(3), Blocks.CAMPFIRE.defaultBlockState());
-            session.assertAnswer(300, text("here", orchid, "3.0", 0), options("0.0", "1.7", "3.0"), text("advice.good"));
+            session.assertAnswer(
+                    300, text("here", orchid, number("3.0"), 0), options("0.0", "1.7", "3.0"), text("advice.good"));
             session.set(session.pos, Blocks.POPPY.defaultBlockState());
-            session.assertAnswer(50, text("here", poppy, "0.5", 0), options("0.0", "0.3", "0.5"), text("advice.good"));
+            session.assertAnswer(
+                    50, text("here", poppy, number("0.5"), 0), options("0.0", "0.3", "0.5"), text("advice.good"));
             session.setClimate("summer", 24);
-            session.assertAnswer(50, text("here", poppy, "0.5", 24), options("0.5", "0.5", "0.5"), text("advice.good"));
+            session.assertAnswer(
+                    50, text("here", poppy, number("0.5"), 24), options("0.5", "0.5", "0.5"), text("advice.good"));
             session.set(session.pos, Blocks.DANDELION.defaultBlockState()); // speed 0
             for (float temperature : new float[] {0, 24, 60}) {
                 session.setClimate("summer", temperature);
@@ -202,7 +206,7 @@ public final class GrowthCommandGameTests {
             session.set(session.pos, Blocks.FERN.defaultBlockState());
             session.assertAnswer(
                     75,
-                    text("here", Blocks.FERN.getName(), "0.8", -10),
+                    text("here", Blocks.FERN.getName(), number("0.8"), -10),
                     options("0.8", "1.0", "1.0"),
                     text("advice.faster_with_roof"));
             // Neither has temperatures of its own, or is no crop.
@@ -222,7 +226,7 @@ public final class GrowthCommandGameTests {
             for (var dimension : List.of(Level.NETHER, Level.END)) {
                 session.where = overworld.getServer().getLevel(dimension);
                 session.where.getChunkAt(session.pos); // as if a player were there
-                session.assertAnswer(100, text("no_seasons", CROPS, "1.0"));
+                session.assertAnswer(100, text("no_seasons", CROPS, number("1.0")));
             }
             session.where = overworld;
             session.override(WetterConfig.GROWTH, false);
@@ -300,11 +304,15 @@ public final class GrowthCommandGameTests {
     }
 
     private static Component here(String speed, String temperature) {
-        return text("here", CROPS, speed, Integer.parseInt(temperature));
+        return text("here", CROPS, number(speed), Integer.parseInt(temperature));
     }
 
     private static Component options(String open, String roof, String heated) {
-        return text("options", open, roof, heated);
+        return text("options", number(open), number(roof), number(heated));
+    }
+
+    private static Component number(String text) {
+        return LocalNumbers.exactly(Double.parseDouble(text), 1);
     }
 
     /** A place under the open sky, with default settings and 36 days per season whatever the config files say. */

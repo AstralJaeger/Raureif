@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.apache.logging.log4j.Level;
@@ -19,6 +20,18 @@ import org.apache.logging.log4j.core.config.Property;
 @PrefixGameTestTemplate(false)
 public final class GuardGameTests {
     private GuardGameTests() {}
+
+    /** A newer version is only worth a line in the log. */
+    @GameTest(template = "empty", batch = "guard")
+    public static void newerVersionsAreNoted(GameTestHelper helper) {
+        String loaded = ModList.get().getModContainerById("neoforge").orElseThrow().getModInfo().getVersion().toString();
+        helper.assertTrue(Guard.noteNewerVersion("Test", "neoforge", "21.0.1"), "newer than tested");
+        helper.assertTrue(Guard.noteNewerVersion("Test", "neoforge", loaded + "-beta"), "tested with a beta before it");
+        helper.assertFalse(Guard.noteNewerVersion("Test", "neoforge", loaded), "the tested version");
+        helper.assertFalse(Guard.noteNewerVersion("Test", "neoforge", "9999.0"), "older than tested");
+        helper.assertFalse(Guard.noteNewerVersion("Test", "not_installed", "1.0"), "not installed");
+        helper.succeed();
+    }
 
     @GameTest(template = "empty", batch = "guard")
     public static void theFirstErrorSwitchesItOff(GameTestHelper helper) {

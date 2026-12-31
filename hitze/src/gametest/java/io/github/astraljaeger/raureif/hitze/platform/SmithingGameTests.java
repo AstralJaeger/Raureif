@@ -308,6 +308,38 @@ public final class SmithingGameTests {
         helper.succeed();
     }
 
+    /** Off: no protection, and no lining is used up. The armour keeps its lining, which works again when they are on. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void liningsCanBeSwitchedOff(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            ItemStack plain = new ItemStack(Items.IRON_CHESTPLATE);
+            ItemStack lined = TestGear.lined(plain, Linings.WARM.get());
+            ItemStack leather = TestGear.lined(new ItemStack(Items.LEATHER_CHESTPLATE), Linings.WARM.get());
+            SmithingMenu menu = open(session, player);
+            for (boolean on : new boolean[] {true, false, true}) {
+                session.override(HitzeConfig.LININGS, on);
+                String when = on ? " while on" : " while off";
+                session.wear(player, lined);
+                helper.assertValueEqual(
+                        Surroundings.comfortRange(player), on ? new ComfortRange(-3, 31) : new ComfortRange(0, 32), "comfort" + when);
+                session.wear(player, leather);
+                helper.assertValueEqual(
+                        Surroundings.comfortRange(player), on ? new ComfortRange(-4, 31) : new ComfortRange(-1, 32), "leather" + when);
+                session.wear(player);
+                helper.assertTrue(lined.has(Linings.COMPONENT), "the lining stays in the armour");
+                helper.assertValueEqual(ProtectionTexts.lines(lined, true).size(), on ? 3 : 1, "lines of the tooltip" + when);
+
+                menu.getSlot(ARMOUR).set(plain.copy());
+                menu.getSlot(LINING).set(new ItemStack(Linings.WARM.get()));
+                helper.assertValueEqual(result(player).isEmpty(), !on, "no new lining" + when);
+                menu.getSlot(ARMOUR).set(ItemStack.EMPTY);
+                menu.getSlot(LINING).set(ItemStack.EMPTY);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Upgrades and trims are as before, and a lining survives both. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void recipesOfTheGameStay(GameTestHelper helper) {

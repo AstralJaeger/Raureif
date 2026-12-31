@@ -1,33 +1,61 @@
 # Raureif
 
-Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. The name is German for hoarfrost.
+Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. Raureif is German for hoarfrost, and the names of the mods are German too. Everything is in development, for Minecraft 1.21.1 on NeoForge.
 
-| Mod | Purpose | Status |
+**New here?** [Your first year](wiki/guide/your-first-year.md) tells you what to do on day 1, and what to have ready before winter.
+
+| Mod | The name means | What it does |
 | --- | --- | --- |
-| Raureif: Kern | Calendar and local climate, used by all other mods | In development |
-| Raureif: Wetter | Crops, trees and bees that follow the temperature, and rain, snow and ice that follow season and temperature. Hail, frosts, heatwaves and blizzards need some preparation. Needs Kern. | In development |
-| Raureif: Wasser | Small ponds and pools only renew as long as there is water left, and rain fills them up. Rivers, oceans and large lakes are endless. In summer, there can be a drought. Needs Kern. | In development |
-| Raureif: Dunst | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. Needs Kern. | In development |
-| Raureif: Zeit | Some stones outside slowly turn mossy or crack, depending on climate. An axe makes them new, and honeycomb keeps them as they are. Needs Kern. | In development |
-| Raureif: Weite | New worlds have larger climate zones and mountain areas, also with biome mods such as Terralith. Works without Kern, and only on the server if you like. | In development |
-| Raureif: Hitze | Players feel heat and cold, and find shelter from them. Linings for armour help. Animals grow up sooner in a comfortable barn. Needs Kern. | In development |
-| Raureif: Brücke Cold Sweat | Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. Needs Kern and Cold Sweat. | In development |
-| Raureif: Brücke Create | Roofs and heat sources on trains and other contraptions of Create count for Hitze. Needs Kern, Hitze and Create. | In development |
-| Raureif: Brücke KubeJS | Scripts of KubeJS hear of seasons, weather, water, air and aging blocks, and can ask for them. Needs Kern and KubeJS. | In development |
+| Raureif: Kern | Core | The calendar with four seasons, and how warm it is in each place. All other mods except Weite need it. |
+| Raureif: Wetter | Weather | Crops, trees and bees follow the temperature. Rain, snow and ice follow the season. Hail, frosts, heatwaves and blizzards are announced, so you can prepare. |
+| Raureif: Hitze | Heat | You feel heat, and cold too. A roof, a fire, water and linings for your armour help. Animals grow up sooner in a comfortable barn. |
+| Raureif: Wasser | Water | Small ponds only refill slowly once their water is used up, and in most places faster in rain. Rivers, oceans and large lakes are endless. In summer, there can be a drought. |
+| Raureif: Dunst | Haze | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. |
+| Raureif: Zeit | Time | Some stones outside slowly turn mossy or crack. An axe makes them new, and honeycomb keeps them as they are. |
+| Raureif: Weite | Wide open space | New worlds have larger climate zones, mountain areas, continents and oceans, also with biome mods such as Terralith. Works without Kern. |
 
-Wetter, Hitze, Wasser, Dunst and Zeit work without each other, and Weite without all others. A Brücke, German for bridge, connects Raureif with one other mod and has versions of its own. Target: Minecraft 1.21.1 on NeoForge.
+Wetter, Hitze, Wasser, Dunst and Zeit do not need each other. Start with Kern, Wetter and Hitze if you only want a few.
+
+A Brücke, German for bridge, connects Raureif with one other mod:
+
+| Mod | What it does | Needs |
+| --- | --- | --- |
+| Raureif: Brücke Cold Sweat | Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. | Kern, Cold Sweat |
+| Raureif: Brücke Create | Roofs and heat sources on trains and other contraptions of Create count for Hitze. Does nothing without Hitze. | Kern, Create |
+| Raureif: Brücke KubeJS | KubeJS scripts can react to seasons, weather, water, air and aging blocks, and read their values. | Kern, KubeJS |
 
 ## Install
 
+**There is no download yet.** The first release will be on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until then, you can only [build](#build) the mods yourself, which needs some experience with a terminal.
+
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
-2. Put Kern and the mods you want into the `mods` folder. Only Weite does not need Kern. Releases are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until there is a first one, [build](#build) them yourself.
-3. Install the mods on both the server and every client. This is true for each of them: a client with one of the mods can only join servers with the same mod, and such a server only accepts clients that have it too. Only Weite and the Brücken are different: the server is enough, and players can join with or without them.
+2. Put Kern and the mods you want into the `mods` folder. Only Weite does not need Kern.
+3. On a server, every player needs the same Raureif mods as the server. Only Weite and the Brücken are different: there, the server is enough.
+
+**Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Running them side by side is not supported: next to one of them, all Raureif mods except Weite switch themselves off. Keep Weite if your world was created with it. [More about this](wiki/guide/other-season-mods.md)
+
+Next to Cold Sweat, Tough As Nails and similar mods, Hitze lets the other mod decide how warm or cold you are. [More about this](wiki/guide/other-temperature-mods.md)
+
+### In a world that you already have
+
+You can add every mod to an existing world, and remove it again. The one exception: never remove Weite from a world that was created with it. Make a copy of the world first, as always.
+
+| Mod | If you add it | If you remove it |
+| --- | --- | --- |
+| Kern | The calendar begins on the first day of spring. | The other mods except Weite need it, so remove them too. |
+| Wetter | Snow and ice soon fit the season, also in old places. Snow that you have placed outdoors can melt. | **Wait for summer first.** Snow and ice that are left never melt in warm places, frozen streams stay packed ice, and grass below deep snow turns to dirt. |
+| Hitze | Nothing changes in the world. | Armour only loses its linings. Loose linings are gone. |
+| Wasser | Small ponds are limited from now on, and full at first. | All water renews again. |
+| Dunst | The air is clean at first. | Nothing is left. |
+| Zeit | Your buildings begin to age. | Mossy and cracked blocks stay as they are. |
+| Weite | Nothing changes. Only new worlds are larger. | **Never remove it from a world that was created with it.** New land would no longer fit to the old, with cliffs and straight borders. |
+| Brücken | They work at once. | Nothing is left. |
 
 ## Where to find what
 
 | You want to | Read |
 | --- | --- |
-| Play | [Guide for players](wiki/README.md#guide-for-players) |
+| Play | [Your first year](wiki/guide/your-first-year.md), then the [guide for players](wiki/README.md#guide-for-players) |
 | Make a modpack or run a server | [Reference for pack makers](wiki/README.md#reference-for-pack-makers) |
 | Write a mod that works with Raureif | [Reference for mod developers](wiki/README.md#reference-for-mod-developers) |
 | See what has changed | [Changelog](CHANGELOG.md) |
@@ -56,7 +84,7 @@ You need a Java 21 JDK.
 ./gradlew :together:runClient       # start the game with all mods
 ```
 
-The Brücken need Cold Sweat, Create and KubeJS to be built, so Gradle downloads them from Modrinth. With `-PwithoutBruecken`, everything else is built without it.
+On Windows, write `gradlew.bat` instead of `./gradlew`. The Brücken need Cold Sweat, Create and KubeJS to be built, so Gradle downloads them from Modrinth. Add `-PwithoutBruecken` to leave out the Brücken and these downloads.
 
 The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.
 

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.domain.CalendarDate;
 import io.github.astraljaeger.raureif.kern.domain.Season;
 import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
@@ -339,8 +340,14 @@ public final class BiomeClimateGameTests {
                 .performPrefixedCommand(
                         source, "raureif climate " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
         Component expected = Component.translatable(
-                "commands.raureif_kern.climate." + key, pos.getX(), pos.getY(), pos.getZ(), temperature, average);
+                "commands.raureif_kern.climate." + key,
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                LocalNumbers.exactly(Double.parseDouble(temperature), 1),
+                LocalNumbers.exactly(Double.parseDouble(average), 1));
         helper.assertValueEqual(answers, List.of(expected), "answer");
+        helper.assertTrue(answers.get(0).getString().contains(": " + temperature + " °C"), "English: " + answers);
     }
 
     /** A fixed height, because in a development world the test itself may stand higher up. */

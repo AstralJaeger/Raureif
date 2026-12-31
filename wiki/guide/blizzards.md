@@ -2,7 +2,18 @@
 
 [Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
 
-A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. It is hard to see, and the snow gets deep fast.
+A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. You can hardly see anything, and the snow gets deep fast. **With Hitze, it can kill you.**
+
+**What to do when the warning comes**
+
+- **Go home and light a fire.** Below a roof with a lit campfire, furnace or another heat source within 8 blocks, you can wait as long as you like, in every place.
+- **On the way, a campfire is enough,** even without a roof. Snow does not put it out. So carry one in winter.
+- **A cellar below y = 40 helps too.** Water and Fire Resistance do not help against cold.
+- **Warm clothes** give you more time, and below a roof you often need no fire then. See [Warm and cool clothes](clothes.md).
+- **Sleeping** ends it, if you have a bed in a safe place and it is night. Light your fire first: two minutes of warning are enough for that.
+- **Crops** need a heat source as well as a roof.
+
+**What happens where**
 
 | Where | What happens |
 | --- | --- |
@@ -21,10 +32,10 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 | Usual snowfall | 1.4 layers | 1.8 layers | 2.2 layers |
 | Blizzard | 2.6 layers | 3.4 layers | 3.7 layers |
 
-- **Crops** below a roof alone stop, also in plains. With a heat source, they grow as usual.
-- **It only exists while it is in the sky.** If players sleep, or if an operator uses `/weather clear`, the cold, the fog and the danger are gone too, and this blizzard does not come back.
+- **Crops:** a roof alone is not enough, not even in plains. With a heat source too, they grow as usual.
+- **If the sky clears early,** because players sleep or an operator uses `/weather clear`, this blizzard is over for good, with its cold, fog and danger.
 
-**With Hitze, a blizzard can kill you.** Animals, villagers and monsters are never harmed. This is how long it takes in the middle of winter until you are at 100%, by day and at night, without any gear:
+**How much time you have with Hitze.** Animals, villagers and monsters are never harmed. This is how long it takes in the middle of winter until you are at 100%, by day and at night, without any gear:
 
 | Place | Open sky | Below a roof | Within 8 blocks of a lit campfire |
 | --- | --- | --- | --- |
@@ -36,10 +47,4 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 | Frozen peaks | 0:48 / 0:42 | 2:29 / 2:02 | No limit |
 | Desert, savanna, badlands | No limit | No limit | No limit |
 
-The times are in minutes and seconds, at y = 80 or below. From 100% on, you lose half a heart every 4 seconds: after 39 seconds you have 5 hearts left, and after 1:19 minutes it kills you on Hard. If you are not hungry, healing slows that down. So when the warning comes:
-
-- **Go home and light a fire.** Below a roof with a lit campfire, furnace or another heat source within 8 blocks, you can wait as long as you like, in every place.
-- **On the way, a campfire is enough,** also without a roof. Snow does not put it out. So carry one in winter.
-- **Water and Fire Resistance do not help** against cold. A cellar below y = 40 does.
-- **Warm clothes** give you more time, and below a roof you often need no fire then. See [Warm and cool clothes](clothes.md).
-- **Sleeping** ends it, if you have a bed in a safe place and it is night. Bring your fire: two minutes of warning are enough for that.
+The times are in minutes and seconds, at y = 80 or below. From 100% on, you lose half a heart every 4 seconds: after 39 seconds you have 5 hearts left, and after 1:19 minutes it kills you on Hard. If you are not hungry, healing slows that down.

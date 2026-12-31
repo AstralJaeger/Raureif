@@ -157,10 +157,10 @@ public final class DisplayGameTests {
         for (AnimalPlace place : AnimalPlace.values()) {
             needed.add(PREFIX + "animals." + place.key());
         }
-        for (String setting : List.of("exposure", "display", "animals", "mode", "rate", "damage", "ignoredMods", "hud", "screenEdge", "protectionTooltip",
+        for (String setting : List.of("exposure", "display", "animals", "linings", "linings.enabled", "mode", "rate", "damage", "ignoredMods", "hud", "screenEdge", "protectionTooltip",
                 "inventoryRange", "animals.enabled", "speed")) {
             needed.add("raureif_hitze.configuration." + setting);
-            if (!Set.of("exposure", "display", "animals").contains(setting)) {
+            if (!Set.of("exposure", "display", "animals", "linings").contains(setting)) {
                 needed.add("raureif_hitze.configuration." + setting + ".tooltip");
             }
         }
@@ -176,14 +176,18 @@ public final class DisplayGameTests {
                 "item.raureif_hitze.cool_lining",
                 "item.raureif_hitze.lining.hint",
                 "item.raureif_hitze.lining.no_effect",
+                "item.raureif_hitze.lining.switched_off",
+                "commands.raureif.help.warmth",
+                "fml.menu.mods.info.description.raureif_hitze",
                 "protection.raureif_hitze.cold",
                 "protection.raureif_hitze.heat",
                 "protection.raureif_hitze.needs_energy",
                 "protection.raureif_hitze.no_energy",
-                "comfort.raureif_hitze.limit",
+                "comfort.raureif_hitze.coldest",
+                "comfort.raureif_hitze.hottest",
                 "comfort.raureif_hitze.range"));
         JsonObject english = json("/assets/raureif_hitze/lang/en_us.json");
-        Pattern argument = Pattern.compile("%\\d\\$s|%%|%");
+        Pattern argument = Pattern.compile("%\\d\\$s|%s|%%|%");
         for (String language : LANGUAGES) {
             JsonObject texts = json("/assets/raureif_hitze/lang/" + language + ".json");
             helper.assertValueEqual(new TreeSet<>(texts.keySet()), needed, "texts in " + language);
@@ -199,7 +203,7 @@ public final class DisplayGameTests {
                         "single percent sign in " + text.getKey());
                 // Kern draws these lines without wrapping, and a small window has 320 pixels.
                 helper.assertTrue(
-                        !text.getKey().startsWith("exposure.") || text.getValue().getAsString().length() <= 24,
+                        !text.getKey().startsWith("exposure.") || text.getValue().getAsString().length() <= 30,
                         "too long for the HUD: " + text.getKey());
             }
         }

@@ -443,6 +443,9 @@ final class AirSession implements AutoCloseable {
             arguments.add(argument instanceof Component inner ? shorten(inner, "air.raureif_dunst.") : argument);
         }
         String key = contents.getKey();
+        if (key.startsWith("number.")) {
+            return text.getString();
+        }
         return (key.startsWith(prefix) ? key.substring(prefix.length()) : key)
                 + (arguments.isEmpty() ? "" : arguments.toString());
     }

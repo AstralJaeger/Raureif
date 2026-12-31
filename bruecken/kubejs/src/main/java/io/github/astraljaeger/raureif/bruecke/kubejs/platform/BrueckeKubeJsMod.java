@@ -1,7 +1,9 @@
 package io.github.astraljaeger.raureif.bruecke.kubejs.platform;
 
 import io.github.astraljaeger.raureif.kern.api.DayChangedEvent;
+import io.github.astraljaeger.raureif.kern.api.Guard;
 import io.github.astraljaeger.raureif.kern.api.SeasonChangedEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 
@@ -15,7 +17,8 @@ public final class BrueckeKubeJsMod {
 
     static final String NAME = "Raureif: Brücke KubeJS";
 
-    public BrueckeKubeJsMod() {
+    public BrueckeKubeJsMod(ModContainer container) {
+        Guard.noteNewerVersion(NAME, "kubejs", testedVersion(container));
         Part kern = new Part("events of Kern");
         kern.listen(SeasonChangedEvent.class, event -> KernEvents.onSeason(event));
         kern.listen(DayChangedEvent.class, event -> KernEvents.onDay(event));
@@ -35,6 +38,10 @@ public final class BrueckeKubeJsMod {
         if (isInstalled("zeit")) {
             ZeitEvents.register(new Part("events of Zeit"));
         }
+    }
+
+    static String testedVersion(ModContainer container) {
+        return (String) container.getModInfo().getModProperties().get("testedVersion");
     }
 
     static boolean isInstalled(String mod) {

@@ -4,14 +4,14 @@
 
 If the server also has another mod with a body temperature, such as Cold Sweat or Tough As Nails, you only feel the heat and cold of that mod. So you never suffer twice for the same reason:
 
-- **Off** are the exposure of Hitze with all its effects, its display, and the protection of linings and leather armour. Linings stay in your armour, and work again if the other mod is gone.
+- **Off:** Hitze no longer makes you chilled or overheated, shows nothing about it, and linings and leather armour do not protect you. Linings stay in your armour, and work again if the other mod is gone.
 - **Everything else goes on:** the seasons, the weather, crops, and [comfortable animals](animals.md). When Wetter warns of a heatwave or a blizzard, the other mod decides what that means for you.
 
 `/raureif warmth` tells every player if this is the reason. If you host the world, see [which mods Hitze knows and how to change this](../packs/other-temperature-mods.md).
 
 ## With Cold Sweat
 
-Alone, Cold Sweat knows nothing of the seasons: it is as warm in January as in July, and it melts the [ice](ice.md) of winter. **Raureif: Brücke Cold Sweat** changes that. Brücke is German for bridge. It needs Kern and Cold Sweat 2.4.5 or a later 2.4 version. On a server, only the server needs it.
+Alone, Cold Sweat knows nothing of the seasons: it is as warm in January as in July, and it melts the [ice](ice.md) of winter. **Raureif: Brücke Cold Sweat** changes that. Brücke is German for bridge. It needs Kern and Cold Sweat 2.4.5 or later, but not Hitze. On a server, only the server needs it.
 
 | Part of the temperature | Where it comes from |
 | --- | --- |

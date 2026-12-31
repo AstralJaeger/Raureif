@@ -32,8 +32,8 @@ final class InventoryRange {
         }
         int x = screen.getGuiLeft() + LEFT;
         int y = screen.getGuiTop() + TOP;
-        draw(event.getGuiGraphics(), comfort.coldest(), x, y, COLD);
-        draw(event.getGuiGraphics(), comfort.hottest(), x, y + LINE, HOT);
+        draw(event.getGuiGraphics(), "coldest", comfort.coldest(), x, y, COLD);
+        draw(event.getGuiGraphics(), "hottest", comfort.hottest(), x, y + LINE, HOT);
         boolean hovered = event.getMouseX() >= x
                 && event.getMouseX() < x + WIDTH
                 && event.getMouseY() >= y
@@ -44,8 +44,8 @@ final class InventoryRange {
         }
     }
 
-    private static void draw(GuiGraphics graphics, int degrees, int x, int y, int color) {
+    private static void draw(GuiGraphics graphics, String limit, int degrees, int x, int y, int color) {
         Font font = Minecraft.getInstance().font;
-        graphics.drawString(font, Component.translatable("comfort.raureif_hitze.limit", degrees), x, y, color, false);
+        graphics.drawString(font, Component.translatable("comfort.raureif_hitze." + limit, degrees), x, y, color, false);
     }
 }

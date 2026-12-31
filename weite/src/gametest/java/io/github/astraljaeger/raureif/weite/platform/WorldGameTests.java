@@ -29,7 +29,7 @@ import org.apache.commons.io.FileUtils;
 @PrefixGameTestTemplate(false)
 public final class WorldGameTests {
     private static final String TEMPLATE = "empty";
-    private static final Factors B = new Factors(3, 3, 1);
+    private static final Factors C = new Factors(3, 2, 2);
     private static final Factors OTHER = new Factors(1.5, 1, 4);
     private static final List<ResourceKey<Level>> OVERWORLD = List.of(Level.OVERWORLD);
     private static final Set<Part> ALL = EnumSet.allOf(Part.class);
@@ -51,22 +51,22 @@ public final class WorldGameTests {
     public static void theSettingsOnlyCountOnce(GameTestHelper helper) throws IOException {
         try (TestLevels levels = new TestLevels(helper)) {
             Path world = levels.folder();
-            helper.assertValueEqual(start(world, false, B, OVERWORLD), B, "a new world");
+            helper.assertValueEqual(start(world, false, C, OVERWORLD), C, "a new world");
             byte[] written = Files.readAllBytes(file(world));
-            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), B, "with other settings");
-            helper.assertValueEqual(start(world, true, Factors.USUAL, OVERWORLD), B, "with usual settings");
-            helper.assertValueEqual(start(world, true, B, List.of(Level.NETHER)), B, "with other dimensions");
+            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), C, "with other settings");
+            helper.assertValueEqual(start(world, true, Factors.USUAL, OVERWORLD), C, "with usual settings");
+            helper.assertValueEqual(start(world, true, C, List.of(Level.NETHER)), C, "with other dimensions");
             helper.assertValueEqual(
                     WorldFactors.open(world, true, OTHER, List.of(Level.NETHER)).sizes().keySet(),
                     Set.of(Level.OVERWORLD),
                     "dimensions");
             // The game takes it for a new one if somebody deletes level.dat.
-            helper.assertValueEqual(start(world, false, OTHER, OVERWORLD), B, "without level.dat");
+            helper.assertValueEqual(start(world, false, OTHER, OVERWORLD), C, "without level.dat");
             helper.assertTrue(Arrays.equals(Files.readAllBytes(file(world)), written), "the file has changed");
             Path usual = levels.folder();
             helper.assertValueEqual(start(usual, false, Factors.USUAL, OVERWORLD), Factors.USUAL, "a new world of usual size");
-            helper.assertValueEqual(start(usual, true, B, OVERWORLD), Factors.USUAL, "the same with other settings later");
-            helper.assertFalse(WorldFactors.open(usual, true, B, OVERWORLD).isOlder(), "it is not older than the mod");
+            helper.assertValueEqual(start(usual, true, C, OVERWORLD), Factors.USUAL, "the same with other settings later");
+            helper.assertFalse(WorldFactors.open(usual, true, C, OVERWORLD).isOlder(), "it is not older than the mod");
         }
         helper.succeed();
     }
@@ -76,11 +76,11 @@ public final class WorldGameTests {
     public static void copiesAndWorldsWithoutTheModKeepIt(GameTestHelper helper) throws IOException {
         try (TestLevels levels = new TestLevels(helper)) {
             Path world = levels.folder();
-            start(world, false, B, OVERWORLD);
+            start(world, false, C, OVERWORLD);
             Path copy = levels.folder().resolve("server").resolve("another name");
             FileUtils.copyDirectory(world.toFile(), copy.toFile());
-            helper.assertValueEqual(start(copy, true, OTHER, OVERWORLD), B, "a copy on a server with other settings");
-            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), B, "the original, after some time without the mod");
+            helper.assertValueEqual(start(copy, true, OTHER, OVERWORLD), C, "a copy on a server with other settings");
+            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), C, "the original, after some time without the mod");
         }
         helper.succeed();
     }
@@ -89,16 +89,16 @@ public final class WorldGameTests {
     public static void olderWorldsStayAsTheyAre(GameTestHelper helper) throws IOException {
         try (TestLevels levels = new TestLevels(helper)) {
             Path older = levels.folder();
-            helper.assertValueEqual(start(older, true, B, OVERWORLD), Factors.USUAL, "an older world");
-            helper.assertValueEqual(start(older, true, B, OVERWORLD), Factors.USUAL, "the same at the next start");
-            helper.assertTrue(WorldFactors.open(older, true, B, OVERWORLD).isOlder(), "nobody can see why");
+            helper.assertValueEqual(start(older, true, C, OVERWORLD), Factors.USUAL, "an older world");
+            helper.assertValueEqual(start(older, true, C, OVERWORLD), Factors.USUAL, "the same at the next start");
+            helper.assertTrue(WorldFactors.open(older, true, C, OVERWORLD).isOlder(), "nobody can see why");
             // No level.dat, so the game says that it is new. But there is land.
             Path damaged = levels.folder();
             Files.createDirectories(damaged.resolve("region"));
-            helper.assertValueEqual(start(damaged, false, B, OVERWORLD), B, "an empty folder for land");
+            helper.assertValueEqual(start(damaged, false, C, OVERWORLD), C, "an empty folder for land");
             FileUtils.deleteDirectory(damaged.resolve("data").toFile());
             Files.createFile(damaged.resolve("region").resolve("r.0.0.mca"));
-            helper.assertValueEqual(start(damaged, false, B, OVERWORLD), Factors.USUAL, "a world with land, without level.dat");
+            helper.assertValueEqual(start(damaged, false, C, OVERWORLD), Factors.USUAL, "a world with land, without level.dat");
         }
         helper.succeed();
     }
@@ -116,11 +116,11 @@ public final class WorldGameTests {
                 Stretching.whileCreating(late, stem.generator(), () -> NoiseGameTests.usual(levels, stem));
                 return factors.sizes().get(late);
             };
-            WorldFactors.open(world, false, B, List.of(late));
+            WorldFactors.open(world, false, C, List.of(late));
             Path land = world.resolve("dimensions").resolve(WeiteMod.ID).resolve("late").resolve("region");
             Files.createDirectories(land);
             Files.createFile(land.resolve("r.0.0.mca"));
-            WorldFactors.Size kept = new WorldFactors.Size(Factors.USUAL, B, WorldFactors.Note.OTHER_LAND);
+            WorldFactors.Size kept = new WorldFactors.Size(Factors.USUAL, C, WorldFactors.Note.OTHER_LAND);
             helper.assertValueEqual(start.get(), kept, "land from a time without the mod");
             Files.delete(land.resolve("r.0.0.mca"));
             helper.assertValueEqual(start.get(), kept, "the same at the next start");
@@ -134,22 +134,23 @@ public final class WorldGameTests {
     public static void interruptedAndBrokenStarts(GameTestHelper helper) throws IOException {
         try (TestLevels levels = new TestLevels(helper)) {
             Path world = levels.folder();
-            WorldFactors.open(world, false, B, OVERWORLD);
-            helper.assertValueEqual(start(world, false, OTHER, OVERWORLD), B, "after a crash at the first start");
+            WorldFactors.open(world, false, C, OVERWORLD);
+            helper.assertValueEqual(start(world, false, OTHER, OVERWORLD), C, "after a crash at the first start");
             byte[] written = Files.readAllBytes(file(world));
-            WorldFactors broken = WorldFactors.open(world, true, B, OVERWORLD);
+            WorldFactors broken = WorldFactors.open(world, true, C, OVERWORLD);
             broken.created(Level.OVERWORLD, Set.of(Part.CLIMATE), Set.of());
-            helper.assertValueEqual(broken.broken(Level.OVERWORLD), Set.of(Part.MOUNTAINS), "what no longer works");
+            helper.assertValueEqual(
+                    broken.broken(Level.OVERWORLD), Set.of(Part.MOUNTAINS, Part.CONTINENTS), "what no longer works");
             helper.assertTrue(broken.hasProblem(), "nobody is told");
-            WorldFactors missing = WorldFactors.open(world, true, B, OVERWORLD);
+            WorldFactors missing = WorldFactors.open(world, true, C, OVERWORLD);
             missing.loaded(Level.OVERWORLD);
-            helper.assertValueEqual(missing.broken(Level.OVERWORLD), Set.of(Part.CLIMATE, Part.MOUNTAINS), "without any mixin");
-            WorldFactors flat = WorldFactors.open(world, true, B, OVERWORLD);
+            helper.assertValueEqual(missing.broken(Level.OVERWORLD), EnumSet.allOf(Part.class), "without any mixin");
+            WorldFactors flat = WorldFactors.open(world, true, C, OVERWORLD);
             flat.keepUsual(Level.OVERWORLD, WorldFactors.Note.NO_NOISES);
             helper.assertTrue(flat.hasProblem(), "a world that became flat");
             helper.assertTrue(Arrays.equals(Files.readAllBytes(file(world)), written), "the world must remember what it had");
-            WorldFactors again = WorldFactors.open(world, true, B, OVERWORLD);
-            again.created(Level.OVERWORLD, EnumSet.of(Part.CLIMATE, Part.MOUNTAINS), Set.of());
+            WorldFactors again = WorldFactors.open(world, true, C, OVERWORLD);
+            again.created(Level.OVERWORLD, EnumSet.allOf(Part.class), Set.of());
             again.loaded(Level.OVERWORLD);
             helper.assertFalse(again.hasProblem(), "all is well again");
         }
@@ -161,7 +162,7 @@ public final class WorldGameTests {
     public static void unreadableFilesStopTheServer(GameTestHelper helper) throws IOException {
         try (TestLevels levels = new TestLevels(helper)) {
             Path world = levels.folder();
-            start(world, false, B, OVERWORLD);
+            start(world, false, C, OVERWORLD);
             byte[] good = Files.readAllBytes(file(world));
             CompoundTag newer = NbtIo.readCompressed(file(world), NbtAccounter.unlimitedHeap());
             newer.putInt("format", 2);
@@ -173,17 +174,17 @@ public final class WorldGameTests {
             assertStops(helper, world, "an empty file");
             // The game was stopped between two steps of saving.
             Files.delete(file(world));
-            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), B, "from the file before");
+            helper.assertValueEqual(start(world, true, OTHER, OVERWORLD), C, "from the file before");
             // Somebody has deleted a damaged file, and there is land already.
             Path played = levels.folder();
-            start(played, false, B, OVERWORLD);
+            start(played, false, C, OVERWORLD);
             Files.createDirectories(played.resolve("region"));
             Files.createFile(played.resolve("region").resolve("r.0.0.mca"));
             Files.delete(file(played));
             WorldFactors restored = WorldFactors.open(played, true, OTHER, OVERWORLD);
             helper.assertFalse(restored.hasOtherLand(Level.OVERWORLD), "takes its own land for that of a time without the mod");
             helper.assertValueEqual(
-                    restored.sizes().get(Level.OVERWORLD), new WorldFactors.Size(B, B, WorldFactors.Note.LARGER), "from the backup");
+                    restored.sizes().get(Level.OVERWORLD), new WorldFactors.Size(C, C, WorldFactors.Note.LARGER), "from the backup");
         }
         helper.succeed();
     }

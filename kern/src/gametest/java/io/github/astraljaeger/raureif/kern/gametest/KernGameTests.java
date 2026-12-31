@@ -4,19 +4,25 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.DayChangedEvent;
+import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonChangedEvent;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.NeoForge;
@@ -135,6 +141,73 @@ public final class KernGameTests {
         CommandSourceStack player = server.createCommandSourceStack().withPermission(0);
         helper.assertTrue(raureif.canUse(player), "raureif with a command for every player");
         helper.assertFalse(raureif.getChild("season").canUse(player), "season must stay closed");
+        helper.succeed();
+    }
+
+    /** Only what somebody may use, and each line with a text of the mod that has the command. */
+    @GameTest(template = TEMPLATE)
+    public static void commandAloneListsTheOthers(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        for (int permission : new int[] {0, 4}) {
+            List<Component> answers = new ArrayList<>();
+            CommandSource listener = new CommandSource() {
+                @Override
+                public void sendSystemMessage(Component message) {
+                    answers.add(message);
+                }
+
+                @Override
+                public boolean acceptsSuccess() {
+                    return true;
+                }
+
+                @Override
+                public boolean acceptsFailure() {
+                    return false;
+                }
+
+                @Override
+                public boolean shouldInformAdmins() {
+                    return false;
+                }
+            };
+            CommandSourceStack source =
+                    server.createCommandSourceStack().withSource(listener).withPermission(permission);
+            List<String> names = server.getCommands().getDispatcher().getRoot().getChild("raureif").getChildren().stream()
+                    .filter(branch -> branch.canUse(source))
+                    .map(CommandNode::getName)
+                    .sorted()
+                    .toList();
+            server.getCommands().performPrefixedCommand(source, "raureif");
+            helper.assertValueEqual(answers.size(), names.isEmpty() ? 0 : names.size() + 1, "lines for permission " + permission);
+            for (int i = 0; i < names.size(); i++) {
+                String line = answers.get(i + 1).getString();
+                helper.assertTrue(line.startsWith("/raureif " + names.get(i) + ": "), "line without a text: " + line);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** 1.5 or 1,5: the sign is a text, and the English one also works without Kern on the client. */
+    @GameTest(template = TEMPLATE)
+    public static void numbersFollowTheLanguage(GameTestHelper helper) {
+        Map<Component, String> numbers = new LinkedHashMap<>();
+        numbers.put(LocalNumbers.exactly(1.5, 1), "1.5");
+        numbers.put(LocalNumbers.exactly(-3.24, 1), "-3.2");
+        numbers.put(LocalNumbers.exactly(-0.4, 1), "-0.4");
+        numbers.put(LocalNumbers.exactly(-0.04, 1), "0.0");
+        numbers.put(LocalNumbers.exactly(20, 1), "20.0");
+        numbers.put(LocalNumbers.atMost(20, 1), "20");
+        numbers.put(LocalNumbers.atMost(0, 2), "0");
+        numbers.put(LocalNumbers.atMost(0.25f, 2), "0.25");
+        numbers.put(LocalNumbers.atMost(3.999, 2), "4");
+        numbers.forEach((number, expected) -> {
+            helper.assertValueEqual(number.getString(), expected, "English");
+            if (number.getContents() instanceof TranslatableContents text) {
+                helper.assertValueEqual(
+                        String.format("%s,%s", text.getArgs()), expected.replace('.', ','), "with the text of another language");
+            }
+        });
         helper.succeed();
     }
 

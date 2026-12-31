@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.kern.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -60,6 +61,42 @@ public final class TagChangeGameTests {
             reload(level, magma, tags);
             level.setBlock(pos, before, FLAGS);
         }
+        helper.succeed();
+    }
+
+    /** As the wiki describes it for packs: with its type in the tag, a dimension gets the calendar, winters and cold nights. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void packsCanGiveADimensionSeasons(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel nether = level.getServer().getLevel(ServerLevel.NETHER);
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO).atY(64);
+        nether.getChunkAt(pos);
+        var type = nether.dimensionTypeRegistration();
+        var tags = type.tags().toList();
+        ClimateApi climate = ClimateApi.get();
+        long now = climate.calendarTime(nether);
+        long halfAYear = 2L * climate.season(level).seasonLength() * 24_000;
+        try {
+            helper.assertValueEqual(
+                    climate.usualDayTemperature(nether, pos, now),
+                    climate.usualDayTemperature(nether, pos, now + halfAYear / 2),
+                    "the same all year without the tag");
+            var more = new ArrayList<>(tags);
+            more.add(KernMod.HAS_SEASONS);
+            reload(level, type, more);
+            helper.assertTrue(climate.hasSeasons(nether), "seasons with the tag");
+            float coldest = Float.MAX_VALUE;
+            float hottest = -Float.MAX_VALUE;
+            for (long time = now; time < now + 2 * halfAYear; time += 24_000) {
+                float celsius = climate.usualDayTemperature(nether, pos, time);
+                coldest = Math.min(coldest, celsius);
+                hottest = Math.max(hottest, celsius);
+            }
+            helper.assertTrue(Math.abs(hottest - coldest - 26) < 1, "between winter and summer: " + coldest + ", " + hottest);
+        } finally {
+            reload(level, type, tags);
+        }
+        helper.assertFalse(climate.hasSeasons(nether), "no seasons after the test");
         helper.succeed();
     }
 

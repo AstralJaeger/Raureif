@@ -10,7 +10,7 @@
 | Smog | Half as fast |
 | Heavy smog | A quarter as fast |
 
-- **You are warned.** The first minute of a rain is never acid. If it falls through smog where you are, a message above the hotbar tells you, once per rain. You can turn it off in the settings of the client. The icon for smog is there all the time.
+- **You are warned.** The first minute of a rain is never acid. If it falls through smog where you are, a message above the hotbar tells you, once per rain. You can [turn it off](smoke.md). The icon for smog is there all the time.
 - **It depends on the chunk** in which the crop grows. A field three chunks away from a factory hardly ever notices it.
 - **Snow is not acid,** and in deserts it never rains.
 - **The rain washes out the smog,** so it often ends the acid by itself.

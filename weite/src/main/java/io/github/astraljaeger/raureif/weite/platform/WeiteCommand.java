@@ -87,9 +87,12 @@ final class WeiteCommand {
         }
     }
 
-    /** Without decimal places if there are none. */
-    private static String number(double value) {
-        return value == Math.rint(value) ? Integer.toString((int) value) : Double.toString(value);
+    /** Without decimal places if there are none. The decimal sign is a text, because it depends on the language of the player. */
+    private static Component number(double value) {
+        String[] parts = Double.toString(value).split("\\.");
+        return value == Math.rint(value)
+                ? Component.literal(Integer.toString((int) value))
+                : Texts.of("number.raureif_weite.decimal", parts[0], parts[1]);
     }
 
     private static void send(CommandSourceStack source, String key, Object... arguments) {

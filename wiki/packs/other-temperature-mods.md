@@ -54,4 +54,4 @@ It is in `raureif_bruecke_cold_sweat-server.toml`. [Server settings](settings.md
 - **At the border of two biomes,** the temperature changes at once. Cold Sweat alone blends it.
 - **High towers cool twice:** by their height above sea level in Raureif, and above the ground in Cold Sweat.
 - **Snow in biomes that Cold Sweat thinks are warm,** such as plains, counts as rain for it. In the open, you get wet, which takes away up to 5 °C more.
-- **If an update of Cold Sweat 2.4 does not fit,** the Brücke switches itself off, the log says so in one line, and Cold Sweat uses its own temperature. With 2.5 or later, the game does not start and says that the Brücke needs another version.
+- **With a newer version of Cold Sweat** than 2.4.5, the log says at the start that nobody has tested it yet. If it does not fit, the Brücke switches itself off, the log says so in one line, and Cold Sweat uses its own temperature.

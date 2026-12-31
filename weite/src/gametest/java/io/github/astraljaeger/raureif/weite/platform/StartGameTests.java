@@ -2,8 +2,10 @@ package io.github.astraljaeger.raureif.weite.platform;
 
 import com.mojang.serialization.Lifecycle;
 import io.github.astraljaeger.raureif.weite.domain.Factors;
+import io.github.astraljaeger.raureif.weite.domain.Land;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,10 +32,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class StartGameTests {
     private static final String TEMPLATE = "empty";
-    private static final Factors B = new Factors(3, 3, 1);
+    private static final Factors C = new Factors(3, 2, 2);
 
     /** With larger climate zones, there is no mild land near the usual start here. */
     private static final long FAR = 25;
+
+    /** With larger continents, the usual start is in the ocean here. */
+    private static final long OCEAN = 68;
+
+    /** And here on a small island. */
+    private static final long ISLAND = 32;
 
     /** There is some here. */
     private static final long NEAR = 202;
@@ -79,7 +87,7 @@ public final class StartGameTests {
     @GameTest(template = TEMPLATE)
     public static void beginsInAMildPlaceOnSafeGround(GameTestHelper helper) {
         try (TestLevels levels = new TestLevels(helper).seed(FAR)) {
-            levels.world(B, List.of(Level.OVERWORLD));
+            levels.world(C, List.of(Level.OVERWORLD));
             ServerLevel level = overworld(levels);
             long begin = System.nanoTime();
             BlockPos first = ask(levels, level, BlockPos.ZERO).getSpawnPos();
@@ -117,7 +125,7 @@ public final class StartGameTests {
     @GameTest(template = TEMPLATE)
     public static void beginsOnTheRightSideOfABorder(GameTestHelper helper) {
         try (TestLevels levels = new TestLevels(helper).seed(308)) {
-            levels.world(B, List.of(Level.OVERWORLD));
+            levels.world(C, List.of(Level.OVERWORLD));
             ServerLevel level = overworld(levels);
             BlockPos start = ask(levels, level, BlockPos.ZERO).getSpawnPos();
             helper.assertFalse(start.equals(BlockPos.ZERO), "the usual start, so this proves nothing");
@@ -128,24 +136,68 @@ public final class StartGameTests {
         helper.succeed();
     }
 
+    /**
+     * In the first world, the game would begin in the ocean, and in the second one on a small island. Counts dry ground by its
+     * height, not by its biome as the rule does.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void beginsOnLandWithoutSwimming(GameTestHelper helper) {
+        for (long seed : new long[] {OCEAN, ISLAND}) {
+            try (TestLevels levels = new TestLevels(helper).seed(seed)) {
+                levels.world(C, List.of(Level.OVERWORLD));
+                ServerLevel level = overworld(levels);
+                BlockPos usual = level.getChunkSource().randomState().sampler().findSpawnPosition();
+                int before = land(level, usual);
+                helper.assertTrue(before < 40, "seed " + seed + " has land at its usual start, so this proves nothing: " + before);
+                BlockPos start = ask(levels, level, BlockPos.ZERO).getSpawnPos();
+                helper.assertFalse(start.equals(BlockPos.ZERO), "the usual start of seed " + seed);
+                helper.assertTrue(level.getFluidState(start.below()).isEmpty(), "in the water: " + start);
+                int after = land(level, start);
+                helper.assertTrue(after >= 40, "too little land around " + start + " with seed " + seed + ": " + after);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Places above the sea within 500 blocks, 50 blocks apart, that one can walk to. */
+    private static int land(ServerLevel level, BlockPos from) {
+        AtomicInteger count = new AtomicInteger();
+        Land.isRoomy(500, 50, place -> {
+            int height = level.getChunkSource()
+                    .getGenerator()
+                    .getBaseHeight(
+                            from.getX() + place.x(),
+                            from.getZ() + place.z(),
+                            Heightmap.Types.OCEAN_FLOOR_WG,
+                            level,
+                            level.getChunkSource().randomState());
+            if (height < level.getSeaLevel()) {
+                return Land.SEA;
+            }
+            count.incrementAndGet();
+            return Land.HARSH; // so it never has enough, and looks at all of them
+        });
+        return count.get();
+    }
+
     /** Everything that must leave the start alone. */
     @GameTest(template = TEMPLATE)
     public static void leavesTheStartAlone(GameTestHelper helper) {
         try (TestLevels levels = new TestLevels(helper).seed(FAR)) {
-            levels.world(B, List.of(Level.OVERWORLD));
+            levels.world(C, List.of(Level.OVERWORLD));
             ServerLevel level = overworld(levels);
             BlockPos chosen = new BlockPos(5, 70, -3);
             helper.assertValueEqual(ask(levels, level, chosen).getSpawnPos(), chosen, "a start that a pack has chosen");
             levels.set(WeiteConfig.MILD_START, false);
             helper.assertValueEqual(ask(levels, level, BlockPos.ZERO).getSpawnPos(), BlockPos.ZERO, "switched off");
             levels.set(WeiteConfig.MILD_START, true);
-            WorldFactors.setCurrent(WorldFactors.open(levels.folder(), true, B, List.of(Level.OVERWORLD)));
+            WorldFactors.setCurrent(WorldFactors.open(levels.folder(), true, C, List.of(Level.OVERWORLD)));
             helper.assertValueEqual(ask(levels, level, BlockPos.ZERO).getSpawnPos(), BlockPos.ZERO, "an older world");
             levels.world(Factors.USUAL, List.of(Level.OVERWORLD));
             helper.assertValueEqual(ask(levels, level, BlockPos.ZERO).getSpawnPos(), BlockPos.ZERO, "a world of usual size");
         }
         try (TestLevels levels = new TestLevels(helper).seed(NEAR)) {
-            levels.world(B, List.of(Level.OVERWORLD));
+            levels.world(C, List.of(Level.OVERWORLD));
             ServerLevel level = overworld(levels);
             helper.assertValueEqual(ask(levels, level, BlockPos.ZERO).getSpawnPos(), BlockPos.ZERO, "mild land close by");
             helper.assertValueEqual(level.getChunkSource().getLoadedChunksCount(), 0, "chunks for a world that is fine");

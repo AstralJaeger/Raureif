@@ -234,6 +234,12 @@ public final class OtherSeasonModsGameTests {
                     FMLTranslations.parseFormat(screen, "Serene Seasons"),
                     String.format(chat, "Serene Seasons"),
                     language);
+            // Whoever also removes Weite would damage a world that was created with it.
+            helper.assertTrue(
+                    language.equals("en_us")
+                            ? chat.contains("except Weite. Keep Weite:")
+                            : chat.contains("außer Weite. Behalte Weite:"),
+                    "Weite in " + language);
         }
         try (Session session = new Session(helper)) {
             session.switchOff();
