@@ -21,15 +21,21 @@ public final class WegeScene {
     private WegeScene() {}
 
     /**
+     * @param middle of its deck
+     * @param width of the water in blocks
+     * @param alongX whether one crosses the river in the direction of x, and not of z
+     */
+    public record Bridge(BlockPos sign, BlockPos middle, int width, boolean alongX) {}
+
+    /**
      * Of the bridges with a sign that really is there, the first one by the rules of the game. Makes the chunks with the signs. Only
      * on the server thread.
      *
      * @param narrowest blocks from bank to bank
      * @param skip how many to leave out first
-     * @return the sign
      */
     @Nullable
-    public static BlockPos bridgeWithSign(ServerLevel level, int narrowest, int widest, int skip) {
+    public static Bridge bridgeWithSign(ServerLevel level, int narrowest, int widest, int skip) {
         StructureSet set = level.registryAccess()
                 .registryOrThrow(Registries.STRUCTURE_SET)
                 .get(ResourceLocation.fromNamespaceAndPath(WegeMod.ID, "remains"));
@@ -47,7 +53,8 @@ public final class WegeScene {
                             && bridge.width() <= widest) {
                         BlockPos sign = sign(level, bridge.sign());
                         if (sign != null && left-- == 0) {
-                            return sign;
+                            boolean alongX = bridge.getBoundingBox().getXSpan() > bridge.getBoundingBox().getZSpan();
+                            return new Bridge(sign, bridge.middle(), bridge.width(), alongX);
                         }
                     }
                 }

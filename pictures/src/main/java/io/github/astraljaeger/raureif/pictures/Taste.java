@@ -14,7 +14,10 @@ import java.util.function.ToDoubleFunction;
 record Taste(double nearest, double sky, double foreground, double distance, ToDoubleFunction<Sample> extra) {
     enum Kind {
         SKY,
+        /** Of oaks, and of all trees that have no kind of their own here. */
         LEAVES,
+        BIRCH,
+        DARK_OAK,
         SPRUCE,
         LOG,
         WATER,
@@ -41,6 +44,11 @@ record Taste(double nearest, double sky, double foreground, double distance, ToD
                 count += kinds[i] == kind && distances[i] >= from && distances[i] < to ? 1 : 0;
             }
             return count / (double) kinds.length;
+        }
+
+        /** Of all trees except spruces. */
+        double leaves(double from, double to) {
+            return share(Kind.LEAVES, from, to) + share(Kind.BIRCH, from, to) + share(Kind.DARK_OAK, from, to);
         }
 
         private double between(double from, double to) {

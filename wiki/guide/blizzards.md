@@ -24,7 +24,7 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 | Below a roof or underground | No fog, and the wind is quieter. |
 | Nether, End, and dimensions with the rain of the Overworld | No blizzards. The latter get its snow, but not its cold. |
 
-- **Fog** slowly closes in to 32 blocks, within 5 seconds, and lifts as slowly when you go below a roof. It never hides anything closer, and spectators have none. You can make it thinner with the setting `blizzard.fog`, see [Weather events](weather-events.md#warnings).
+- **Fog** slowly closes in to 21 blocks, within 5 seconds, and lifts as slowly when you go below a roof. It never hides anything closer, and spectators have none. You can make it thinner with the setting `blizzard.fog`, see [Weather events](weather-events.md#warnings).
 - **The snow** grows about twice as fast as usual, up to the same 4 layers. It does not drift, and it leaves out the same blocks as always:
 
 | Average depth on bare ground after | 10 minutes | 15 minutes | 20 minutes |

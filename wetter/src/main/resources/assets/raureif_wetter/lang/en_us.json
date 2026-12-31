@@ -113,7 +113,7 @@
   "raureif_wetter.configuration.sky.tooltip": "Changes the color of the sky and the fog.",
   "raureif_wetter.configuration.blizzard": "Blizzard",
   "raureif_wetter.configuration.fog": "Fog",
-  "raureif_wetter.configuration.fog.tooltip": "How thick the fog of a blizzard is, in percent. With 100, you see 32 blocks far. With 0, there is no fog. You never see farther than usual.",
+  "raureif_wetter.configuration.fog.tooltip": "How thick the fog of a blizzard is, in percent. With 100, you see 21 blocks far. With 0, there is no fog. You never see farther than usual.",
   "raureif_wetter.configuration.hoarfrost": "Hoarfrost",
   "raureif_wetter.configuration.hoarfrost.enabled": "Hoarfrost on leaves",
   "raureif_wetter.configuration.hoarfrost.enabled.tooltip": "Shows hoarfrost on leaves where it is below 0 °C. If this was off when you started the game, turn it on and press F3 + T, or start the game again.",

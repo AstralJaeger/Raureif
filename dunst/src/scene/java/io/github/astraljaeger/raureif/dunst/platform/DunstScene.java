@@ -12,20 +12,13 @@ public final class DunstScene {
     /**
      * Minutes in which only smoke goes on, by the same rules as always: machines that are burning now give it off, and it spreads
      * and clears. Only on the server thread.
-     *
-     * @param pos where to look at the air
-     * @param enough smoke at which this stops
-     * @return how many minutes it took, at most {@code most}
      */
-    public static int burn(ServerLevel level, BlockPos pos, double enough, int most) {
+    public static void burn(ServerLevel level, int minutes) {
         List<LevelChunk> chunks = LoadedChunks.all(level);
-        int minutes = 0;
-        while (minutes < most && smoke(level, pos) < enough) {
+        for (int minute = 0; minute < minutes; minute++) {
             AirClockData.of(level.getDataStorage()).advance(LoadedChunks.TICKS_PER_ROUND, level.isRaining());
             chunks.forEach(chunk -> AirRules.INSTANCE.turn(level, chunk, true));
-            minutes++;
         }
-        return minutes;
     }
 
     /** As a player there sees it. */

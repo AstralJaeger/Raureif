@@ -2,7 +2,9 @@ package io.github.astraljaeger.raureif.pictures;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /** Finds places in natural land by what the noises say, without any chunk. Only on the server thread. */
@@ -31,6 +34,9 @@ final class Places {
 
     /** Of these many, the shape of the land decides. */
     private static final int FINALISTS = 24;
+
+    /** Blocks between two places from which the nearest village is looked for. */
+    private static final int VILLAGES_APART = 2_000;
 
     private record Rated(BlockPos pos, double score) {}
 
@@ -62,13 +68,17 @@ final class Places {
         });
     }
 
-    /** Where a spruce forest meets another one. */
+    /**
+     * Where a dark forest meets another one, with some open land. All of it is equally warm, so there can be frost without snow.
+     * Spruces only grow by themselves where there is snow by then.
+     */
     static BlockPos mixedForest(ServerLevel level) {
-        Predicate<Holder<Biome>> spruce = any(List.of(Biomes.TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA));
-        Predicate<Holder<Biome>> forest = any(List.of(Biomes.FOREST, Biomes.BIRCH_FOREST));
-        return best(level, around -> Math.min(around.share(spruce), around.share(forest)) * 2
-                + around.share(spruce)
-                + around.share(forest));
+        Predicate<Holder<Biome>> dark = any(List.of(Biomes.DARK_FOREST));
+        Predicate<Holder<Biome>> forest = any(List.of(Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST));
+        Predicate<Holder<Biome>> open = any(List.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS));
+        return best(level, around -> 2 * Math.min(0.35, around.share(dark))
+                + 2 * Math.min(0.35, around.share(forest))
+                + Math.min(0.3, around.share(open)));
     }
 
     private static BlockPos best(ServerLevel level, ToDoubleFunction<Around> wish) {
@@ -100,8 +110,10 @@ final class Places {
         return new Around(biomes);
     }
 
-    /** From 0 for flat land to 0.5 for hills. Less for mountains, where it is much colder. */
-    private static double relief(ServerLevel level, BlockPos pos) {
+    /** @param spread how much heights differ, in blocks */
+    private record Heights(double mean, double spread) {}
+
+    private static Heights heights(ServerLevel level, BlockPos pos) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         double sum = 0;
         double squares = 0;
@@ -116,18 +128,37 @@ final class Places {
             squares += height * (double) height;
         }
         double mean = sum / 9;
-        double spread = Math.sqrt(Math.max(0, squares / 9 - mean * mean));
-        return Math.min(spread, 12) / 24 - Math.max(0, mean - 90) / 40;
+        return new Heights(mean, Math.sqrt(Math.max(0, squares / 9 - mean * mean)));
+    }
+
+    /** From 0 for flat land to 0.5 for hills. Less for mountains, where it is much colder. */
+    private static double relief(ServerLevel level, BlockPos pos) {
+        Heights heights = heights(level, pos);
+        return Math.min(heights.spread, 12) / 24 - Math.max(0, heights.mean - 90) / 40;
+    }
+
+    /** Of some villages in plains, the one on the flattest land. */
+    static BlockPos flatVillage(ServerLevel level) {
+        BlockPos start = level.getSharedSpawnPos();
+        Set<BlockPos> villages = new LinkedHashSet<>();
+        for (int x = -VILLAGES_APART; x <= VILLAGES_APART; x += VILLAGES_APART) {
+            for (int z = -VILLAGES_APART; z <= VILLAGES_APART; z += VILLAGES_APART) {
+                villages.add(nearest(level, start.offset(x, 0, z), BuiltinStructures.VILLAGE_PLAINS));
+            }
+        }
+        return villages.stream()
+                .min(Comparator.comparingDouble(pos -> heights(level, pos).spread))
+                .orElseThrow();
     }
 
     /** The nearest one that the game would build. */
-    static BlockPos structure(ServerLevel level, ResourceKey<Structure> structure) {
+    private static BlockPos nearest(ServerLevel level, BlockPos start, ResourceKey<Structure> structure) {
         var found = level.getChunkSource()
                 .getGenerator()
                 .findNearestMapStructure(
                         level,
                         HolderSet.direct(level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(structure)),
-                        level.getSharedSpawnPos(),
+                        start,
                         100,
                         false);
         if (found == null) {

@@ -1,15 +1,12 @@
 # Raureif
 
-Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. Raureif is German for hoarfrost, and the names of the mods are German too. Everything is in development, for Minecraft 1.21.1 on NeoForge.
-
 <!--
-Pictures of the game. Take this out of the comment when a pre-release has them, and write its number instead of NUMBER.
+Pictures of the game. Take them out of their comments when a pre-release has them, and write its number instead of NUMBER.
 
-| | |
-| --- | --- |
-| ![The land in summer](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/landscape-summer.jpg) Summer | ![The same land with hoarfrost on its trees](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/landscape-frost.jpg) The first frost |
-| ![The same land in deep snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/landscape-snow.jpg) Winter | ![The same land in a blizzard](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/landscape-blizzard.jpg) A blizzard |
+![The same land four times, in slices: green trees at a river in summer, white leaves in the first frost, deep snow on a hill, and a blizzard that hides everything but the closest trees](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/title.jpg)
 -->
+
+Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. Raureif is German for hoarfrost, and the names of the mods are German too. Everything is in development, for Minecraft 1.21.1 on NeoForge.
 
 **New here?** [Your first year](wiki/guide/your-first-year.md) tells you what to do on day 1, and what to have ready before winter.
 
@@ -25,15 +22,15 @@ Pictures of the game. Take this out of the comment when a pre-release has them, 
 | Raureif: Wege | Ways | New land has remains of ancient roads: broken bridges, short pieces of path, and signs that point to villages. Works without Kern. |
 
 <!--
-More pictures of the game, from the same pre-release as those at the top.
+More pictures of the game, from the same pre-release as the one at the top.
 
 | | |
 | --- | --- |
-| ![Hoarfrost on spruces and other trees](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/hoarfrost.jpg) Wetter: hoarfrost on a cold morning | ![A greenhouse with ripe crops in the snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/greenhouse.jpg) Wetter: a greenhouse with a fire. Outside, nothing grows. |
+| ![Hoarfrost on the leaves of several kinds of trees at sunrise](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/hoarfrost.jpg) Wetter: hoarfrost on a cold morning | ![A greenhouse with ripe crops in the snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/greenhouse.jpg) Wetter: a greenhouse with a fire. Outside, nothing grows. |
 | ![A village in deep snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/village-snow.jpg) Wetter: a village in winter | ![The same village in a blizzard](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/village-blizzard.jpg) Wetter: the same village in a blizzard |
-| ![A factory in clean air](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-clean.jpg) Dunst: a new factory | ![The same factory in smog](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-smog.jpg) Dunst: the same factory after hours of burning |
+| ![A factory in clean air](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-clean.jpg) Dunst: a new factory | ![The same factory in smog](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/factory-smog.jpg) Dunst: the same factory after its 344 blast furnaces have burned for 10 hours |
 | ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/wall-aged.jpg) Zeit: the same wall after a long time |
-| ![A ruined bridge with a sign](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/bridge.jpg) Wege: what is left of a bridge, and a sign | |
+| ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/bridge-sign.jpg) Wege: its sign shows the way to a village |
 -->
 
 Wetter, Hitze, Wasser, Dunst and Zeit do not need each other. Start with Kern, Wetter and Hitze if you only want a few.

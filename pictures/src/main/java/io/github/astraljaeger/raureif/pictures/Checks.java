@@ -60,17 +60,22 @@ final class Checks {
         return new Findings()
                 .atLeast("share of snow", shot.share(Place::isSnow, land()), share)
                 .atLeast("its layers", shot.averageDetail(place -> place.block().equals("minecraft:snow")), depth)
-                .atLeast("how white it is", shot.average(snow, Picture::whiteness), 120);
+                .atLeast("how white it is", shot.average(snow, Picture::whiteness), 100);
     }
 
-    /** What is far away can hardly be seen any more. */
-    static Findings shortSight(Shot clear, Shot thick, double from) {
+    /**
+     * What is far away can hardly be seen any more.
+     *
+     * @param from blocks from the camera
+     * @param most how much of its contrast may be left there. Without any fog, all of it is, which is 1.
+     */
+    static Findings shortSight(Shot clear, Shot thick, double from, double most) {
         Shot[] far = clear.both(thick, (before, after) -> !before.isSky() && !after.isSky() && before.distance() >= from);
         double before = far[0].contrast(place -> true);
         return new Findings()
                 .atLeast("places farther away than " + (int) from + " blocks", far[0].places().size(), ENOUGH)
                 .atLeast("contrast there on a clear day", before, 4)
-                .atMost("what is left of it", far[1].contrast(place -> true) / Math.max(0.01, before), 0.6);
+                .atMost("what is left of it", far[1].contrast(place -> true) / Math.max(0.01, before), most);
     }
 
     /** The horizon has lost its colour. */

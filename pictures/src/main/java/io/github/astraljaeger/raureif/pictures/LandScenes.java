@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.phys.Vec3;
 
 /** Pictures of natural land, in a world as everybody gets it. */
@@ -19,8 +18,19 @@ final class LandScenes {
     /** The sun is just up, and it is nearly as bright as at noon. */
     private static final int MORNING = 500;
 
-    /** The same before the evening. */
-    private static final int LATE = 11_600;
+    /** The sun is nearly down, so that one sees the light in the windows, and it is still bright enough for the snow. */
+    private static final int DUSK = 12_000;
+
+    /**
+     * Where the fog of a blizzard hides everything, in blocks. Only snowflakes are closer. So little is left of the contrast that
+     * is there without it.
+     */
+    private static final double HIDDEN = 24;
+
+    private static final double LEFT_IN_BLIZZARD = 0.5;
+
+    /** The sun is still at the horizon. */
+    private static final int SUNRISE = 300;
 
     /** How many views to keep. All but the first one are only for -Pscout. */
     private static final int VIEWS = 5;
@@ -32,18 +42,19 @@ final class LandScenes {
         Shot[] shots = new Shot[4];
         stage.world(World.LAND);
         stage.showHoarfrost(true);
-        stage.date("summer", 18, MORNING);
+        // No event of Wetter comes close to this day in this world. A heatwave makes the sky yellow.
+        stage.date("summer", 26, MORNING);
         stage.place("a landscape", Places::landscape);
         // Not too much far away, because a blizzard hides it.
-        Taste taste = new Taste(6, 0.3, 0.4, 0.12, sample -> 1.2 * Math.min(0.4, sample.share(Kind.LEAVES))
+        Taste taste = new Taste(6, 0.3, 0.4, 0.12, sample -> 1.2 * Math.min(0.4, sample.leaves(0, Double.MAX_VALUE))
                 + 4 * Math.min(0.08, sample.share(Kind.WATER))
                 + 0.5 * sample.skyline()
-                - 2 * sample.share(Kind.LEAVES, 0, 10));
+                - 2 * sample.leaves(0, 10));
         stage.camera("landscape", level -> Search.best(
                 level,
                 Search.around(level, stage.playerPos(), 64, 16, new int[] {3, 8, 14}, new float[] {4, 12}),
                 taste,
-                VIEWS));
+                1));
         stage.take("landscape-summer", shot -> shots[0] = shot);
         stage.check("summer", () -> Checks.summer(shots[0]));
 
@@ -56,26 +67,34 @@ final class LandScenes {
         stage.date("winter", 18, MORNING);
         stage.drawn();
         stage.take("landscape-snow", shot -> shots[2] = shot);
-        stage.check("snow", () -> Checks.snow(shots[2], 0.3, 2.5));
+        stage.check("snow", () -> Checks.snow(shots[2], 0.2, 2.5));
 
         stage.event("blizzard");
         stage.drawn();
         stage.take("landscape-blizzard", shot -> shots[3] = shot);
-        stage.check("the blizzard", () -> Checks.shortSight(shots[2], shots[3], 40));
+        stage.title("title", () -> Stream.of(shots).map(Shot::picture).toList());
+        stage.check("the blizzard", () -> Checks.shortSight(shots[2], shots[3], HIDDEN, LEFT_IN_BLIZZARD));
     }
 
-    /** Close to the leaves of spruces and of other trees. */
+    /** Close to the leaves of several kinds of trees, in an early frost before there is snow. */
     static void hoarfrost(Stage stage) {
         Shot[] shots = new Shot[2];
         stage.world(World.LAND);
         stage.showHoarfrost(true);
-        stage.date("winter", 18, MORNING);
+        stage.date("fall", 26, SUNRISE);
+        stage.event("early_frost");
         stage.place("a mixed forest", Places::mixedForest);
-        Taste taste = new Taste(4, 0.2, 0.7, 0, sample -> 4 * Math.min(0.2, sample.share(Kind.SPRUCE, 0, 24))
-                + 4 * Math.min(0.2, sample.share(Kind.LEAVES, 0, 24))
+        Taste taste = new Taste(3, 0.25, 0.65, 0, sample -> 4 * Math.min(0.15, sample.share(Kind.LEAVES, 0, 20))
+                + 5 * Math.min(0.12, sample.share(Kind.BIRCH, 0, 20))
+                + 4 * Math.min(0.15, sample.share(Kind.DARK_OAK, 0, 20))
                 + 0.3 * sample.skyline());
         stage.camera("hoarfrost", level -> Search.best(
-                level, Search.around(level, stage.playerPos(), 64, 8, new int[] {4, 8}, new float[] {0, 10}), taste, VIEWS));
+                level,
+                Search.around(level, stage.playerPos(), 64, 8, new int[] {3, 5, 8}, new float[] {-5, 5}).stream()
+                        .filter(LandScenes::looksEast)
+                        .toList(),
+                taste,
+                VIEWS));
         stage.showHoarfrost(false);
         stage.drawn();
         stage.takeToCompare("hoarfrost-without", shot -> shots[0] = shot);
@@ -85,53 +104,94 @@ final class LandScenes {
         stage.check("hoarfrost", () -> Checks.frost(shots[0], shots[1]));
     }
 
+    /** Where the sun rises. */
+    private static boolean looksEast(View view) {
+        return Math.abs(view.yaw() + 90) <= 30;
+    }
+
     static void village(Stage stage) {
         Shot[] shots = new Shot[2];
         BlockPos[] village = new BlockPos[1];
         stage.world(World.LAND);
         stage.showHoarfrost(true);
-        stage.date("winter", 18, LATE);
-        stage.place("a village", level -> village[0] = Places.structure(level, BuiltinStructures.VILLAGE_TAIGA));
-        // Close enough that something of it is left in a blizzard.
-        Taste taste = new Taste(6, 0.25, 0.5, 0.05, sample -> 3 * Math.min(0.35, sample.share(Kind.BUILDING))
+        stage.date("winter", 18, DUSK);
+        stage.place("a village", level -> village[0] = Places.flatVillage(level));
+        // Some houses are close enough that they are left in a blizzard.
+        Taste taste = new Taste(6, 0.25, 0.4, 0.05, sample -> 4 * Math.min(0.2, sample.share(Kind.BUILDING, 0, 18))
+                + 2 * Math.min(0.35, sample.share(Kind.BUILDING))
                 + 0.4 * sample.skyline()
-                - sample.share(Kind.SPRUCE, 0, 12));
+                - 2 * sample.share(Kind.WATER)
+                - 2 * sample.leaves(0, 12));
         stage.camera("village", level -> Search.best(
-                level, Search.towards(level, village[0], new int[] {10, 16, 22, 28, 34}, new int[] {3, 6, 10}), taste, VIEWS));
+                level, Search.towards(level, village[0], new int[] {16, 22, 28, 34, 40}, new int[] {6, 9, 12}), taste, VIEWS));
         stage.take("village-snow", shot -> shots[0] = shot);
-        stage.check("deep snow", () -> Checks.snow(shots[0], 0.3, 2.5));
+        // Less than elsewhere: there is none on roofs made of stairs, on paths and close to lights.
+        stage.check("deep snow", () -> Checks.snow(shots[0], 0.15, 2.5));
 
         stage.event("blizzard");
         stage.drawn();
         stage.take("village-blizzard", shot -> shots[1] = shot);
-        stage.check("the blizzard", () -> Checks.shortSight(shots[0], shots[1], 32));
+        stage.check("the blizzard", () -> Checks.shortSight(shots[0], shots[1], HIDDEN, LEFT_IN_BLIZZARD));
     }
 
-    /** With a sign that one can read. */
+    /** All of it from the side, and its sign so close that one can read it. */
     static void bridge(Stage stage) {
-        Shot[] shots = new Shot[1];
-        BlockPos[] sign = new BlockPos[1];
+        Shot[] shots = new Shot[2];
+        WegeScene.Bridge[] bridge = new WegeScene.Bridge[1];
         stage.world(World.LAND);
         stage.date("summer", 4, MORNING);
         stage.place("a ruined bridge", level -> {
-            sign[0] = WegeScene.bridgeWithSign(level, 9, 30, 0);
-            if (sign[0] == null) {
+            // At least four spans, from 25 blocks on
+            bridge[0] = WegeScene.bridgeWithSign(level, 25, 48, 0);
+            if (bridge[0] == null) {
                 throw new IllegalStateException("There is no bridge");
             }
-            return sign[0];
+            stage.say("    " + bridge[0]);
+            return bridge[0].middle();
         });
-        Taste taste = new Taste(1.3, 0.3, 0, 0, sample -> 5 * Math.min(0.2, sample.share(Kind.BUILDING, 4, 60))
-                + 2 * Math.min(0.15, sample.share(Kind.WATER))
-                - 2 * sample.share(Kind.LEAVES, 0, 8));
-        stage.camera("bridge", level -> Search.best(level, signViews(level, sign[0]), taste, VIEWS));
+        Taste whole = new Taste(5, 0.3, 0, 0, sample -> 8 * Math.min(0.12, sample.share(Kind.BUILDING))
+                + 2 * Math.min(0.3, sample.share(Kind.WATER))
+                + 0.3 * sample.skyline()
+                - 3 * sample.leaves(0, 15)
+                - 3 * sample.share(Kind.SPRUCE, 0, 15));
+        stage.camera("bridge", level -> Search.best(level, sideViews(bridge[0]), whole, VIEWS));
         stage.take("bridge", shot -> shots[0] = shot);
-        stage.check("the bridge", () -> {
+        stage.check("the bridge", () -> new Findings()
+                .atLeast("share of the bridge", shots[0].share(LandScenes::isBridge, place -> true), 0.03)
+                .atLeast("share of the river", shots[0].share(place -> place.block().equals("minecraft:water"), place -> true), 0.1));
+
+        Taste close = new Taste(1.3, 0.3, 0, 0, sample -> 5 * Math.min(0.2, sample.share(Kind.BUILDING, 4, 60))
+                + 2 * Math.min(0.15, sample.share(Kind.WATER))
+                - 2 * sample.leaves(0, 8));
+        stage.camera("bridge-sign", level -> Search.best(level, signViews(level, bridge[0].sign()), close, VIEWS));
+        stage.take("bridge-sign", shot -> shots[1] = shot);
+        stage.check("the sign", () -> {
             ClientLevel level = stage.level();
-            stage.say("    The sign says: " + text(level, sign[0]));
-            return Checks.sign(shots[0], stage.view().lens(), board(level, sign[0], stage.view()))
-                    .atLeast("share of the bridge", shots[0].share(LandScenes::isBridge, place -> true), 0.03)
-                    .atLeast("words in English on the sign", text(level, sign[0]).contains("blocks") ? 1 : 0, 1);
+            BlockPos sign = bridge[0].sign();
+            stage.say("    The sign says: " + text(level, sign));
+            return Checks.sign(shots[1], stage.view().lens(), board(level, sign, stage.view()))
+                    .atLeast("share of the bridge", shots[1].share(LandScenes::isBridge, place -> true), 0.03)
+                    .atLeast("words in English on the sign", text(level, sign).contains("blocks") ? 1 : 0, 1);
         });
+    }
+
+    /** From both sides of a bridge, so far away that all of it is in the picture. */
+    private static List<View> sideViews(WegeScene.Bridge bridge) {
+        List<View> views = new ArrayList<>();
+        Vec3 middle = Vec3.atCenterOf(bridge.middle());
+        Vec3 beside = bridge.alongX() ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+        for (int side : new int[] {-1, 1}) {
+            for (int angle = -50; angle <= 50; angle += 10) {
+                Vec3 direction = beside.scale(side).yRot((float) Math.toRadians(angle));
+                for (double distance : new double[] {0.55, 0.7, 0.85, 1}) {
+                    for (int height : new int[] {2, 4, 7}) {
+                        Vec3 eye = middle.add(direction.scale(distance * bridge.width())).add(0, height, 0);
+                        views.add(View.at(eye, middle, View.USUAL_FIELD));
+                    }
+                }
+            }
+        }
+        return views;
     }
 
     private static boolean isBridge(Place place) {

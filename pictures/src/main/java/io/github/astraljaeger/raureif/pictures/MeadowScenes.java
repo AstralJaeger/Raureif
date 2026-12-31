@@ -15,8 +15,6 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FarmBlock;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,8 +30,10 @@ final class MeadowScenes {
     private static final int FORENOON = 2_000;
     private static final int LATE = 11_600;
 
-    // Far enough from each other that nobody sees two of them.
-    private static final BlockPos WALL = new BlockPos(0, 0, 0);
+    // These three are far enough from each other that nobody sees two of them.
+
+    /** By chance, a little more of this wall turns mossy than of most others. Which blocks do depends on the place alone. */
+    private static final BlockPos WALL = new BlockPos(-1, 0, 2);
     private static final BlockPos GREENHOUSE = new BlockPos(600, 0, 0);
     private static final BlockPos FACTORY = new BlockPos(0, 0, 600);
 
@@ -52,7 +52,7 @@ final class MeadowScenes {
         stage.date("summer", 4, FORENOON);
         stage.place("the wall", level -> WALL);
         stage.server("build a castle", 60, level -> buildCastle(new Site(level, WALL)));
-        stage.camera(() -> View.at(point(WALL, 9.5, 3.2, 14), point(WALL, -1.5, 2.2, 0), View.USUAL_FIELD));
+        stage.camera(() -> View.at(point(WALL, -6.5, 3.4, 8.5), point(WALL, -1.5, 2.4, 1), 60));
         stage.take("wall-new", shot -> shots[0] = shot);
         // What takes about 200 hours of play. Each block that would age by then does so now, and no other one.
         stage.server("let it age", 60, level -> {
@@ -66,55 +66,65 @@ final class MeadowScenes {
         stage.check("the aged wall", () -> Checks.aged(shots[0], shots[1]));
     }
 
+    private static final Block[] FLOWERS = {Blocks.DANDELION, Blocks.AZURE_BLUET, Blocks.POPPY, Blocks.OXEYE_DAISY};
+
+    /** A castle on a low bank behind a moat. Moss likes the stones at the water and those behind the flowers most. */
     private static void buildCastle(Site site) {
         site.clear(-26, -16, 26, 22);
         site.wood(-70, -70, 70, -18, 110);
-        // A moat in front of the wall, with a bridge to the gate
-        site.fill(-24, -2, 1, 20, -1, 3, Blocks.WATER);
-        site.fill(-24, -3, 1, 20, -3, 3, Blocks.CLAY);
-        site.fill(4, -1, 1, 6, -1, 3, Blocks.SPRUCE_PLANKS);
-        // The wall
-        site.fill(-14, -1, 0, 18, 0, 0, Blocks.COBBLESTONE);
-        site.fill(-14, 1, 0, 18, 4, 0, Blocks.STONE_BRICKS);
-        site.fill(-14, 4, -2, 18, 4, -1, Blocks.STONE_BRICKS);
-        for (int x = -13; x <= 18; x += 2) {
-            site.set(x, 5, 0, Blocks.STONE_BRICKS);
+        // The bank, held by a wall in the water
+        site.fill(-20, -1, -12, 22, 0, 2, Blocks.DIRT);
+        site.fill(-20, 1, -12, 22, 1, 2, Blocks.GRASS_BLOCK);
+        site.fill(-20, -3, 3, 22, 1, 3, Blocks.COBBLESTONE);
+        // The moat, with lily pads along the wall
+        site.fill(-20, -3, 4, 22, -3, 6, Blocks.CLAY);
+        site.fill(-20, -2, 4, 22, -1, 6, Blocks.WATER);
+        for (int x = -20; x <= 22; x++) {
+            if (Math.floorMod(7 * x + 3, 10) < 7) {
+                site.set(x, 0, 4, Blocks.LILY_PAD);
+            }
         }
-        // The gate
-        site.fill(4, 0, 0, 6, 2, 0, Blocks.AIR);
-        site.fill(4, -1, -12, 6, -1, 0, Blocks.GRAVEL);
-        site.fill(4, -1, 4, 6, -1, 20, Blocks.GRAVEL);
+        // The wall of the castle, with flowers in front of it
+        site.fill(-20, 2, 0, 22, 6, 0, Blocks.STONE_BRICKS);
+        site.fill(-20, 6, -2, 22, 6, -1, Blocks.STONE_BRICKS);
+        for (int x = -20; x <= 22; x++) {
+            if (x % 2 == 0) {
+                site.set(x, 7, 0, Blocks.STONE_BRICKS);
+            }
+            site.set(x, 2, 1, FLOWERS[Math.floorMod(x * x + x / 3, FLOWERS.length)]);
+        }
+        // The gate, and a bridge with steps down to the path
+        site.fill(4, 2, 0, 6, 4, 1, Blocks.AIR);
         for (int side : new int[] {4, 6}) {
             site.set(
                     side,
-                    2,
+                    4,
                     0,
                     Blocks.STONE_BRICK_STAIRS
                             .defaultBlockState()
                             .setValue(StairBlock.FACING, side == 4 ? Direction.WEST : Direction.EAST)
                             .setValue(StairBlock.HALF, Half.TOP));
         }
-        // A tower on the left
-        site.fill(-20, -1, -5, -14, 8, 1, Blocks.STONE_BRICKS);
-        site.fill(-20, -1, -5, -14, 0, 1, Blocks.COBBLESTONE);
-        site.fill(-19, 0, -4, -15, 8, 0, Blocks.AIR);
-        site.fill(-19, 8, -4, -15, 8, 0, Blocks.SPRUCE_PLANKS);
+        site.fill(4, 1, -12, 6, 1, 2, Blocks.GRAVEL);
+        site.fill(4, 0, 4, 6, 0, 4, Blocks.AIR);
+        site.fill(4, 1, 4, 6, 1, 6, Blocks.SPRUCE_PLANKS);
+        for (int x = 4; x <= 6; x++) {
+            BlockState step = Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
+            site.set(x, 1, 7, step);
+            site.set(x, 0, 7, Blocks.SPRUCE_PLANKS);
+            site.set(x, 0, 8, step);
+        }
+        site.fill(4, -1, 9, 6, -1, 20, Blocks.GRAVEL);
+        // A tower behind the gate
+        site.fill(11, 2, -5, 17, 11, 1, Blocks.STONE_BRICKS);
+        site.fill(12, 2, -4, 16, 10, 0, Blocks.AIR);
         for (int i = 0; i <= 6; i += 2) {
-            site.set(-20 + i, 9, 1, Blocks.STONE_BRICKS);
-            site.set(-20 + i, 9, -5, Blocks.STONE_BRICKS);
-            site.set(-14, 9, 1 - i, Blocks.STONE_BRICKS);
-            site.set(-20, 9, 1 - i, Blocks.STONE_BRICKS);
+            site.set(11 + i, 12, 1, Blocks.STONE_BRICKS);
+            site.set(11 + i, 12, -5, Blocks.STONE_BRICKS);
+            site.set(11, 12, 1 - i, Blocks.STONE_BRICKS);
+            site.set(17, 12, 1 - i, Blocks.STONE_BRICKS);
         }
-        site.fill(-17, 4, 1, -17, 5, 1, Blocks.IRON_BARS);
-        // Bushes on the bank between moat and camera, and trees
-        for (int x : new int[] {-12, -11, -4, 13, 14}) {
-            site.set(x, 0, 4, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-        }
-        site.tree(-23, 8, TreeFeatures.BIRCH);
-        site.tree(22, -4, TreeFeatures.FANCY_OAK);
-        for (int x = -20; x <= 20; x += 3) {
-            site.set(x, 0, 6 + Math.floorMod(x, 5), x % 2 == 0 ? Blocks.POPPY : Blocks.SHORT_GRASS);
-        }
+        site.fill(14, 7, 1, 14, 8, 1, Blocks.IRON_BARS);
     }
 
     // The greenhouse
@@ -136,7 +146,7 @@ final class MeadowScenes {
         stage.date("winter", 18, LATE);
         // By the rules of the game and of Wetter, only without the waiting. All were sown at the same time.
         stage.server("let crops grow", 60, level -> grow(new Site(level, GREENHOUSE)));
-        stage.camera(() -> View.at(point(GREENHOUSE, 9.5, 4.6, 12.5), point(GREENHOUSE, 3, 1.2, 0), View.USUAL_FIELD));
+        stage.camera(() -> View.at(point(GREENHOUSE, 7.5, 3.6, 10.5), point(GREENHOUSE, 3.5, 1.8, 0), View.USUAL_FIELD));
         stage.take("greenhouse", shot -> shots[0] = shot);
         Predicate<Place> isInside = place -> Math.abs(place.blockX() - GREENHOUSE.getX()) <= 6
                 && Math.abs(place.blockZ() - GREENHOUSE.getZ()) <= 5;
@@ -146,7 +156,7 @@ final class MeadowScenes {
     private static void buildGreenhouse(Site site) {
         site.clear(-20, -14, 26, 20);
         site.wood(-70, -70, 70, -16, 110);
-        // The house: a floor of stone, walls of glass, and a roof that gets higher towards the middle
+        // The house: a floor of stone, and walls of glass between posts
         site.fill(-6, -1, -4, 6, -1, 4, Blocks.STONE_BRICKS);
         for (int y = 0; y <= 2; y++) {
             site.fill(-6, y, -4, 6, y, -4, Blocks.GLASS);
@@ -154,22 +164,30 @@ final class MeadowScenes {
             site.fill(-6, y, -4, -6, y, 4, Blocks.GLASS);
             site.fill(6, y, -4, 6, y, 4, Blocks.GLASS);
         }
-        for (int step = 0; step <= 4; step++) {
+        // A steep roof of glass between rafters. All wood on it is stairs and slabs, on which no snow lies.
+        for (int step = 0; step <= 3; step++) {
             for (int side : new int[] {-1, 1}) {
                 int z = side * (4 - step);
-                site.fill(-6, 3 + step / 2, z, 6, 3 + step / 2, z, Blocks.GLASS);
-                site.fill(-6, 3, z, -6, 3 + step / 2, z, Blocks.GLASS);
-                site.fill(6, 3, z, 6, 3 + step / 2, z, Blocks.GLASS);
+                BlockState rafter = Blocks.SPRUCE_STAIRS
+                        .defaultBlockState()
+                        .setValue(StairBlock.FACING, side > 0 ? Direction.NORTH : Direction.SOUTH);
+                for (int x = -6; x <= 6; x++) {
+                    boolean isWood = step == 0 || Math.floorMod(x + 6, 4) == 0;
+                    site.set(x, 3 + step, z, isWood ? rafter : Blocks.GLASS.defaultBlockState());
+                }
+                for (int x : new int[] {-6, 6}) {
+                    site.fill(x, 3, z, x, 2 + step, z, Blocks.GLASS);
+                }
             }
         }
-        for (int x : new int[] {-6, 0, 6}) {
+        for (int x : new int[] {-6, 6}) {
+            site.fill(x, 3, 0, x, 6, 0, Blocks.GLASS);
+        }
+        site.fill(-6, 7, 0, 6, 7, 0, Blocks.SPRUCE_SLAB);
+        for (int x = -6; x <= 6; x += 4) {
             for (int z : new int[] {-4, 4}) {
                 site.fill(x, 0, z, x, 2, z, Blocks.STRIPPED_SPRUCE_LOG);
             }
-        }
-        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-        for (int x = -6; x <= 6; x++) {
-            site.set(x, 5, 0, beam);
         }
         BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
         site.set(6, 0, 0, door);
@@ -177,19 +195,19 @@ final class MeadowScenes {
         // The fire in the middle warms all of it. Its light keeps snow away from the walls, but not from the field.
         field(site, -5, 5);
         site.set(5, -1, 0, Blocks.SPRUCE_PLANKS);
-        site.set(0, -1, 0, Blocks.HAY_BLOCK);
+        site.set(0, -1, 0, Blocks.STONE_BRICKS);
         site.set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
         // The same field under the open sky
-        field(site, 10, 18);
-        for (int x = 9; x <= 19; x++) {
+        field(site, 9, 14);
+        for (int x = 8; x <= 14; x++) {
             site.set(x, 0, -5, Blocks.SPRUCE_FENCE);
         }
         for (int z = -5; z <= 5; z++) {
-            site.set(20, 0, z, Blocks.SPRUCE_FENCE);
+            site.set(15, 0, z, Blocks.SPRUCE_FENCE);
         }
         site.tree(-14, 2, TreeFeatures.SPRUCE);
         site.tree(-16, 9, TreeFeatures.BIRCH);
-        site.tree(24, -9, TreeFeatures.SPRUCE);
+        site.tree(19, -9, TreeFeatures.SPRUCE);
     }
 
     private static void field(Site site, int from, int to) {
@@ -204,7 +222,7 @@ final class MeadowScenes {
 
     private static void grow(Site site) {
         for (int turn = 0; turn < RANDOM_TICKS; turn++) {
-            for (int x = -5; x <= 18; x++) {
+            for (int x = -5; x <= 14; x++) {
                 for (int row : ROWS) {
                     BlockPos pos = site.at(x, 0, row);
                     BlockState state = site.level.getBlockState(pos);
@@ -220,11 +238,14 @@ final class MeadowScenes {
 
     private static final int HALF_FACTORY = 22;
 
-    /** Heavy smog is from 360 on. This is as thick as it gets close to a factory of this size. */
-    private static final double SMOKE = 800;
+    /** Ten hours of play, which the README says too. This is heavy smog. */
+    private static final int MINUTES = 600;
 
-    /** Ten hours of play. */
-    private static final int MOST_MINUTES = 600;
+    /**
+     * How much of the contrast may be left from 64 blocks on. The fog of this smog leaves 57% of a colour there, and nothing from
+     * about 100 blocks on. Without smog, all of it is left.
+     */
+    private static final double LEFT_IN_SMOG = 0.8;
 
     static void factory(Stage stage) {
         Shot[] shots = new Shot[2];
@@ -239,14 +260,14 @@ final class MeadowScenes {
         stage.server("start all furnaces", 60, level -> fuel(new Site(level, FACTORY)));
         stage.pause("let them burn", 60);
         stage.server("wait for the smoke", 120, level -> {
-            int minutes = DunstScene.burn(level, camera, SMOKE, MOST_MINUTES);
-            stage.say(String.format("    %.0f smoke at the camera after %d minutes", DunstScene.smoke(level, camera), minutes));
+            DunstScene.burn(level, MINUTES);
+            stage.say(String.format("    %.0f smoke at the camera after %d minutes", DunstScene.smoke(level, camera), MINUTES));
         });
         // The haze follows within 5 seconds, and smoke has to rise from the chimneys.
         stage.pause("let the haze come", 300);
         stage.drawn();
         stage.take("factory-smog", shot -> shots[1] = shot);
-        stage.check("less sight", () -> Checks.shortSight(shots[0], shots[1], 64));
+        stage.check("less sight", () -> Checks.shortSight(shots[0], shots[1], 64, LEFT_IN_SMOG));
         stage.check("the horizon", () -> Checks.greyHorizon(shots[0], shots[1]));
     }
 

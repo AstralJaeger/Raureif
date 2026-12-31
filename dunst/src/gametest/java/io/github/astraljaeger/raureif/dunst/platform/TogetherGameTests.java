@@ -306,7 +306,7 @@ public final class TogetherGameTests {
         String blizzard = "io.github.astraljaeger.raureif.wetter.domain.BlizzardView";
         Method end = method(blizzard, "end", float.class, float.class);
         Method start = method(blizzard, "start", float.class, float.class, float.class);
-        for (float usualEnd : new float[] {32, 128, 192, 512}) {
+        for (float usualEnd : new float[] {21, 32, 128, 192, 512}) {
             float usualStart = usualEnd * 0.9f;
             for (float haze : new float[] {0, 0.1f, 0.25f, 0.6f, 1}) {
                 float hazyEnd = HazeView.end(usualEnd, haze);

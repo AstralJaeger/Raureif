@@ -82,7 +82,11 @@ final class Search {
     private static Kind kind(ClientLevel level, Rays.Hit hit) {
         BlockState state = hit.state().getBlock() instanceof SnowLayerBlock ? level.getBlockState(hit.pos().below()) : hit.state();
         if (state.getBlock() instanceof LeavesBlock) {
-            return state.is(Blocks.SPRUCE_LEAVES) ? Kind.SPRUCE : Kind.LEAVES;
+            return state.is(Blocks.SPRUCE_LEAVES)
+                    ? Kind.SPRUCE
+                    : state.is(Blocks.BIRCH_LEAVES)
+                            ? Kind.BIRCH
+                            : state.is(Blocks.DARK_OAK_LEAVES) ? Kind.DARK_OAK : Kind.LEAVES;
         }
         if (!state.getFluidState().isEmpty() || state.is(BlockTags.ICE)) {
             return Kind.WATER;

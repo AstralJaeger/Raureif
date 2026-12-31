@@ -371,6 +371,11 @@ final class Stage {
         }, () -> true);
     }
 
+    /** One picture for the top of the README, made of others. */
+    void title(String name, Supplier<List<Picture>> slices) {
+        step("put " + name + " together", 60, () -> report.publish(name, Title.of(slices.get())), () -> true);
+    }
+
     /** What the last frame has shown. @param name without the ending */
     Picture picture(String name) {
         try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {

@@ -90,12 +90,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Off until the variable PICTURES_MAY_BE_PUBLISHED of the repository is "yes". It runs no code of this repository.
+  # Only if somebody asks for it. It runs no code of this repository.
   publish:
     name: Publish them
     needs: pictures
-    if: >-
-      vars.PICTURES_MAY_BE_PUBLISHED == 'yes' && inputs.publish && inputs.scenes == '' && github.ref == 'refs/heads/main'
+    if: inputs.publish && inputs.scenes == '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

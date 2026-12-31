@@ -118,10 +118,10 @@ class ChecksTest {
 
     @Test
     void fogHidesWhatIsFarAway() {
-        assertFine(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 64));
-        assertBad(Checks.shortSight(hills(1, SKY), hills(1, SKY), 64), "no fog");
-        assertBad(Checks.shortSight(hills(0, SKY), hills(0, SKY), 64), "nothing to see on a clear day");
-        assertBad(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 100), "nothing is far away");
+        assertFine(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 64, 0.6));
+        assertBad(Checks.shortSight(hills(1, SKY), hills(1, SKY), 64, 0.6), "no fog");
+        assertBad(Checks.shortSight(hills(0, SKY), hills(0, SKY), 64, 0.6), "nothing to see on a clear day");
+        assertBad(Checks.shortSight(hills(1, SKY), hills(0.2, SKY), 100, 0.6), "nothing is far away");
     }
 
     @Test
