@@ -47,6 +47,23 @@ record Picture(int width, int height, int[] colours) {
         return Math.min(red(colour), Math.min(green(colour), blue(colour)));
     }
 
+    /** Half as wide and high. Each pixel is the average of four. */
+    Picture half() {
+        int[] result = new int[width / 2 * (height / 2)];
+        for (int i = 0; i < result.length; i++) {
+            int x = i % (width / 2) * 2;
+            int y = i / (width / 2) * 2;
+            for (int shift = 16; shift >= 0; shift -= 8) {
+                int sum = (at(x, y) >> shift & 255)
+                        + (at(x + 1, y) >> shift & 255)
+                        + (at(x, y + 1) >> shift & 255)
+                        + (at(x + 1, y + 1) >> shift & 255);
+                result[i] |= (sum + 2) / 4 << shift;
+            }
+        }
+        return new Picture(width / 2, height / 2, result);
+    }
+
     int at(int x, int y) {
         return colours[y * width + x];
     }

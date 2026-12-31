@@ -90,6 +90,8 @@ To add a scene:
 4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
 5. Look at the picture yourself. A check cannot say whether it is beautiful.
 
+`pictures/mods.txt` names Sodium, Iris and shader packs, by the same rules as `packtest/mods.txt`. `-Pmods=sodium` takes pictures with Sodium alone, and `-Pmods=photon` with that shader pack. Read the licence of a shader pack before you show a picture with it. With shaders, checks only report what they measure.
+
 With `scenes`, a run only takes those that you name, such as `bridge,wall`. In the README, pictures come from a pre-release that `pictures.yml` creates on `main`, if you ask for it there with `publish`.
 
 Every game test run starts with a new world in `<mod>/build/gameTestRuns/<run>`. World, settings and logs stay there until the next run of the same tests or `clean`. On GitHub, the logs and crash reports of a failed job are attached to the workflow run. Tests must not need anything from an earlier run. Only Gradle clears the directory, so start and debug the game tests in an IDE through the Gradle task. `runClient` and `runServer` keep their world in `<mod>/run`.

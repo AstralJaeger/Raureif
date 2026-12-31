@@ -17,9 +17,11 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 /** Finds places in natural land by what the noises say, without any chunk. Only on the server thread. */
@@ -36,7 +38,7 @@ final class Places {
     private static final int FINALISTS = 24;
 
     /** Blocks between two places from which the nearest village is looked for. */
-    private static final int VILLAGES_APART = 2_000;
+    private static final int VILLAGES_APART = 1_600;
 
     private record Rated(BlockPos pos, double score) {}
 
@@ -137,33 +139,44 @@ final class Places {
         return Math.min(heights.spread, 12) / 24 - Math.max(0, heights.mean - 90) / 40;
     }
 
-    /** Of some villages in plains, the one on the flattest land. */
-    static BlockPos flatVillage(ServerLevel level) {
+    /** Of many villages in plains, one on flat land with forest around it, in which somebody lives. */
+    static BlockPos village(ServerLevel level) {
+        Predicate<Holder<Biome>> forest = any(
+                List.of(Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.FLOWER_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST));
+        Predicate<Holder<Biome>> open = any(List.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS));
+        Holder<Structure> kind =
+                level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(BuiltinStructures.VILLAGE_PLAINS);
         BlockPos start = level.getSharedSpawnPos();
         Set<BlockPos> villages = new LinkedHashSet<>();
-        for (int x = -VILLAGES_APART; x <= VILLAGES_APART; x += VILLAGES_APART) {
-            for (int z = -VILLAGES_APART; z <= VILLAGES_APART; z += VILLAGES_APART) {
-                villages.add(nearest(level, start.offset(x, 0, z), BuiltinStructures.VILLAGE_PLAINS));
+        for (int x = -REACH; x <= REACH; x += VILLAGES_APART) {
+            for (int z = -REACH; z <= REACH; z += VILLAGES_APART) {
+                var found = level.getChunkSource()
+                        .getGenerator()
+                        .findNearestMapStructure(level, HolderSet.direct(kind), start.offset(x, 0, z), 100, false);
+                if (found != null) {
+                    villages.add(found.getFirst());
+                }
             }
         }
         return villages.stream()
-                .min(Comparator.comparingDouble(pos -> heights(level, pos).spread))
-                .orElseThrow();
+                .filter(pos -> !isAbandoned(level, pos, kind.value()))
+                .map(pos -> {
+                    Around around = around(level, pos.getX(), pos.getZ());
+                    double others = 1 - around.share(forest) - around.share(open);
+                    return new Rated(pos, 2 * Math.min(0.55, around.share(forest)) - 2 * others - heights(level, pos).spread / 12);
+                })
+                .max(Comparator.comparingDouble(Rated::score))
+                .orElseThrow(() -> new IllegalStateException("There is no village in which somebody lives"))
+                .pos;
     }
 
-    /** The nearest one that the game would build. */
-    private static BlockPos nearest(ServerLevel level, BlockPos start, ResourceKey<Structure> structure) {
-        var found = level.getChunkSource()
-                .getGenerator()
-                .findNearestMapStructure(
-                        level,
-                        HolderSet.direct(level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(structure)),
-                        start,
-                        100,
-                        false);
-        if (found == null) {
-            throw new IllegalStateException("There is no " + structure.location());
-        }
-        return found.getFirst();
+    /** Some villages have zombies, cobwebs and no doors. The game builds those of parts of their own. */
+    private static boolean isAbandoned(ServerLevel level, BlockPos pos, Structure village) {
+        return level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS)
+                .getStartForStructure(village)
+                .getPieces()
+                .stream()
+                .anyMatch(piece -> piece instanceof PoolElementStructurePiece part
+                        && part.getElement().toString().contains("/zombie/"));
     }
 }

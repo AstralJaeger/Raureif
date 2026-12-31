@@ -1,0 +1,9 @@
+# Mods and shader packs of others for pictures with them, as in packtest/mods.txt. Only `:pictures:runPictures -Pmods=<set>` downloads
+# them from Modrinth, and compares the hash. Never put them into the repository, an artifact or a release.
+# "sodium" is Sodium alone. Each shader pack is a set of its own, and gets Sodium and Iris too. Read its licence before you show a picture.
+#
+# set      project                    version   file                                       SHA-512
+sodium     sodium                     uMOpc5uV  sodium-neoforge-0.8.13+mc1.21.1.jar        4f537696af95411e9daf15795fb5fcbc49913d488a96fa912fa8f1d7db408710995e8a1461190f3cd0f8217bf9e35e9539176592428ed587ca2d7aa84450a390
+iris       iris                       KduFYu4t  iris-neoforge-1.8.14-beta.1+mc1.21.1.jar   33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5
+photon     photon-shader              BnGklH5y  photon_v1.4.zip                            2dec87084dccf91a72a06235ecbfb3627f066699b5f70583f06077cba61433aedbfa6af28eb68bf1cdc726149cc3d9a587517cfab59e6a24e9d6a40b6874d655
+makeup     makeup-ultra-fast-shaders  ymrhTBZ7  MakeUp-UltraFast-9.6c.zip                  a494d1c205aea1408fec0f9e0d29af36074bc675e12d7410f8063d1e711de0dc6e23bd2239fc488ad9d5ce42fc9b60bf2edde81a4c0ddcb078df6768339a51ba

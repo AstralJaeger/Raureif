@@ -21,6 +21,7 @@ record Taste(double nearest, double sky, double foreground, double distance, ToD
         SPRUCE,
         LOG,
         WATER,
+        LAVA,
         BUILDING,
         LAND
     }
@@ -49,6 +50,20 @@ record Taste(double nearest, double sky, double foreground, double distance, ToD
         /** Of all trees except spruces. */
         double leaves(double from, double to) {
             return share(Kind.LEAVES, from, to) + share(Kind.BIRCH, from, to) + share(Kind.DARK_OAK, from, to);
+        }
+
+        /** Only some columns, counted from the left, such as one slice of a title picture. */
+        Sample part(int index, int parts) {
+            int first = columns * index / parts;
+            int width = columns * (index + 1) / parts - first;
+            int rows = kinds.length / columns;
+            Kind[] partOfKinds = new Kind[width * rows];
+            double[] partOfDistances = new double[width * rows];
+            for (int row = 0; row < rows; row++) {
+                System.arraycopy(kinds, row * columns + first, partOfKinds, row * width, width);
+                System.arraycopy(distances, row * columns + first, partOfDistances, row * width, width);
+            }
+            return new Sample(width, partOfKinds, partOfDistances);
         }
 
         private double between(double from, double to) {
@@ -97,9 +112,9 @@ record Taste(double nearest, double sky, double foreground, double distance, ToD
         }
     }
 
-    /** The higher the better. */
+    /** The higher the better. Lava is never beautiful. */
     double score(Sample sample) {
-        if (sample.closest() < nearest) {
+        if (sample.closest() < nearest || sample.share(Kind.LAVA) > 0) {
             return Double.NEGATIVE_INFINITY;
         }
         return extra.applyAsDouble(sample)

@@ -12,6 +12,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.StreamSupport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -24,6 +25,8 @@ import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -53,6 +56,12 @@ final class Stage {
     /** Chunks at the edge can wait for neighbours that never come. In client ticks without any progress. */
     private static final int NO_PROGRESS = 300;
 
+    /** Until villagers are in sight, in client ticks. */
+    private static final int LONGEST_WALK = 800;
+
+    /** One hardly sees a villager who is farther away, in blocks. */
+    private static final int VILLAGER_SIGHT = 45;
+
     /** Pixels between two places that are looked at. */
     private static final int GRID = 8;
 
@@ -61,6 +70,10 @@ final class Stage {
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Report report;
     private final boolean isScouting;
+
+    /** With shaders, limits for colours mean nothing. */
+    private final boolean hasShaders = Boolean.getBoolean("raureif.pictures.shaders");
+
     private final List<Step> added = new ArrayList<>();
 
     private World world;
@@ -223,6 +236,12 @@ final class Stage {
         }
     }
 
+    /** Only the light changes. Villagers have no time to follow. */
+    void time(int time) {
+        server("wait until " + time, 60, level -> command(level, "time set " + time));
+        pause("let the light follow", 20);
+    }
+
     /** One of the events of Wetter, such as a blizzard. It lasts longer than any scene. */
     void event(String event) {
         server("let the sky go", 60, level -> {
@@ -317,6 +336,39 @@ final class Stage {
         }, () -> true);
     }
 
+    /**
+     * Waits until some walk through a part of the picture, but not for long.
+     *
+     * @param left where that part begins, from 0 to 1
+     */
+    void waitForVillagers(double left, double right) {
+        step("wait for villagers", 60, () -> {}, () -> {
+            boolean isLate = ticks > LONGEST_WALK;
+            if (ticks % 10 != 0 && !isLate) {
+                return false;
+            }
+            long count = StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), false)
+                    .filter(entity -> entity instanceof Villager && isInSight(entity, left, right))
+                    .count();
+            if (count >= 2 || isLate) {
+                report.say("    " + count + " villagers are in sight");
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private boolean isInSight(Entity entity, double left, double right) {
+        double[] offset = view.offset(entity.getEyePosition());
+        double[] point = view.lens().find(offset);
+        double distance = View.vector(offset).length();
+        if (point == null || point[0] < left || point[0] > right || point[1] < 0 || point[1] > 1 || distance > VILLAGER_SIGHT) {
+            return false;
+        }
+        Rays.Hit hit = Rays.look(minecraft.level, view.eye(), View.vector(offset).normalize());
+        return hit == null || hit.distance() > distance;
+    }
+
     /** Waits until everything in sight is drawn. */
     void drawn() {
         step("draw it", 240, () -> {
@@ -371,9 +423,16 @@ final class Stage {
         }, () -> true);
     }
 
-    /** One picture for the top of the README, made of others. */
+    /** One picture for the top of the README, made of others. On a screen with twice as many pixels, also a large one. */
     void title(String name, Supplier<List<Picture>> slices) {
-        step("put " + name + " together", 60, () -> report.publish(name, Title.of(slices.get())), () -> true);
+        step("put " + name + " together", 60, () -> {
+            Picture title = Title.of(slices.get());
+            if (title.width() == 2 * Title.WIDTH) {
+                report.publish(name + "-large", title);
+                title = title.half();
+            }
+            report.publish(name, title);
+        }, () -> true);
     }
 
     /** What the last frame has shown. @param name without the ending */
@@ -398,7 +457,7 @@ final class Stage {
         step("check " + name, 60, () -> {
             Findings findings = check.get();
             findings.lines().forEach(line -> report.say("    " + line));
-            if (!findings.problems().isEmpty()) {
+            if (!findings.problems().isEmpty() && !hasShaders) {
                 throw new IllegalStateException(name + ": " + String.join("; ", findings.problems()));
             }
         }, () -> true);

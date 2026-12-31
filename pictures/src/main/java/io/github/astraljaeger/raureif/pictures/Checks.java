@@ -78,6 +78,24 @@ final class Checks {
                 .atMost("what is left of it", far[1].contrast(place -> true) / Math.max(0.01, before), most);
     }
 
+    /** How much of the contrast is left at each distance, only to be looked at. Snowflakes add a little of their own. */
+    static Findings sight(Shot clear, Shot thick) {
+        Findings findings = new Findings();
+        int[] distances = {6, 12, 18, 24, 32, 48, 64, 96, 140};
+        for (int i = 1; i < distances.length; i++) {
+            int from = distances[i - 1];
+            int to = distances[i];
+            Shot[] band = clear.both(
+                    thick,
+                    (before, after) -> !before.isSky() && !after.isSky() && before.distance() >= from && before.distance() < to);
+            double before = band[0].contrast(place -> true);
+            if (band[0].places().size() >= ENOUGH / 3 && before > 1) {
+                findings.note("left from " + from + " to " + to + " blocks", band[1].contrast(place -> true) / before);
+            }
+        }
+        return findings;
+    }
+
     /** The horizon has lost its colour. */
     static Findings greyHorizon(Shot clean, Shot smog) {
         Shot[] horizon = clean.both(smog, (before, after) -> before.isSky() && before.elevation() <= 8);

@@ -17,6 +17,12 @@ final class Findings {
         return add(what, value, value <= most, "at most " + number(most));
     }
 
+    /** Only for the report. */
+    Findings note(String what, double value) {
+        lines.add(what + ": " + number(value));
+        return this;
+    }
+
     private Findings add(String what, double value, boolean isRight, String limit) {
         String line = what + ": " + number(value) + ", " + limit;
         lines.add(line);

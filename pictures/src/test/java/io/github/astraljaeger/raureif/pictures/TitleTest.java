@@ -41,6 +41,31 @@ class TitleTest {
         assertEquals(2, Picture.red(title.at(250, 639)));
     }
 
+    /** As on a screen with twice as many pixels. */
+    @Test
+    void aLargerOneLooksTheSame() {
+        List<Picture> large = SLICES.stream().map(TitleTest::twice).toList();
+        Picture title = Title.of(large);
+        assertEquals(2_560, title.width());
+        assertEquals(1_280, title.height());
+        assertEquals(WHITE, title.at(640, 640));
+        assertEquals(WHITE, title.at(808, 0));
+        assertEquals(1, Picture.red(title.at(780, 0)));
+        assertEquals(2, Picture.red(title.at(840, 0)));
+        assertEquals(40, Picture.blue(title.at(0, 0)));
+        Picture half = title.half();
+        assertEquals(1_280, half.width());
+        assertEquals(640, half.height());
+        assertEquals(title.at(300, 300), half.at(150, 150));
+    }
+
+    private static Picture twice(Picture picture) {
+        int width = 2 * picture.width();
+        int[] colours = new int[width * 2 * picture.height()];
+        Arrays.setAll(colours, i -> picture.at(i % width / 2, i / width / 2));
+        return new Picture(width, 2 * picture.height(), colours);
+    }
+
     @Test
     void asMuchIsCutOffAboveAsBelow() {
         Picture title = Title.of(SLICES);

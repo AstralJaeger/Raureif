@@ -12,7 +12,7 @@ final class Watchdog extends Thread {
     private static final int FIRST_TICK = 600;
 
     private static final int NEXT_TICK = 180;
-    private static final int EVERYTHING = 1_800;
+    private static final int EVERYTHING = 60 * Integer.getInteger("raureif.pictures.minutes");
     private static final int QUIT = 60;
 
     private final long begin = System.nanoTime();

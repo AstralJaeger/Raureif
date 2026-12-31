@@ -88,6 +88,9 @@ final class Search {
                             ? Kind.BIRCH
                             : state.is(Blocks.DARK_OAK_LEAVES) ? Kind.DARK_OAK : Kind.LEAVES;
         }
+        if (state.is(Blocks.LAVA)) {
+            return Kind.LAVA;
+        }
         if (!state.getFluidState().isEmpty() || state.is(BlockTags.ICE)) {
             return Kind.WATER;
         }
