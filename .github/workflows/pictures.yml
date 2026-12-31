@@ -16,9 +16,6 @@ on:
         description: "Put them into a pre-release, for the README. Only for all scenes, on main"
         type: boolean
         default: false
-  # Only as long as somebody works on them there.
-  push:
-    branches: [pictures/trial]
 
 permissions:
   contents: read
