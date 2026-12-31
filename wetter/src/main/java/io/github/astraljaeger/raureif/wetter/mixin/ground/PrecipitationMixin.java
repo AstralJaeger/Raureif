@@ -1,7 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.mixin.ground;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import io.github.astraljaeger.raureif.wetter.platform.CatchUp;
+import io.github.astraljaeger.raureif.wetter.platform.GroundTurn;
 import io.github.astraljaeger.raureif.wetter.platform.SnowLayers;
 import io.github.astraljaeger.raureif.wetter.platform.WaterIce;
 import net.minecraft.core.BlockPos;
@@ -18,9 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class PrecipitationMixin {
     @Inject(method = "tickPrecipitation", at = @At("HEAD"))
     private void raureif_wetter$weatherGround(BlockPos column, CallbackInfo callback) {
-        CatchUp.onTurn((ServerLevel) (Object) this, column);
-        SnowLayers.onTurn((ServerLevel) (Object) this, column);
-        WaterIce.onTurn((ServerLevel) (Object) this, column);
+        GroundTurn.onTurn((ServerLevel) (Object) this, column);
     }
 
     @ModifyExpressionValue(

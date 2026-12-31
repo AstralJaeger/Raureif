@@ -64,7 +64,7 @@ public final class TogetherGameTests {
     private static void turns(WaterSession session, BlockPos from, BlockPos to, int count) {
         ServerLevelData data = (ServerLevelData) session.level.getLevelData();
         try {
-            Method turn = Class.forName("io.github.astraljaeger.raureif.wetter.platform.WaterIce")
+            Method turn = Class.forName("io.github.astraljaeger.raureif.wetter.platform.GroundTurn")
                     .getMethod("onTurn", ServerLevel.class, BlockPos.class);
             for (int i = 0; i < count; i++) {
                 data.setGameTime(data.getGameTime() + 20); // Wetter changes only some blocks in each tick

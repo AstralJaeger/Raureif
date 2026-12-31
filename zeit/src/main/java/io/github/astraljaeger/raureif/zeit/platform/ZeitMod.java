@@ -35,7 +35,6 @@ public final class ZeitMod {
         DeferredRegister<AttachmentType<?>> attachments =
                 DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ID);
         attachments.register(Honeycombs.NAME, () -> Honeycombs.TYPE);
-        attachments.register(LoadedChunks.NAME, () -> LoadedChunks.TYPE);
         attachments.register(modBus);
         DeferredRegister<CriterionTrigger<?>> triggers = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
         triggers.register("block_aged", () -> AgingRules.BLOCK_AGED);
@@ -44,8 +43,6 @@ public final class ZeitMod {
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(AgingPath.DATA_MAP));
         ClimateApi climate = ClimateApi.get();
         NeoForge.EVENT_BUS.addListener(AgingBlocks::onDataMaps);
-        NeoForge.EVENT_BUS.addListener(LoadedChunks::onLoad);
-        NeoForge.EVENT_BUS.addListener(LoadedChunks::onUnload);
         // Low, so that everybody else can say no first.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Tools::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Tools::onUseInAir);
@@ -71,10 +68,14 @@ public final class ZeitMod {
         }
         ticks++;
         for (ServerLevel level : server.getAllLevels()) {
-            if (AgingRules.hasAging(level) && !AgingRules.isFrozen(level)) {
-                LoadedChunks.tick(level, ticks);
+            if (hasTurns(level)) {
+                NearbyChunks.tick(level, ticks, chunk -> AgingRules.INSTANCE.turn(level, chunk));
             }
         }
+    }
+
+    static boolean hasTurns(ServerLevel level) {
+        return AgingRules.hasAging(level) && !AgingRules.isFrozen(level);
     }
 
     /** Once at the start of a server, for its owner. */

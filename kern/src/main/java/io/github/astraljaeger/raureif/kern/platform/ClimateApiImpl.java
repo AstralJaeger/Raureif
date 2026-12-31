@@ -8,7 +8,7 @@ import io.github.astraljaeger.raureif.kern.api.PlaceCondition;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.kern.api.WaterReport;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
-import io.github.astraljaeger.raureif.kern.domain.YearCurve;
+import io.github.astraljaeger.raureif.kern.domain.RecentOffsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -29,9 +29,20 @@ public final class ClimateApiImpl implements ClimateApi {
     /** Comfortable for players, and too warm for frost and snow. */
     private static final float SWITCHED_OFF_TEMPERATURE = 15f;
 
+    private static final LastLevel<Boolean> SEASONAL =
+            new LastLevel<>(level -> level.dimensionTypeRegistration().is(KernMod.HAS_SEASONS));
+
+    private static final RecentOffsets YEAR = new RecentOffsets();
+
     private final Map<ResourceLocation, ClimateModifier> modifiers = new LinkedHashMap<>();
     // Copy for queries. Mods register from several threads during setup, and queries must not allocate.
     private volatile ClimateModifier[] active = {};
+
+    /** Must be called when tags change and when a server has stopped. */
+    static void forget() {
+        SEASONAL.forget();
+        KernMod.LAST_CONDITIONS.forget();
+    }
 
     @Override
     public boolean isActive() {
@@ -62,7 +73,7 @@ public final class ClimateApiImpl implements ClimateApi {
 
     @Override
     public boolean hasSeasons(ServerLevel level) {
-        return isActive() && level.dimensionTypeRegistration().is(KernMod.HAS_SEASONS);
+        return isActive() && SEASONAL.of(level);
     }
 
     @Override
@@ -98,7 +109,7 @@ public final class ClimateApiImpl implements ClimateApi {
     /** Without modifiers and conditions. */
     private float usualTemperature(ServerLevel level, BlockPos pos, long calendarTime, boolean night) {
         boolean seasonal = hasSeasons(level);
-        float season = seasonal ? YearCurve.offset(calendarTime, KernConfig.SEASON_LENGTH.getAsInt()) : 0f;
+        float season = seasonal ? YEAR.offset(calendarTime, KernConfig.SEASON_LENGTH.getAsInt()) : 0f;
         return LocalClimate.temperature(
                 BiomeClimate.yearlyAverage(level.getBiome(pos)),
                 season,

@@ -27,6 +27,7 @@ final class KernState implements ModState {
                         .date(KernConfig.SEASON_LENGTH.getAsInt()));
         // They are asked again when all mods are ready.
         server.getAllLevels().forEach(level -> level.removeData(KernMod.DIMENSION_CONDITIONS));
+        ClimateApiImpl.forget();
     }
 
     @Override

@@ -671,6 +671,7 @@ public final class ConditionGameTests {
         /** Like closing and loading all dimensions. */
         void dropState() {
             server.getAllLevels().forEach(each -> each.removeData(KernMod.DIMENSION_CONDITIONS));
+            ClimateApiImpl.forget();
         }
 
         long dimensions() {

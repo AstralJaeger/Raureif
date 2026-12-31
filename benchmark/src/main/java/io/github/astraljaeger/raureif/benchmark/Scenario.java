@@ -1,0 +1,49 @@
+package io.github.astraljaeger.raureif.benchmark;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * A situation to measure.
+ *
+ * @param day of the season
+ * @param rain whether it rains or snows, by command
+ * @param event of Wetter that is started, or empty. Without Raureif, only its rain is there.
+ * @param extra something that only happens here
+ */
+record Scenario(String name, String season, int day, boolean rain, String event, Extra extra) {
+    enum Extra {
+        NOTHING,
+        /** 500 machines burn coal. */
+        FACTORY,
+        /** Buckets take water from 50 ponds that are nearly large enough to be endless. */
+        PONDS,
+        /** Half of the players fly over land that they have last seen in another season. */
+        TRAVEL
+    }
+
+    private static final List<Scenario> ALL = List.of(
+            new Scenario("Summer, clear", "summer", 6, false, "", Extra.NOTHING),
+            new Scenario("Winter, snowfall", "winter", 18, true, "", Extra.NOTHING),
+            new Scenario("Blizzard", "winter", 18, true, "blizzard", Extra.NOTHING),
+            new Scenario("Thaw in spring", "spring", 20, false, "", Extra.NOTHING),
+            new Scenario("Heatwave and drought", "summer", 18, false, "heatwave", Extra.NOTHING),
+            new Scenario("Hail over crops", "summer", 10, true, "hail", Extra.NOTHING),
+            new Scenario("Factory with 500 machines, rain", "fall", 10, true, "", Extra.FACTORY),
+            new Scenario("50 nearly large ponds", "summer", 6, false, "", Extra.PONDS),
+            new Scenario("Travel in winter", "winter", 18, true, "", Extra.TRAVEL),
+            new Scenario("Travel in summer", "summer", 6, false, "", Extra.TRAVEL));
+
+    /** @param names parts of names, divided by commas. Nothing for all. */
+    static List<Scenario> named(String names) {
+        List<String> wanted = Arrays.stream(names.split(",")).map(String::strip).toList();
+        return ALL.stream()
+                .filter(scenario -> wanted.stream().anyMatch(name -> scenario.name.toLowerCase().contains(name.toLowerCase())))
+                .toList();
+    }
+
+    /** Hail only lasts for some minutes, so it must not begin before everything else has settled. */
+    boolean startsLate() {
+        return event.equals("hail");
+    }
+}

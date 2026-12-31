@@ -17,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
@@ -45,11 +46,29 @@ public final class CatchUp {
     /** The same in nanoseconds, for a server that is slow. */
     static final long LONGEST_WAIT_NANOS = 2_000_000_000L;
 
-    /** Ticks between two looks at everything that a player sees. */
+    /** Ticks between two times when it matters whether something that a player sees has become too old. */
     static final int LOOK_AROUND = 20;
 
     /** Ticks until the next try, if a neighbour or its creatures are not loaded yet. */
     private static final int RETRY = 2;
+
+    /**
+     * Ticks until a dimension gets on with one chunk in any case, whatever the others or a slow server have used up. If a
+     * player is waiting for a chunk, it does so in each tick.
+     */
+    static final int LONGEST_REST = 20;
+
+    /**
+     * Nanoseconds of a tick after which no more chunks follow that have only just become too old. Hundreds do so at the same
+     * time, but none of them looks much different from what it should, so nobody notices if they take a minute.
+     */
+    static final long ROUTINE = 1_000_000;
+
+    private static final Comparator<Waiting> MOST_URGENT =
+            Comparator.comparing(Waiting::isUrgent).reversed().thenComparingInt(waiting -> waiting.distance);
+
+    /** Nanoseconds for which a chunk that is ready is looked for although there is no time left. */
+    private static final long LONGEST_SEARCH = 1_000_000;
 
     /** Chunks that are chosen at once, the nearest ones. */
     private static final int BATCH = 128;
@@ -65,9 +84,11 @@ public final class CatchUp {
     private final WaterIce waterIce;
     private final ChunkCatchUp chunks;
     private final LongSupplier clock;
-    private final Map<ServerLevel, Dimension> dimensions = new WeakHashMap<>();
+    private final PerLevel<Dimension> dimensions =
+            new PerLevel<>(level -> new Dimension(WeatherLogData.of(level.getDataStorage())));
 
-    private final CatchUpTime timePerTick = new CatchUpTime();
+    /** For all dimensions together. */
+    final CatchUpTime timePerTick = new CatchUpTime();
 
     CatchUp(ClimateApi climate, SnowLayers snowLayers, WaterIce waterIce, LongSupplier clock) {
         this.climate = climate;
@@ -87,11 +108,28 @@ public final class CatchUp {
         /** Chunks that are up to date, but whose light is still being calculated. */
         private final Long2ObjectMap<Waiting> dark = new Long2ObjectOpenHashMap<>();
 
-        private int workedIn = -1;
+        /** The last look for each player. Forgotten as soon as another chunk comes into view. */
+        private final Map<ServerPlayer, Look> looks = new WeakHashMap<>();
+
+        /** Ticks in which it was asked for the last time, and in which it has brought a chunk up to date. */
+        private int askedIn = -1;
+
+        private int workedIn = -LONGEST_REST;
 
         Dimension(WeatherLogData data) {
             this.data = data;
             log = data.log();
+        }
+    }
+
+    /**
+     * A look at everything that a player sees.
+     *
+     * @param until the time after which the first of these chunks is too old
+     */
+    private record Look(int era, long until) {
+        boolean isGood(int currentEra, long now) {
+            return now <= until && era == currentEra;
         }
     }
 
@@ -109,6 +147,9 @@ public final class CatchUp {
         /** Whether it matters although no player sees it, because the game gives it turns. */
         private boolean ticking;
 
+        /** Whether it was still good a moment ago, and only its time was up. */
+        private boolean routine;
+
         private int notBefore;
         private int distance;
         private CompletableFuture<?> light;
@@ -116,6 +157,15 @@ public final class CatchUp {
         Waiting(long chunk, boolean onlyIce) {
             this.chunk = chunk;
             this.onlyIce = onlyIce;
+        }
+
+        boolean isUrgent() {
+            return !routine || askedTick >= 0;
+        }
+
+        /** Without looking at the clock, because this is asked for many of them. */
+        boolean isPlayerWaiting(int tick) {
+            return !onlyIce && askedTick >= 0 && tick - askedTick < LONGEST_WAIT;
         }
 
         /** The time begins with the first question. */
@@ -134,28 +184,15 @@ public final class CatchUp {
         return snowLayers.isOn(level) || waterIce.isOn(level);
     }
 
-    private Dimension dimension(ServerLevel level) {
-        return dimensions.computeIfAbsent(
-                level, key -> new Dimension(WeatherLogData.of(level.getDataStorage())));
-    }
-
     // Finding chunks
 
-    /** Called by the mixin when the game gives a random column its turn. */
-    public static void onTurn(ServerLevel level, BlockPos column) {
-        INSTANCE.turn(level, column.getX() >> 4, column.getZ() >> 4);
-    }
-
-    private void turn(ServerLevel level, int x, int z) {
-        LevelChunk chunk = isOn(level) ? level.getChunkSource().getChunkNow(x, z) : null;
-        if (chunk == null) {
-            return;
-        }
+    /** Must be called when the game gives a column of the chunk its turn, before anything changes there. */
+    void turn(ServerLevel level, LevelChunk chunk) {
         long now = climate.calendarTime(level);
-        Dimension dimension = dimension(level);
+        Dimension dimension = dimensions.of(level);
         GroundTime time = chunk.getExistingDataOrNull(GroundTime.TYPE);
         if (time == null || time.isStale(now, dimension.log.era(), SHORTEST)) {
-            add(dimension, chunk.getPos().toLong(), false).ticking = true;
+            add(dimension, chunk.getPos().toLong(), false, false).ticking = true;
         } else {
             time.live(now);
         }
@@ -185,29 +222,31 @@ public final class CatchUp {
     /** Just before the game puts a chunk on the list of those that it sends to a player. */
     void onWatch(ChunkWatchEvent.Watch event) {
         if (isOn(event.getLevel())) {
-            Dimension dimension = dimension(event.getLevel());
-            check(event.getLevel(), dimension, event.getChunk(), SHORTEST);
+            Dimension dimension = dimensions.of(event.getLevel());
+            dimension.looks.remove(event.getPlayer());
             GroundTime time = event.getChunk().getExistingDataOrNull(GroundTime.TYPE);
+            if (isOld(dimension, time, climate.calendarTime(event.getLevel()), SHORTEST)) {
+                add(dimension, event.getPos().toLong(), false, false);
+            }
             if (time != null && time.streamsWait) {
                 // Its neighbour may be there now.
-                add(dimension, event.getPos().toLong(), true);
+                add(dimension, event.getPos().toLong(), true, false);
             }
         }
     }
 
-    private void check(ServerLevel level, Dimension dimension, LevelChunk chunk, int most) {
-        GroundTime time = chunk.getExistingDataOrNull(GroundTime.TYPE);
-        if (time == null || time.isStale(climate.calendarTime(level), dimension.log.era(), most)) {
-            add(dimension, chunk.getPos().toLong(), false);
-        }
+    private static boolean isOld(Dimension dimension, @Nullable GroundTime time, long now, int most) {
+        return time == null || time.isStale(now, dimension.log.era(), most);
     }
 
-    private Waiting add(Dimension dimension, long chunk, boolean onlyIce) {
+    private Waiting add(Dimension dimension, long chunk, boolean onlyIce, boolean routine) {
         Waiting before = dimension.waiting.get(chunk);
         if (before != null && (onlyIce || !before.onlyIce)) {
+            before.routine &= routine;
             return before;
         }
         Waiting waiting = new Waiting(chunk, onlyIce);
+        waiting.routine = routine;
         dimension.waiting.put(chunk, waiting);
         return waiting;
     }
@@ -217,16 +256,36 @@ public final class CatchUp {
      * and not for all players in the same tick.
      */
     private void lookAround(ServerLevel level, Dimension dimension, int tick) {
+        long now = climate.calendarTime(level);
+        int era = dimension.log.era();
         for (ServerPlayer player : level.players()) {
             if ((tick + player.getId()) % LOOK_AROUND == 0) {
-                player.getChunkTrackingView().forEach(pos -> {
-                    LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-                    if (chunk != null) {
-                        check(level, dimension, chunk, DISTANT);
-                    }
-                });
+                Look last = dimension.looks.get(player);
+                // Hundreds of chunks for each player, and nearly always all of them are still good.
+                if (last == null || !last.isGood(era, now)) {
+                    long until = look(level, dimension, player.getChunkTrackingView(), now);
+                    dimension.looks.put(player, new Look(era, until));
+                }
             }
         }
+    }
+
+    /** @return until when all chunks stay good. If one is missing or too old now, there has to be another look soon. */
+    private long look(ServerLevel level, Dimension dimension, ChunkTrackingView view, long now) {
+        long[] until = {Long.MAX_VALUE};
+        view.forEach(pos -> {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+            GroundTime time = chunk == null ? null : chunk.getExistingDataOrNull(GroundTime.TYPE);
+            if (chunk == null) {
+                until[0] = Long.MIN_VALUE;
+            } else if (isOld(dimension, time, now, DISTANT)) {
+                add(dimension, pos.toLong(), false, !isOld(dimension, time, now, 2 * DISTANT));
+                until[0] = Long.MIN_VALUE;
+            } else {
+                until[0] = Math.min(until[0], time.ground + DISTANT);
+            }
+        });
+        return until[0];
     }
 
     // Sending
@@ -256,7 +315,7 @@ public final class CatchUp {
         if (!(chunk.getLevel() instanceof ServerLevel level)) {
             return false;
         }
-        Dimension dimension = dimensions.get(level);
+        Dimension dimension = dimensions.known(level);
         if (dimension == null || !isOn(level)) {
             return false;
         }
@@ -274,6 +333,7 @@ public final class CatchUp {
     void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level) {
             tick(level, event.hasTime());
+            GroundBlocks.tellCreatures(level);
         }
     }
 
@@ -283,7 +343,7 @@ public final class CatchUp {
             dimensions.remove(level);
             return;
         }
-        Dimension dimension = dimension(level);
+        Dimension dimension = dimensions.of(level);
         dimension.log.record(
                 climate.calendarTime(level),
                 date.seasonLength(),
@@ -299,44 +359,64 @@ public final class CatchUp {
         }
         long start = clock.getAsLong();
         long share = share(level, dimension, tick, hasTime);
-        work(level, dimension, tick, start + share);
+        if (share == 0
+                && tick - dimension.workedIn < LONGEST_REST
+                && dimension.waiting.values().stream().noneMatch(waiting -> waiting.isPlayerWaiting(tick))) {
+            return;
+        }
+        if (work(level, dimension, tick, start + share, start + Math.min(share, ROUTINE))) {
+            dimension.workedIn = tick;
+        }
         timePerTick.use(clock.getAsLong() - start);
     }
 
     private long share(ServerLevel level, Dimension dimension, int tick, boolean hasTime) {
         int others = 0;
         for (Dimension other : dimensions.values()) {
-            others += other != dimension && other.workedIn != tick && !other.waiting.isEmpty() ? 1 : 0;
+            others += other != dimension && other.askedIn != tick && !other.waiting.isEmpty() ? 1 : 0;
         }
-        dimension.workedIn = tick;
+        dimension.askedIn = tick;
         return timePerTick.share(tick, level.getServer().getAverageTickTimeNanos(), hasTime, others);
     }
 
-    /** At least one chunk, so that all are finished some day. */
-    private void work(ServerLevel level, Dimension dimension, int tick, long end) {
+    /**
+     * At least one chunk, so that all are finished some day. If it takes too long, the next ticks do less. Chunks that are not
+     * ready yet do not count, or the nearest ones could keep all others waiting.
+     *
+     * @param routineEnd the same as the end, but for chunks that are not urgent
+     * @return whether a chunk is up to date now
+     */
+    private boolean work(ServerLevel level, Dimension dimension, int tick, long end, long routineEnd) {
+        boolean tried = false;
+        boolean worked = false;
         List<Waiting> next = nearest(level, dimension, tick);
         while (!next.isEmpty()) {
             for (Waiting waiting : next) {
-                work(level, dimension, waiting, tick);
-                if (clock.getAsLong() >= end) {
-                    return;
+                long last = waiting.isUrgent() ? end : routineEnd;
+                if (tried && clock.getAsLong() >= (worked ? last : last + LONGEST_SEARCH)) {
+                    return worked;
                 }
+                tried = true;
+                worked |= work(level, dimension, waiting, tick);
             }
             next = nearest(level, dimension, tick);
         }
+        return worked;
     }
 
-    /** Forgets all chunks that nobody sees any more. They are found again when somebody comes. */
+    /**
+     * The next chunks, urgent ones first. Forgets all chunks that nobody sees any more. They are found again when somebody
+     * comes.
+     */
     private List<Waiting> nearest(ServerLevel level, Dimension dimension, int tick) {
-        PriorityQueue<Waiting> nearest = new PriorityQueue<>(
-                Comparator.comparingInt((Waiting waiting) -> waiting.distance).reversed());
+        PriorityQueue<Waiting> nearest = new PriorityQueue<>(MOST_URGENT.reversed());
         for (Iterator<Waiting> all = dimension.waiting.values().iterator(); all.hasNext(); ) {
             Waiting waiting = all.next();
             waiting.distance = distance(level, waiting.chunk);
             if (waiting.distance == Integer.MAX_VALUE && !waiting.ticking) {
                 all.remove();
             } else if (waiting.notBefore <= tick
-                    && (nearest.size() < BATCH || waiting.distance < nearest.peek().distance)) {
+                    && (nearest.size() < BATCH || MOST_URGENT.compare(waiting, nearest.peek()) < 0)) {
                 nearest.add(waiting);
                 if (nearest.size() > BATCH) {
                     nearest.remove();
@@ -344,7 +424,7 @@ public final class CatchUp {
             }
         }
         List<Waiting> sorted = new ArrayList<>(nearest);
-        sorted.sort(Comparator.comparingInt(waiting -> waiting.distance));
+        sorted.sort(MOST_URGENT);
         return sorted;
     }
 
@@ -354,25 +434,35 @@ public final class CatchUp {
         int z = ChunkPos.getZ(chunk);
         int nearest = Integer.MAX_VALUE;
         for (ServerPlayer player : level.players()) {
-            if (player.getChunkTrackingView().contains(x, z)) {
+            if (sees(player, x, z)) {
                 nearest = Math.min(nearest, player.chunkPosition().distanceSquared(chunk));
             }
         }
         return nearest;
     }
 
-    private void work(ServerLevel level, Dimension dimension, Waiting waiting, int tick) {
+    /** The square around the view comes first, because most players are far away, and the exact shape takes longer. */
+    private static boolean sees(ServerPlayer player, int x, int z) {
+        ChunkTrackingView view = player.getChunkTrackingView();
+        return !(view instanceof ChunkTrackingView.Positioned square
+                        && Math.max(Math.abs(square.center().x - x), Math.abs(square.center().z - z))
+                                > square.viewDistance() + 1)
+                && view.contains(x, z);
+    }
+
+    /** @return false if the chunk is not ready yet, or not there any more */
+    private boolean work(ServerLevel level, Dimension dimension, Waiting waiting, int tick) {
         LevelChunk chunk =
                 level.getChunkSource().getChunkNow(ChunkPos.getX(waiting.chunk), ChunkPos.getZ(waiting.chunk));
         if (chunk == null) {
             dimension.waiting.remove(waiting.chunk);
-            return;
+            return false;
         }
         // Creatures only matter where water freezes, so that none gets caught in the ice. They can take much longer.
         if (!areAllAroundLoaded(level, chunk.getPos(), false)
                 || !areAllAroundLoaded(level, chunk.getPos(), true) && chunks.isWaterFreezing(level, chunk)) {
             waiting.notBefore = tick + RETRY;
-            return;
+            return false;
         }
         dimension.waiting.remove(waiting.chunk);
         GroundTime time = chunk.getExistingDataOrNull(GroundTime.TYPE);
@@ -385,17 +475,11 @@ public final class CatchUp {
         boolean onlyIce = waiting.onlyIce && !time.isStale(now, dimension.log.era(), SHORTEST);
         time.enter(now, dimension.log.era());
         dimension.history.prepare(level, chunk.getPos().getMiddleBlockPosition(0), dimension.log);
-        boolean ice;
-        boolean changed;
-        if (onlyIce) {
-            ice = chunks.goOn(level, chunk, time, dimension.history, level.random);
-            changed = ice;
-        } else {
-            ChunkCatchUp.Result result = chunks.run(level, chunk, time, dimension.history, level.random);
-            ice = result.ice();
-            changed = ice || result.snow();
-        }
-        if (changed) {
+        ChunkCatchUp.Result result = onlyIce
+                ? new ChunkCatchUp.Result(false, chunks.goOn(level, chunk, time, dimension.history, level.random))
+                : chunks.run(level, chunk, time, dimension.history, level.random);
+        boolean ice = result.ice();
+        if (ice || result.snow()) {
             CompletableFuture<?> light = level.getChunkSource()
                     .getLightEngine()
                     .waitForPendingTasks(chunk.getPos().x, chunk.getPos().z);
@@ -409,17 +493,18 @@ public final class CatchUp {
             }
         }
         if (ice || !onlyIce) {
-            forEachAround(chunk.getPos(), pos -> goOn(level, dimension, pos));
+            forEachAround(chunk.getPos(), pos -> goOn(level, dimension, pos, waiting.routine));
         }
         forget(level, dimension, waiting.chunk);
         forEachAround(chunk.getPos(), pos -> forget(level, dimension, pos));
+        return true;
     }
 
     /** Streams and lakes go on in the next chunk. */
-    private void goOn(ServerLevel level, Dimension dimension, long neighbour) {
+    private void goOn(ServerLevel level, Dimension dimension, long neighbour, boolean routine) {
         GroundTime time = time(level, neighbour);
         if (time != null && (time.rest != null || time.streamsWait)) {
-            add(dimension, neighbour, true);
+            add(dimension, neighbour, true, routine);
         }
     }
 

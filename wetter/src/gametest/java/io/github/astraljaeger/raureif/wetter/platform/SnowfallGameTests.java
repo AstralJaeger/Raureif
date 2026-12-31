@@ -37,6 +37,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome.Precipitation;
@@ -288,6 +289,14 @@ public final class SnowfallGameTests {
                 snowfall.onServerTick(tick);
                 all.run();
             }
+            // More than there is room for in the slots that they share
+            List<BlockPos> crowd = new ArrayList<>();
+            int slot = Snowfall.Answers.slot(session.pos.asLong());
+            for (BlockPos other = session.pos; crowd.size() < 3 * Snowfall.Answers.WAYS; other = other.east()) {
+                if (Snowfall.Answers.slot(other.asLong()) == slot) {
+                    crowd.add(other);
+                }
+            }
             // Something that nobody tells of, such as another biome
             long time = session.level.getGameTime();
             ServerLevelData data = (ServerLevelData) session.level.getLevelData();
@@ -298,20 +307,61 @@ public final class SnowfallGameTests {
                 now[0] = -7f;
                 data.setGameTime(time);
                 all.run();
+                // The same for the second of two neighbours in the slots. Its new answer must replace the old one.
+                now[3] = 200_000L;
+                snowfall.onServerTick(tick);
+                places.clear();
+                places.addAll(crowd.subList(0, 2));
+                all.run();
+                places.remove(0);
+                data.setGameTime(time + 20);
+                all.run();
+                now[0] = 7f;
+                data.setGameTime(time);
+                all.run();
             } finally {
                 data.setGameTime(time);
             }
-            // Two places that share their slot, one with rain and one with snow
-            BlockPos other = session.pos.east();
-            while (Snowfall.Answers.slot(other.asLong()) != Snowfall.Answers.slot(session.pos.asLong())) {
-                other = other.east(2);
+            // What the first of the two mixins gets, which ends the question where it snows.
+            BlockPos warm = session.pos.east(session.pos.getX() % 2 == 0 ? 1 : 0);
+            BlockPos cold = warm.east();
+            now[0] = -5f;
+            now[3] = 250_000L;
+            snowfall.onServerTick(tick);
+            for (BlockPos place : List.of(warm, cold, warm)) {
+                snowfall.remembered(session.level, place, Precipitation.RAIN);
+                helper.assertFalse(snowfall.remembersSnow(session.level, warm), "rain at " + warm);
             }
-            for (int i = 0; i < 2; i++) {
-                helper.assertTrue(
-                        snowfall.remembered(session.level, session.pos, Precipitation.RAIN)
-                                != snowfall.remembered(session.level, other, Precipitation.RAIN),
-                        "places with the same slot");
+            helper.assertTrue(snowfall.remembersSnow(session.level, cold), "snow at " + cold);
+            try {
+                data.setGameTime(time + 19);
+                snowfall.remembered(session.level, warm, Precipitation.RAIN);
+                helper.assertTrue(snowfall.remembersSnow(session.level, cold), "snow just before its answer is too old");
+                data.setGameTime(time + 20);
+                helper.assertFalse(snowfall.remembersSnow(session.level, cold), "snow after its answer is too old");
+            } finally {
+                data.setGameTime(time);
             }
+            now[3] = 300_000L;
+            snowfall.onServerTick(tick);
+            places.clear();
+            places.addAll(crowd);
+            for (int i = 0; i < 3; i++) {
+                all.run();
+            }
+            // As many as 1,000 creatures ask for. Hardly any may push each other out.
+            places.clear();
+            RandomSource random = RandomSource.create(8);
+            for (int i = 0; i < 1_000; i++) {
+                BlockPos creature = session.pos.offset(
+                        i % 10 * 3_000 + random.nextInt(24), random.nextInt(4), 5_000 + random.nextInt(24));
+                places.add(creature);
+                places.add(creature.above());
+            }
+            all.run();
+            asked[0] = 0;
+            all.run();
+            helper.assertTrue(asked[0] < 100, "questions asked again: " + asked[0]);
             helper.assertValueEqual(
                     snowfall.remembered(session.level, session.pos, Precipitation.NONE), Precipitation.NONE, "no rain");
         }

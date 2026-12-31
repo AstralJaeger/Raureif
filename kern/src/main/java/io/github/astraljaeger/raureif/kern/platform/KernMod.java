@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -19,8 +20,11 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -57,8 +61,11 @@ public final class KernMod {
 
     static final PlaceConditions PLACE_CONDITIONS = new PlaceConditions();
 
-    static final ConditionService CONDITIONS =
-            new ConditionService(level -> level.getData(DIMENSION_CONDITIONS), NeoForge.EVENT_BUS::post);
+    /** They stay the same object as long as the dimension is loaded. */
+    static final LastLevel<DimensionConditions> LAST_CONDITIONS =
+            new LastLevel<>(level -> level.getData(DIMENSION_CONDITIONS));
+
+    static final ConditionService CONDITIONS = new ConditionService(LAST_CONDITIONS::of, NeoForge.EVENT_BUS::post);
 
     static final HudLines HUD_LINES = new HudLines();
 
@@ -81,6 +88,13 @@ public final class KernMod {
             event.register(HeatSource.DATA_MAP);
         });
         NeoForge.EVENT_BUS.addListener(HeatSources::onDataMaps);
+        // First, so that nobody who hears of the new tags gets an answer from the old ones.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (TagsUpdatedEvent event) -> {
+            ClimateApiImpl.forget();
+            HeatSources.forget();
+        });
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> ClimateApiImpl.forget());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ClimateApiImpl.forget());
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         CalendarPayload.TYPE,
