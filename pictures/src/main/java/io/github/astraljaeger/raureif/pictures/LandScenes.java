@@ -41,7 +41,7 @@ final class LandScenes {
     /** With more forest around it than all others within 10,000 blocks. */
     private static final BlockPos FOREST_VILLAGE = new BlockPos(-8_880, 0, 5_680);
 
-    /** How many views to keep. All but the first one are only for -Pscout. */
+    /** How many other views -Pscout takes. */
     private static final int VIEWS = 5;
 
     private LandScenes() {}
@@ -59,11 +59,12 @@ final class LandScenes {
                 + 4 * Math.min(0.08, sample.share(Kind.WATER))
                 + 0.5 * sample.skyline()
                 - 2 * sample.leaves(0, 10));
-        stage.camera("landscape", level -> Search.best(
+        View chosen = new View(new Vec3(2_368.5, 92.5, 3_248.5), -150, 4, View.USUAL_FIELD);
+        stage.camera("landscape", chosen, level -> Search.best(
                 level,
                 Search.around(level, stage.playerPos(), 64, 16, new int[] {3, 8, 14}, new float[] {4, 12}),
                 taste,
-                1));
+                VIEWS));
         stage.take("landscape-summer", shot -> shots[0] = shot);
         stage.check("summer", () -> Checks.summer(shots[0]));
 
@@ -97,7 +98,8 @@ final class LandScenes {
                 + 5 * Math.min(0.12, sample.share(Kind.BIRCH, 0, 20))
                 + 4 * Math.min(0.15, sample.share(Kind.DARK_OAK, 0, 20))
                 + 0.3 * sample.skyline());
-        stage.camera("hoarfrost", level -> Search.best(
+        View chosen = new View(new Vec3(2_944.5, 80.5, -1_335.5), -120, 5, View.USUAL_FIELD);
+        stage.camera("hoarfrost", chosen, level -> Search.best(
                 level,
                 Search.around(level, stage.playerPos(), 64, 8, new int[] {3, 5, 8}, new float[] {-5, 5}).stream()
                         .filter(LandScenes::looksEast)
@@ -147,8 +149,8 @@ final class LandScenes {
         stage.showHoarfrost(true);
         stage.date("summer", 26, FORENOON);
         stage.place("a village at a forest", level -> Places.inhabited(level, FOREST_VILLAGE));
-        // Chosen by hand: there are trees in the slice with frost, and a roof is close in the one with the blizzard.
-        stage.camera(() -> new View(new Vec3(-8_844.73, 76.5, 5_671.18), 55, 16, View.USUAL_FIELD));
+        // Chosen by hand: there are trees in the slice with frost, a house in the one with snow, and a tree is close in the blizzard.
+        stage.camera(() -> new View(new Vec3(-8_844.73, 76.5, 5_671.18), 36, 17, 54));
         stage.waitForVillagers(0, 0.25);
         stage.take("forest-village-summer", shot -> shots[0] = shot);
 
@@ -195,7 +197,8 @@ final class LandScenes {
                 + 0.3 * sample.skyline()
                 - 3 * sample.leaves(0, 15)
                 - 3 * sample.share(Kind.SPRUCE, 0, 15));
-        stage.camera("bridge", level -> Search.best(level, sideViews(bridge[0]), whole, VIEWS));
+        View side = new View(new Vec3(-252.49, 68.5, 741.93), 130, 10.8f, View.USUAL_FIELD);
+        stage.camera("bridge", side, level -> Search.best(level, sideViews(bridge[0]), whole, VIEWS));
         stage.take("bridge", shot -> shots[0] = shot);
         stage.check("the bridge", () -> new Findings()
                 .atLeast("share of the bridge", shots[0].share(LandScenes::isBridge, place -> true), 0.03)
@@ -204,7 +207,8 @@ final class LandScenes {
         Taste close = new Taste(1.3, 0.3, 0, 0, sample -> 5 * Math.min(0.2, sample.share(Kind.BUILDING, 4, 60))
                 + 2 * Math.min(0.15, sample.share(Kind.WATER))
                 - 2 * sample.leaves(0, 8));
-        stage.camera("bridge-sign", level -> Search.best(level, signViews(level, bridge[0].sign()), close, VIEWS));
+        View readable = new View(new Vec3(-291.986, 66.633, 734.257), -142, 6, 60);
+        stage.camera("bridge-sign", readable, level -> Search.best(level, signViews(level, bridge[0].sign()), close, VIEWS));
         stage.take("bridge-sign", shot -> shots[1] = shot);
         stage.check("the sign", () -> {
             ClientLevel level = stage.level();

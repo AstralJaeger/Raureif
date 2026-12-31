@@ -38,7 +38,7 @@ final class Director {
     private boolean isStarted;
     private boolean isOver;
 
-    /** @param isScouting whether to take the second best views too */
+    /** @param isScouting whether to take other good views too */
     Director(Watchdog watchdog, List<Scene> scenes, boolean isScouting) {
         this.watchdog = watchdog;
         this.scenes = new ArrayDeque<>(scenes);

@@ -86,11 +86,17 @@ To add a scene:
 
 1. Write a method in `LandScenes` for natural land, or in `MeadowScenes` for something that you build, and add it to the list in `Scenes`. It gets a `Stage` and only lists steps, which run later. It must set world, date and camera itself, because the scene before it may have failed.
 2. **Only show what a player can see.** Use the real rules, and only shorten the waiting. If a mod has to help with that, such as with smoke that needs hours, add a class in `<mod>/src/scene`. It is in no jar and in no other run.
-3. In natural land, let `Search` find the camera, with a `Taste` for what should be in the picture. With `scout`, the run also shows the next best views.
+3. In natural land, let `Search` find good views, with a `Taste` for what should be in the picture. A run with `scout` takes a picture of each. Choose one and write it into the scene. It stays the same from then on, although the land is not exactly the same in each new world.
 4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
 5. Look at the picture yourself. A check cannot say whether it is beautiful.
 
 `pictures/mods.txt` names Sodium, Iris and shader packs, by the same rules as `packtest/mods.txt`. `-Pmods=sodium` takes pictures with Sodium alone, and `-Pmods=photon` with that shader pack. Read the licence of a shader pack before you show a picture with it. With shaders, checks only report what they measure.
+
+**The title picture of the README** is the only one that GitHub does not make, because shaders need a real graphics card. Three of its slices are with Photon. The blizzard is without it, because Photon does not show its fog. To make it again, on a computer that nobody uses:
+
+1. Run `./gradlew -PwithoutBruecken :pictures:runPictures -Pmods=photon -Pscenes=forest-village`, and then the same without `-Pmods=photon`. Each one opens the game and closes it again. Do not change the camera in between, or the slices do not fit together.
+2. Run `./gradlew -PwithoutBruecken :pictures:mixedTitle`. It does not start the game. `title-village.jpg` is then in `pictures/build/title`. On a screen with twice as many pixels, there is also `title-village-large.jpg`.
+3. Look at it, and add it by hand to the pre-release with the other pictures: `gh release upload pictures-NUMBER pictures/build/title/title-village.jpg`.
 
 With `scenes`, a run only takes those that you name, such as `bridge,wall`. In the README, pictures come from a pre-release that `pictures.yml` creates on `main`, if you ask for it there with `publish`.
 

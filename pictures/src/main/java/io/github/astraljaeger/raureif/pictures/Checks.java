@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -69,21 +70,48 @@ final class Checks {
 
     /** How many places side by side have leaves that have not turned whiter at all, also far away. */
     static int largestBareArea(Shot without, Shot with) {
-        boolean[] bare = new boolean[without.places().size()];
+        List<Place> places = without.places();
+        int height = without.picture().height();
+        int pixels = without.picture().width() / without.columns();
+        double[] whiter = new double[places.size()];
+        for (int i = 0; i < whiter.length; i++) {
+            Place place = places.get(i);
+            int reach = Math.max(4, height / 180);
+            whiter[i] = place.isLeaves() && with.places().get(i).isLeaves()
+                    ? with.picture().whitenessAround(place.x(), place.y(), reach)
+                            - without.picture().whitenessAround(place.x(), place.y(), reach)
+                    : Double.NaN;
+        }
+        boolean[] bare = new boolean[whiter.length];
         for (int i = 0; i < bare.length; i++) {
-            Place place = without.places().get(i);
-            bare[i] = place.isLeaves()
-                    && with.places().get(i).isLeaves()
-                    && place.distance() <= VISIBLE
-                    && whitenessOfBlock(with, place) - whitenessOfBlock(without, place) < BARE;
+            double distance = places.get(i).distance();
+            int reach = (int) (HALF_BLOCK * height / distance / pixels);
+            bare[i] = !Double.isNaN(whiter[i])
+                    && distance <= VISIBLE
+                    && averageAround(whiter, without.columns(), i, reach) < BARE;
         }
         return without.largestArea(bare);
     }
 
-    /** Of an area as large as a block is there. In a smaller one, there can be a gap in the frost. */
-    private static double whitenessOfBlock(Shot shot, Place place) {
-        int reach = (int) (HALF_BLOCK * shot.picture().height() / place.distance());
-        return shot.picture().whitenessAround(place.x(), place.y(), Math.max(Math.max(4, shot.picture().height() / 180), reach));
+    /**
+     * Over an area as large as a block is there, because in a smaller one, there can be a gap in the frost. Only of leaves: clouds
+     * beside them move on from one picture to the next.
+     */
+    private static double averageAround(double[] values, int columns, int index, int reach) {
+        double sum = 0;
+        int count = 0;
+        int middle = index % columns;
+        int line = index / columns;
+        for (int y = Math.max(0, line - reach); y <= Math.min(values.length / columns - 1, line + reach); y++) {
+            for (int x = Math.max(0, middle - reach); x <= Math.min(columns - 1, middle + reach); x++) {
+                double value = values[y * columns + x];
+                if (!Double.isNaN(value)) {
+                    sum += value;
+                    count++;
+                }
+            }
+        }
+        return sum / count;
     }
 
     /** @param depth layers on average */

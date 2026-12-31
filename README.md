@@ -3,7 +3,9 @@
 <!--
 Pictures of the game. Take them out of their comments when a pre-release has them, and write its number instead of NUMBER.
 
-![The same land four times, in slices: green trees at a river in summer, white leaves in the first frost, deep snow on a hill, and a blizzard that hides everything but the closest trees](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/title.jpg)
+![The same village four times, in slices: green trees in summer, white leaves in the first frost, a house in the snow, and a blizzard that hides everything but the closest tree](https://github.com/AstralJaeger/Raureif/releases/download/pictures-NUMBER/title-village.jpg)
+
+*Summer, frost and snow are shown with the shader pack [Photon](https://modrinth.com/shader/photon-shader) 1.4 by SixthSurge, and the blizzard without it. No shader pack comes with the mods.*
 -->
 
 Small NeoForge mods that make the environment matter in large modpacks: seasons, weather, heat and cold that you have to prepare for, and long ways between climate zones. Raureif is German for hoarfrost, and the names of the mods are German too. Everything is in development, for Minecraft 1.21.1 on NeoForge.

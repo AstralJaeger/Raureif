@@ -24,6 +24,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
@@ -317,25 +318,24 @@ final class Stage {
     }
 
     /**
-     * Moves the camera to the best view.
+     * Moves the camera to a view that somebody has chosen. The land is not exactly the same in each new world, so a search can find
+     * another one each time.
      *
-     * @param name of the scene. With -Pscout, the next best ones get a picture too.
-     * @param search the best first
+     * @param name of the scene
+     * @param search other views, the best first. Only with -Pscout, which takes a picture of each.
      */
-    void camera(String name, Function<ClientLevel, List<View>> search) {
-        List<View> found = new ArrayList<>();
-        step("look for a good view", 150, () -> {
-            found.addAll(search.apply(minecraft.level));
-            if (found.isEmpty()) {
-                throw new IllegalStateException("There is no good view");
-            }
-            for (int i = 1; isScouting && i < found.size(); i++) {
-                int number = i;
-                camera(() -> found.get(number));
-                step("take the view as number " + number, 30, () -> picture("scout/" + name + "-" + number), () -> true);
-            }
-            camera(found::getFirst);
-        }, () -> true);
+    void camera(String name, View chosen, Function<ClientLevel, List<View>> search) {
+        if (isScouting) {
+            step("look for good views", 150, () -> {
+                List<View> found = search.apply(minecraft.level);
+                for (int i = 0; i < found.size(); i++) {
+                    int number = i;
+                    camera(() -> found.get(number));
+                    step("take view " + number, 30, () -> picture("scout/" + name + "-" + number), () -> true);
+                }
+            }, () -> true);
+        }
+        camera(() -> chosen);
     }
 
     /**
@@ -377,7 +377,7 @@ final class Stage {
             minecraft.options.fov().set(view.fieldOfView());
             minecraft.getToasts().clear();
         }, () -> {
-            boolean isThere = minecraft.player.getEyePosition().distanceTo(view.eye()) < 0.05 && missingChunks() == 0;
+            boolean isThere = isPlayerThere() && missingChunks() == 0;
             int leaves = WetterScene.leavesWaiting();
             quiet = isThere && minecraft.levelRenderer.hasRenderedAllSections() ? quiet + 1 : 0;
             if (quiet == QUIET && leaves > 0) {
@@ -391,6 +391,14 @@ final class Stage {
             }
             return settled >= QUIET;
         });
+    }
+
+    /** Whoever uses the computer meanwhile can turn the player or open a menu by accident. */
+    private boolean isPlayerThere() {
+        return minecraft.screen == null
+                && minecraft.player.getEyePosition().distanceTo(view.eye()) < 0.05
+                && Mth.degreesDifferenceAbs(minecraft.player.getYRot(), view.yaw()) < 0.1
+                && Math.abs(minecraft.player.getXRot() - view.pitch()) < 0.1;
     }
 
     private int missingChunks() {

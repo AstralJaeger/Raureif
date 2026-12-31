@@ -63,4 +63,14 @@ tasks.withType<RunGameTask>().configureEach {
     doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
 }
 
+// The title of the README: three slices with a shader pack, and the blizzard without it. See CONTRIBUTING.md.
+tasks.register<JavaExec>("mixedTitle") {
+    description = "Puts the title picture together from two runs. Does not start the game."
+    classpath = sourceSets.main.get().output
+    mainClass = "io.github.astraljaeger.raureif.pictures.MixedTitle"
+    fun picture(game: String, name: String) = layout.buildDirectory.file("$game/pictures/pictures/forest-village-$name.png").get().asFile.path
+    args(layout.buildDirectory.dir("title").get().asFile.path)
+    args(listOf("summer", "frost", "snow").map { picture("game-photon", it) } + picture("game", "blizzard"))
+}
+
 tasks.test { useJUnitPlatform() }

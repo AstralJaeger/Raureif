@@ -18,6 +18,11 @@ record Shot(String name, Picture picture, List<Place> places) {
         return places.stream().filter(what).count();
     }
 
+    /** Places in each line. */
+    int columns() {
+        return (int) count(place -> place.y() == places.getFirst().y());
+    }
+
     /** From 0 to 1. 0 if there is nothing of what it is a part of. */
     double share(Predicate<Place> what, Predicate<Place> of) {
         return (double) count(of.and(what)) / Math.max(1, count(of));
@@ -65,7 +70,7 @@ record Shot(String name, Picture picture, List<Place> places) {
      * @param what for each place whether it can belong to one, in the same order
      */
     int largestArea(boolean[] what) {
-        int columns = (int) places.stream().filter(place -> place.y() == places.getFirst().y()).count();
+        int columns = columns();
         boolean[] left = what.clone();
         int largest = 0;
         for (int start = 0; start < left.length; start++) {

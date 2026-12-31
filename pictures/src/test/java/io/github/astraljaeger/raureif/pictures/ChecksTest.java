@@ -108,6 +108,20 @@ class ChecksTest {
         assertTrue(findings.problems().getFirst().startsWith("largest area without any frost"));
     }
 
+    /** A white cloud above close leaves has moved on in the second picture. The leaves below it have as much frost as all others. */
+    @Test
+    void aCloudThatMovesIsNoMissingFrost() {
+        Shot before = closeTree(0xFFFFFF, NONE);
+        assertFine(Checks.frost(before, closeTree(SKY, SOME)));
+        assertBad(Checks.frost(before, closeTree(SKY, SOME.and(i -> i % WIDTH < 60))), "a part without frost");
+    }
+
+    private static Shot closeTree(int sky, IntPredicate isWhite) {
+        return shot(i -> i < PLACES / 3
+                ? AIR.painted(sky)
+                : new Cell("minecraft:oak_leaves", 0, 2, isWhite.test(i) ? FROST : i % 2 == 0 ? LEAF : DARK_LEAF));
+    }
+
     @Test
     void onlyPlacesSideBySideAreOneArea() {
         Shot shot = shot(i -> MEADOW);

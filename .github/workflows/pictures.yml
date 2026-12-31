@@ -9,7 +9,7 @@ on:
         description: "Only these scenes, such as bridge,wall. Empty for all"
         required: false
       scout:
-        description: "Also take the second best views, to choose from"
+        description: "Also take other good views, to choose from"
         type: boolean
         default: false
       publish:
