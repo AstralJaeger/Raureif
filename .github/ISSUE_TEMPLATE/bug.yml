@@ -2,36 +2,60 @@ name: Bug or crash
 description: Something is broken
 labels: ["status: triage", "type: bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us! You do not have to know what causes it. If you cannot answer something, write that.
+
+        **Does nothing of Raureif work at all?** Type `/raureif` in the game. Next to Serene Seasons, Homeostatic Seasons or Ecliptic Seasons, it switches itself off on purpose.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen instead?
+      description: You can drag screenshots into this field.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do before it happened?
+      description: Step by step, so that we can try the same. If it only happens sometimes, say so.
+    validations:
+      required: true
   - type: dropdown
     id: mod
     attributes:
-      label: Affected mod
+      label: Which mod is it?
+      multiple: true
       options: ["Kern", "Wetter", "Hitze", "Wasser", "Dunst", "Zeit", "Weite", "Brücke Cold Sweat", "Brücke Create", "Brücke KubeJS", "Not sure"]
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: "Versions of the mod, NeoForge and Minecraft"
-      description: "For a Brücke, also the version of the other mod, such as Cold Sweat, Create or KubeJS"
+      label: Versions
+      description: Of the Raureif mods, NeoForge and Minecraft. In the main menu, click Mods to see them. For a Brücke, also the version of the other mod, such as Create.
+      placeholder: "Kern and Wetter 0.1.0-alpha.1, NeoForge 21.1.268, Minecraft 1.21.1"
     validations:
       required: true
-  - type: textarea
-    id: steps
+  - type: dropdown
+    id: where
     attributes:
-      label: Steps to reproduce
+      label: Where did it happen?
+      options: ["Singleplayer", "On a server", "Both"]
     validations:
       required: true
-  - type: input
-    id: log
-    attributes:
-      label: Link to the log or crash report
-    validations:
-      required: false
   - type: dropdown
     id: alone
     attributes:
-      label: Does it happen with only Raureif installed?
+      label: Does it also happen with only the Raureif mods installed?
       options: ["Yes", "No", "Not tested"]
     validations:
       required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: After a crash, we need it. Drag the file into this field, or paste a link. It is `logs/latest.log`, or the newest file in `crash-reports`, in the folder of the game or of the server.
+    validations:
+      required: false

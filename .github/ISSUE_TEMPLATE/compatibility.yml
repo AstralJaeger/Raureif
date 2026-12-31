@@ -2,27 +2,36 @@ name: Compatibility
 description: Another mod does not work well with Raureif
 labels: ["status: triage", "type: compatibility"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Another season mod?** Serene Seasons, Homeostatic Seasons and Ecliptic Seasons are not supported next to Raureif, and that will stay so.
   - type: input
     id: other
     attributes:
       label: The other mod and its version
+      placeholder: "Create 6.0.10"
     validations:
       required: true
   - type: input
     id: link
     attributes:
       label: Link to the other mod
+      description: Its page on Modrinth, CurseForge or GitHub
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: "Versions of Raureif, NeoForge and Minecraft"
+      label: Versions of the Raureif mods, NeoForge and Minecraft
+      description: In the main menu, click Mods to see them.
+      placeholder: "Kern and Wetter 0.1.0-alpha.1, NeoForge 21.1.268, Minecraft 1.21.1"
     validations:
       required: true
   - type: textarea
     id: problem
     attributes:
       label: What goes wrong or is missing?
+      description: For a machine or a piece of armour, also its name. If something crashes, drag `logs/latest.log` or the crash report into this field.
     validations:
       required: true

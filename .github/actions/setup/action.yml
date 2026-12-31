@@ -1,0 +1,33 @@
+name: Set up Java and Gradle
+description: Java, a check of the Gradle wrapper, and Minecraft and NeoForge from the cache
+inputs:
+  cache:
+    description: Whether to take downloads from the cache. Only the job "Plan" of ci.yml ever writes them.
+    default: "true"
+outputs:
+  cache-hit:
+    description: Whether everything was in the cache
+    value: ${{ steps.cache.outputs.cache-hit }}
+  cache-key:
+    description: Where it is, or where it belongs
+    value: ${{ steps.cache.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        # It would keep everything that Gradle has downloaded, also the mods of others, and once for each job.
+        cache-disabled: true
+    - id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/wrapper
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/neoformruntime
+        key: minecraft-${{ runner.os }}-${{ hashFiles('gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**/*.kts') }}

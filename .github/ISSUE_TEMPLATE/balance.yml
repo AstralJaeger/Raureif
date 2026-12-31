@@ -6,24 +6,34 @@ body:
     id: feel
     attributes:
       label: "What feels too hard, easy or slow?"
+      description: Tell us what happened to you, and how it would be more fun. Your opinion is enough, you need no numbers.
     validations:
       required: true
   - type: input
     id: season
     attributes:
-      label: Season
+      label: "In which season and biome?"
+      placeholder: "Winter, in a taiga"
     validations:
       required: false
   - type: textarea
     id: settings
     attributes:
       label: Changed settings
-      description: "The [server settings](https://github.com/AstralJaeger/Raureif/blob/main/wiki/packs/settings.md) that differ from the defaults"
+      description: Settings of Raureif that you or your server have changed, if you know them
     validations:
       required: false
   - type: input
     id: pack
     attributes:
       label: Modpack
+      description: Its name and version, if you play one
+    validations:
+      required: false
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of the Raureif mods
+      description: In the main menu, click Mods to see them.
     validations:
       required: false
