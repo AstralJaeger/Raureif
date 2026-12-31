@@ -17,6 +17,8 @@ Which question to ask:
 | How cold is it usually at night on another date? | `ClimateApi.get().usualNightTemperature(level, pos, calendarTime)`, on the server. Experimental. |
 | Is it night for the temperature now? | `ClimateApi.get().isNight(level)`, on the server. Experimental. |
 | How cold is it, for something the player sees or hears? | `ClimateApi.get().clientTemperature(level, pos)`, on the client |
+| How warm is a place always, without season, night and weather? | `ClimateApi.get().clientBaseTemperature(level, biome, y)`, on any thread of the client. Experimental. |
+| What do season, night and conditions add now, for all that the player sees? | `ClimateApi.get().clientGeneralOffset(level)`, on the client. Without modifiers such as smoke, which are only in one place. Experimental. |
 
 - **Do not ask the biome** for rain or snow on the server. `Biome.getPrecipitationAt` still gives the answer of vanilla there. On a client, it matches what the player sees, but only on the client thread. Close to 0 °C, that is a mix of rain and snow.
 - **`clientTemperature` is meant for the surroundings of the player.** Modifiers and conditions count at the position of the player, so far away it can be wrong if one of them depends on the place. It follows the server with a delay of up to 10 seconds, and is `NaN` while it is unknown, for example shortly after joining or while Raureif is switched off on the server. It is experimental and can still change.

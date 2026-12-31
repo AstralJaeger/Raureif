@@ -1,6 +1,6 @@
 # Your first year
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1, Raureif: Weite 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.1, Raureif: Zeit 0.1.0-alpha.1, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Welcome! With Raureif, the year decides what grows, what falls from the sky and what you should have ready. This page is all you need to begin. The days are for plains, where most worlds start. A name in brackets means that you only need the line if you have that mod.
 
@@ -50,6 +50,7 @@ You always get at least 2 minutes of warning, with a sound, an icon and another 
 - **Many furnaces in one place make smog,** and rain through smog slows down your crops. Spread them out, or plant trees around them. (Dunst)
 - **Some of your walls turn mossy or crack.** An axe makes them new, and honeycomb keeps them as they are. (Zeit)
 - **Deserts, jungles and other rare places are far away.** Take a horse or a boat, and bring seeds and saplings home. (Weite)
+- **Follow the signs.** Beside broken bridges and old paths, they tell you where the next village is. (Wege)
 
 ## Read on
 

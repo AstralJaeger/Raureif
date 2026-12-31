@@ -12,6 +12,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Kern tells other mods the exact time of its calendar and when it has started, and the temperature by day, which leaves out the colder nights.
 - Kern tells other mods the usual temperature by day and at night on another date, and whether it is night now. This part of the API is experimental.
 - Clients know the temperature around the player, so mods can use it for what players see and hear. This part of the API is experimental.
+- Mods can ask on a client for the part of the temperature that never changes in a place, also from the threads that draw chunks, and for what season, night and weather add to it. This part of the API is experimental.
 - Kern tells other mods when rain or a thunderstorm starts and ends. Mods can add conditions of their own, such as a heatwave, together with a temperature.
 - Pack makers can choose the heat sources with the block tag `raureif_kern:heat_sources`.
 - Hot machines of Create, Mekanism, Immersive Engineering, Iron Furnaces and EnderIO are heat sources while they run, for example a Blaze Burner with a blaze. Pack makers can add others by their state with the data map `raureif_kern:heat_sources`, and leave out whole mods with the setting `heat.ignoredMods`.
@@ -28,7 +29,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - `/raureif climate` also shows what else changes the temperature in a place, such as smoke in a frost. Mods can ask how much of the temperature comes from a single condition. This part of the API is experimental.
 - Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
 - Mods can tell others about something that is only true in some places, such as acid rain, without knowing each other. This part of the API is experimental.
-- Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons. Next to one of them, all Raureif mods except Weite switch themselves off, and a warning says what to do. The game still starts and the date of the world is kept.
+- Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons. Next to one of them, all Raureif mods except Weite and Wege switch themselves off, and a warning says what to do. The game still starts and the date of the world is kept.
 - `/raureif` alone lists the commands that you can use. `/raureif climate` also shows the IDs of conditions, which some settings ask for.
 - Packs can give seasons to dimensions of other mods with the tag `raureif_kern:has_seasons`.
 - Numbers in the answers of commands have the decimal sign of the language of each player. Mods can use this too. This part of the API is experimental.
@@ -132,6 +133,14 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Only the server needs Weite. Players can join with or without it, and it needs no other mod.
 - Do not remove Weite from a world that was created with it, or new land does not fit to the old.
 
+## wege 0.1.0-alpha.1
+
+- New land has remains of ancient roads: broken bridges over rivers, and short pieces of path. They follow the land, leave other structures free, and never float.
+- Many of them have a sign with the kind of a village, its direction and its distance. The village is really there. Players with Wege read it in their language, all others in English.
+- Packs can change how many remains there are with a structure set, and what signs point to with the structure tag `raureif_wege:signposted`. Servers can turn off both.
+- Land that is already there never changes. Wege adds no blocks, so you can remove it from a world at any time.
+- Only the server needs Wege. Players can join with or without it, and it needs no other mod.
+
 ## wetter 0.1.0-alpha.1
 
 - Crops grow more slowly than in vanilla, depending on the temperature by day. They are fastest at 10 to 14 °C, take three times as long as in vanilla at 24 °C, and do not grow at 6 °C or less or at 44 °C or more. Spring is a little better and fall a little worse.
@@ -176,6 +185,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Servers can limit each event for a season of 36 days or switch it off, and set the warning time, in the `events` section of the settings.
 - Pack makers can choose which hives rest with the block tag `raureif_wetter:resting_hives`. Servers can turn the rest off with the setting `bees.restInWinter`.
 - Pack makers can set the temperatures and the speed of each crop and sapling, or let it grow as in vanilla, with the data map `raureif_wetter:crop_growth`. They can choose which crops refuse bone meal with the block tag `raureif_wetter:crops`.
+- Leaves show hoarfrost where it is below 0 °C, also those of other mods. It is only on the screen, and players can turn it off.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.
 

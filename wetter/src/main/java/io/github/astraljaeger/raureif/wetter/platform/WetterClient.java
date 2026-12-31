@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -19,11 +20,12 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Entry point on the client. Nothing outside of it may lead to client classes, or a dedicated server crashes. */
 @Mod(value = WetterMod.ID, dist = Dist.CLIENT)
 public final class WetterClient {
-    public WetterClient(ModContainer container) {
+    public WetterClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, WetterClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ClimateApi.get()
                 .registerHudLine(ResourceLocation.fromNamespaceAndPath(WetterMod.ID, "event"), new EventHud());
+        modBus.addListener(EventPriority.LOWEST, FrostedLeaves::onModels);
         NeoForge.EVENT_BUS.addListener(WetterClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(EventSky::onFogColour);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlizzardOnScreen::onFog);
@@ -31,6 +33,9 @@ public final class WetterClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone event) -> {
             EventSky.reset();
             BlizzardOnScreen.onNewPlace();
+            if (event.getOldPlayer().level() != event.getNewPlayer().level()) {
+                HoarFrostOnScreen.clear();
+            }
         });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clear());
         // A proxy can move a player to another server without logging out. The event arrives after this.
@@ -42,6 +47,7 @@ public final class WetterClient {
         ClientSnow.clear();
         EventSky.reset();
         BlizzardOnScreen.clear();
+        HoarFrostOnScreen.clear();
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -58,6 +64,7 @@ public final class WetterClient {
         EventSky.tick(notice == null ? null : notice.type());
         HailOnScreen.tick(minecraft, minecraft.level, notice, time);
         BlizzardOnScreen.tick(minecraft, minecraft.level, minecraft.player, notice, time);
+        HoarFrostOnScreen.tick(minecraft, minecraft.level, minecraft.player.blockPosition());
         EventNotice first = ClientEvents.DISPLAY.takeNew(time);
         if (first == null) {
             return;

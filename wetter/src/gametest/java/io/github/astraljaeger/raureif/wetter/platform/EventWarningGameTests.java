@@ -98,7 +98,8 @@ public final class EventWarningGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(BlizzardOnScreen|CameraSound|EventHud|EventSky|HailOnScreen|SnowOnScreen|WetterClient)(?![A-Za-z])");
+            + "|platform/(BlizzardOnScreen|CameraSound|EventHud|EventSky|FrostedLeaves|HailOnScreen|HoarFrostOnScreen|SnowOnScreen"
+            + "|WetterClient)(?![A-Za-z])");
 
     private EventWarningGameTests() {}
 
@@ -708,6 +709,9 @@ public final class EventWarningGameTests {
                 "raureif_wetter.configuration.blizzard",
                 "raureif_wetter.configuration.fog",
                 "raureif_wetter.configuration.fog.tooltip",
+                "raureif_wetter.configuration.hoarfrost",
+                "raureif_wetter.configuration.hoarfrost.enabled",
+                "raureif_wetter.configuration.hoarfrost.enabled.tooltip",
                 "raureif_wetter.configuration.warnings",
                 "raureif_wetter.configuration.warnings.tooltip"));
         for (WeatherEvent type : WeatherEvent.values()) {
@@ -784,7 +788,12 @@ public final class EventWarningGameTests {
                         "ClientLevelMixin",
                         "EventHud",
                         "EventSky",
+                        "FrostedLeaves",
+                        "FrostedLeaves$Frost",
                         "HailOnScreen",
+                        "HoarFrostOnScreen",
+                        "HoarFrostOnScreen$LastPlace",
+                        "HoarFrostOnScreen$Leaves",
                         "SnowOnScreen",
                         "WetterClient"), "classes that use the client");
         helper.succeed();

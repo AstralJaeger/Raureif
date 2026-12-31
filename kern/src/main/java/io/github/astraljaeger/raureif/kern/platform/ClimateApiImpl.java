@@ -19,6 +19,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -92,6 +93,16 @@ public final class ClimateApiImpl implements ClimateApi {
     }
 
     @Override
+    public float clientBaseTemperature(Level level, net.minecraft.core.Holder<Biome> biome, int y) {
+        return level.isClientSide ? ClientClimate.baseTemperature(level, biome, y) : Float.NaN;
+    }
+
+    @Override
+    public float clientGeneralOffset(Level level) {
+        return level.isClientSide ? ClientClimate.generalOffset(level) : Float.NaN;
+    }
+
+    @Override
     public float usualDayTemperature(ServerLevel level, BlockPos pos, long calendarTime) {
         return isActive() ? usualTemperature(level, pos, calendarTime, false) : SWITCHED_OFF_TEMPERATURE;
     }
@@ -123,10 +134,19 @@ public final class ClimateApiImpl implements ClimateApi {
             return SWITCHED_OFF_TEMPERATURE;
         }
         float result = usualTemperature(level, pos, calendarTime(level), night);
+        return KernMod.CONDITIONS.addOffsets(level, pos, addModifiers(result, level, pos));
+    }
+
+    private float addModifiers(float result, ServerLevel level, BlockPos pos) {
         for (ClimateModifier modifier : active) {
             result += modifier.offset(level, pos);
         }
-        return KernMod.CONDITIONS.addOffsets(level, pos, result);
+        return result;
+    }
+
+    /** What all modifiers add together at a position. */
+    float modifierOffset(ServerLevel level, BlockPos pos) {
+        return isActive() ? addModifiers(0f, level, pos) : 0f;
     }
 
     @Override

@@ -13,7 +13,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | All | [Other season mods](guide/other-season-mods.md) | Why Raureif can be switched off |
 | Wetter | [Farming](guide/farming.md) | How fast crops and trees grow, roofs, heat and bone meal |
 | Wetter | [Bees in winter](guide/bees.md) | When bees rest, and how to keep a hive active |
-| Wetter | [Rain, snow and thunderstorms](guide/rain-and-snow.md) | When and where it rains or snows |
+| Wetter | [Rain, snow and thunderstorms](guide/rain-and-snow.md) | When and where it rains or snows, and hoarfrost on trees |
 | Wetter | [Snow on the ground](guide/snow-on-the-ground.md) | How snow builds up and melts |
 | Wetter | [Ice](guide/ice.md) | When water freezes, and how to keep it liquid |
 | Wetter | [Places you leave](guide/places-you-leave.md) | What happens while you are away |
@@ -31,6 +31,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | Dunst | [Acid rain](guide/acid-rain.md) | What it does to crops, and how to protect them |
 | Zeit | [Aging blocks](guide/aging.md) | Which stones turn mossy or crack, how to prevent it, and how to make them new |
 | Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, how far away deserts, snow and jungles are, and what happens with maps |
+| Wege | [Ancient roads](guide/ancient-roads.md) | Broken bridges, pieces of path, and what their signs say |
 | Kern | [With Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) | Seasons and weather in Cold Sweat, and how to survive winter there |
 | All | [With Create](guide/with-create.md) | Water wheels, Blaze Burners, pumps, and how to stay warm in a train |
 | All | [With Mekanism](guide/with-mekanism.md) | MekaSuit, heaters and generators |
@@ -41,7 +42,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 
 | Mod | Page | What it is about |
 | --- | --- | --- |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), [Wege](packs/settings-wege.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
 | All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, and for strict water and air |
 | All | [Scripts with KubeJS](packs/kubejs.md) | Events and queries for scripts, with examples |
@@ -66,6 +67,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | Dunst | [Machines that give off smoke](packs/emissions.md) | How much smoke a block gives off, and which crops do not mind acid rain |
 | Zeit | [Blocks that age](packs/aging.md) | Blocks of other mods, damp blocks, and blocks that keep others new |
 | Weite | [Other biome mods](packs/biome-mods.md) | Terralith, Tectonic, TerraBlender and others |
+| Wege | [Remains and signs](packs/settings-wege.md) | How many there are, and what signs point to |
 
 ## Reference for mod developers
 

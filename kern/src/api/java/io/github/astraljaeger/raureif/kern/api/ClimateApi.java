@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -186,6 +187,30 @@ public interface ClimateApi {
      */
     @ApiStatus.Experimental
     float clientTemperature(Level level, BlockPos pos);
+
+    /**
+     * The part of {@link #clientTemperature} that a place always has: from its biome and its height, but without season, night,
+     * modifiers and conditions. Unlike that method, any thread of a client can call this, such as those that draw chunks. New and
+     * not used by other mods yet, so it can still change.
+     *
+     * @param level the level of the client
+     * @param y the height of the place
+     * @return degrees Celsius, or {@link Float#NaN} whenever {@link #clientTemperature} is unknown
+     */
+    @ApiStatus.Experimental
+    float clientBaseTemperature(Level level, net.minecraft.core.Holder<Biome> biome, int y);
+
+    /**
+     * What season, night and conditions add to {@link #clientBaseTemperature} now, for everything that the player sees. It leaves
+     * out modifiers such as smoke, because those can be different a few blocks away. Conditions count as they are where the player
+     * stands, so the cold of a blizzard is missing while the player is in a desert. It changes as slowly as
+     * {@link #clientTemperature}. Only call it on the client thread. New and not used by other mods yet, so it can still change.
+     *
+     * @param level the level of the client
+     * @return degrees Celsius, or {@link Float#NaN} whenever {@link #clientTemperature} is unknown
+     */
+    @ApiStatus.Experimental
+    float clientGeneralOffset(Level level);
 
     /**
      * Whether a motion-blocking block or a fluid is anywhere above the position, including glass and leaves. The block

@@ -47,7 +47,8 @@ final class TemperatureSync {
 
     private static boolean differs(TemperaturePayload last, TemperaturePayload now) {
         return last.altitudeCooling() != now.altitudeCooling()
-                || Math.abs(last.offset() - now.offset()) >= SMALLEST_CHANGE;
+                || Math.abs(last.offset() - now.offset()) >= SMALLEST_CHANGE
+                || Math.abs(last.local() - now.local()) >= SMALLEST_CHANGE;
     }
 
     static TemperaturePayload measure(ServerLevel level, BlockPos pos) {
@@ -56,6 +57,9 @@ final class TemperatureSync {
         float known = LocalClimate.temperature(
                 BiomeClimate.yearlyAverage(level.getBiome(pos)), 0f, false, pos.getY(), altitudeCooling);
         return new TemperaturePayload(
-                level.dimension(), ClimateApi.get().temperature(level, pos) - known, altitudeCooling);
+                level.dimension(),
+                ClimateApi.get().temperature(level, pos) - known,
+                ((ClimateApiImpl) ClimateApi.get()).modifierOffset(level, pos),
+                altitudeCooling);
     }
 }

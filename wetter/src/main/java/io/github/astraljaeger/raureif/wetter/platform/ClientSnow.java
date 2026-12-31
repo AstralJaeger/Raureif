@@ -73,6 +73,11 @@ final class ClientSnow {
         }
     }
 
+    /** See {@link #coldElsewhere}. */
+    static float coldElsewhere() {
+        return coldElsewhere;
+    }
+
     /** What to draw and play. Close to the limit, rain and snow mix. */
     static Precipitation onScreen(ClimateApi climate, Level level, BlockPos pos, Precipitation vanilla) {
         return rainOrSnow(climate, level, pos, vanilla, SnowRule.shift(pos.getX(), pos.getZ()));
