@@ -21,7 +21,7 @@ When a season starts, Wetter plans its weather: rain, hail, late and early frost
 
 ## Warnings
 
-Warnings come at least 2 minutes before an event starts:
+Warnings come before an event starts. There is time to go home, but not to finish the tunnel first. [Exact times and damage](../packs/danger-times.md) has the numbers, if you really want to know.
 
 - **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar. For a heatwave and a blizzard, it also says what helps.
 - **A sound** tells you once per event, wherever you are in the dimension, also underground. It has a subtitle and follows the volume for weather.

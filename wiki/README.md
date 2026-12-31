@@ -54,6 +54,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | Wetter | [Crop and sapling growth](packs/crop-growth.md) | Temperatures and speed of each plant |
 | Wetter | [Bone meal in cold and heat](packs/bone-meal.md) | Which crops refuse it |
 | Wetter | [Weather events by season](packs/weather-plan.md) | How many events are planned, and how rain fits in |
+| Wetter, Hitze | [Exact times and damage](packs/danger-times.md) | How long players survive heat and cold, how long events last, and what they cost |
 | Wetter | [Icons and sounds of weather events](packs/icons-and-sounds.md) | What a resource pack can replace |
 | Wetter | [Hail](packs/hail.md) | Which crops it harms |
 | Wetter | [Resting hives](packs/hives.md) | Which hives rest in winter |
