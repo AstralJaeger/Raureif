@@ -6,6 +6,7 @@ on:
       - wiki/**
       - website/**
       - rpt/**
+      - presets/evening/**
       - packtest/mods.txt
       - pictures/mods.txt
       - logo/icon.png

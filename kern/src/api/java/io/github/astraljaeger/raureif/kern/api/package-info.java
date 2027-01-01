@@ -1,2 +1,2 @@
-/** Public API of Raureif: Kern. Experimental until Raureif: Hitze ships. */
+/** Public API of Raureif: Kern. Most of it is experimental, so it can still change. */
 package io.github.astraljaeger.raureif.kern.api;

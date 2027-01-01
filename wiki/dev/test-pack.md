@@ -12,7 +12,7 @@
 | `pack/` | What gets into the folder of the game: a welcome with the version, and data |
 | `prism/`, `server/` | What is in the two zips that people download once |
 
-`website/start/rpt/index.md` is the page.
+`website/start/rpt/index.md` is the page. The zip with a [whole year in one evening](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening) is made from `presets/evening`. It is not a part of the pack, because it is only for single worlds.
 
 ## How an update gets to a player
 
@@ -23,6 +23,8 @@
 - **The updater is one fixed version with a hash.** Normally, a second program replaces it from GitHub before each start, without looking at what it gets. We start it directly instead.
 - **The address of `pack.toml` is in the launcher of every player.** It must never change.
 - GitHub may keep old files for up to ten minutes. Who starts the game just then can see that a hash is wrong. They can play without the update, or try again later.
+
+- **The pack cannot choose Java 21 itself.** Prism looks for a fitting Java only if "Auto-detect Java version" is on in its own settings, and that is off for everybody who once chose a Java there. An instance can only name a fixed path, which is another one on every computer. `AutomaticJava` in `instance.cfg` only notes that Prism has chosen the path. So the page explains it.
 
 *Why not the format of Modrinth or CurseForge:* Prism can only update such a pack by hand.
 

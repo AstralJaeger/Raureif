@@ -140,4 +140,54 @@ growthInHeavySmog = 0.0
 
 Everything gives off twice as much smoke, so ten furnaces that never stop are enough for haze. Crops hardly grow in acid rain, and not at all in heavy smog.
 
+**Evening:** a whole year in about 4 hours, for a world in which a few people want to try everything. It is not made for a world that should last. For a single world, put the files into its folder `serverconfig`, and not into `defaultconfigs`. The [Public Test](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening) has them as a zip.
+
+`presets/evening/raureif_kern-server.toml`:
+
+```toml
+[calendar]
+seasonLengthDays = 3
+```
+
+A day stays 20 minutes long, so there are 12 nights in a year. The temperature goes from the coldest to the warmest day in 2 hours.
+
+`presets/evening/raureif_wetter-server.toml`:
+
+```toml
+[growth]
+slowdown = 1.5
+
+[events]
+maxHeatwaves = 30
+maxBlizzards = 30
+maxHail = 30
+maxThunderstorms = 12
+```
+
+- **Crops take half as long as usual.** A field of wheat in rows gives about 1.6 harvests in spring, 1.8 in summer and 1.2 in fall. With the usual speed, it would be less than one in each season.
+- **The limits are for 36 days,** so the plan divides them by 12. With the usual ones, a season of 3 days has no heatwave, no blizzard, no hail and no thunderstorm. With these, seven of eight summers have a heatwave, and seven of eight winters a blizzard. There is at most one or two of each, because a calm day has to follow.
+- **No event takes more than an eighth of its season,** so heatwaves, blizzards and the early frost last seven and a half minutes. That is still enough to freeze to death.
+- **The first four days of a new world are calm,** as always. Here, these are all of spring and the first day of summer. So a late frost and hail in spring only come from the second year on.
+- **Snow** lies in plains for a good hour, mostly two or three layers deep. Bees rest for an hour and a half.
+
+`presets/evening/raureif_wasser-server.toml`:
+
+```toml
+[drought]
+dryDays = 1
+```
+
+A summer has only 3 days. With the usual 4 dry days, a drought without a heatwave would need a dry time that already begins in spring.
+
+`presets/evening/raureif_zeit-server.toml`:
+
+```toml
+[aging]
+speed = 12.0
+```
+
+Moss and cracks would take years otherwise.
+
+Smoke, water, animals, and heat and cold of players keep their usual speed. So young animals grow up within a season, and a factory needs as many hours for smog as always.
+
 Leave out the files of mods that the pack does not have.

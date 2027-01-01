@@ -16,9 +16,14 @@ public final class LocalNumbers {
 
     private LocalNumbers() {}
 
-    /** Always with this many decimal places. Never shows a negative zero. */
+    /**
+     * Always with this many decimal places. Never shows a negative zero. What another mod adds to a temperature can be no number
+     * at all, and then this says so.
+     */
     public static MutableComponent exactly(double value, int decimals) {
-        return text(BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP));
+        return Double.isFinite(value)
+                ? text(BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP))
+                : Component.literal(Double.toString(value));
     }
 
     /** Without zeros at the end that say nothing. Never shows a negative zero. */

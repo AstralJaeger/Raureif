@@ -1,7 +1,7 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
-// Everything below https://raureif.astraljaeger.dev/rpt/ except for the page: the modpack "Raureif: Public Test", and the two zips to
-// begin with. See wiki/dev/test-pack.md. The test of the pack is in raureif.packtest.gradle.kts.
+// Everything below https://raureif.astraljaeger.dev/rpt/ except for the page: the modpack "Raureif: Public Test", and the zips that
+// people download once. See wiki/dev/test-pack.md. The test of the pack is in raureif.packtest.gradle.kts.
 
 val folder = layout.projectDirectory.dir("rpt")
 val updater = packUpdaterFile()
@@ -41,10 +41,19 @@ val zips = TestPack.ZIPS.map { (kind, file) ->
     }
 }
 
+val shortYear = tasks.register<Zip>("rptShortYear") {
+    description = "Packs ${TestPack.SHORT_YEAR}."
+    archiveFileName = TestPack.SHORT_YEAR
+    destinationDirectory = layout.buildDirectory.dir("rpt/zips")
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+    from(layout.projectDirectory.dir("presets/evening")) { into("serverconfig") }
+}
+
 tasks.register<Sync>("rpt") {
     group = "documentation"
     description = "Makes the modpack \"Raureif: Public Test\" for the website."
     from(rptPack)
-    from(zips)
+    from(zips, shortYear)
     into(layout.buildDirectory.dir("rpt/site"))
 }

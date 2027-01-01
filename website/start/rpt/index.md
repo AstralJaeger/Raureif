@@ -8,7 +8,7 @@ hide:
 
 # Raureif: Public Test
 
-A small modpack with all Raureif mods, a few large machine mods and a wide world to freeze in. It is an alpha, so things will go wrong. That is what you are here for: **you are the test persons.** There is no control group, and winter has read no safety rules.
+A small modpack with all eight Raureif mods, a few large machine mods and a wide world to freeze in. It is an alpha, so things will go wrong. That is what you are here for: **you are the test persons.** There is no control group, and winter has read no safety rules.
 
 ## Install it
 
@@ -23,8 +23,19 @@ A small modpack with all Raureif mods, a few large machine mods and a wide world
 
 That is all. Two things that can be good to know:
 
-- **Java:** Prism takes Java 21 by itself, also the right one for a Mac with an Apple chip. If it asks you, say yes.
+- **Java:** the pack needs Java 21. Usually, Prism 9 or newer finds or downloads it by itself, also the right one for a Mac with an Apple chip. If it asks you, say yes. If you have chosen a Java for all your packs, Prism may take that one instead: see [The pack does not start](#the-pack-does-not-start).
 - **Memory:** the pack may use 6 GB. If your computer only has 8 GB, right-click the pack, then **Edit**, **Settings**, and set the maximum to 4096 MB.
+
+### The pack does not start
+
+If Prism says **"This instance is not compatible with Java version 24"**, or another number, it has taken the wrong Java. This changes it for this pack only:
+
+1. Right-click the pack, then **Edit**, **Settings**, and open the tab **Java**.
+2. Tick **Java Installation** and click **Detect**. In older versions of Prism, it is called **Auto-detect**.
+3. Choose a version that begins with 21. If there is none, click **Open Java Downloader** or **Download Java**, and take 21 there.
+4. Click **Test Settings** or **Test**. If it says that it works, close the window and start the pack.
+
+*If you want Prism to do this for all packs:* in its own settings, below Java, tick **Auto-detect Java version**.
 
 ## Update it
 
@@ -50,7 +61,26 @@ You need Java 21 and about 6 GB of free memory.
 
 The server updates itself each time that it starts, too. Make a copy of the folder `world` now and then.
 
+## A whole year in one evening
+
+A year takes 48 hours of play. If you only have one evening, make a world in which a season has 3 days and a year takes about 4 hours. Your other worlds stay as they are.
+
+1. Create a new world with **Allow Commands** on. When you are in it, click **Save and Quit to Title**.
+2. Select the world, click **Edit**, then **Open World Folder**.
+3. Download [the short year](Raureif%20Short%20Year.zip) and unpack it. Put the files from its folder `serverconfig` into the folder `serverconfig` of the world.
+4. Play the world. The top left must say **Spring, day 1 of 3**.
+
+On a server, stop it, put the files into `world/serverconfig`, and start it again.
+
+- **The first 80 minutes are calm.** Build a house, sow, and do not get used to it.
+- **After that, each season has its own idea of fun.** Most years have a heatwave in summer, a frost in fall and a blizzard in winter. Each only lasts seven and a half minutes. You will not call them short.
+- **Crops grow twice as fast as usual,** so a field is ripe once or twice in each season except for winter. That is for wheat in rows with a gap between them: without gaps, it takes twice as long, as always.
+- **The winter was too kind?** Type `/raureif event start blizzard`.
+- **You want to keep the world?** Then leave the files in it. Without them, the date jumps.
+
 ## Report something
+
+**It does not start at all?** Look at [the right Java](#the-pack-does-not-start) first.
 
 Strange, unfair, ugly, too cold, or just not funny? [Tell us with this form](https://github.com/AstralJaeger/Raureif/issues/new?template=public-test.yml). It asks for these:
 

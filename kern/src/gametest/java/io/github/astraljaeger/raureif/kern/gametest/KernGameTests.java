@@ -197,6 +197,8 @@ public final class KernGameTests {
         numbers.put(LocalNumbers.exactly(-0.4, 1), "-0.4");
         numbers.put(LocalNumbers.exactly(-0.04, 1), "0.0");
         numbers.put(LocalNumbers.exactly(20, 1), "20.0");
+        numbers.put(LocalNumbers.exactly(Float.NaN, 1), "NaN");
+        numbers.put(LocalNumbers.exactly(Float.NEGATIVE_INFINITY, 1), "-Infinity");
         numbers.put(LocalNumbers.atMost(20, 1), "20");
         numbers.put(LocalNumbers.atMost(0, 2), "0");
         numbers.put(LocalNumbers.atMost(0.25f, 2), "0.25");

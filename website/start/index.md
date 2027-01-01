@@ -98,11 +98,13 @@ Three more connect them with [Create](guide/with-create.md), [Cold Sweat](guide/
 
 ## Get it
 
-The mods are on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, except for the Brücken, on CurseForge, for Minecraft 1.21.1 on NeoForge. **They are alphas,** so make copies of your world. [All links, and how to install them](https://github.com/AstralJaeger/Raureif#install)
+For Minecraft 1.21.1 on NeoForge. **These are alphas,** so make copies of your world.
+
+- **You want to play?** Take the [Public Test](rpt/index.md). It is a small modpack with all eight mods, which updates itself. That is right for most people.
+- **You want single mods for your own pack?** They are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). [How to install them](https://github.com/AstralJaeger/Raureif#install)
+- **You prefer CurseForge?** Soon. Kern, Weite and Wege are uploaded, and CurseForge is still looking at them. The others follow.
 
 On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough.
-
-**You only want to try it?** The [Public Test](rpt/index.md) is a small modpack with all of them, which updates itself.
 
 **Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
 

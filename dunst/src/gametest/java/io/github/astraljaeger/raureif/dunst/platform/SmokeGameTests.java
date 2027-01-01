@@ -470,7 +470,7 @@ public final class SmokeGameTests {
         helper.succeed();
     }
 
-    private static void assertClearing(AirSession session, double dry, double rain, String when) {
+    static void assertClearing(AirSession session, double dry, double rain, String when) {
         Clearing clearing = AirRules.INSTANCE.measure(session.level, session.chunk());
         session.helper.assertTrue(
                 Math.abs(clearing.dry() - dry) < EXACT && Math.abs(clearing.rain() - rain) < EXACT, when + ": " + clearing);

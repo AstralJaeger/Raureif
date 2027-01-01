@@ -195,6 +195,9 @@ abstract class TestPack : DefaultTask() {
         /** What people download once, by its folder in rpt. Prism takes the name of the pack from that of the file. */
         val ZIPS = mapOf("prism" to "Raureif Public Test.zip", "server" to "Raureif Public Test Server.zip")
 
+        /** The preset for an evening, ready for the folder of a world. */
+        const val SHORT_YEAR = "Raureif Short Year.zip"
+
         private val VERSION = Regex("""[1-9]\d*\.[1-9]\d*""")
         private val MODRINTH = Regex("""https://modrinth\.com/mod/([a-z0-9-]+)""")
     }

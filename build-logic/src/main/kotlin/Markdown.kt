@@ -102,7 +102,7 @@ object Markdown {
             return root.resolve(if (page.isEmpty()) "website/start/index.md" else "wiki/$page.md") to anchor
         }
         WebsitePages.OVERVIEWS.entries.find { path == "$WEBSITE${it.value}/" }?.let { return root.resolve("wiki/README.md") to it.key }
-        if (path == TestPack.ADDRESS || TestPack.ZIPS.values.any { path == TestPack.ADDRESS + it }) {
+        if (path == TestPack.ADDRESS || (TestPack.ZIPS.values + TestPack.SHORT_YEAR).any { path == TestPack.ADDRESS + it }) {
             return root.resolve("website/start/rpt/index.md") to anchor
         }
         if (path.startsWith(WEBSITE)) return root.resolve("wiki").resolve(path.removePrefix(WEBSITE)) to anchor

@@ -267,22 +267,52 @@ public final class TogetherGameTests {
     public static void hailInSmog(GameTestHelper helper) {
         try (AirSession session = session(helper)) {
             session.command("raureif season set summer 10");
-            session.rule(GameRules.RULE_WEATHER_CYCLE, true); // off in the test server
-            session.level.setWeatherParameters(1, 0, false, false); // from here on, Wetter decides
-            session.command("raureif event start hail");
-            ServerLevelData data = (ServerLevelData) session.level.getLevelData();
-            long time = data.getGameTime();
-            session.later(() -> data.setGameTime(time));
-            Method weather = ObfuscationReflectionHelper.findMethod(ServerLevel.class, "advanceWeatherCycle");
-            for (int i = 0; i < 200; i++) {
-                call(weather, session.level);
-                data.setGameTime(data.getGameTime() + 1);
-                session.step(1);
-            }
-            helper.assertTrue(session.level.isRaining(), "the test needs the rain of the hail");
+            startInTheSky(session, "hail");
             session.pass(AcidRain.WARNING);
             session.setSmoke(500);
             helper.assertTrue(AirApi.get().isInAcidRain(session.level, session.at(8, 1, 8)), "acid rain");
+        }
+        helper.succeed();
+    }
+
+    /** Starts an event of Wetter that brings rain, and waits until it falls. */
+    private static void startInTheSky(AirSession session, String event) {
+        session.rule(GameRules.RULE_WEATHER_CYCLE, true); // off in the test server
+        session.level.setWeatherParameters(0, 0, false, false);
+        session.step(1); // from here on, Wetter decides
+        session.command("raureif event start " + event);
+        ServerLevelData data = (ServerLevelData) session.level.getLevelData();
+        long time = data.getGameTime();
+        session.later(() -> data.setGameTime(time));
+        Method weather = ObfuscationReflectionHelper.findMethod(ServerLevel.class, "advanceWeatherCycle");
+        for (int i = 0; i < 200; i++) {
+            call(weather, session.level);
+            data.setGameTime(data.getGameTime() + 1);
+            session.step(1);
+        }
+        session.helper.assertTrue(session.level.isRaining(), "the test needs the rain of " + event);
+    }
+
+    /** Smog goes away fast in Wetter's rain, slower in its snow, which also falls in plains, and slowest on cold dry days. */
+    @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
+    public static void weatherClearsTheAir(GameTestHelper helper) {
+        try (AirSession session = session(helper)) {
+            session.command("raureif season set summer 10");
+            startInTheSky(session, "hail");
+            SmokeGameTests.assertClearing(session, 0.01, 0.08, "in the rain of a hailstorm");
+        }
+        try (AirSession session = session(helper)) {
+            session.command("raureif season set winter 19");
+            SmokeGameTests.assertClearing(session, 0.005, 0.08, "on a calm day in winter");
+            startInTheSky(session, "blizzard");
+            SmokeGameTests.assertClearing(session, 0.005, 0.04, "in the snow of a blizzard");
+        }
+        try (AirSession session = session(helper)) {
+            session.command("raureif season set spring 18");
+            SmokeGameTests.assertClearing(session, 0.01, 0.08, "on a mild day in spring");
+            session.command("raureif event start late_frost");
+            session.step(2);
+            SmokeGameTests.assertClearing(session, 0.005, 0.08, "in a late frost");
         }
         helper.succeed();
     }
