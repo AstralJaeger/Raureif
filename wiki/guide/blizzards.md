@@ -2,15 +2,15 @@
 
 [Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
 
-A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day, which is 10 to 20 minutes of play. There are 3 to 9 each winter. You can hardly see anything, and the snow gets deep fast. **With Hitze, it can kill you.**
+A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day. There are 3 to 9 each winter. You can hardly see anything, and the snow gets deep fast. **With Hitze, it can kill you.** Nobody has ever been sorry for going home too early.
 
 **What to do when the warning comes**
 
 - **Go home and light a fire.** Below a roof with a lit campfire, furnace or another heat source within 8 blocks, you can wait as long as you like, in every place.
-- **On the way, a campfire is enough,** even without a roof. Snow does not put it out. So carry one in winter.
+- **On the way, a campfire is enough,** even without a roof. Snow does not put it out. So carry one in winter. If you cannot find your house, stop looking for it, put the campfire down and stay there. Without a campfire, dig into the ground and close the hole above you. That gives you more time, and below y = 40 it is enough.
 - **A cellar below y = 40 helps too.** Water and Fire Resistance do not help against cold.
 - **Warm clothes** give you more time, and below a roof you often need no fire then. See [Warm and cool clothes](clothes.md).
-- **Sleeping** ends it, if you have a bed in a safe place and it is night. Light your fire first: two minutes of warning are enough for that.
+- **Sleeping** ends it, if you have a bed in a safe place and it is night. Light your fire first. The warning leaves you enough time for that.
 - **Crops** need a heat source as well as a roof.
 
 **What happens where**
@@ -24,7 +24,7 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 | Below a roof or underground | No fog, and the wind is quieter. |
 | Nether, End, and dimensions with the rain of the Overworld | No blizzards. The latter get its snow, but not its cold. |
 
-- **Fog** slowly closes in to 21 blocks, within 5 seconds, and lifts as slowly when you go below a roof. It never hides anything closer, and spectators have none. You can make it thinner with the setting `blizzard.fog`, see [Weather events](weather-events.md#warnings).
+- **Fog** closes in to 21 blocks, and lifts again when you go below a roof. It never hides anything closer, and spectators have none. You can make it thinner with the setting `blizzard.fog`, see [Weather events](weather-events.md#warnings).
 - **With a shader pack,** you may see much farther in a blizzard, because some packs draw their own fog. With Photon 1.4, for example, we could still see about 100 blocks far.
 - **The snow** grows about twice as fast as usual, up to the same 4 layers. It does not drift, and it leaves out the same blocks as always:
 
@@ -36,16 +36,17 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 - **Crops:** a roof alone is not enough, not even in plains. With a heat source too, they grow as usual.
 - **If the sky clears early,** because players sleep or an operator uses `/weather clear`, this blizzard is over for good, with its cold, fog and danger.
 
-**How much time you have with Hitze.** Animals, villagers and monsters are never harmed. This is how long it takes in the middle of winter until you are at 100%, by day and at night, without any gear:
+**Where you are safe with Hitze.** Animals, villagers and monsters are never harmed. This is how it is in the middle of winter, without any gear:
 
-| Place | Open sky | Below a roof | Within 8 blocks of a lit campfire |
+| Place | Open sky | Below a roof, without a fire | Within 8 blocks of a lit campfire |
 | --- | --- | --- | --- |
-| Plains | 2:47 / 1:52 | No limit / 22:14 | No limit |
-| River, ocean (except lukewarm, warm and frozen ones) | 1:52 / 1:24 | 22:14 / 7:25 | No limit |
-| Jungle | 3:43 / 2:14 | No limit | No limit |
-| Taiga | 1:27 / 1:09 | 8:20 / 4:46 | No limit |
-| Snowy plains | 1:12 / 0:59 | 5:08 / 3:31 | No limit |
-| Frozen peaks | 0:48 / 0:42 | 2:29 / 2:02 | No limit |
-| Desert, savanna, badlands | No limit | No limit | No limit |
+| Plains | Deadly, at night sooner | Safe by day. At night, light a fire. | Safe |
+| Jungle | Deadly, at night sooner | Safe | Safe |
+| River, ocean (except lukewarm, warm and frozen ones) | Deadly, at night sooner | Safe by day. At night, light a fire. | Safe |
+| Taiga, snowy plains | Deadly, and faster than in plains | Only for a short time. Light a fire. | Safe |
+| Frozen peaks | Deadly very soon | Only a little longer. Light a fire. | Safe |
+| Desert, savanna, badlands | Safe | Safe | Safe |
 
-The times are in minutes and seconds, at y = 80 or below. From 100% on, you lose half a heart every 4 seconds: after 39 seconds you have 5 hearts left, and after 1:19 minutes it kills you on Hard. If you are not hungry, healing slows that down.
+This is for y = 80 or below. Higher up it is colder, and you have less time. When you are 100% chilled, you lose health until you warm up. What that means on each difficulty is in [Heat and cold](heat-and-cold.md).
+
+**If you really want to know** how many minutes that is, see [Exact times and damage](../packs/danger-times.md#blizzards).

@@ -18,8 +18,8 @@ class PlayerExposureTest {
     }
 
     /**
-     * The table of the wiki: temperature by day and at night under the open sky, and the seconds until 25. The other
-     * stages take two and three times as long.
+     * The table "Everyday heat and cold" in wiki/packs/danger-times.md: temperature by day and at night under the open
+     * sky, and the seconds until 25. The other stages take two and three times as long.
      */
     @ParameterizedTest
     @CsvSource({

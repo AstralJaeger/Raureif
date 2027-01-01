@@ -19,24 +19,20 @@ Alone, Cold Sweat knows nothing of the seasons: it is as warm in January as in J
 | Shade, rain, water, fires, hearths, clothes, caves, height above the ground, and structures | Cold Sweat, as always |
 | Nether, End and other dimensions without seasons | Cold Sweat |
 
-By default, you are comfortable with Cold Sweat from 10 to 38 °C, so winter is harder than with Hitze, and summer is easier. This is how long it takes until you are fully cold in the open, without weather and without warm clothes:
+By default, you are comfortable with Cold Sweat from 10 to 38 °C, so winter is harder than with Hitze, and summer is easier. In a heatwave in plains, you are fine. In a spring night there, you get fully cold after a while, and on a cold day in the mountains very soon.
 
-| Temperature | Time |
-| --- | --- |
-| 36 °C, such as a heatwave in plains | No limit |
-| 5 °C, such as a spring night in plains | 3 minutes |
-| -12 °C, such as a cold day in the mountains | 40 seconds |
+**Here, everyday cold can kill you too.** Once you are fully cold, Cold Sweat takes health again and again until you warm up. [Your first year](your-first-year.md) says that cold nights never kill and that one campfire is enough in a blizzard. That is only true with Hitze.
 
-**A blizzard is dangerous.** In plains in the middle of winter, it is like this until you are fully cold, by day and at night:
+**A blizzard can kill you,** and one campfire does not save you. In the middle of winter in plains, it is like this:
 
 | Place | By day | At night |
 | --- | --- | --- |
-| Open sky | 27 seconds | 23 seconds |
-| Below a roof | 32 seconds | 27 seconds |
-| Below a roof, right beside a lit campfire | 65 seconds | 45 seconds |
-| Below a roof, between two lit campfires | No limit | 2:28 minutes |
-| In a cellar, 25 blocks below the ground | No limit | No limit |
+| Open sky | Fully cold almost at once | Even sooner |
+| Below a roof | Hardly better | Hardly better |
+| Below a roof, right beside a lit campfire | A little longer, but not safe | Not safe |
+| Below a roof, between two lit campfires | Safe | Not safe |
+| In a cellar, 25 blocks below the ground | **Safe** | **Safe** |
 
-So use the two minutes of warning to get below ground, or to a hearth of Cold Sweat. Warm clothes give you more time.
+So use the time of the warning to get below ground, or to a hearth of Cold Sweat. Warm clothes give you more time. If you really want to know how much, see [Exact times and damage](../packs/danger-times.md#with-cold-sweat).
 
 **A thermometer in an item frame** does not know the seasons and shows another temperature. Trust the one that you carry.

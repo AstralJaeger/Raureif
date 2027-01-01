@@ -123,7 +123,7 @@ public final class ColdSweatGameTests {
         helper.succeed();
     }
 
-    /** From the table of the wiki, on open ground without wind and weather. */
+    /** From the table of wiki/packs/danger-times.md, on open ground without wind and weather. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void timesUntilFullyCold(GameTestHelper helper) {
         for (double[] row : new double[][] {{36, 0, -1}, {5, 0, 175}, {5, 4, 225}, {-12, 0, 40}, {-12, 4, 50}, {-12, 40, 400}}) {

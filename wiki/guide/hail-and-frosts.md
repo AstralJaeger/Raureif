@@ -11,7 +11,7 @@ Both are announced, and both only slow your farm down. **They never harm players
 | Roof, for example of glass | **Yes** | No | A little | A little |
 | Roof and a heat source within 8 blocks | **Yes** | **Yes** | **Yes** | A little |
 
-**Hail** lasts 2 to 4 minutes, in spring and summer.
+**Hail** comes in spring and summer, and is over quickly.
 
 - **Each crop under the open sky loses one growth stage,** once per storm. A crop in its first stage stays as it is, and none is ever uprooted. So harvest what is ripe when the warning comes.
 - **Hail damages** wheat, carrots, potatoes, beetroot, melon and pumpkin stems, torchflowers and pitcher plants while they grow, sweet berries, cocoa, and most crops from other mods. **It does not damage** melons, pumpkins and stems that carry one, saplings, sugar cane, cactus, bamboo and nether wart.
@@ -20,7 +20,7 @@ Both are announced, and both only slow your farm down. **They never harm players
 - **It leaves ice,** about 12 pieces around each player per storm. They lie on firm ground, not on fields, in water or on machines, and vanish after 5 minutes like all items.
 - **Only near you:** within 128 blocks of a player. Fields that nobody is near lose nothing, and nothing is made up for later.
 
-**Late and early frosts** last one day, which is 20 minutes of play, and make it 8 °C colder. What stops depends on the place:
+**Late and early frosts** last one day and make it 8 °C colder. What stops depends on the place:
 
 | Place | By day during a frost | Crops under the open sky |
 | --- | --- | --- |

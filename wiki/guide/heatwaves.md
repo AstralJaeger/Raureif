@@ -2,12 +2,12 @@
 
 [Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
 
-A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minutes of play. There are 3 to 6 each summer, and the sky stays dry. **It is good for fields with water and bad for dry ones, and with Hitze, it can kill you.**
+A heatwave makes it **12 °C warmer** for 1 to 1.5 days. There are 3 to 6 each summer, and the sky stays dry. **It is good for fields with water and bad for dry ones, and with Hitze, it can kill you.**
 
 **What to do when the warning comes**
 
 - **In most places, go below a roof.** A house, a cave or a tree is enough. At night, it is mild in plains.
-- **In a desert, savanna or badlands, a house is only enough with two [cool linings](clothes.md).** Without them, get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
+- **In a desert, savanna or badlands, a house alone does not save you.** It only gives you more time. With two [cool linings](clothes.md), it is enough. Without them, get into water, which stops all heat, or dig a cellar below y = 40, where it is always 12 °C.
 - **On the way,** each water bottle takes away 25%, and Fire Resistance protects you as long as it lasts.
 - **Water your fields.** They need water within 4 blocks.
 
@@ -27,15 +27,15 @@ A heatwave makes it **12 °C warmer** for 1 to 1.5 days, which is 20 to 30 minut
 - **Snow and ice** melt as if there were no heatwave, so mountains stay white. Bees that rest stay in their hive.
 - **Sleeping** does not make it shorter.
 
-**How much time you have with Hitze.** Animals, villagers and monsters are never harmed. This is how long you can stay outside by day in the middle of summer, without any gear:
+**Where you are safe with Hitze.** Animals, villagers and monsters are never harmed. This is how it is by day in the middle of summer, without any gear:
 
-| Place | Open sky, until 100% | Below a roof |
+| Place | Open sky | Below a roof |
 | --- | --- | --- |
-| Plains | 8:20 minutes | No limit |
-| Jungle | 4:46 minutes | No limit |
-| Desert, savanna, badlands | 1:12 minutes | 6:04 minutes |
-| Taiga, snowy plains, snowy mountains | No limit | No limit |
+| Plains | Deadly, but slowly | Safe |
+| Jungle | Deadly, and faster than in plains | Safe |
+| Desert, savanna, badlands | Deadly very soon, also at night | **Deadly too,** only later |
+| Taiga, snowy plains, snowy mountains | Safe | Safe |
 
-From 100% on, you lose half a heart every 4 seconds. See [Heat and cold](heat-and-cold.md).
+When you are 100% overheated, you lose health until you cool down. See [Heat and cold](heat-and-cold.md). **If you really want to know** how many minutes that is, see [Exact times and damage](../packs/danger-times.md#heatwaves).
 
 For what all weather events together take from a harvest, see [What it costs a farm](weather-events.md#what-it-costs-a-farm).
