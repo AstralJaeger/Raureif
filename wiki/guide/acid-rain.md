@@ -1,6 +1,6 @@
 # Acid rain
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Rain is acid where it falls through [smog](smoke.md).** Crops under the open sky then grow more slowly. That is all it does: they lose no stage, and players, animals and saplings take no harm. With Zeit, [bricks that age](aging.md) also crack sooner.
 

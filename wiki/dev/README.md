@@ -42,5 +42,6 @@ How Raureif is built, and how your mod can work with it. If you only want to pla
 - [Taking pictures](taking-pictures.md): how the game photographs itself
 - [Texts, website and wiki](texts.md): where they come from, and what checks them
 - [Checks on GitHub and releases](checks-and-releases.md): what runs when, and how a version gets out
+- [The test pack](test-pack.md): the modpack for testers, and how it updates itself
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) has the short rules for a pull request.

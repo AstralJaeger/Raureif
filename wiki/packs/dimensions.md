@@ -1,6 +1,6 @@
 # Dimensions with seasons
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1, Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
 
 By default, only the Overworld has seasons. To give them to a dimension of another mod or of your pack, add its dimension type to the tag `raureif_kern:has_seasons`, in a datapack at `data/raureif_kern/tags/dimension_type/has_seasons.json`:
 

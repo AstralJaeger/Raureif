@@ -120,6 +120,8 @@ final class Site implements AutoCloseable {
         restore.push(() -> {
             run("raureif event stop");
             step(2);
+            // Otherwise, it begins to rain again in the next test, and Cold Sweat cools down a little with each tick of it.
+            level.setWeatherParameters(0, 0, false, false);
             level.setRainLevel(0);
             level.setThunderLevel(0);
         });

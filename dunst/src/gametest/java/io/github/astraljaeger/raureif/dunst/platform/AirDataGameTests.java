@@ -280,7 +280,7 @@ public final class AirDataGameTests {
             loader.apply();
             List<String> ours = log.lines.stream()
                     .filter(line -> line.contains(DunstMod.ID)
-                            || Stream.of("create", "enderio", "immersiveengineering", "ironfurnaces", "mekanism", "powah")
+                            || Stream.of("ae2", "create", "enderio", "immersiveengineering", "ironfurnaces", "mekanism", "powah")
                                     .anyMatch(line::contains))
                     .toList();
             helper.assertValueEqual(ours, List.of(), "messages");

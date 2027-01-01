@@ -352,6 +352,19 @@ public final class PackGameTests {
         });
     }
 
+    /** It burns without a network too, only slower. */
+    @GameTest(template = TEMPLATE, batch = "real_vibrationChamber", timeoutTicks = 400)
+    public static void vibrationChamber(GameTestHelper helper) {
+        RealMachine machine = RealMachine.place(helper, "ae2:vibration_chamber");
+        machine.check(0, false, "without fuel");
+        machine.insert("minecraft:coal", 8);
+        helper.runAfterDelay(40, () -> {
+            helper.assertValueEqual(machine.shown("active"), "true", "active, " + machine.saved());
+            machine.check(4, true, "with coal");
+            helper.succeed();
+        });
+    }
+
     /** Each kind while it smelts with coal. */
     @GameTest(template = TEMPLATE, batch = "real_ironFurnacesWithFuel", timeoutTicks = 400)
     public static void ironFurnacesWithFuel(GameTestHelper helper) {

@@ -23,7 +23,6 @@ import org.gradle.api.tasks.UntrackedTask
 import org.gradle.work.DisableCachingByDefault
 
 /** Takes pages from the folder wiki to a place where people read them. There, links that only work in the repository need another form. */
-@UntrackedTask(because = "Links can lead to any file, and it only takes a moment")
 abstract class PublishedPages : DefaultTask() {
     @get:Internal
     abstract val repository: DirectoryProperty
@@ -75,6 +74,7 @@ abstract class PublishedPages : DefaultTask() {
  * What Zensical makes the website of: the guide, the reference for packs, and the start page, without the pictures. Next to this
  * folder are its settings.
  */
+@UntrackedTask(because = "Links can lead to any file, and it only takes a moment")
 abstract class WebsitePages : PublishedPages() {
     /** Where the website will be. Only the page for wrong addresses and search engines need it, all other links are relative. */
     @get:Input
@@ -116,6 +116,7 @@ abstract class WebsitePages : PublishedPages() {
 }
 
 /** The pages of the GitHub wiki, with its menu. */
+@UntrackedTask(because = "Links can lead to any file, and it only takes a moment")
 abstract class DeveloperWikiPages : PublishedPages() {
     @TaskAction
     fun run() {

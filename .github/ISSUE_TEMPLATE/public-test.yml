@@ -1,0 +1,37 @@
+name: Public Test
+description: Something is odd in the modpack "Raureif - Public Test"
+labels: ["status: triage", "type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! You do not have to know what causes it, and "this felt unfair" is a good report too. If you cannot answer something, write that.
+  - type: input
+    id: version
+    attributes:
+      label: Version of the pack
+      description: It is in the chat in light blue each time that you join a world. If the game does not start, write that.
+      placeholder: "1.1"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What has happened, and what had you expected?
+      description: Also what you did just before. You can drag screenshots into this field. For a place, press F3 before you take one.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options: ["Alone", "On a server", "The game does not start"]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: After a crash, we need it. In Prism, right-click the pack and click Folder. Drag `minecraft/logs/latest.log` into this field, and after a crash also the newest file in `minecraft/crash-reports`. Everybody can read it, and it has your player name in it.
+    validations:
+      required: false

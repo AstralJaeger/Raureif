@@ -1,6 +1,6 @@
 # Smoke and smog
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Burning fuel fills the air with smoke, which spreads and slowly clears. Rain washes it out, but rain through smog is acid and slows down crops under the open sky.**
 
@@ -32,7 +32,7 @@ To change what you see, open Mods in the pause menu, select Raureif: Dunst and c
 | Campfire | 0.2, so fewer than five in a chunk make no difference |
 
 - **Only burning fuel counts.** Lava, fire, TNT, candles and machines that run on electricity give off nothing.
-- **Machines of other mods** that burn fuel give off smoke too, up to 16 for a large generator. [This list](../packs/machines.md) has those of Create, Mekanism, Immersive Engineering, Powah, Iron Furnaces and EnderIO. Others give off 1 if they are built on the furnace of the game, or what the pack has chosen.
+- **Machines of other mods** that burn fuel give off smoke too, up to 16 for a large generator. [This list](../packs/machines.md) has those of Create, Mekanism, Immersive Engineering, Powah, Iron Furnaces, EnderIO and Applied Energistics 2. Others give off 1 if they are built on the furnace of the game, or what the pack has chosen.
 - **The kind of fuel** makes no difference.
 
 ## Where it goes

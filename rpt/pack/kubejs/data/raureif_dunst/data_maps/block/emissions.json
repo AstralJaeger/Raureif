@@ -1,0 +1,5 @@
+{
+  "values": {
+    "ae2:vibration_chamber": { "smoke": 4, "state": { "active": "true" } }
+  }
+}

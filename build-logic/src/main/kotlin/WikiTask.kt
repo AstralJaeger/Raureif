@@ -98,7 +98,7 @@ abstract class WikiTask : DefaultTask() {
             }
         }
         // Everything else that sends people to a page
-        val others = root.resolve(".github").walk().filter { it.isFile } + root.resolve("website/start/index.md") +
+        val others = root.resolve(".github").walk().filter { it.isFile } + root.resolve("website/start").walk().filter { it.extension == "md" } +
             root.resolve("website/zensical.toml") + root.resolve("build-logic/src").walk().filter { it.name.endsWith(".gradle.kts") } +
             listOf(root, root.resolve("bruecken")).asSequence().flatMap { it.listFiles().orEmpty().asSequence() }.map { it.resolve("src/main/templates/META-INF/neoforge.mods.toml") }.filter { it.exists() }
         for (other in others) {

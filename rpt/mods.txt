@@ -1,0 +1,41 @@
+# What is in the modpack "Raureif: Public Test", besides our own mods. The website only has links to these files and their hashes, and
+# the launcher of each player downloads them from Modrinth. Never put the files themselves into the repository, the website or a release.
+# wiki/dev/test-pack.md says how to change something. A mod that is also in packtest/mods.txt or pictures/mods.txt must be the same there.
+#
+# side      project               version   file                                               SHA-512
+both      create                UjX6dr61  create-1.21.1-6.0.10.jar                           11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b
+both      mekanism              5KzzycBT  Mekanism-1.21.1-10.7.19.85.jar                     66745825330a98f3e4a5ea3a44aff8b00870f715c144edc38dd2f61b4240589600b58ae89efac3b54dbb5aa430b1059dac1a28fd71cac5cc9002bbeb5ba3f22b
+both      mekanism-generators   a6gl7srE  MekanismGenerators-1.21.1-10.7.19.85.jar           6c3d5b7ea2f67f43c3d169c97de2855a7085f38019cf426e015ccc8ca9bc4f66e96b1cdf4a9afdc92bef7b2e236f16c81415ed5e48736805d5961d29525316d6
+both      immersiveengineering  uNRARSH2  ImmersiveEngineering-1.21.1-12.4.2-194.jar         862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3
+both      powah                 1prWLuga  Powah-6.2.10.jar                                   41d616d3d944faaee2cde4d15b3fc35cdd154690169f43d8436e6432df50db90355ca5fef78bd0f7864d97d9a14039280c8fb78d8c3e1d407618c7ccff47d97f
+both      iron-furnaces         WZ25JeYB  ironfurnaces-neoforge-1.21.1-4.3.2.jar             88edbca1bd136dddba6da253973800771d5ca3c5632429c4d502326d640da2868f47a41f752492b4bbaf15357652a31c944af23f398b5d480a2e5318860fe7ea
+both      enderio               9kbAHooJ  enderio-8.2.10-beta.jar                            0897bf835b8f2282ffb98df59bfcc261ab97bc522ecbb20bfc3186af556ba02652f130538aa1d17e39eb4cd89b3f7c822e95f227d7d256a1db6f91f24b657d7e
+both      ae2                   7Ac6mXbf  appliedenergistics2-19.2.20.jar                    5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9
+both      cloth-config          hKRoaPL6  cloth-config-15.0.166-neoforge.jar                 4060291c22073df88e5f79e5f458dc9f3b98ac70d4ea4f13f18bf774a8b18edba7e4c2cb7d9a6ecde28e688164fac9d4e61296f1fc1df28ac80576337392e1ac
+both      guideme               QeYKsstN  guideme-21.1.22.jar                                2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24
+both      kubejs                F2nzeC19  kubejs-neoforge-2101.7.2-build.368.jar             5e2f1bd1460d8f443ce4bd44ed367d27f9170e50dff2ce9430954206e89651f8969dfbe842c3100b0244f8d58f843fc5fb9c46b5c576430a07f1e5b6dd4b9f7b
+both      rhino                 ZdLtebKH  rhino-2101.2.7-build.81.jar                        83a4f35cce9902b7175700aeccb8519716ff407dff2a936aa0215e162d81421d109c95f82ff88a84ccbe197caee0a4a76ca44d9c8b8ce954162596d7ede18c23
+both      jei                   Eynzc0hl  jei-1.21.1-neoforge-19.76.1.484.jar                ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8
+both      mezzconfig            SRjy4ICI  mezz_config-1.21.1-neoforge-0.7.6-standalone.jar   66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396
+both      jade                  eYz2YBGT  Jade-1.21.1-NeoForge-15.10.6.jar                   dad9755dce8d85d914fc4df2baa0211f13e5839a71c1925fdd01f69081a95e30a2934e6273f8b01f0169adebe7a9dae57a8d904de0c4cb36dc17369bb474f0f2
+both      lithium               DDUrRVCA  lithium-neoforge-0.15.4+mc1.21.1.jar               2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd
+both      ferrite-core          x7kQWVju  ferritecore-7.0.3-neoforge.jar                     19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417
+
+# These make the land, together with Weite. They stay as they are for as long as the test world lives: a new version can put other land
+# next to what is already there, with cliffs in between. compare-with-published.sh stops a change. A new world is a new first number in
+# version.txt.
+both      terralith             MuJMtPGQ  Terralith_1.21.x_v2.5.8.jar                        f862ed5435ce4c11a97d2ea5c40eee9f817c908f3223b5fd3e3fff0562a55111d7429dc73a2f1ca0b1af7b1ff6fa0470ed6efebb5de13336c40bb70fb357dd60
+both      tectonic              iCGkqnnx  tectonic-3.0.22-neoforge-21.1.jar                  a02d3f2bfd8aa099512005df23b45ec723694c397b4224a69ffd47b41cd06bb3d56a0f10bbfd81e8159e0fc55f61d0729656f91231410a74ed55e6fc16fd18ec
+both      lithostitched         cZu4cHY3  lithostitched-1.8.1-neoforge-21.1.jar              6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57
+
+# Only for players
+client    sodium                uMOpc5uV  sodium-neoforge-0.8.13+mc1.21.1.jar                4f537696af95411e9daf15795fb5fcbc49913d488a96fa912fa8f1d7db408710995e8a1461190f3cd0f8217bf9e35e9539176592428ed587ca2d7aa84450a390
+client    iris                  KduFYu4t  iris-neoforge-1.8.14-beta.1+mc1.21.1.jar           33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5
+# All rights reserved. Its rules allow a modpack that downloads it from Modrinth while it is installed or started. For MultiMC and its
+# forks, such as Prism, they only name packs in the format of CurseForge. To take it out, delete this line and the one on the page
+# website/start/rpt/index.md, and raise version.txt. It is not on servers, and nothing else needs it.
+client    journeymap            Gd0iKn8F  journeymap-neoforge-1.21.1-6.0.12.jar              f62505a89e4e8732dc611b93d61e57c84eadde51484654b08642e6463282c0f0ec00ffe4218944f9cd4abe1f3a8874fe2e2a9ba570f2931b5ab5da664ba5615a
+
+# What installs the server, in the version of gradle.properties, and what updates the pack. Both are no mods.
+neoforge  neoforge              21.1.268  neoforge-21.1.268-installer.jar                    7533e60fcef0bfcd0089b82a1adf2ddfeb6a27a39723392441fe6d162a82ac9ac02ec4446790076a9a299fbad90737702bda47f5b87772c7a9a8aeaaae12424d
+updater   packwiz-installer     v0.5.14   packwiz-installer.jar                              087cc113dece245b276d381be8da34a8ecf26e94ec7cb8b061a45a9f2b9d43e02308935d793efe3bcd71da8eeb1f5df57d860d6c9990f47eb5ee764f07435eaf

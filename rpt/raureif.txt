@@ -1,0 +1,14 @@
+# Our own mods in "Raureif: Public Test", as they were released on GitHub. Only rpt/take-releases.sh writes the lines: it downloads each
+# file and checks that it comes from our release workflow. Without all of them, the pack is not published.
+#
+# mod            version                  SHA-512 of the released file
+kern            0.1.0-alpha.1+mc1.21.1   bd22b6d495c9d70d89d3bbe058e17700a572324cc2082fcc906c952816cd3e1fe9cb4e4f1db8659ef9960a70319745c12ffeace84c555cc1e38f753104d76c27
+wetter          0.1.0-alpha.1+mc1.21.1   269aae1052c43c8e70b92e59915f20841870f2b67ede125335319f9881ff49f0c30687ddd5f975de32ee4a396f4e7871d9213ac4c5b21314e0ebc9d8d0843f46
+hitze           0.1.0-alpha.1+mc1.21.1   74855986e2f29ad5b3aa5816319f0bc01bd0f403e84d83ff8b450bf5486aa268c3a8353d273e356997aea942e21ae451da18e8d3700509a2e79993bcbbfb8787
+wasser          0.1.0-alpha.1+mc1.21.1   2df1b57f1f295200c5e952df95b958422f8ef073558b323fec782724b8890c57215eb9839c01150501e8c69dc305dabfdefa15ed21002bab07a4c0907794bd0f
+dunst           0.1.0-alpha.1+mc1.21.1   db8b866321b376df3ec7efed8fc6425a6aa14d730f236fdfc9e5571b190a30432e8adbb4a721a0e8ab206d779faa719aa7394d7c377f835e6d655bc51d88b44d
+zeit            0.1.0-alpha.1+mc1.21.1   3a61feefba58a84811289fc8a33d901c83a8a5be4254c3df03c9487fc6ebb5879a6bf6fe590929dfefc859e8048f01721d0d6c86946d53c01d36988d0bb1dabd
+weite           0.1.0-alpha.1+mc1.21.1   51c2af57a8d326baee645df453a5b9cbdb8ec2d82d1047652acbd12ced8f4194c367c1aacea75093243665a858651c76a8524d3e4c7f2d202be340ba5b9b516d
+wege            0.1.0-alpha.1+mc1.21.1   87d33824e62dc3f9a9bb46e6b42aa483d1fe24e594e79c4c77e14af5d079ee3770acf1099e22d0f13c4f481324541a538232ae0f2f1448a1ba6f983bece9ea98
+bruecke-create  0.1.0-alpha.1+mc1.21.1   d4c993dfb8122bae1bad5823a7937e7c3c004ff8151d11b602219b3a7c4417e2200cb102aab442798a5c5518c20f26ad8f776b3e633a78aa03539b9416f3c15b
+bruecke-kubejs  0.1.0-alpha.1+mc1.21.1   cb9b3facbb4e585a2cbbf025fb7ce7c56649a5e8e787e9b4dc27996de27baedc9b03bc3b79cfc75abb5c788ccae3ebd4024a2a8fe4877c6143571c9885acbb08

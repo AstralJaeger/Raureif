@@ -1,6 +1,6 @@
 # Conditions
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A condition is a named state of a dimension, such as rain or a heatwave. Kern reports the vanilla weather as `ClimateApi.RAIN` and `ClimateApi.THUNDER`. Several conditions can be active at the same time.
 

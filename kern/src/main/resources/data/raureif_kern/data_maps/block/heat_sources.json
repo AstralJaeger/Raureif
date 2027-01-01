@@ -1,5 +1,9 @@
 {
   "values": {
+    "ae2:vibration_chamber": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ae2" } ],
+      "state": { "active": "true" }
+    },
     "create:blaze_burner": {
       "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create" } ],
       "state": { "blaze": ["smouldering", "fading", "kindled", "seething"] }

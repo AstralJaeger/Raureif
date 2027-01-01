@@ -1,0 +1,2 @@
+# The memory for the server. 6 GB are enough for a few friends.
+-Xmx6G

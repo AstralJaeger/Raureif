@@ -28,8 +28,8 @@ jobs:
       - name: Read them from the list of mods
         id: sets
         run: |
-          sets="$(awk '!/^#/ && NF { print $1 }' packtest/mods.txt | jq -Rnc '[inputs] | unique')"
-          [[ "$sets" != "[]" ]]
+          sets="$(awk '!/^#/ && NF { print $1 }' packtest/mods.txt | jq -Rnc '[inputs] | unique + ["pack"]')"
+          [[ "$sets" != '["pack"]' ]]
           echo "sets=$sets" | tee -a "$GITHUB_OUTPUT"
 
   packtest:
@@ -53,6 +53,12 @@ jobs:
         env:
           SET: ${{ matrix.set }}
         run: ./gradlew ":packtest:run${SET^}"
+      # A change on main reaches every player, so this stops it before.
+      - name: Check that the test pack can be published
+        if: matrix.set == 'pack'
+        run: |
+          ./gradlew rpt -PwithoutBruecken
+          rpt/compare-with-published.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

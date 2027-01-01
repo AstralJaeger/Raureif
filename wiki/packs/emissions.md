@@ -1,6 +1,6 @@
 # Machines that give off smoke
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Dunst looks once a minute at the block entities of each loaded chunk. Whether one burns depends on its block, on the state of the block and, if an entry asks for them, on its saved data. [Machines of other mods](machines.md) lists all entries that Raureif brings. To add or change one, put a file at `data/raureif_dunst/data_maps/block/emissions.json` in a datapack:
 

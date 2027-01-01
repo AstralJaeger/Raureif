@@ -1,6 +1,6 @@
 # Smoke and air
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Dunst has an API of its own, `raureif_dunst-api`. It tells you how the air is, and lets your machines give off smoke or hold it back. It is experimental and can still change. Check that `raureif_dunst` is loaded before you use it.
 
