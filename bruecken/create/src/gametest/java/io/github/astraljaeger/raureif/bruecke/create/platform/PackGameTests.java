@@ -69,6 +69,9 @@ public final class PackGameTests {
     /** Places in the chunk of the test, which is the one where entities move. */
     private record Site(GameTestHelper helper, ServerLevel level, BlockPos corner) {
         static Site of(GameTestHelper helper) {
+            // The framework does not wait for the entities of a chunk, and without them no machine ticks. And Create stops a train
+            // with a player in it as long as entities stand still 16 blocks ahead.
+            TestChunks.loadAround(helper, 2);
             BlockPos test = helper.absolutePos(BlockPos.ZERO);
             return new Site(helper, helper.getLevel(), new ChunkPos(test).getBlockAt(0, test.getY() + HEIGHT, 0));
         }
@@ -148,8 +151,6 @@ public final class PackGameTests {
      */
     @GameTest(template = "empty", batch = "bruecke_create_train", skyAccess = true, timeoutTicks = 400)
     public static void aRealTrain(GameTestHelper helper) {
-        // Create stops a train with a player in it as long as entities stand still 16 blocks ahead.
-        TestChunks.loadAround(helper, 2);
         Site site = Site.of(helper);
         helper.startSequence()
                 .thenExecute(() -> site.run(PackGameTests::buildTracks))

@@ -3,9 +3,12 @@ package io.github.astraljaeger.raureif.kern.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.HudLine;
 import io.github.astraljaeger.raureif.kern.platform.KernClientConfig.HudPosition;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -199,10 +202,11 @@ public final class HudLineGameTests {
     @GameTest(template = TEMPLATE)
     public static void onlyTheClientPartUsesClientClasses(GameTestHelper helper) throws IOException {
         Set<String> found = new TreeSet<>();
+        Path tests = testClasses();
         for (var data : ModList.get().getModFileById(KernMod.ID).getFile().getScanResult().getClasses()) {
             String name = data.clazz().getInternalName();
-            if (name.contains("GameTest")) {
-                continue;
+            if (Files.exists(tests.resolve(name + ".class"))) {
+                continue; // in no jar
             }
             try (InputStream file = KernMod.class.getResourceAsStream("/" + name + ".class")) {
                 String content = new String(file.readAllBytes(), StandardCharsets.ISO_8859_1);
@@ -214,6 +218,16 @@ public final class HudLineGameTests {
         }
         helper.assertValueEqual(found, Set.of("KernClient", "SeasonHud"), "classes that use the client");
         helper.succeed();
+    }
+
+    /** The folder with this class and everything else from src/gametest. Gradle tells the game where each part of a mod is. */
+    private static Path testClasses() {
+        String self = HudLineGameTests.class.getName().replace('.', '/') + ".class";
+        return Arrays.stream(System.getProperty("fml.modFolders").split(File.pathSeparator))
+                .map(folder -> Path.of(folder.substring(folder.indexOf("%%") + 2)))
+                .filter(folder -> Files.exists(folder.resolve(self)))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static ResourceLocation id(String path) {
