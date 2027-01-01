@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Guide and reference
-    url: https://astraljaeger.github.io/Raureif/
+    url: https://raureif.astraljaeger.dev/
     about: How everything works, for players and pack makers.
   - name: Question
     url: https://github.com/AstralJaeger/Raureif/discussions

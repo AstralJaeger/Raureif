@@ -88,8 +88,7 @@ final class WarmthCommand {
                 && !here.hasRoof()
                 && Comfort.discomfort(roof, range.coldest(), range.hottest()) == 0;
         if (exposure.protectedTicks() > 0 && discomfort != 0) {
-            int minutes = Math.ceilDiv(exposure.protectedTicks(), 60 * 20);
-            send(source, "protected", result, minutes);
+            send(source, "protected", result);
         }
         return send(source, "advice." + advice(player, discomfort, heated, roofIsEnough, level.dimensionType().ultraWarm()), result);
     }

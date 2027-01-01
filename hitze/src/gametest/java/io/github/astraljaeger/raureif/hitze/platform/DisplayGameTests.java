@@ -121,7 +121,7 @@ public final class DisplayGameTests {
                     session.run(player, "raureif warmth").getLast(), text("advice.in_water"), "in water");
             player.setData(ExposureData.TYPE, new PlayerExposure(0, 61 * 20));
             helper.assertValueEqual(
-                    session.run(player, "raureif warmth").get(2), text("protected", 2), "in the first minutes");
+                    session.run(player, "raureif warmth").get(2), text("protected"), "in the first minutes");
 
             player.setGameMode(GameType.CREATIVE);
             helper.assertValueEqual(session.run(player, "raureif warmth"), List.of(text("game_mode")), "in Creative");

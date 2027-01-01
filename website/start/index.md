@@ -1,5 +1,6 @@
 ---
-description: Seasons, weather, heat and cold for Minecraft modpacks on NeoForge.
+title: "Raureif: seasons and weather for Minecraft on NeoForge"
+description: Four seasons, crops that follow the temperature, blizzards that you hear coming, heat and cold. Small free mods for large modpacks.
 hide:
   - navigation
   - toc
@@ -97,9 +98,9 @@ Three more connect them with [Create](guide/with-create.md), [Cold Sweat](guide/
 
 ## Get it
 
-**There is no download yet.** The first one will be on [GitHub](https://github.com/AstralJaeger/Raureif/releases), for Minecraft 1.21.1 on NeoForge.
+The mods are on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, except for the Brücken, on CurseForge, for Minecraft 1.21.1 on NeoForge. **They are alphas,** so make copies of your world. [All links, and how to install them](https://github.com/AstralJaeger/Raureif#install)
 
-On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough. [More about installing](https://github.com/AstralJaeger/Raureif#install)
+On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough.
 
 **Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
 

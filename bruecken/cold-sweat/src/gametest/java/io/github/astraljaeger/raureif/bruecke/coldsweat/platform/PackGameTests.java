@@ -68,7 +68,7 @@ public final class PackGameTests {
     }
 
     /**
-     * Wetter says: "Fires, a roof and deep cellars help." In real time, because the game itself brings the snow, and by day
+     * Wetter tells players to go home and light a fire. In real time, because the game itself brings the snow, and by day
      * and at night.
      */
     @GameTest(template = TEMPLATE, batch = "coldsweat_blizzard", skyAccess = true, timeoutTicks = 400)
@@ -111,7 +111,7 @@ public final class PackGameTests {
         });
     }
 
-    /** Wetter says: "Shade, water and deep cellars help." In plains, somebody with Cold Sweat needs none of them. */
+    /** Wetter tells players to find a roof or water. In plains, somebody with Cold Sweat needs neither. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void whatHelpsInAHeatwave(GameTestHelper helper) {
         try (Site site = new Site(helper)) {

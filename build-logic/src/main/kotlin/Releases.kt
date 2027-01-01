@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 import org.gradle.api.Project
 
@@ -8,9 +9,15 @@ data class Module(val project: String, val folder: String, val version: String, 
     /** As people call it, such as Wetter or Brücke Create. */
     val title get() = values["mod_name"]?.removePrefix("Raureif: ") ?: "BOM"
 
+    val releaseTitle get() = "${values["mod_name"] ?: "Raureif: BOM"} ${version.substringBefore('+')} for Minecraft ${version.substringAfter("+mc")}"
+
     val tag get() = tag(version)
 
     fun tag(version: String) = "$project/v$version"
+
+    /** What CHANGELOG.md says about this version, or nothing. */
+    fun changelogEntry(changelog: File) = changelog.readLines().dropWhile { it != "## $project ${version.substringBefore('+')}" }.drop(1)
+        .takeWhile { !it.startsWith("## ") }.joinToString("\n").trim()
 
     /** The oldest version of another Raureif mod that this one accepts, or null if it does not need that mod. */
     fun oldest(other: String): String? {
