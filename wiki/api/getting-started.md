@@ -19,8 +19,22 @@ dependencies {
 Alphas are on [GitHub Packages](https://github.com/AstralJaeger/Raureif/packages), which needs a GitHub token. Betas and releases go to Maven Central.
 
 ```java
-if (ModList.get().isLoaded("raureif_kern")) {
-    float celsius = ClimateApi.get().temperature(level, pos);
+// In the constructor of your mod:
+//     if (ModList.get().isLoaded("raureif_kern")) {
+//         ThermometerExample.register();
+//     }
+public final class ThermometerExample {
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(ThermometerExample::onWakeUp);
+    }
+
+    /** Tells players who get out of bed how cold it is where they are. */
+    private static void onWakeUp(PlayerWakeUpEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && ClimateApi.get().isActive()) {
+            float celsius = ClimateApi.get().temperature(player.serverLevel(), player.blockPosition());
+            player.sendSystemMessage(Component.translatable("message.yourmod.cold_feet", Math.round(celsius)));
+        }
+    }
 }
 ```
 
@@ -28,12 +42,6 @@ Keep code that uses the API in its own class, so your mod still loads without Ra
 
 ## While Raureif is switched off
 
-Raureif is switched off next to [another season mod](../guide/other-season-mods.md). All methods can still be called then: both temperatures are always 15 °C and `season` returns null. If your mod adds something to Raureif, check this on the server before anything it does there:
-
-```java
-if (!ClimateApi.get().isActive()) {
-    return;
-}
-```
+Raureif is switched off next to [another season mod](../guide/other-season-mods.md). All methods can still be called then: both temperatures are always 15 °C and `season` returns null. If your mod adds something to Raureif, check `ClimateApi.get().isActive()` on the server before anything it does there, as in the example above.
 
 Client code does not need the check. It should only show what the server sends, because the server can have other mods than the client.

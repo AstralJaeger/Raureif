@@ -73,6 +73,7 @@ public final class PackGameTests {
     /** A structure of Immersive Engineering, which the mod itself builds and forms. Its classes are only found by name. */
     private record Multiblock(GameTestHelper helper, List<BlockPos> parts, RealMachine master) {
         static Multiblock build(GameTestHelper helper, String name) {
+            RealMachine.waitUntilMachinesTick(helper);
             ServerLevel level = helper.getLevel();
             BlockPos origin = helper.absolutePos(BlockPos.ZERO).above(20);
             try {

@@ -2,15 +2,24 @@
 
 [Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1 on Minecraft 1.21.1
 
-If your mod uses the classes of another one, an update of that one can break it, for example because a method is gone. `Guard` of Kern catches such errors. The part of your mod is then off until the game is started again, the log says so in one line, and the game goes on. The Brücken of Raureif use it. It is experimental and can still change.
+If your mod uses the classes of another one, an update of that one can break it, for example because a method is gone. `Guard` of Kern catches such errors. The part of your mod is then off until the game is started again, the log says so in one line, and the game goes on. The Brücken of Raureif use it. This is the one for Create, where `Contraptions` is the only class that names a class of Create. It is experimental and can still change.
 
 ```java
-public final class Windmills {
-    private static final Guard GUARD = new Guard("My Mod", "windmills of Create", () -> MyConfig.WINDMILLS.get());
+/** The part for Hitze: roofs and heat sources on contraptions. Only loaded if Hitze is installed. */
+final class Shelter {
+    static final Guard GUARD =
+            new Guard(BrueckeCreateMod.NAME, "roofs and heat sources on contraptions", BrueckeCreateConfig.SHELTER);
 
-    // Only this method is called from outside. CreateCode is the only class that names a class of Create.
-    static void onLevelTick(LevelTickEvent.Post event) {
-        GUARD.run(() -> CreateCode.turn(event.getLevel()));
+    private Shelter() {}
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
+            if (!event.getLevel().isClientSide()) {
+                // Also while the setting is off, or contraptions would be unknown when somebody switches it on.
+                GUARD.keepUp(() -> Contraptions.onJoin(event.getEntity()));
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((SurroundingsEvent event) -> GUARD.run(() -> Contraptions.addTo(event)));
     }
 }
 ```

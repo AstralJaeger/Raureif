@@ -48,13 +48,22 @@ final class RealMachine {
         this.pos = pos;
     }
 
-    /** High above the test, so that nothing else is close. */
+    /**
+     * Until machines tick in the chunk of a test and in those around it, where a large machine can reach into. The framework only
+     * waits for the first one, and not for its entities, without which no machine ticks. From then on, a test can count ticks.
+     */
+    static void waitUntilMachinesTick(GameTestHelper helper) {
+        TestChunks.loadAround(helper, 1);
+    }
+
+    /** High above the test, so that nothing else is close. It ticks from the next tick on. */
     static RealMachine place(GameTestHelper helper, String block, String... states) {
         return place(helper, 0, block, states);
     }
 
-    /** @param up blocks further up, for several machines, because the chunks beside a test may stand still */
+    /** @param up blocks further up, for several machines */
     static RealMachine place(GameTestHelper helper, int up, String block, String... states) {
+        waitUntilMachinesTick(helper);
         RealMachine machine = new RealMachine(helper, helper.absolutePos(BlockPos.ZERO).above(20 + up));
         machine.level.setBlockAndUpdate(machine.pos, state(block, states));
         return machine;

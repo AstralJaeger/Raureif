@@ -1,5 +1,5 @@
 name: Pictures
-# Starts the real game without a screen and a graphics card, and takes all pictures for the README. See CONTRIBUTING.md.
+# Starts the real game without a screen and a graphics card, and takes all pictures for the README. See wiki/dev/taking-pictures.md.
 on:
   schedule:
     - cron: "17 4 * * 1"

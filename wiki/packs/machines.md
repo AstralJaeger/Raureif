@@ -2,6 +2,8 @@
 
 [Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
 
+**Your machine is not in the list?** [Machines that give off smoke](emissions.md) and [Heat sources](heat-sources.md) show how to add it.
+
 Raureif brings entries for the machines of these mods. They do nothing if the mod is not installed. All of them are tested next to the real mods in the versions of the table. With another version, they work as long as the mod still uses the same names. If a block, a state or a simple saved name is gone, the log says so.
 
 | Mod | Version |

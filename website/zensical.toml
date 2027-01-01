@@ -1,0 +1,163 @@
+# The website for players and pack makers. The pages come from wiki/guide and wiki/packs, see website/build.sh. Gradle puts in the
+# address, which is in Markdown.kt.
+[project]
+site_name = "Raureif"
+site_description = "Seasons, weather, heat and cold for Minecraft modpacks on NeoForge: the guide for players, and the reference for pack makers."
+site_url = "@address@"
+copyright = "Raureif is not an official Minecraft product, and not approved by or associated with Mojang or Microsoft."
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["assets/frost.css"]
+
+# checkWiki fails if a page is missing here. The order is that of somebody who reads on.
+nav = [
+  { "Start" = "index.md" },
+  { "Guide" = [
+    "guide/index.md",
+    "guide/your-first-year.md",
+    { "Seasons and weather" = [
+      "guide/seasons.md",
+      "guide/weather-events.md",
+      "guide/blizzards.md",
+      "guide/heatwaves.md",
+      "guide/hail-and-frosts.md",
+      "guide/rain-and-snow.md",
+      "guide/snow-on-the-ground.md",
+      "guide/ice.md",
+      "guide/places-you-leave.md",
+    ] },
+    { "You" = [
+      "guide/heat-and-cold.md",
+      "guide/clothes.md",
+    ] },
+    { "Farm and water" = [
+      "guide/farming.md",
+      "guide/animals.md",
+      "guide/bees.md",
+      "guide/water.md",
+      "guide/droughts.md",
+    ] },
+    { "Smoke and stone" = [
+      "guide/smoke.md",
+      "guide/acid-rain.md",
+      "guide/aging.md",
+    ] },
+    { "New land" = [
+      "guide/larger-biomes.md",
+      "guide/ancient-roads.md",
+    ] },
+    { "Next to other mods" = [
+      "guide/with-create.md",
+      "guide/with-mekanism.md",
+      "guide/with-immersive-engineering.md",
+      "guide/other-temperature-mods.md",
+      "guide/other-season-mods.md",
+    ] },
+    "guide/advancements.md",
+  ] },
+  { "For pack makers" = [
+    "packs/index.md",
+    { "Settings and commands" = [
+      "packs/settings.md",
+      "packs/settings-kern.md",
+      "packs/settings-wetter.md",
+      "packs/settings-hitze.md",
+      "packs/settings-wasser.md",
+      "packs/settings-dunst.md",
+      "packs/settings-zeit.md",
+      "packs/settings-weite.md",
+      "packs/settings-wege.md",
+      "packs/presets.md",
+      "packs/commands.md",
+    ] },
+    { "Climate and weather" = [
+      "packs/biome-temperature.md",
+      "packs/dimensions.md",
+      "packs/biome-mods.md",
+      "packs/weather-plan.md",
+      "packs/danger-times.md",
+      "packs/icons-and-sounds.md",
+    ] },
+    { "Plants and animals" = [
+      "packs/crop-growth.md",
+      "packs/bone-meal.md",
+      "packs/hail.md",
+      "packs/hives.md",
+      "packs/animals.md",
+    ] },
+    { "Water, snow and stone" = [
+      "packs/limited-water.md",
+      "packs/pumps.md",
+      "packs/ice.md",
+      "packs/snow.md",
+      "packs/aging.md",
+    ] },
+    { "Machines" = [
+      "packs/machines.md",
+      "packs/heat-sources.md",
+      "packs/emissions.md",
+    ] },
+    { "Players" = [
+      "packs/armour.md",
+      "packs/other-temperature-mods.md",
+      "packs/advancements.md",
+    ] },
+    { "Scripts" = ["packs/kubejs.md"] },
+  ] },
+  { "For mod developers" = "https://github.com/AstralJaeger/Raureif/wiki" },
+]
+
+# There is no repo_url, because with it the browser of each reader asks GitHub for the number of stars.
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/AstralJaeger/Raureif"
+name = "Raureif on GitHub"
+
+[project.theme]
+custom_dir = "theme"
+# Fonts of the computer. Others would come from a server of somebody else.
+font = false
+logo = "assets/icon.svg"
+favicon = "assets/icon.svg"
+features = [
+  "navigation.tabs",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.footer",
+  "content.code.copy",
+]
+
+# The first one follows the computer. Without it, the website would keep what it finds on the first visit.
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Always light"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Always dark"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Like the computer"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+tables = {}
+pymdownx.highlight = {}
+pymdownx.superfences = {}
+# Names of headings as GitHub makes them, so that a link works in both places.
+toc.slugify.object = "pymdownx.slugs.slugify"
+toc.slugify.kwds.case = "lower"

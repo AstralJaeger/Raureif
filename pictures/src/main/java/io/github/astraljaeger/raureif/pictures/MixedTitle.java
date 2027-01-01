@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The title picture of the README, made of pictures from several runs. Does not start the game. See CONTRIBUTING.md. */
+/** The title picture of the README, made of pictures from several runs. Does not start the game. See wiki/dev/taking-pictures.md. */
 final class MixedTitle {
     private MixedTitle() {}
 

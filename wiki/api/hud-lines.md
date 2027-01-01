@@ -5,27 +5,29 @@
 Your mod can show a line with an icon below the season, without having to find a free place on the screen. Kern draws it in the corner that the player has chosen, and hides it with F1 and F3. This part of the API is experimental and can still change.
 
 ```java
-@Mod(value = "yourmod", dist = Dist.CLIENT)
-public final class YourModClient {
-    // The file is assets/yourmod/textures/gui/sprites/thirst.png, with 16 x 16 pixels.
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath("yourmod", "thirst");
+// In the constructor of your mod's class for the client, if Kern is loaded: BreathExample.register();
+public final class BreathExample {
+    // The file is assets/yourmod/textures/gui/sprites/breath.png, with 16 x 16 pixels.
+    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath("yourmod", "breath");
 
-    private static int shownThirst = -1;
+    private static int shown = -1;
     private static HudLine line;
 
-    public YourModClient() {
-        ClimateApi.get()
-                .registerHudLine(ResourceLocation.fromNamespaceAndPath("yourmod", "thirst"), YourModClient::line);
+    public static void register() {
+        ClimateApi.get().registerHudLine(ResourceLocation.fromNamespaceAndPath("yourmod", "breath"), BreathExample::line);
     }
 
+    /** How much air is left under water. */
+    @Nullable
     private static HudLine line() {
-        int thirst = ClientThirst.percent(); // your own value
-        if (thirst == 0) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        int percent = player == null ? 100 : Math.max(0, 100 * player.getAirSupply() / player.getMaxAirSupply());
+        if (percent == 100) {
             return null; // nothing to show
         }
-        if (thirst != shownThirst) {
-            shownThirst = thirst;
-            line = new HudLine(ICON, Component.translatable("hud.yourmod.thirst", thirst));
+        if (percent != shown) {
+            shown = percent;
+            line = new HudLine(ICON, Component.translatable("hud.yourmod.breath", percent));
         }
         return line;
     }

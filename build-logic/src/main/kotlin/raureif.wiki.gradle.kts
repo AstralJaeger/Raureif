@@ -24,5 +24,27 @@ tasks.register<WikiTask>("updateWiki") {
     description = "Writes the current versions into all pages of the wiki, then checks them."
     write = true
 }
-tasks.register("check") { dependsOn(checkWiki) }
+
+// What website/build.sh and website.yml publish. Both are a part of the check, so that a page that cannot be published is found early.
+tasks.withType<PublishedPages>().configureEach {
+    group = "documentation"
+    repository = layout.projectDirectory
+}
+val websitePages = tasks.register<WebsitePages>("websitePages") {
+    description = "Makes the source of the website from wiki/guide and wiki/packs."
+    address = providers.gradleProperty("websiteAddress").orElse(Markdown.WEBSITE)
+    pages = layout.buildDirectory.dir("website/docs")
+}
+val developerWiki = tasks.register<DeveloperWikiPages>("developerWiki") {
+    description = "Makes the pages of the GitHub wiki from wiki/dev and wiki/api."
+    pages = layout.buildDirectory.dir("developer-wiki")
+}
+tasks.register<WebsitePictures>("websitePictures") {
+    group = "documentation"
+    description = "Downloads the pictures of the game for the website."
+    list = layout.projectDirectory.file("website/pictures.txt")
+    pictures = layout.buildDirectory.dir("website/pictures")
+}
+
+tasks.register("check") { dependsOn(checkWiki, websitePages, developerWiki) }
 tasks.register("build") { dependsOn("check") }

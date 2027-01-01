@@ -1,0 +1,107 @@
+---
+description: Seasons, weather, heat and cold for Minecraft modpacks on NeoForge.
+hide:
+  - navigation
+  - toc
+  - path
+---
+
+<div class="title" markdown>
+
+![The logo of Raureif over the same village four times: green trees in summer, white leaves in the first frost, a house in the snow, and a blizzard that hides almost everything](pictures/title-readme-1280.jpg){ srcset="pictures/title-readme-640.jpg 640w, pictures/title-readme-1280.jpg 1280w" sizes="(max-width: 76rem) 100vw, 76rem" width="1280" height="640" }
+
+</div>
+
+# A year that you have to live through { .welcome }
+
+Raureif gives Minecraft a real year: crops follow the temperature, rain turns into snow, and you feel heat and cold. Small mods for NeoForge, made for large modpacks.
+{ .lead }
+
+**Winter is never more than 36 hours away, and it has never been late.**
+{ .dark-word }
+
+<div class="doors" markdown>
+
+[**I play** What to do on day 1, and what has to be in your chests before the snow comes](guide/your-first-year.md){ .door }
+
+[**I build a pack** Settings, presets, data maps and scripts, with all numbers](packs/index.md){ .door }
+
+[**I write mods** How Raureif is built, its API, and how to join in](https://github.com/AstralJaeger/Raureif/wiki){ .door }
+
+</div>
+
+## What happens to your world
+
+<div class="pictures" markdown>
+
+<figure markdown>
+![Hoarfrost on the leaves of several kinds of trees at sunrise](pictures/hoarfrost-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>[Hoarfrost](guide/rain-and-snow.md#hoarfrost-on-trees) on a cold morning</figcaption>
+</figure>
+
+<figure markdown>
+![A greenhouse with ripe crops in the snow](pictures/greenhouse-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>A [greenhouse](guide/farming.md) with a fire. Outside, nothing grows.</figcaption>
+</figure>
+
+<figure markdown>
+![A village in deep snow](pictures/village-snow-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>A village in [winter](guide/snow-on-the-ground.md)</figcaption>
+</figure>
+
+<figure markdown>
+![The same village in a blizzard, which hides most of it](pictures/village-blizzard-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>The same village in a [blizzard](guide/blizzards.md)</figcaption>
+</figure>
+
+<figure markdown>
+![A factory in clean air](pictures/factory-clean-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>A new factory</figcaption>
+</figure>
+
+<figure markdown>
+![The same factory in smog](pictures/factory-smog-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>The same one after its 344 blast furnaces have [smoked](guide/smoke.md) for 10 hours</figcaption>
+</figure>
+
+<figure markdown>
+![A wall with moss and cracks](pictures/wall-aged-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>A wall that has [stood for a long time](guide/aging.md)</figcaption>
+</figure>
+
+<figure markdown>
+![A ruined bridge over a river](pictures/bridge-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>What is left of an [ancient road](guide/ancient-roads.md)</figcaption>
+</figure>
+
+</div>
+
+## Which mods there are
+
+Take only those that you want. All need Kern, except for Weite and Wege.
+
+| Mod | What it does |
+| --- | --- |
+| Kern | The calendar with four [seasons](guide/seasons.md), and how warm it is in each place |
+| Wetter | [Farming](guide/farming.md) by temperature, snow, ice, and [weather events](guide/weather-events.md) from hail to blizzards |
+| Hitze | You feel [heat and cold](guide/heat-and-cold.md), and can do something about it |
+| Wasser | Small ponds [run out](guide/water.md) |
+| Dunst | Burning fuel makes [smoke](guide/smoke.md), and too much of it smog |
+| Zeit | Stone outside turns [mossy or cracks](guide/aging.md) |
+| Weite | New worlds with [larger biomes](guide/larger-biomes.md) |
+| Wege | Broken bridges and old paths, with [signs to villages](guide/ancient-roads.md) |
+
+Three more connect them with [Create](guide/with-create.md), [Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) and [KubeJS](packs/kubejs.md). Each is called Brücke, which is German for bridge.
+
+**Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Next to one of them, all mods except Weite and Wege switch themselves off. [More about this](guide/other-season-mods.md)
+
+## Get it
+
+**There is no download yet.** The first one will be on [GitHub](https://github.com/AstralJaeger/Raureif/releases), for Minecraft 1.21.1 on NeoForge.
+
+On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough. [More about installing](https://github.com/AstralJaeger/Raureif#install)
+
+**Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
+
+In the title picture, summer, frost and snow are shown with the shader pack [Photon](https://modrinth.com/shader/photon-shader) 1.4 by SixthSurge, and the blizzard without it. No shader pack comes with the mods.
+{ .applies }

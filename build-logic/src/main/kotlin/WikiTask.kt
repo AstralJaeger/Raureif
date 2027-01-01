@@ -1,5 +1,4 @@
 import java.io.File
-import java.net.URLDecoder
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
@@ -11,8 +10,9 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * Checks that every link inside the repository leads to a file and a heading that exist, and that every page of the wiki is
- * on its start page and names the current versions (WIK-3). Links to other sites are not checked.
+ * Checks that every link inside the repository leads to a file and a heading that exist, that every page can be found, that the
+ * pages for players, packs and the API name the current versions (WIK-3), and that Java code for developers is real code. Links to
+ * other sites are not checked.
  */
 @DisableCachingByDefault(because = "Links can lead to any file, and it only takes a moment")
 abstract class WikiTask : DefaultTask() {
@@ -39,14 +39,19 @@ abstract class WikiTask : DefaultTask() {
     fun run() {
         val root = repository.get().asFile
         val start = root.resolve("wiki/README.md")
+        val developers = root.resolve("wiki/dev/README.md")
         val readme = root.resolve("README.md")
-        val pages = root.resolve("wiki").walk().filter { it.extension == "md" && it != start }.sorted().toList()
+        val all = root.resolve("wiki").walk().filter { it.extension == "md" && it.name != "README.md" }.sorted().toList()
+        // Those about the repository itself belong to no version.
+        val (aboutCode, pages) = all.partition { it.parentFile == developers.parentFile }
         if (write.get()) {
             pages.forEach { rewrite(it) { text -> updateVersions(text) } }
             rewrite(readme) { updateReadme(it) }
         }
 
-        val linked = links(start).mapNotNull { target(start, it, root)?.first }.toSet()
+        val linked = linkedFrom(start, root)
+        val linkedForDevelopers = linkedFrom(developers, root)
+        val menu = root.resolve("website/zensical.toml").readText()
         val described = mutableSetOf<String>()
         for (page in pages) {
             val lines = page.readLines()
@@ -57,7 +62,22 @@ abstract class WikiTask : DefaultTask() {
             } else {
                 described += namesIn(lines[2])
             }
-            if (page !in linked) problem(page, root, "is missing on the start page of the wiki")
+            if (page.parentFile.name == "api") {
+                if (page !in linkedForDevelopers) problem(page, root, "is missing in wiki/dev/README.md")
+            } else {
+                if (page !in linked) problem(page, root, "is missing on the start page of the wiki")
+                if ("\"${page.parentFile.name}/${page.name}\"" !in menu) problem(page, root, "is missing in the menu in website/zensical.toml")
+                lines.filter(FLAT_LIST::containsMatchIn).forEach {
+                    problem(page, root, "has a list in a list with less than 4 spaces, which the website does not show as one: $it")
+                }
+            }
+        }
+        for (page in aboutCode) {
+            val lines = page.readLines()
+            if (lines.size < 3 || !lines[0].startsWith("# ") || lines[2] != DEVELOPER_LINE) {
+                problem(page, root, "must have a title, and then the line: $DEVELOPER_LINE")
+            }
+            if (page !in linkedForDevelopers) problem(page, root, "is missing in wiki/dev/README.md")
         }
         // Only of use if all pages are fine
         if (problems.isEmpty()) (mods.get().keys - described).forEach { problems += "There is no page about $it" }
@@ -67,27 +87,59 @@ abstract class WikiTask : DefaultTask() {
             problem(readme, root, "names another version of Minecraft or NeoForge than the build. Run ./gradlew updateWiki")
         }
 
-        val texts = pages + start + listOf("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md").map(root::resolve)
+        checkCode(root)
+
+        val texts = all + start + developers + listOf("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md").map(root::resolve)
         var count = 0
         for (text in texts) {
-            for (link in links(text)) {
+            for (link in Markdown.links(text)) {
                 count++
                 check(text, link, root)
             }
         }
         // Everything else that sends people to a page
-        val others = root.resolve(".github").walk().filter { it.isFile } +
-            root.resolve("build-logic/src").walk().filter { it.name.endsWith(".gradle.kts") } +
+        val others = root.resolve(".github").walk().filter { it.isFile } + root.resolve("website/start/index.md") +
+            root.resolve("website/zensical.toml") + root.resolve("build-logic/src").walk().filter { it.name.endsWith(".gradle.kts") } +
             listOf(root, root.resolve("bruecken")).asSequence().flatMap { it.listFiles().orEmpty().asSequence() }.map { it.resolve("src/main/templates/META-INF/neoforge.mods.toml") }.filter { it.exists() }
         for (other in others) {
-            for (match in OWN_LINK.findAll(other.readText())) {
+            val text = NAMES.entries.fold(other.readText()) { text, (name, address) -> text.replace(name, address) }
+            for (match in Markdown.OWN_LINK.findAll(text)) {
                 count++
-                check(other, match.value.replace("\$repoUrl", REPOSITORY), root)
+                check(other, match.value, root)
             }
+        }
+        for (text in texts + others) {
+            Markdown.ANY_WEBSITE.findAll(text.readText()).map { it.value }.filter { !it.startsWith(Markdown.WEBSITE) }
+                .forEach { problem(text, root, "names $it, but the website is at ${Markdown.WEBSITE}") }
         }
         if (problems.isNotEmpty()) throw GradleException(problems.joinToString("\n", "Problems in the texts:\n"))
         logger.lifecycle("$count links in ${texts.size} texts and other files lead somewhere, ${pages.size} pages have the current versions.")
     }
+
+    /**
+     * Java code for developers must be a part of a file that the build compiles, so that nobody copies something that does not
+     * work. And each example must be shown as a whole. Spaces at the beginning of a line do not matter.
+     */
+    private fun checkCode(root: File) {
+        fun lines(code: String) = code.trim().lines().joinToString("\n") { it.trim() }
+        val sources = root.walk().onEnter { it.name !in SKIPPED }.filter { it.extension == "java" }.associateWith { lines(it.readText()) }
+        val shown = Markdown.developerPages(root).associateWith { page -> Markdown.blocks(page, "java").map(::lines) }
+        for ((page, blocks) in shown) {
+            for (block in blocks) {
+                if (sources.values.none { block in it }) {
+                    problem(page, root, "shows Java code that is in no source file: ${block.lineSequence().first()}")
+                }
+            }
+        }
+        val examples = sources.filterKeys { it.parentFile.name == "example" }
+        if (examples.isEmpty()) problems += "There are no examples for the API any more"
+        for ((file, code) in examples) {
+            val example = code.substring(code.indexOf(EXAMPLE).coerceAtLeast(0))
+            if (shown.values.none { example in it }) problem(file, root, "is shown on no page of wiki/api, or not as it is now")
+        }
+    }
+
+    private fun linkedFrom(page: File, root: File) = Markdown.links(page).mapNotNull { Markdown.target(page, it, root)?.first }.toSet()
 
     private fun problem(file: File, root: File, text: String) {
         problems += "${file.relativeTo(root).invariantSeparatorsPath} $text"
@@ -116,71 +168,31 @@ abstract class WikiTask : DefaultTask() {
         .replace(NEOFORGE, "NeoForge ${neoVersion.get()}")
 
     private fun check(from: File, link: String, root: File) {
-        val (file, anchor) = target(from, link, root) ?: return
+        val (file, anchor) = Markdown.target(from, link, root) ?: return
         val path = file.path.removePrefix(root.path)
         // The second part finds a wrong case, which only some systems forgive.
         if (!file.exists() || file.canonicalFile.path != root.canonicalFile.path + path) {
             problem(from, root, "links to $link, which does not exist")
-        } else if (anchor.isNotEmpty() && file.extension == "md" && anchor !in anchors(file)) {
+        } else if (anchor.isNotEmpty() && file.extension == "md" && anchor !in Markdown.anchors(file)) {
             problem(from, root, "links to $link, but there is no such heading")
         }
     }
 
-    /** The file and the anchor, or null for another site. */
-    private fun target(from: File, link: String, root: File): Pair<File, String>? {
-        val decoded = URLDecoder.decode(link.replace("+", "%2B"), "UTF-8")
-        val path = decoded.substringBefore('#').substringBefore('?')
-        val anchor = decoded.substringAfter('#', "")
-        val own = OWN_PATH.matchEntire(path)
-        return when {
-            own != null -> root.resolve(own.groupValues[1]).normalize() to anchor
-            SCHEME.containsMatchIn(path) -> null
-            path.isEmpty() -> from to anchor
-            else -> from.parentFile.resolve(path).normalize() to anchor
-        }
-    }
+    companion object {
+        const val WIKI_LINK = "[Wiki](../README.md) | "
+        const val DEVELOPER_LINE = "[Developer wiki](README.md)"
+        private const val VERSION_START = WIKI_LINK + "Applies to "
+        private const val EXAMPLE = "// In the constructor of your mod"
 
-    private fun proseLines(file: File): List<String> {
-        var isCode = false
-        return file.readLines().filter {
-            val isFence = it.trimStart().run { startsWith("```") || startsWith("~~~") }
-            if (isFence) isCode = !isCode
-            !isCode && !isFence
-        }
-    }
-
-    private fun links(file: File): List<String> {
-        val prose = proseLines(file).joinToString("\n") { CODE.replace(it, "") }
-        return listOf(LINK, REFERENCE, HTML).flatMap { kind -> kind.findAll(prose).map { it.groupValues[1] } }
-    }
-
-    /** As GitHub makes them from the headings. */
-    private fun anchors(file: File): Set<String> {
-        val anchors = mutableSetOf<String>()
-        for (line in proseLines(file)) {
-            val heading = HEADING.matchEntire(line) ?: continue
-            val name = LINKED_TEXT.replace(heading.groupValues[1], "$1").lowercase()
-                .filter { it.isLetterOrDigit() || it in " -_" }.replace(' ', '-')
-            var next = name
-            var number = 0
-            while (!anchors.add(next)) next = "$name-${++number}"
-        }
-        return anchors
-    }
-
-    private companion object {
-        const val REPOSITORY = "https://github.com/AstralJaeger/Raureif"
-        const val VERSION_START = "[Wiki](../README.md) | Applies to "
-        val MINECRAFT = Regex("""Minecraft (\d+(?:\.\d+)+)""")
-        val NEOFORGE = Regex("""NeoForge \d+(?:\.\d+)+""")
-        val HEADING = Regex("""#{1,6} +(.*?)\s*""")
-        val LINKED_TEXT = Regex("""\[([^]]*)]\([^)]*\)""")
-        val CODE = Regex("""`[^`]*`""")
-        val LINK = Regex("""]\(\s*<?([^)\s>]+)>?[^)]*\)""")
-        val REFERENCE = Regex("""^ *\[[^]]+]: *(\S+)""", RegexOption.MULTILINE)
-        val HTML = Regex("""(?:href|src)="([^"]+)"""")
-        val SCHEME = Regex("""^[a-z][a-z0-9+.-]*:""")
-        val OWN_PATH = Regex(Regex.escape(REPOSITORY) + "/(?:blob|tree)/main/(.*)")
-        val OWN_LINK = Regex("(?:" + Regex.escape(REPOSITORY) + """|\${'$'}repoUrl)/(?:blob|tree)/main/[^\s"')>]*""")
+        /** How scripts and templates write addresses. */
+        private val NAMES = mapOf(
+            "\$repoUrl" to Markdown.REPOSITORY,
+            "\${website}" to Markdown.WEBSITE,
+            "\${Markdown.DEVELOPER_WIKI}" to Markdown.DEVELOPER_WIKI,
+        )
+        private val SKIPPED = setOf("build", ".git", ".gradle", "run", "playtest")
+        private val FLAT_LIST = Regex("""^ {1,3}(?:[-*]|\d+\.) """)
+        private val MINECRAFT = Regex("""Minecraft (\d+(?:\.\d+)+)""")
+        private val NEOFORGE = Regex("""NeoForge \d+(?:\.\d+)+""")
     }
 }

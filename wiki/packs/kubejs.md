@@ -41,10 +41,10 @@ Listen with `RaureifEvents.<event>(event => { ... })`. Where the table has names
 
 - **All of them** also have `level` and `server`. For seasons and days, `level` is the Overworld.
 - **Names** are always small texts, so `==` and `===` both work:
-  - Seasons: `spring`, `summer`, `fall`, `winter`
-  - Weather events: `late_frost`, `early_frost`, `heatwave`, `blizzard`, `hail`, `thunderstorm`
-  - Stages: `comfortable`, `noticeable`, `strong`, `severe`, `harmful`
-  - Air: `clear`, `haze`, `smog`, `heavy_smog`
+    - Seasons: `spring`, `summer`, `fall`, `winter`
+    - Weather events: `late_frost`, `early_frost`, `heatwave`, `blizzard`, `hail`, `thunderstorm`
+    - Stages: `comfortable`, `noticeable`, `strong`, `severe`, `harmful`
+    - Air: `clear`, `haze`, `smog`, `heavy_smog`
 - **`cancel()` ends your function at once,** and other scripts do not hear of the event any more. So do everything else before it.
 - **`before` and `after`** are block states. `before.block.id` is the name of the block.
 - **`startsIn` and `endsIn`** are ticks. A minute has 1,200, and a day in the game 24,000.

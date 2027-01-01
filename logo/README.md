@@ -9,7 +9,7 @@
 | `title-layer-readme.png` | The logo with its shadow, transparent and as large as the large title picture. It goes over the one in the README. |
 | `title-layer-preview.png` | The same with the logo in the centre, for the preview that GitHub shows for links |
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) says how the logo gets onto a new title picture.
+[Taking pictures](../wiki/dev/taking-pictures.md#the-title-picture-of-the-readme) says how the logo gets onto a new title picture.
 
 The logo was drawn by scripts: a snowflake, the name, and needles of hoarfrost on the sides that the wind comes from. The scripts are not here, because these files are finished. Change the SVG files with a program for vector graphics.
 

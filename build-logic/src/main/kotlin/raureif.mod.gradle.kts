@@ -143,6 +143,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "neo_version" to prop("neo_version"),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "loader_version_range" to prop("loader_version_range"),
+        "website" to Markdown.WEBSITE,
     ).toMap() + ownProperties.filterKeys { it.endsWith("_version_range") || it.endsWith("_tested_version") }
     inputs.properties(values)
     filteringCharset = "UTF-8"
@@ -324,7 +325,7 @@ publishing.publications {
             pom {
                 name = "$modName API"
                 description = "Public API of $modName."
-                url = "https://github.com/AstralJaeger/Raureif/blob/main/wiki/api/getting-started.md"
+                url = "${Markdown.DEVELOPER_WIKI}/Getting-started-with-the-API"
             }
         }
     }

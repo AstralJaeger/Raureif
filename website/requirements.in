@@ -1,0 +1,2 @@
+# What builds the website. To write requirements.txt again: pip-compile --generate-hashes website/requirements.in
+zensical==0.1.8
