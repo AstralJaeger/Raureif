@@ -3,7 +3,7 @@
   "hud.raureif_wasser.drought": "Dürre",
   "fml.menu.mods.info.description.raureif_wasser": "Kleine Gewässer füllen sich nicht mehr auf, sobald ihr Chunk kein Wasser mehr hat. Regen füllt sie wieder auf. Flüsse, Ozeane und große Seen sind endlos. Im Sommer kann es Dürren geben.",
   "message.raureif_wasser.bucket.low": "Das Wasser wird knapp: noch %s %%. /raureif water",
-  "message.raureif_wasser.bucket.empty": "Hier erneuert sich kein Wasser mehr. /raureif water",
+  "message.raureif_wasser.bucket.empty": "Dieses Wasser hat alles gegeben. /raureif water",
   "message.raureif_wasser.bucket.drought": "Dürre: Es kommt kein Wasser nach. /raureif water",
   "commands.raureif_wasser.water.here": "In kleinen Gewässern dieses Chunks können sich noch %1$s von %2$s Quellen erneuern.",
   "commands.raureif_wasser.water.refill": "Quellen, die pro Minute nachkommen: %1$s, bei Regen %2$s.",

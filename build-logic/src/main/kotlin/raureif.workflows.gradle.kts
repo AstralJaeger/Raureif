@@ -26,5 +26,13 @@ tasks.register<CheckRelease>("checkRelease") {
     releases = project.releaseTags()
     changelog = layout.projectDirectory.file("CHANGELOG.md")
     notes = layout.buildDirectory.file("workflows/notes.md")
+    curseForge = layout.buildDirectory.file("workflows/curseforge.json")
     plan = layout.buildDirectory.file("workflows/release.txt")
+}
+
+tasks.register<CurseForgeUploads>("curseForgeUploads") {
+    description = "Writes what a release of each mod would send to CurseForge, for .github/curseforge-dry-run.sh."
+    modules = project.modules()
+    changelog = layout.projectDirectory.file("CHANGELOG.md")
+    uploads = layout.buildDirectory.dir("workflows/curseforge")
 }

@@ -6,6 +6,8 @@ Welcome! With Raureif, the year decides what grows, what falls from the sky and 
 
 **A season has 36 days and takes 12 hours of play, so a year takes 48 hours.** You start on the first day of spring, and winter is 36 hours away. There is time, but winter never forgets to come.
 
+**You do not have the mods yet?** Here is [how to get them](../../README.md#install).
+
 **Your world is older, or you have joined a server?** The top left of the screen shows the season and the day. Begin with [day 1](#day-1-it-is-still-cold) for house and fire, then read the part for your season.
 
 **Not sure about something?** Type `/raureif`. It lists the commands that you can use, and each one tells you how things are where you stand and what would help.

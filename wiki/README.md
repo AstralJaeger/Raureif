@@ -1,8 +1,8 @@
 # Raureif wiki
 
-These are the texts of the [website](https://astraljaeger.github.io/Raureif/), where they are easier to read and to search.
+These are the texts of the [website](https://raureif.astraljaeger.dev/), where they are easier to read and to search.
 
-**New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings.
+**New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings. The README says [where to get the mods](../README.md#install).
 
 Below it are a [guide for players](#guide-for-players) and a [reference for pack makers](#reference-for-pack-makers). How Raureif is built and its API are in the [developer wiki](dev/README.md).
 

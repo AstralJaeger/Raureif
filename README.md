@@ -39,11 +39,12 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 
 ## Install
 
-**There is no download yet.** The first release will be on [GitHub](https://github.com/AstralJaeger/Raureif/releases). Until then, you can only [build](#build) the mods yourself, which needs some experience with a terminal.
+**These are alphas:** things can still break or change, so make copies of your world. Each mod is on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, except for the Brücken, on CurseForge: [Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern-seasons-climate), [Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter-seasonal-weather-farming), [Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze-heat-cold), [Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser-limited-water), [Dunst](https://www.curseforge.com/minecraft/mc-mods/raureif-dunst-smoke-smog), [Zeit](https://www.curseforge.com/minecraft/mc-mods/raureif-zeit-aging-stone), [Weite](https://www.curseforge.com/minecraft/mc-mods/raureif-weite-larger-biomes) and [Wege](https://www.curseforge.com/minecraft/mc-mods/raureif-wege-ancient-roads). People at CurseForge look at each new file first, so it can take a while until you see it there.
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
-2. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
-3. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken are different: there, the server is enough.
+2. On GitHub, take the file that the text of the release names. The others are for developers.
+3. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
+4. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken are different: there, the server is enough.
 
 To check that a file really comes from here, run `gh attestation verify <file> --repo AstralJaeger/Raureif` with the [GitHub CLI](https://cli.github.com). It also works [with the signature](CONTRIBUTING.md#check-a-file).
 
@@ -71,8 +72,8 @@ You can add every mod to an existing world, and remove it again. The one excepti
 
 | You want to | Read |
 | --- | --- |
-| Play | The [website](https://astraljaeger.github.io/Raureif/), and there first [Your first year](https://astraljaeger.github.io/Raureif/guide/your-first-year/) |
-| Make a modpack or run a server | [Reference for pack makers](https://astraljaeger.github.io/Raureif/packs/) |
+| Play | The [website](https://raureif.astraljaeger.dev/), and there first [Your first year](https://raureif.astraljaeger.dev/guide/your-first-year/) |
+| Make a modpack or run a server | [Reference for pack makers](https://raureif.astraljaeger.dev/packs/) |
 | Write a mod that works with Raureif, or change Raureif | [Developer wiki](https://github.com/AstralJaeger/Raureif/wiki) |
 | Read all of it without leaving this repository | [The folder `wiki`](wiki/README.md) |
 | See what has changed | [Changelog](CHANGELOG.md) |
@@ -105,6 +106,10 @@ You need a Java 21 JDK.
 On Windows, write `gradlew.bat` instead of `./gradlew`. The Brücken need Cold Sweat, Create and KubeJS to be built, so Gradle downloads them from Modrinth. Add `-PwithoutBruecken` to leave out the Brücken and these downloads.
 
 The mods are in `<mod>/build/libs`, and the Brücken in `bruecken/<name>/build/libs`. Jars with `-api`, `-sources` or `-javadoc` in their name are only for developers.
+
+## Made with AI
+
+The ideas and decisions come from the maintainer. Most of the code, the texts and the logo were made by AI agents, and every change is checked by automatic tests in the real game. All of it is open, so you can look for yourself.
 
 ## License
 

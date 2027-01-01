@@ -1,7 +1,7 @@
 name: Release
 run-name: Release ${{ github.ref_name }}
 # Tags look like kern/v1.2.0+mc1.21.1, bruecke-create/v1.2.0+mc1.21.1 or bom/v1.2.0+mc1.21.1. No job has more rights than it
-# needs, and nothing of the repository runs in the one with the keys.
+# needs, and nothing of the repository runs in the two with secrets.
 on:
   push:
     tags: ["*/v*"]
@@ -70,6 +70,7 @@ jobs:
       TITLE: ${{ steps.plan.outputs.TITLE }}
       OPTIONS: ${{ steps.plan.outputs.OPTIONS }}
       CHANNEL: ${{ steps.plan.outputs.CHANNEL }}
+      CURSEFORGE: ${{ steps.plan.outputs.CURSEFORGE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,10 +89,16 @@ jobs:
           MODULE: ${{ steps.plan.outputs.MODULE }}
           FOLDER: ${{ steps.plan.outputs.FOLDER }}
           OPTIONS: ${{ steps.plan.outputs.OPTIONS }}
+          CURSEFORGE: ${{ steps.plan.outputs.CURSEFORGE }}
         run: |
           ./gradlew ${OPTIONS:+"$OPTIONS"} ":$MODULE:stageRelease" :kern:buildTools :build-logic:buildTools
           mkdir -p release/tools
           cp -R "$FOLDER/build/staging" build/workflows/notes.md release/
+          if [[ -n "$CURSEFORGE" ]]; then
+            cp build/workflows/curseforge.json release/
+          else
+            echo "Nothing goes to CurseForge, because \`$MODULE\` has no page there." >> "$GITHUB_STEP_SUMMARY"
+          fi
           cp -R kern/build/reports/tools release/tools/mods
           cp -R build-logic/build/reports/tools release/tools/build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -118,7 +125,7 @@ jobs:
           path: release
       - run: .github/scan.sh release | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The only job with the keys. The environment lets nothing in but the tags of releases, and asks the maintainer first.
+  # The only job with the key for signatures. The environment lets nothing in but the tags of releases, and asks the maintainer first.
   sign:
     name: Sign
     needs: [build, scan]
@@ -250,6 +257,133 @@ jobs:
           else
             gh release create "$TAG" --verify-tag "${options[@]}" "${files[@]}"
           fi
+
+  # It begins together with "Sign", because GitHub asks once for all jobs of an environment that wait at the same time, but again
+  # for each one that comes later. No other job needs it, so if CurseForge is down, the release on GitHub stays as it is.
+  # .github/curseforge-dry-run.sh tests the steps with a name, so they only use what it gives them.
+  curseforge:
+    name: CurseForge
+    needs: [build, scan]
+    if: ${{ !cancelled() && needs.scan.result == 'success' && needs.build.outputs.CURSEFORGE != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      actions: read # to wait for the other jobs, and to find out what was uploaded before
+      attestations: read # to check the file
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait for the release on GitHub
+        run: |
+          for _ in $(seq 240); do
+            jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "Sign" or .name == "Provenance" or .name == "GitHub release") | "\(.name): \(.conclusion)"')" ||
+              { sleep 15; continue; } # GitHub did not answer
+            if grep -qx 'GitHub release: success' <<< "$jobs"; then exit 0; fi
+            if grep -vE ': (success|null)$' <<< "$jobs" | grep .; then
+              echo "::error::There is no release on GitHub, so nothing was uploaded to CurseForge. \"Re-run failed jobs\" does both again."
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "::error::The release on GitHub took too long, so nothing was uploaded to CurseForge. Run this job again when it is there."
+          exit 1
+
+      # CurseForge has no documented way to ask which files it has. So this looks at what earlier tries for this tag have done.
+      - name: Look for earlier uploads
+        id: before
+        env:
+          CURSEFORGE: ${{ needs.build.outputs.CURSEFORGE }}
+        run: |
+          # This run is always one of them, whatever the list says.
+          runs="$({ echo "$GITHUB_RUN_ID"; gh api --method GET --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs" \
+            -f branch="$TAG" -F per_page=100 --jq '.workflow_runs[].id'; } | sort -u)"
+          for run in $runs; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?filter=all&per_page=100" --jq '.jobs[] | select(.name == "CurseForge")'
+          done > "$RUNNER_TEMP/jobs.json"
+          # A job that was not run again is in the list of each later attempt too, with the same time. One without steps has never
+          # begun. If a step is missing in another one, nobody knows what it has done.
+          jq -s --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg sha "$GITHUB_SHA" '
+            def step($name): .steps | map(select(.name == $name)) | .[0];
+            map(select("\(.run_id) \(.run_attempt)" != "\($run) \($attempt)" and .steps != [])) | unique_by([.run_id, .started_at])
+            | map(select(step("Upload") | .status != "queued" and .status != "pending" and .conclusion != "skipped"))
+            | map({ html_url, state: (
+                if step("Upload").conclusion == "success" and .head_sha == $sha then "done"
+                elif step("Nothing has arrived").conclusion == "success" then "refused"
+                else "unknown" end) })' "$RUNNER_TEMP/jobs.json" > "$RUNNER_TEMP/tries.json"
+          jq -r '.[] | "\(.state): \(.html_url)"' "$RUNNER_TEMP/tries.json"
+          if jq -e 'any(.state == "done")' "$RUNNER_TEMP/tries.json" > /dev/null; then
+            echo "It is already at CurseForge, so there is nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          unknown="$(jq 'map(select(.state == "unknown")) | length' "$RUNNER_TEMP/tries.json")"
+          if [[ "$unknown" == 0 ]]; then exit 0; fi
+          # Each of them needs an answer of its own, so an old one never counts for a new upload.
+          answers="$(for run in $runs; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/approvals" \
+              --jq '.[] | select(.state == "approved" and (.comment | ascii_downcase | contains("upload again"))) | .state'
+          done | wc -l)"
+          if [[ "$answers" -lt "$unknown" ]]; then
+            echo "::error::An earlier try may have uploaded this version, so nothing was sent. The summary says how to go on."
+            {
+              echo "### Is this version at CurseForge?"
+              echo "An earlier try was sent, but nobody knows whether it has arrived. Look at the files of project $CURSEFORGE at https://authors.curseforge.com."
+              echo "- **It is there:** all is well. Leave this job as it is."
+              echo "- **It is not there:** run this job again, and write \`upload again\` into the comment when you approve it."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.before.outputs.done != 'true'
+        with:
+          name: files to publish
+          path: release
+      - name: Take exactly the file that was signed and attested
+        id: file
+        if: steps.before.outputs.done != 'true'
+        run: |
+          mapfile -t files < <(find release/staging -type f -name "$(jq -r .file release/curseforge.json)")
+          [[ "${#files[@]}" == 1 ]] || { echo "::error::The jar of the mod is there ${#files[@]} times"; exit 1; }
+          gh attestation verify "${files[0]}" --repo "$GITHUB_REPOSITORY" --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          echo "jar=${files[0]}" >> "$GITHUB_OUTPUT"
+
+      # Never twice by itself, because CurseForge can have the file although its answer got lost.
+      - name: Upload
+        id: upload
+        if: steps.before.outputs.done != 'true'
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          JAR: ${{ steps.file.outputs.jar }}
+        run: |
+          project="$(jq -r .project release/curseforge.json)"
+          jq .metadata release/curseforge.json > "$RUNNER_TEMP/metadata.json"
+          answer="$RUNNER_TEMP/answer.json"
+          : > "$answer"
+          failed=0
+          code="$(curl --silent --show-error --max-time 600 --output "$answer" --write-out '%{http_code}' \
+            -H @<(printf 'X-Api-Token: %s' "$CURSEFORGE_TOKEN") -F "metadata=<$RUNNER_TEMP/metadata.json" -F "file=@$JAR" \
+            "https://minecraft.curseforge.com/api/projects/$project/upload-file")" || failed=$?
+          if [[ "$failed $code" == "0 200" ]] && id="$(jq -er '.id | numbers' "$answer")"; then
+            echo "Uploaded to CurseForge as file $id of project $project. People there look at it before everybody can see it." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "curl: $failed, HTTP: $code, $(head -c 1000 "$answer" | tr '\r\n' '  ')"
+          # No such server, no connection, no encryption, or a clear no. In all other cases, the file may be there.
+          if [[ "$failed" =~ ^(6|7|35)$ ]] || [[ "$failed" == 0 && "$code" == 4?? && "$code" != 408 ]]; then
+            echo "refused=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Nobody knows whether CurseForge has the file. Look there before you run this job again. The release on GitHub is complete."
+          fi
+          exit 1
+      # The name of this step tells the next try that it may upload.
+      - name: Nothing has arrived
+        if: failure() && steps.upload.outputs.refused == 'true'
+        run: |
+          echo "::error::CurseForge did not take the file, so you can run this job again. The step before says why. The release on GitHub is complete."
 
   # Last, because a version there cannot be uploaded twice, and players do not need it.
   packages:

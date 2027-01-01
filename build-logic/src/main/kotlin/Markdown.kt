@@ -9,7 +9,7 @@ object Markdown {
      * Guide and reference for packs, made from wiki/guide and wiki/packs. This is the only place for the address: the mods take it
      * from here, and checkWiki finds texts with another one. It stays in every released file, so it must never stop working.
      */
-    const val WEBSITE = "https://astraljaeger.github.io/Raureif/"
+    const val WEBSITE = "https://raureif.astraljaeger.dev/"
 
     /** For developers, made from wiki/dev and wiki/api. */
     const val DEVELOPER_WIKI = "$REPOSITORY/wiki"

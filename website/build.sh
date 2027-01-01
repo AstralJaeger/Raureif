@@ -4,7 +4,7 @@
 #   website/build.sh          into build/website/site
 #   website/build.sh serve    and shows it at http://localhost:8000 until you stop it
 #
-# To publish it somewhere else than at its usual address, name that: WEBSITE_ADDRESS=https://astraljaeger.github.io/Raureif/
+# To publish it somewhere else than at its usual address, name that: WEBSITE_ADDRESS=https://example.org/raureif/
 #
 # It needs Java 21 and Python 3.12 or newer. Everything else is downloaded with a fixed hash. If `python3` is older, name another
 # one: PYTHON=python3.12 website/build.sh

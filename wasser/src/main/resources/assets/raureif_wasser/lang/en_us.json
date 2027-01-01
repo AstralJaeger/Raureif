@@ -3,7 +3,7 @@
   "hud.raureif_wasser.drought": "Drought",
   "fml.menu.mods.info.description.raureif_wasser": "Small ponds stop refilling once their chunk has run out of water. Rain fills them up again. Rivers, oceans and large lakes are endless. Droughts can come in summer.",
   "message.raureif_wasser.bucket.low": "Water runs low here: %s%% left. /raureif water",
-  "message.raureif_wasser.bucket.empty": "No water is left to renew here. /raureif water",
+  "message.raureif_wasser.bucket.empty": "This water has given all it had. /raureif water",
   "message.raureif_wasser.bucket.drought": "Drought: no water comes back. /raureif water",
   "commands.raureif_wasser.water.here": "Small water in this chunk can still renew %1$s of %2$s sources.",
   "commands.raureif_wasser.water.refill": "Sources that come back per minute: %1$s, in rain %2$s.",

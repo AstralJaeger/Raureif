@@ -47,6 +47,6 @@ This builds it and shows it at <http://localhost:8000>. It needs Python 3.12 or 
 
 ## Publishing
 
-`website.yml` builds both for each pull request that changes them, and only publishes on `main`. The website goes to GitHub Pages. It asks GitHub for the address, so it works at `astraljaeger.github.io/Raureif/` and at an own domain.
+`website.yml` builds both for each pull request that changes them, and only publishes on `main`. The website goes to GitHub Pages. It asks GitHub for the address, so it goes on working if that changes. At the moment, `astraljaeger.github.io/Raureif/` forwards to `raureif.astraljaeger.dev`.
 
 The job for the wiki has the right to write to the repository, because GitHub has no smaller one for a wiki. So it runs no code from here, only takes finished files, looks whether they are really Markdown or pictures, and pushes to the wiki and nowhere else.
