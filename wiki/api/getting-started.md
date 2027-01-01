@@ -2,7 +2,21 @@
 
 [Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
 
-The BOM keeps the versions of all Raureif artifacts aligned:
+Alphas are on [GitHub Packages](https://github.com/AstralJaeger/Raureif/packages). GitHub only lets you download from there with an account: create a classic token with the right `read:packages`, and put your name and the token into `~/.gradle/gradle.properties` as `githubUser` and `githubToken`. Betas and releases go to Maven Central, where nobody needs one.
+
+```kotlin
+repositories {
+    maven("https://maven.pkg.github.com/AstralJaeger/Raureif") {
+        credentials {
+            username = providers.gradleProperty("githubUser").get()
+            password = providers.gradleProperty("githubToken").get()
+        }
+        content { includeGroup("io.github.astraljaeger.raureif") }
+    }
+}
+```
+
+The BOM keeps the versions of all Raureif artifacts aligned. Its own version looks like `0.1.0-alpha.1+mc1.21.1`:
 
 ```kotlin
 dependencies {
@@ -16,7 +30,7 @@ dependencies {
 }
 ```
 
-Alphas are on [GitHub Packages](https://github.com/AstralJaeger/Raureif/packages), which needs a GitHub token. Betas and releases go to Maven Central.
+These are only for the compiler. To try your mod together with Raureif, put the mods themselves into the `mods` folder of your test run. What you can rely on when the API changes is in [CONTRIBUTING](../../CONTRIBUTING.md#what-you-can-rely-on).
 
 ```java
 // In the constructor of your mod:

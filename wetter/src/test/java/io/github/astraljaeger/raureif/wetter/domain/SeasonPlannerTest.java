@@ -170,18 +170,62 @@ class SeasonPlannerTest {
                         wet.getValue(), worstWet.get(wet.getKey()), 0.002, wet.getKey() + " with water")));
     }
 
+    /** The same in plains without gaps between the rows, where wheat takes twice as long. Only for the usual season. */
+    @Test
+    void solidFieldLosesAtMostAFifthToo() {
+        double[] worst = {0};
+        forManyYears(WeatherEvent::defaultMaximum, WARNING, 300, year -> {
+            if (year.length() == WeatherEvent.USUAL_SEASON) {
+                double all = new Field(11f, year, false, 7.2).harvests(false);
+                worst[0] = Math.max(worst[0], 1 - new Field(11f, year, false, 7.2).harvests(true) / all);
+            }
+        });
+        assertEquals(0.167, worst[0], 0.005);
+    }
+
+    /** With the limits of presets/evening, a season of 3 days mostly has its event. With the usual ones, there is none. */
+    @Test
+    void anEveningHasWeather() {
+        ToIntFunction<WeatherEvent> limits = type -> switch (type) {
+            case LATE_FROST, EARLY_FROST -> 1;
+            case HEATWAVE, BLIZZARD, HAIL -> 30;
+            case THUNDERSTORM -> 12;
+        };
+        int worlds = 10_000;
+        int heatwaves = 0;
+        int blizzards = 0;
+        for (int seed = 0; seed < worlds; seed++) {
+            heatwaves += has(SeasonPlanner.plan(seed, OVERWORLD, 1, 3, 0, WARNING, limits), WeatherEvent.HEATWAVE);
+            blizzards += has(SeasonPlanner.plan(seed, OVERWORLD, 3, 3, 0, WARNING, limits), WeatherEvent.BLIZZARD);
+            SeasonSchedule usual = SeasonPlanner.plan(seed, OVERWORLD, 3, 3, 0, WARNING, WeatherEvent::defaultMaximum);
+            assertEquals(List.of(), usual.events());
+        }
+        assertEquals(0.87, heatwaves / (double) worlds, 0.02);
+        assertEquals(0.87, blizzards / (double) worlds, 0.02);
+    }
+
+    private static int has(SeasonSchedule season, WeatherEvent type) {
+        return season.events().stream().anyMatch(event -> event.type() == type) ? 1 : 0;
+    }
+
     /** Plants in all stages at once, as in a field that is harvested and planted again all the time. */
     private static final class Field {
         private static final int STAGES = 7;
-        private static final double DAYS_PER_HARVEST = 3.6;
 
         private final float average;
         private final Year year;
         private final boolean wet;
+        private final double daysPerHarvest;
         private double[] stages = new double[STAGES];
         private double harvests;
 
+        /** In rows. */
         Field(float average, Year year, boolean wet) {
+            this(average, year, wet, 3.6);
+        }
+
+        Field(float average, Year year, boolean wet, double daysPerHarvest) {
+            this.daysPerHarvest = daysPerHarvest;
             this.average = average;
             this.year = year;
             this.wet = wet;
@@ -238,7 +282,7 @@ class SeasonPlannerTest {
                 double grown = new CropPlace(
                                         PlantClimate.USUAL, temperature, CropGrowth.seasonFactor(part), true, harmless)
                                 .speed(CropPlace.Protection.OPEN_SKY)
-                        * (to - from) / steps / DAY / DAYS_PER_HARVEST;
+                        * (to - from) / steps / DAY / daysPerHarvest;
                 harvests += grown;
                 double share = grown * STAGES;
                 double last = stages[STAGES - 1];

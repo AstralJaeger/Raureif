@@ -1,0 +1,8 @@
+[growth]
+slowdown = 1.5
+
+[events]
+maxHeatwaves = 30
+maxBlizzards = 30
+maxHail = 30
+maxThunderstorms = 12

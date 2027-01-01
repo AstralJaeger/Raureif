@@ -39,9 +39,15 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 
 ## Install
 
-**These are alphas:** things can still break or change, so make copies of your world. Each mod is on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, except for the Brücken, on CurseForge: [Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern-seasons-climate), [Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter-seasonal-weather-farming), [Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze-heat-cold), [Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser-limited-water), [Dunst](https://www.curseforge.com/minecraft/mc-mods/raureif-dunst-smoke-smog), [Zeit](https://www.curseforge.com/minecraft/mc-mods/raureif-zeit-aging-stone), [Weite](https://www.curseforge.com/minecraft/mc-mods/raureif-weite-larger-biomes) and [Wege](https://www.curseforge.com/minecraft/mc-mods/raureif-wege-ancient-roads). People at CurseForge look at each new file first, so it can take a while until you see it there.
+**These are alphas:** things can still break or change, so make copies of your world.
 
-**You only want to try it?** [Raureif: Public Test](https://raureif.astraljaeger.dev/rpt/) is a small modpack with all of them for Prism Launcher, which updates itself.
+| You want | Take it from |
+| --- | --- |
+| To play, without putting anything together. **This is right for most people.** | The modpack [Raureif: Public Test](https://raureif.astraljaeger.dev/rpt/), for Prism Launcher. It has all eight mods and a few large machine mods, and updates itself. |
+| Single mods, for your own pack | The [releases on GitHub](https://github.com/AstralJaeger/Raureif/releases), for all mods and Brücken. Follow the steps below. |
+| The mods on CurseForge | Soon. [Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern-seasons-climate), [Weite](https://www.curseforge.com/minecraft/mc-mods/raureif-weite-larger-biomes) and [Wege](https://www.curseforge.com/minecraft/mc-mods/raureif-wege-ancient-roads) are uploaded, and CurseForge is still looking at them. [Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter-seasonal-weather-farming), [Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze-heat-cold), [Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser-limited-water), [Dunst](https://www.curseforge.com/minecraft/mc-mods/raureif-dunst-smoke-smog) and [Zeit](https://www.curseforge.com/minecraft/mc-mods/raureif-zeit-aging-stone) follow after Kern. Until then, these links do not work. |
+
+To put single mods into your own pack:
 
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
 2. On GitHub, take the file that the text of the release names. The others are for developers.

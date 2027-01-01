@@ -10,7 +10,7 @@
 | `exposure.rate` | How many times as fast as usual players cool down and overheat, from 0.1 to 10. They recover as usual. | `1.0` |
 | `exposure.damage` | Heat and cold cost health in dangerous weather. Without it, only the other effects stay. | `true` |
 | `exposure.ignoredMods` | IDs of mods whose armour has no [protection](armour.md) of its own, such as `mekanism`. Linings in it still count. A change counts at once, but tooltips of players who are online only show it after they have joined again. | None |
-| `linings.enabled` | [Linings](../guide/clothes.md) in armour protect. Off, they stay in the armour without an effect, and nobody can put in new ones. Leather armour and armour of other mods still protect. A change counts at once. | `true` |
+| `linings.enabled` | [Linings](../guide/clothes.md) in armour protect. Off, they stay in the armour without an effect, and nobody can put in new ones. Leather armour and armour of other mods still protect. A change counts at once, but tooltips and the smithing table of players who are online only show it after they have joined again. | `true` |
 | `animals.enabled` | Comfortable animals grow up and can breed again sooner. Does not depend on `exposure.mode`. | `true` |
 | `animals.speed` | About how many times as fast as usual they do so, from 1 to 4. With 1, nothing changes. | `1.5` |
 

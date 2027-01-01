@@ -7,6 +7,7 @@ This is a hobby project with one maintainer. Contributions are welcome, but ther
 ## Before you start
 
 - **Something is broken, or you have an idea?** Create an [issue](https://github.com/AstralJaeger/Raureif/issues/new/choose). Report security problems [privately](SECURITY.md).
+- **If we ask you something** and hear nothing for 30 days, we close the issue. Write again at any time, and it goes on.
 - **A small correction,** such as a typo, a wrong number in a text or an entry for a machine, does not need an issue. Open a pull request.
 - **Anything larger** needs an issue first, so that you do not spend a weekend on something that we left out on purpose.
 
@@ -35,6 +36,13 @@ GitHub runs all others for your pull request. [Tests](wiki/dev/tests.md) explain
 - **Texts in English and German,** in `en_us.json` and `de_de.json`. If you do not speak German, say so, and somebody helps.
 - **Simple code.** Comments and Javadoc say why, in plain English. No code for cases that cannot happen, and none that nobody uses.
 - **The [wiki](wiki/README.md) and the [changelog](CHANGELOG.md) change together with the code.** See [Texts, website and wiki](wiki/dev/texts.md).
+
+## What you can rely on
+
+- **API:** what is marked as `@ApiStatus.Experimental` can change in every version, and at the moment that is most of it. Everything else only goes away with a new major version, or before 1.0 with a new second number. Before that, it stays for at least one minor version as `@Deprecated`, its Javadoc names what to use instead, and the changelog says how to change your mod.
+- **Worlds:** from 1.0 on, no update within a major version needs a new world.
+- **Minecraft versions:** we support two at a time at most. The end of one is announced three months before, in the changelog and where you download the mods. All files stay there.
+- **Brücken:** if the other mod has had no version for a new Minecraft six months after we have moved there, its Brücke ends with the old one.
 
 ## Where to read on
 

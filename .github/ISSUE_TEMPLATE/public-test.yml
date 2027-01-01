@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         Thank you for testing! You do not have to know what causes it, and "this felt unfair" is a good report too. If you cannot answer something, write that.
+
+        If Prism says that the pack "is not compatible with Java version" something, [this helps](https://raureif.astraljaeger.dev/rpt/#the-pack-does-not-start).
   - type: input
     id: version
     attributes:

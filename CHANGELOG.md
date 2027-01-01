@@ -5,6 +5,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 ## kern 0.1.0-alpha.2
 
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
+- `/raureif climate` also works if another mod adds something to the temperature that is no number, and shows it.
+- There is a fourth set of short settings files, for a whole year in one evening of about 4 hours.
 
 ## kern 0.1.0-alpha.1
 

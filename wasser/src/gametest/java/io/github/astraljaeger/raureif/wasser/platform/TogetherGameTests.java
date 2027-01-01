@@ -178,6 +178,32 @@ public final class TogetherGameTests {
         helper.succeed();
     }
 
+    /** With the setting for it, the heatwave of Wetter also keeps small water from renewing. */
+    @GameTest(template = TEMPLATE)
+    public static void heatwavesCanStopNewSources(GameTestHelper helper) {
+        for (boolean stops : new boolean[] {true, false}) {
+            try (WaterSession session = session(helper)) {
+                session.override(WasserConfig.DROUGHT_STOPS_SOURCES, stops);
+                WasserConfig.HEAT.set(WasserConfig.HEAT.getDefault());
+                BlockPos corner = session.at(6, -1, 6);
+                session.pool(corner, corner.offset(1, 0, 1));
+                session.command("raureif season set summer 10");
+                session.step(60);
+                session.command("raureif event start heatwave");
+                session.step(60);
+                session.take(corner);
+                session.flow();
+                helper.assertValueEqual(session.isSource(corner), !stops, "renews, with stopsNewSources " + stops);
+                session.command("raureif event stop");
+                session.level.setRainLevel(1);
+                session.step(60);
+                session.flow();
+                helper.assertTrue(session.isSource(corner), "in the rain, with stopsNewSources " + stops);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Both mods answer the same command, Wasser first. */
     @GameTest(template = TEMPLATE)
     public static void bothModsAnswerTheCommand(GameTestHelper helper) {

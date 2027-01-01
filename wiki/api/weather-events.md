@@ -11,6 +11,7 @@ Wetter has an API of its own, `raureif_wetter-api`. It tells you which weather e
 | Hear of an event right before players are warned, or prevent it | `WeatherAnnouncedEvent`, which can be cancelled |
 | Hear that it starts or ends | `WeatherStartedEvent`, `WeatherEndedEvent` |
 | Start an event, or end the current one | `WeatherApi.get().start(level, type, warn)`, `WeatherApi.get().stop(level)` |
+| Decide yourself whether a crop grows | `CropGrowEvent.Pre` of NeoForge |
 | Protect a crop from hail | `HailDamageCropEvent`, which can be cancelled |
 | Know how cold a frost makes a place | `ClimateApi.get().temperature(level, pos)` of Kern, which includes it |
 | Know in Kern's terms that a frost is active | `ClimateApi.get().conditions(level)` contains `raureif_wetter:late_frost` or `raureif_wetter:early_frost` |
@@ -55,6 +56,7 @@ public final class WeatherExample {
 - **`start` follows the rules of `/raureif event start`.** Its result says whether the event has started, or why not. With `warn`, players get the usual warning first, and the season must have enough time left for both. Such an event does not count for advancements.
 - **Your listener may start and stop events too.** What it does then counts from the next tick on. While it is told of an event that somebody starts, or that another one replaces, `start` returns `BUSY`, and also after 8 starts in one tick. Otherwise two listeners could replace each other's events for ever.
 - **After a restart,** nothing is announced or started twice. Ask `currentEvent` for an event that is already running.
+- **Growth has no event of its own.** Wetter listens to `CropGrowEvent.Pre` with low priority, and leaves a crop alone if a listener before it has already set a result. So `GROW` or `DO_NOT_GROW` of your mod always wins. Saplings are the exception: there, Wetter comes first in `BlockGrowFeatureEvent`, and cancels it if the tree has to wait.
 - **`HailDamageCropEvent`** has the position and the crop before and after. You can only cancel it. To do something else, change the block yourself: Wetter then leaves it alone.
 - All times are ticks of `ClimateApi.get().calendarTime(level)`.
 - Thunderstorms and blizzards are only reported while they are in the sky. If `/weather clear` keeps a thunderstorm away, it ends, and it is announced again if it comes back. A blizzard does not come back.
