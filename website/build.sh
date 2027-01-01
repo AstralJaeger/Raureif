@@ -14,7 +14,7 @@ build=build/website
 
 ./gradlew -PwithoutBruecken ${WEBSITE_ADDRESS:+"-PwebsiteAddress=$WEBSITE_ADDRESS"} websitePages websitePictures rpt
 cp -R "$build/pictures" "$build/docs/pictures"
-cp -R build/rpt/site/ "$build/docs/rpt/"
+cp -R build/rpt/site/. "$build/docs/rpt/"
 
 "${PYTHON:-python3}" -c 'import sys; sys.exit(sys.version_info < (3, 12) and "This needs Python 3.12 or newer")'
 "${PYTHON:-python3}" -m venv --clear "$build/python"
