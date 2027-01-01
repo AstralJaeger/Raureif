@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+  {{ super() }}
+  {# The menu of small screens and the search are made by a script. #}
+  <noscript>
+    <p>All pages: <a href="{{ 'guide/' | url }}">guide for players</a>, <a href="{{ 'packs/' | url }}">reference for pack makers</a></p>
+  </noscript>
+{% endblock %}

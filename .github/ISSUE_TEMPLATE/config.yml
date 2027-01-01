@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Guide and reference
-    url: https://github.com/AstralJaeger/Raureif#readme
-    about: How everything works, for players, pack makers and mod developers.
+    url: https://astraljaeger.github.io/Raureif/
+    about: How everything works, for players and pack makers.
   - name: Question
     url: https://github.com/AstralJaeger/Raureif/discussions
     about: You are not sure whether something is a bug, or how it works? Ask here.

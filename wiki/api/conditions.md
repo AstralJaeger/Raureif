@@ -7,13 +7,13 @@ A condition is a named state of a dimension, such as rain or a heatwave. Kern re
 Your mod can add its own. Register it once during mod setup. Kern asks it in every tick whether it is active, and adds its temperature for as long as it is. This example makes the Overworld 5 °C warmer during the last two days of every summer:
 
 ```java
-public final class LateHeat implements ClimateCondition {
+// In the constructor of your mod, if Kern is loaded: LateHeatExample.register();
+public final class LateHeatExample implements ClimateCondition {
     static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("yourmod", "late_heat");
 
-    // Call this in the constructor of your mod, if Kern is loaded.
-    static void register() {
-        ClimateApi.get().registerCondition(ID, new LateHeat());
-        NeoForge.EVENT_BUS.addListener(LateHeat::onConditionChanged);
+    public static void register() {
+        ClimateApi.get().registerCondition(ID, new LateHeatExample());
+        NeoForge.EVENT_BUS.addListener(LateHeatExample::onConditionChanged);
     }
 
     @Override
@@ -53,12 +53,25 @@ public final class LateHeat implements ClimateCondition {
 Some things are only true in some places, such as rain that is acid above a factory. They have no temperature and no event, and Kern only passes on the question:
 
 ```java
-// Once during mod setup, in the mod that knows it. The chunk may be missing, and must not be loaded for this.
-ClimateApi.get().registerPlaceCondition(
-        ResourceLocation.fromNamespaceAndPath("yourmod", "fog"), (level, pos) -> isFoggy(level, pos));
+// In the constructor of your mod, if Kern is loaded: FogExample.register();
+public final class FogExample {
+    private static final ResourceLocation FOG = ResourceLocation.fromNamespaceAndPath("yourmod", "fog");
 
-// In any other mod, also if yours is not installed. The answer is false then.
-ClimateApi.get().isActiveAt(level, pos, ResourceLocation.parse("yourmod:fog"));
+    /** In the mod that knows it. */
+    public static void register() {
+        ClimateApi.get().registerPlaceCondition(FOG, FogExample::isFoggy);
+    }
+
+    /** The chunk may be missing, and must not be loaded for this. */
+    private static boolean isFoggy(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBiome(pos).is(Biomes.SWAMP) && !level.isDay();
+    }
+
+    /** In any other mod, also if the first one is not installed. The answer is false then. */
+    public static boolean isLampUseful(ServerLevel level, BlockPos pos) {
+        return ClimateApi.get().isActiveAt(level, pos, ResourceLocation.parse("yourmod:fog"));
+    }
+}
 ```
 
 - `isActiveAt` also works for the conditions of a dimension. They are active everywhere in it, so for `RAIN` it does not tell whether rain reaches the place.

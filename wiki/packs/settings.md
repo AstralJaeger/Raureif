@@ -4,6 +4,8 @@
 
 The settings are in `config/raureif_<mod>-server.toml`, such as `config/raureif_kern-server.toml`. The game creates the files when a world is loaded for the first time. In singleplayer, you can also change them in the game: open Mods in the pause menu, select the mod and click Config. This is not possible while the world is open to LAN.
 
+**To ship your own values with a modpack,** put the files into the folder `defaultconfigs` of the pack. [Presets](presets.md) says how that works, and has files for some kinds of packs.
+
 To use other values in a single world, put a copy of the file into the `serverconfig` folder of that world. Then load the world again, or restart the server. From then on, only the copy counts for that world.
 
 The settings of each mod:

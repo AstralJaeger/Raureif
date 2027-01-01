@@ -12,7 +12,7 @@ import org.slf4j.Logger;
  * Other mods that give players a body temperature of their own. Next to one of them, players do not feel the heat and cold
  * of Hitze, so that they never suffer twice for the same reason. Everything else in Raureif goes on.
  *
- * <p>Only what is installed on the server counts. Which mods belong here is explained in CONTRIBUTING.md.
+ * <p>Only what is installed on the server counts. Which mods belong here is explained in wiki/dev/how-it-is-built.md.
  */
 final class OtherTemperatureMods {
     private static final Logger LOGGER = LogUtils.getLogger();

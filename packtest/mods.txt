@@ -1,6 +1,6 @@
 # Mods of others for the tests with the real thing, and for the Brücken, which are compiled against them. `./gradlew :packtest:packtest` downloads them from Modrinth and compares the hash.
 # They stay in the cache of Gradle and in packtest/build. Never put them into the repository, an artifact or a release.
-# To take a new version, look at it first, then change its line. CONTRIBUTING.md says how.
+# To take a new version, look at it first, then change its line. wiki/dev/tests.md says how.
 #
 # set      project              version   file                                              SHA-512
 machines   create               UjX6dr61  create-1.21.1-6.0.10.jar                          11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b

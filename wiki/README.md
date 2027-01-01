@@ -1,8 +1,10 @@
 # Raureif wiki
 
+These are the texts of the [website](https://astraljaeger.github.io/Raureif/), where they are easier to read and to search.
+
 **New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings.
 
-Below it are a [guide for players](#guide-for-players), a [reference for pack makers](#reference-for-pack-makers) and one for [mod developers](#reference-for-mod-developers).
+Below it are a [guide for players](#guide-for-players) and a [reference for pack makers](#reference-for-pack-makers). How Raureif is built and its API are in the [developer wiki](dev/README.md).
 
 ## Guide for players
 
@@ -32,7 +34,7 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | Zeit | [Aging blocks](guide/aging.md) | Which stones turn mossy or crack, how to prevent it, and how to make them new |
 | Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, how far away deserts, snow and jungles are, and what happens with maps |
 | Wege | [Ancient roads](guide/ancient-roads.md) | Broken bridges, pieces of path, and what their signs say |
-| Kern | [With Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) | Seasons and weather in Cold Sweat, and how to survive winter there |
+| Brücke Cold Sweat | [With Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) | Seasons and weather in Cold Sweat, and how to survive winter there |
 | All | [With Create](guide/with-create.md) | Water wheels, Blaze Burners, pumps, and how to stay warm in a train |
 | All | [With Mekanism](guide/with-mekanism.md) | MekaSuit, heaters and generators |
 | All | [With Immersive Engineering](guide/with-immersive-engineering.md) | Ovens, the Diesel Generator and electric furnaces |
@@ -70,20 +72,8 @@ Below it are a [guide for players](#guide-for-players), a [reference for pack ma
 | Weite | [Other biome mods](packs/biome-mods.md) | Terralith, Tectonic, TerraBlender and others |
 | Wege | [Remains and signs](packs/settings-wege.md) | How many there are, and what signs point to |
 
-## Reference for mod developers
+## For mod developers
 
-| Mod | Page | What it is about |
-| --- | --- | --- |
-| All | [Getting started with the API](api/getting-started.md) | Dependencies, and what to check first |
-| Kern | [Climate](api/climate.md) | Temperature, rain and night |
-| Kern | [Conditions](api/conditions.md) | States of a dimension, such as a heatwave, and how to add one |
-| Kern | [HUD lines](api/hud-lines.md) | A line of your mod below the season |
-| Kern | [Code for other mods](api/other-mods.md) | How a mod goes on if another one has changed |
-| Kern | [The water command](api/water-command.md) | Lines of your mod in `/raureif water` |
-| Wetter | [Weather events](api/weather-events.md) | Follow or prevent them, and protect crops from hail |
-| Hitze | [Heat and cold](api/heat-and-cold.md) | What a player feels, and how to protect somebody |
-| Wasser | [Limited water](api/limited-water.md) | Whether water renews, and how to protect it |
-| Dunst | [Smoke and air](api/air.md) | How the air is, and machines and filters of your mod |
-| Zeit | [Aging of blocks](api/aging.md) | What a block turns into, and how to protect a place |
+The [developer wiki](dev/README.md) has its own start page.
 
 All other pages name the versions they apply to. For older versions, select the matching tag on GitHub.

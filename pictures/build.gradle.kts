@@ -62,7 +62,7 @@ tasks.withType<RunGameTask>().configureEach {
     doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
 }
 
-// The title of the README: three slices with a shader pack, and the blizzard without it. See CONTRIBUTING.md.
+// The title of the README: three slices with a shader pack, and the blizzard without it. See wiki/dev/taking-pictures.md.
 tasks.register<JavaExec>("mixedTitle") {
     description = "Puts the title picture together from two runs. Does not start the game."
     classpath = sourceSets.main.get().output

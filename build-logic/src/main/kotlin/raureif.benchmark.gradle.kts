@@ -1,6 +1,6 @@
 import net.neoforged.moddevgradle.internal.RunGameTask
 
-// Measures how much time all Raureif mods take on a server, see CONTRIBUTING.md. It takes long and needs a quiet computer, so
+// Measures how much time all Raureif mods take on a server, see wiki/dev/measuring-speed.md. It takes long and needs a quiet computer, so
 // `build` only compiles it, and nothing runs it but its own tasks.
 plugins {
     id("raureif.all-mods")

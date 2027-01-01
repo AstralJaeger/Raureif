@@ -71,9 +71,10 @@ You can add every mod to an existing world, and remove it again. The one excepti
 
 | You want to | Read |
 | --- | --- |
-| Play | [Your first year](wiki/guide/your-first-year.md), then the [guide for players](wiki/README.md#guide-for-players) |
-| Make a modpack or run a server | [Reference for pack makers](wiki/README.md#reference-for-pack-makers) |
-| Write a mod that works with Raureif | [Reference for mod developers](wiki/README.md#reference-for-mod-developers) |
+| Play | The [website](https://astraljaeger.github.io/Raureif/), and there first [Your first year](https://astraljaeger.github.io/Raureif/guide/your-first-year/) |
+| Make a modpack or run a server | [Reference for pack makers](https://astraljaeger.github.io/Raureif/packs/) |
+| Write a mod that works with Raureif, or change Raureif | [Developer wiki](https://github.com/AstralJaeger/Raureif/wiki) |
+| Read all of it without leaving this repository | [The folder `wiki`](wiki/README.md) |
 | See what has changed | [Changelog](CHANGELOG.md) |
 | Report a problem or an idea | [Issues](https://github.com/AstralJaeger/Raureif/issues) |
 | Help | [Contributing](CONTRIBUTING.md) |
@@ -86,7 +87,7 @@ You need a Java 21 JDK.
 ./gradlew build                     # all mods and unit tests
 ./gradlew runGameTestServer         # tests inside the game
 ./gradlew :packtest:packtest        # tests next to real mods such as Create, which are downloaded for it
-./gradlew :benchmark:benchmark      # how long the server takes, see CONTRIBUTING.md
+./gradlew :benchmark:benchmark      # how long the server takes
 ./gradlew :kern:runClient           # start the game with Kern only
 ./gradlew :wetter:runClient         # start the game with Kern and Wetter
 ./gradlew :hitze:runClient          # start the game with Kern and Hitze
