@@ -1,6 +1,6 @@
 # Machines of other mods
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Your machine is not in the list?** [Machines that give off smoke](emissions.md) and [Heat sources](heat-sources.md) show how to add it.
 
@@ -14,6 +14,7 @@ Raureif brings entries for the machines of these mods. They do nothing if the mo
 | Powah | 6.2.10 |
 | Iron Furnaces | 4.3.2 |
 | EnderIO | 8.2.10-beta |
+| Applied Energistics 2 | 19.2.20 |
 
 **Smoke** is what a machine gives off per minute, compared with 1 for a furnace. It follows from the fuel that the machine burns, but never more than 16, and never more than 8 for a furnace. **Heat** warms players, animals and plants within 8 blocks, and keeps water liquid there.
 
@@ -46,12 +47,15 @@ Raureif brings entries for the machines of these mods. They do nothing if the mo
 | `ironfurnaces:obsidian_furnace`, `netherite_furnace`, `million_furnace`, `allthemodium_furnace`, `vibranium_furnace`, `unobtainium_furnace` | 8 * | While it is lit |
 | **EnderIO** | | |
 | `enderio:stirling_generator` | 2 | While it runs |
+| **Applied Energistics 2** | | |
+| `ae2:vibration_chamber` | 4 | While it burns |
 
 \* These do not show by their block what they burn, so Dunst asks for their [saved data](emissions.md#saved-data), at most once a minute.
 
 - **Furnaces of Iron Furnaces** give off smoke with fuel, also as a generator. As a factory or with a wireless heater, they use electricity and give off none.
 - **A structure** of Immersive Engineering counts once, not once per block, and in the chunk of its main block. Every block of it that shows that it runs gives heat.
 - **Powah's Furnator** gives no heat, because nothing in its block shows whether it burns.
+- **The Vibration Chamber** burns as much fuel as 1 to 8 furnaces, depending on how much energy its network needs. Nothing in its block shows how much it is, so it always counts as 4.
 - **Some machines stand still, but still say that they burn.** Dunst then counts them too: a Furnator that a redstone signal has stopped, and an Iron Furnaces generator whose storage is full. The External Heater goes on counting as a running one if it has a redstone signal but no more energy.
 - **All other machines** of these mods give off nothing: solar and wind generators, reactors, lava generators such as the Magmator, and everything that runs on electricity.
 - **Armour:** the four pieces of the MekaSuit protect from cold and heat [while they have energy](armour.md).

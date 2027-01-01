@@ -5,6 +5,10 @@ on:
     paths: &paths
       - wiki/**
       - website/**
+      - rpt/**
+      - packtest/mods.txt
+      - pictures/mods.txt
+      - logo/icon.png
       - logo/icon.svg
       - build-logic/**
       - gradle/**

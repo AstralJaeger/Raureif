@@ -13,7 +13,7 @@
 | Kern, Wetter and so on | `:<mod>:runGameTestServer`, one job for each mod and each Brücke |
 | Hitze with Kern 0.1.0 and so on | The same with the oldest Kern that the mod accepts. There is none as long as that is the Kern in this repository. |
 | All mods together | `:together:runGameTestServer` |
-| Real mods | `:packtest:run<Set>`, one job for each set in `packtest/mods.txt` |
+| Real mods | `:packtest:run<Set>`, one job for each set in `packtest/mods.txt`, and `:packtest:runPack` for the [test pack](test-pack.md). That one also fails if the pack cannot be published. |
 
 - **At night,** `nightly.yml` runs all mods together in a random order. The name of the run has the seed. Start it by hand with that number to repeat it, or use `-PtestSeed`.
 - **The cache only has Minecraft, NeoForge and libraries.** Only the job Plan writes it, before it looks at anything of other mods. Those are downloaded each time.
@@ -34,6 +34,7 @@ Only the maintainer does this. It is here so that it is no secret.
 2. Merge, then push one tag, and wait until it is released before you push the next. It looks like `kern/v0.1.0-alpha.1+mc1.21.1`, or `bruecke-create/v0.1.0-alpha.1+mc1.21.1` for a Brücke, whose changelog entry is called `bruecke-create` too.
    A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`, and a Brücke also those of the feature mods whose API it uses. The CI tests each mod with the Kern in this repository, and from the second release of Kern on also with the oldest one in the range: `:<mod>:runGameTestServer -PoldestKern`.
 3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published. The Brücken are not in it.
+4. Run `rpt/take-releases.sh` and raise `rpt/version.txt`, so that the [test pack](test-pack.md) gets the new versions.
 
 The workflow first checks the tag, the changelog, and whether everything that the mod needs is released: Kern comes first and the BOM last. `./gradlew checkRelease -Ptag=<tag>` does the same on your computer. Then all checks run, also next to the real mods. Only after that, the files are built again without any cache. The build stops if a jar has something in it that does not belong there, such as a test. `.github/scan.sh` then looks for known vulnerabilities in the files and in the tools that have built them, and stops at "high". Before the files are signed and published, GitHub asks the maintainer, once for "Sign" and "CurseForge" together. If something fails on the way, "Re-run failed jobs" goes on from there. If something in the repository has to change first, delete the tag, because other checks look for the files of every tag.
 

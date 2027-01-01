@@ -1,6 +1,6 @@
 # Raureif with Mekanism
 
-[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Dunst 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Mekanism works next to all Raureif mods without setup. This is what changes for you:
 

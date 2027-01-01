@@ -104,6 +104,7 @@ nav = [
     ] },
     { "Scripts" = ["packs/kubejs.md"] },
   ] },
+  { "Public Test" = "rpt/index.md" },
   { "For mod developers" = "https://github.com/AstralJaeger/Raureif/wiki" },
 ]
 

@@ -41,6 +41,8 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 
 **These are alphas:** things can still break or change, so make copies of your world. Each mod is on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, except for the Brücken, on CurseForge: [Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern-seasons-climate), [Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter-seasonal-weather-farming), [Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze-heat-cold), [Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser-limited-water), [Dunst](https://www.curseforge.com/minecraft/mc-mods/raureif-dunst-smoke-smog), [Zeit](https://www.curseforge.com/minecraft/mc-mods/raureif-zeit-aging-stone), [Weite](https://www.curseforge.com/minecraft/mc-mods/raureif-weite-larger-biomes) and [Wege](https://www.curseforge.com/minecraft/mc-mods/raureif-wege-ancient-roads). People at CurseForge look at each new file first, so it can take a while until you see it there.
 
+**You only want to try it?** [Raureif: Public Test](https://raureif.astraljaeger.dev/rpt/) is a small modpack with all of them for Prism Launcher, which updates itself.
+
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
 2. On GitHub, take the file that the text of the release names. The others are for developers.
 3. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.

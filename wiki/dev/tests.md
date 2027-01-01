@@ -44,7 +44,7 @@ In that run, all tests share one world. A test that leaves a heatwave behind wou
 
 ## Next to real mods
 
-`packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build`. On GitHub, it runs for each change, and once a week without one, because downloads can disappear. Each set of files is a run: `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched. A [Brücke](writing-a-bruecke.md) is there if its other mod is.
+`packtest` tests all Raureif mods next to real mods of others, on a server for game tests. It is not a part of `build`. On GitHub, it runs for each change, and once a week without one, because downloads can disappear. Each set of files is a run: `:packtest:runMachines` has the mods with machines, and `:packtest:runWorld` also Terralith, Tectonic and Lithostitched. A [Brücke](writing-a-bruecke.md) is there if its other mod is. `:packtest:runPack` starts the whole [test pack](test-pack.md) on a server.
 
 - `packtest/mods.txt` names the exact files. Gradle downloads them from Modrinth and stops if the SHA-512 is another one. **They must never get into the repository, an artifact, a cache of the CI or a release,** because some of their licences do not allow it. The logs of a failed run are the only thing that the workflow keeps.
 - To take a new version, download it from the page of the mod, look at what has changed, then put the ID of the version, the file name and the hash into the line. Add new libraries that it needs.

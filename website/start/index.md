@@ -102,6 +102,8 @@ The mods are on [GitHub](https://github.com/AstralJaeger/Raureif/releases) and, 
 
 On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough.
 
+**You only want to try it?** The [Public Test](rpt/index.md) is a small modpack with all of them, which updates itself.
+
 **Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
 
 In the title picture, summer, frost and snow are shown with the shader pack [Photon](https://modrinth.com/shader/photon-shader) 1.4 by SixthSurge, and the blizzard without it. No shader pack comes with the mods.

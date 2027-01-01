@@ -12,8 +12,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 build=build/website
 
-./gradlew -PwithoutBruecken ${WEBSITE_ADDRESS:+"-PwebsiteAddress=$WEBSITE_ADDRESS"} websitePages websitePictures
+./gradlew -PwithoutBruecken ${WEBSITE_ADDRESS:+"-PwebsiteAddress=$WEBSITE_ADDRESS"} websitePages websitePictures rpt
 cp -R "$build/pictures" "$build/docs/pictures"
+cp -R build/rpt/site/. "$build/docs/rpt/"
 
 "${PYTHON:-python3}" -c 'import sys; sys.exit(sys.version_info < (3, 12) and "This needs Python 3.12 or newer")'
 "${PYTHON:-python3}" -m venv --clear "$build/python"
@@ -21,6 +22,14 @@ cp -R "$build/pictures" "$build/docs/pictures"
 
 # Strict, so a link to a page or a heading that is not there stops it.
 "$build/python/bin/zensical" build --clean --strict --config-file "$build/zensical.toml"
+
+# Each player's launcher compares the hashes of these files.
+changed="$(diff -rq build/rpt/site "$build/site/rpt" | grep -vx "Only in $build/site/rpt: index.html" || true)"
+if [[ -n "$changed" ]]; then
+  echo "The website has other files for the test pack than Gradle has made:" >&2
+  echo "$changed" >&2
+  exit 1
+fi
 
 # Nobody who reads here should be seen by somebody else. The links in the second line only name other pages.
 foreign="$(grep -rhoE "<(script|img|source|iframe|link)[^>]*(src|srcset|href)=[\"']?https?://[^\"' >]+" "$build/site" --include='*.html' |

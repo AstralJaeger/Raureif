@@ -2,6 +2,10 @@
 
 Each release has a heading `## <module> <version>`, which the release workflow uses for the release notes.
 
+## kern 0.1.0-alpha.2
+
+- The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
+
 ## kern 0.1.0-alpha.1
 
 - The world has a calendar with four seasons of 36 days, so a year takes 48 hours of play. Servers can choose another length with the setting `seasonLengthDays`. It pauses while no player is online.
@@ -62,6 +66,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Scripts can listen to 16 events, from a new season to a block that has turned mossy, and prevent those that the API can prevent, such as hail damage or a drought.
 - Scripts can ask for the season, the temperature, weather events, what a player feels, water, air and aging, and start and stop weather events by the rules of the command.
 - Mistakes in a script, such as a wrong name, are in the log of KubeJS with file and line, and never stop the game.
+
+## dunst 0.1.0-alpha.2
+
+- The Vibration Chamber of Applied Energistics 2 gives off smoke while it burns, as much as 4 furnaces.
 
 ## dunst 0.1.0-alpha.1
 

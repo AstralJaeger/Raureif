@@ -1,6 +1,6 @@
 # Seasons and temperature
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **A season has 36 days and takes 12 hours of play. A year takes 48 hours,** because one day lasts 20 minutes. Sleeping skips the night, but not the calendar. The calendar pauses while nobody is online. A server can choose [another length](../packs/settings-kern.md).
 

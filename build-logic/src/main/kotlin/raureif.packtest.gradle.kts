@@ -53,7 +53,34 @@ sets.forEach { (set, parts) ->
     }
     packtest.configure { dependsOn(run) }
 }
+
+// The modpack "Raureif: Public Test", installed like that of a player: our mods are the released files there and not those of this
+// build, except for those that have no release yet.
+val updater = packUpdaterFile()
+val testPack = tasks.register<TestPack>("testPack") {
+    description = "Writes the modpack \"Raureif: Public Test\" for its test, with mods of this build instead of missing releases."
+    fromRepository(rootProject.layout.projectDirectory, project)
+    releases.get().filter { it.hash == null }.forEach { unreleased.from(rootProject.project(":${it.mod}").tasks.named("jar")) }
+    pack = layout.buildDirectory.dir("testPack")
+}
+neoForge.runs.register("pack") {
+    type = "gameTestServer"
+    gameDirectory = layout.buildDirectory.dir("gameTestRuns/$name")
+    disableIdeRun()
+    loadedMods = neoForge.mods.matching { it.name == "raureif_packtest" }
+    systemProperty("neoforge.enabledGameTestNamespaces", "raureif_packtest_pack")
+    systemProperties.put("raureif.packVersion", testPack.flatMap { it.packVersion })
+}
+val runPack = tasks.withType<RunGameTask>().named { it == "runPack" }
+runPack.configureEach {
+    inputs.files(testPack)
+    val client = layout.buildDirectory.dir("testPackClient")
+    doFirst(objects.newInstance<InstallTestPack>(testPack.flatMap { it.pack }, updater, packUpdater(), client, gameDirectory))
+    listOf(client, gameDirectory).forEach { doFirst(objects.newInstance<FreshGameDirectory>(it, layout.buildDirectory)) }
+}
+packtest.configure { dependsOn(runPack) }
+
 // Two servers at once would need twice the memory.
-sets.keys.map { "run${it.replaceFirstChar(Char::uppercase)}" }.zipWithNext().forEach { (first, second) ->
+(sets.keys + "pack").map { "run${it.replaceFirstChar(Char::uppercase)}" }.zipWithNext().forEach { (first, second) ->
     tasks.withType<RunGameTask>().named { it == second }.configureEach { mustRunAfter(first) }
 }
