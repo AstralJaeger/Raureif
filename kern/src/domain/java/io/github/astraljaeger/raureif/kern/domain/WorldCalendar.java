@@ -8,6 +8,9 @@ package io.github.astraljaeger.raureif.kern.domain;
 public final class WorldCalendar {
     public static final int TICKS_PER_DAY = 24_000;
 
+    /** No world gets this old, which is more than a million years. Everything that counts with the time has enough room above it. */
+    public static final long LATEST = 1L << 50;
+
     private long elapsedTicks;
 
     /** Creates the calendar of a new world, on day 1 of spring. */

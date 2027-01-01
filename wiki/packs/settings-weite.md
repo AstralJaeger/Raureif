@@ -14,7 +14,7 @@ The settings are in `config/raureif_weite-common.toml`, not in a file that ends 
 | `size.dimensions` | IDs of the dimensions in which this is so. All others stay as usual. | `["minecraft:overworld"]` |
 | `start.mild` | A new world that would begin in the sea, on a small island, or with too little mild land within 500 blocks begins at the nearest place on mild land | `true` |
 | `search.limit` | Where the game gives up long searches: `LARGER_WORLDS` is only in dimensions that are larger, `ALWAYS` is everywhere, and `NEVER` is as in the normal game | `"LARGER_WORLDS"` |
-| `search.maxSeconds` | After how many seconds, from 1 to 600. All searches of one moment share the time, but each gets at least a tenth of it. | `20` |
+| `search.maxSeconds` | After how many seconds, from 1 to 600. Searches soon after each other share the time: after a long one, the next ones only get a tenth of it each, and together they take at most twice the time. Every two seconds give back one. A villager or a chest whose search ends too early has no map for good. Keep it below 30, or a server can stop itself. | `20` |
 
 ## Which size fits
 

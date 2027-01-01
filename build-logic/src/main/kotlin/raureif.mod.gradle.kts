@@ -245,6 +245,28 @@ tasks.test {
     useJUnitPlatform()
 }
 
+tasks.named<CheckStaging>("checkStaging") {
+    modId = prop("mod_id")
+    fun folders(sets: List<SourceSet>) = sets.flatMap { listOf(it.output, it.allSource.sourceDirectories) }
+    own.from(folders(listOf(main, domain, api)))
+    tests.from(folders(listOfNotNull(gametest, scene, sourceSets.test.get())))
+}
+
+// Nothing of them is in a release, but who controls them controls the release. All mods use the same. The libraries of Minecraft
+// are not in it, because players have those of their launcher. Has the name and the form of a file that every scanner knows.
+tasks.register("buildTools") {
+    description = "Lists the libraries that build and test a mod, for .github/scan.sh."
+    val used = objects.setProperty<String>()
+    listOfNotNull("japicmp".takeIf { hasApi }, "testRuntimeClasspath", "neoFormRuntimeTool", "neoFormRuntimeExternalTools").forEach { name ->
+        val tools = configurations[name].incoming.artifacts.resolvedArtifacts
+        used.addAll(tools.map { all -> all.map { it.id.componentIdentifier.displayName } })
+    }
+    val list = layout.buildDirectory.file("reports/tools/gradle.lockfile")
+    inputs.property("used", used)
+    outputs.file(list)
+    doLast { list.get().asFile.writeText(used.get().sorted().joinToString("") { "$it=tools\n" } + "empty=\n") }
+}
+
 tasks.withType<RunGameTask>().named { it.startsWith("runGameTestServer") }.configureEach {
     doFirst(objects.newInstance<FreshGameDirectory>(gameDirectory, layout.buildDirectory))
 }

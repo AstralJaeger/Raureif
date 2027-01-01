@@ -249,6 +249,16 @@ public final class HailGameTests {
         helper.succeed();
     }
 
+    /** Such an error must not stop the server, and is only logged once. */
+    @GameTest(template = TEMPLATE)
+    public static void aCropWithAnErrorIsLeftAlone(GameTestHelper helper) {
+        TestPlants.BrokenCrop crop = TestPlants.BROKEN_CROP.get();
+        BlockState ripe = crop.defaultBlockState().setValue(CropBlock.AGE, 7);
+        assertStages(helper, ripe);
+        helper.assertValueEqual(crop.asked, 1, "times it was asked");
+        helper.succeed();
+    }
+
     /** From the last to the first. */
     private static void assertStages(GameTestHelper helper, BlockState... stages) {
         for (int i = 0; i < stages.length; i++) {

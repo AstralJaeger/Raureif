@@ -108,6 +108,9 @@ public final class KernMod {
         NeoForge.EVENT_BUS.addListener(
                 (PlayerEvent.PlayerLoggedInEvent event) -> onLogin((ServerPlayer) event.getEntity()));
         NeoForge.EVENT_BUS.addListener(KernMod::onRegisterCommands);
+        CommandPause pause = new CommandPause();
+        NeoForge.EVENT_BUS.addListener(pause::onCommand);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> pause.forget());
         NeoForge.EVENT_BUS.addListener(KernMod::onServerStarted);
     }
 

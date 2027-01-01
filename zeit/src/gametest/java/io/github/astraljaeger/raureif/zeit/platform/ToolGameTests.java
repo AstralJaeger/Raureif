@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.zeit.platform;
 
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.astraljaeger.raureif.zeit.api.AgingApi;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -476,9 +478,14 @@ public final class ToolGameTests {
     /** Worlds with this format exist, so this text must never change: 6 151 9, and 15 -64 0. */
     private static final String FORMAT_1 = "{version:1,places:[I;507919,563094]}";
 
+    /** Of any kind, not only a compound. */
+    private static Tag parse(String data) throws CommandSyntaxException {
+        return new TagParser(new StringReader(data)).readValue();
+    }
+
     private static void read(AgingSession session, LevelChunk chunk, String data) throws CommandSyntaxException {
         CompoundTag tag = new CompoundTag();
-        tag.put(ZeitMod.ID + ":" + Honeycombs.NAME, TagParser.parseTag(data));
+        tag.put(ZeitMod.ID + ":" + Honeycombs.NAME, parse(data));
         chunk.readAttachmentsFromNBT(session.level.registryAccess(), tag);
     }
 
@@ -504,7 +511,7 @@ public final class ToolGameTests {
             LevelChunk chunk = session.chunk();
             for (String data : List.of(
                     "{version:2,places:[I;507919],more:1b}", "{places:[I;1]}", "{version:1}", "{version:1,places:[I;-5]}",
-                    "{version:1,places:\"many\"}")) {
+                    "{version:1,places:\"many\"}", "\"text\"", "[I;507919]")) {
                 read(session, chunk, data);
                 BlockPos pos = session.chosen(BRICKS, AgingKind.MOSSY);
                 session.age(pos, pos, 200);
@@ -512,7 +519,14 @@ public final class ToolGameTests {
                 helper.assertTrue(AgingApi.get().isProtected(session.level, session.at(-8, 0, 8)), "close to it with " + data);
                 helper.assertFalse(AgingApi.get().isProtected(session.level, session.at(-9, 0, 8)), "far away with " + data);
                 Honeycombs.add(session.level, pos);
-                helper.assertValueEqual(session.saved(chunk), TagParser.parseTag(data), "saved again");
+                helper.assertValueEqual(
+                        chunk.writeAttachmentsToNBT(session.level.registryAccess()).get(ZeitMod.ID + ":" + Honeycombs.NAME),
+                        parse(data),
+                        "saved again");
+                BlockPos beside = session.at(-8, 0, 8);
+                AgingRules.Kept kept = AgingRules.INSTANCE.keptIn(session.level, beside, 2);
+                helper.assertTrue(kept.isKept(beside, BRICKS), "in the preview, close to it with " + data);
+                helper.assertFalse(kept.isKept(beside.west(), BRICKS), "in the preview, far away with " + data);
             }
             chunk.removeData(Honeycombs.TYPE);
         }

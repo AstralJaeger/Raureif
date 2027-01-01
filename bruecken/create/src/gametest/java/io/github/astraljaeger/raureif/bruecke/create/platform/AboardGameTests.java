@@ -341,6 +341,23 @@ public final class AboardGameTests {
         helper.succeed();
     }
 
+    /** As a damaged file could have it. Without a limit, the server would look for a roof for ever. */
+    @GameTest(template = TEMPLATE)
+    public static void aSizeWithoutEndEnds(GameTestHelper helper) {
+        for (double top : new double[] {1e30, Double.POSITIVE_INFINITY, Double.NaN}) {
+            Raft endless = new Raft(0, 100, 0) {
+                @Override
+                public AABB box() {
+                    AABB box = super.box();
+                    return new AABB(box.minX, box.minY, box.minZ, box.maxX, top, box.maxZ);
+                }
+            };
+            assertAboard(helper, endless.at(0.5, 1, 0.5), false, false, "in a structure up to " + top);
+            helper.assertTrue(endless.timesAsked < 5_000, "blocks looked at up to " + top + ": " + endless.timesAsked);
+        }
+        helper.succeed();
+    }
+
     /** While a train goes through a portal, all of it exists on both sides, but only a part can be seen. */
     @GameTest(template = TEMPLATE)
     public static void hiddenBlocksDoNotCount(GameTestHelper helper) {

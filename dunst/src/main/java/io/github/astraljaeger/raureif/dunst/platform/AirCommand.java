@@ -26,6 +26,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 final class AirCommand {
     private static final String PREFIX = "commands.raureif_dunst.air.";
 
+    /** Blocks in which a player can hear a furnace. Further away, the command would help to find hidden bases. */
+    private static final double AUDIBLE = 16;
+
     private AirCommand() {}
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -81,7 +84,9 @@ final class AirCommand {
         } else {
             send(source, "here", stageName(stage), smoke, stageName(stage + 1), (int) AirRules.stages().from(stage + 1));
         }
+        BlockPos pos = pos(source);
         List<Burning.Source> burning = Burning.sources(chunk);
+        burning.removeIf(each -> !each.pos().closerThan(pos, AUDIBLE));
         if (!burning.isEmpty()) {
             double perMinute =
                     burning.stream().mapToDouble(Burning.Source::smoke).sum() * DunstConfig.AMOUNT.getAsDouble();
@@ -93,7 +98,6 @@ final class AirCommand {
             Clearing clearing = AirRules.INSTANCE.measure(level, chunk);
             send(source, "clearing", number(100 * (level.isRaining() ? clearing.rain() : clearing.dry())));
         }
-        BlockPos pos = pos(source);
         BlockPos surface = AirRules.surface(chunk);
         if (AcidRain.isComing(level, chunk) && level.getBiome(surface).value().hasPrecipitation()) {
             int growth = (int) Math.round(100 * AcidRain.growth(stage));

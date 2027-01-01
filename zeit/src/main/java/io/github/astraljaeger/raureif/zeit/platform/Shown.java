@@ -80,8 +80,9 @@ final class Shown {
         Vec3 eye = player.getEyePosition();
         List<Dot> dots = new ArrayList<>();
         int[] found = new int[2];
+        AgingRules.Kept kept = AgingRules.INSTANCE.keptIn(level, player.blockPosition(), RADIUS);
         AgingCommand.forEachAging(level, player.blockPosition(), RADIUS, (pos, state, forms, plan) -> {
-            if (AgingRules.INSTANCE.keptBy(level, pos, state) == null) {
+            if (!kept.isKept(pos, state)) {
                 found[plan.kind().ordinal()]++;
                 Vec3 middle = Vec3.atCenterOf(pos);
                 dots.add(new Dot(

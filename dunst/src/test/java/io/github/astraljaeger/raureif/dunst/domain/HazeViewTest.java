@@ -49,6 +49,15 @@ class HazeViewTest {
         assertEquals(1, view.amount(1, 1), 1e-5, "high above the ground");
     }
 
+    /** The number comes from the server. */
+    @Test
+    void noServerCanTakeTheWholeView() {
+        ticks(2_000, 1e7f, 0);
+        assertEquals(1, view.amount(1, 1), 1e-5);
+        ticks(200, -1e7f, 0);
+        assertFalse(view.isVisible());
+    }
+
     @Test
     void settingAtZeroChangesNothing() {
         ticks(200, 1, 0);

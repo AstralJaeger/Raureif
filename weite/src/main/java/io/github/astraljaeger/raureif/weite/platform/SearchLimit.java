@@ -106,7 +106,7 @@ public final class SearchLimit {
         int seconds = WeiteConfig.MAX_SECONDS.getAsInt();
         LogUtils.getLogger()
                 .info(
-                        "A search for a structure or biome from {} in {} was given up. All searches of one tick have {} seconds.",
+                        "A search for a structure or biome from {} in {} was given up. Searches soon after each other share {} seconds.",
                         from.toShortString(),
                         level.dimension().location(),
                         seconds);

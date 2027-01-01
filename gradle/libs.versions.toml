@@ -3,6 +3,7 @@ moddev = "2.0.151"
 cyclonedx = "3.6.1"
 junit = "6.1.3"
 japicmp = "1.1.0"
+guava = "33.8.0-jre"
 
 [libraries]
 moddev-plugin = { module = "net.neoforged:moddev-gradle", version.ref = "moddev" }
@@ -11,3 +12,4 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 japicmp = { module = "com.github.siom79.japicmp:japicmp", version.ref = "japicmp" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }

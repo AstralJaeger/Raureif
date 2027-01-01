@@ -160,17 +160,34 @@ The third line of each page names the mods and versions it applies to. `./gradle
    A feature mod that uses something new in Kern's API must raise the lower end of its `kern_version_range`, and a Brücke also those of the feature mods whose API it uses. The CI tests each mod with the Kern in this repository, and from the second release of Kern on also with the oldest one in the range: `:<mod>:runGameTestServer -PoldestKern`.
 3. Raise `bom_version` in `bom/gradle.properties`, then tag `bom/v...` the same way, after all mod versions it lists are published. The Brücken are not in it.
 
-The workflow first checks the tag, the changelog, and whether everything that the mod needs is released: Kern comes first and the BOM last. `./gradlew checkRelease -Ptag=<tag>` does the same on your computer. Then all checks run, also next to the real mods. Only after that, the files are built again without any cache. Before they are signed and published, GitHub asks the maintainer. If something fails on the way, "Re-run failed jobs" goes on from there. If something in the repository has to change first, delete the tag, because other checks look for the files of every tag.
+The workflow first checks the tag, the changelog, and whether everything that the mod needs is released: Kern comes first and the BOM last. `./gradlew checkRelease -Ptag=<tag>` does the same on your computer. Then all checks run, also next to the real mods. Only after that, the files are built again without any cache. The build stops if a jar has something in it that does not belong there, such as a test. `.github/scan.sh` then looks for known vulnerabilities in the files and in the tools that have built them, and stops at "high". Before the files are signed and published, GitHub asks the maintainer. If something fails on the way, "Re-run failed jobs" goes on from there. If something in the repository has to change first, delete the tag, because other checks look for the files of every tag.
 
 Versions with `-alpha` go to the releases on GitHub and to GitHub Packages, and need nothing else. If only the last step for GitHub Packages failed halfway, delete that version there before you run it again, because it takes no file twice. All other versions are also uploaded to Maven Central, where you publish them with a click in the [portal](https://central.sonatype.com/publishing/deployments).
 
-Every jar has a CycloneDX SBOM (`-cyclonedx.json`). Every file on Maven Central and in the releases on GitHub has a GPG signature next to it (`.asc`). Only alphas may be without one, if there is no key yet. Files in GitHub Packages have none.
+Every jar has a CycloneDX SBOM (`-cyclonedx.json`). Every file on Maven Central and in the releases on GitHub has a GPG signature next to it (`.asc`). Only alphas may be without one, if there is no key yet. Files in GitHub Packages have none. For the files in the releases on GitHub, GitHub also states from which commit and workflow they come.
+
+### Check a file
+
+Either with the [GitHub CLI](https://cli.github.com):
+
+```sh
+gh attestation verify <file> --repo AstralJaeger/Raureif
+```
+
+Or with GPG and the file `<file>.asc` next to it:
+
+```sh
+gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 2273E1811BBDB49E42AE1EE0B3B717B2CC6655A9
+gpg --verify <file>.asc <file>
+```
+
+It must say "Good signature" and `2273 E181 1BBD B49E 42AE  1EE0 B3B7 17B2 CC66 55A9`. The warning that the key is not certified is normal, because GPG does not know whether you trust us.
 
 ### One-time setup
 
 Run `.github/repository/setup.sh --apply` first. It creates the environment `release`, whose secrets only the tags of releases can use. An alpha needs nothing else.
 
-1. For betas and releases, create a signing key that is only used for Raureif, and publish its public half:
+1. For betas and releases, create a signing key that is only used for Raureif, and publish its public half. A new key also needs its fingerprint [above](#check-a-file).
 
    ```sh
    gpg --quick-generate-key "Raureif Releases" rsa4096 sign 3y

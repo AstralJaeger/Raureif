@@ -27,6 +27,13 @@ public record BridgeShape(long seed, int width) {
     private static final float HOLES = 0.1f;
     private static final float WALLS = 0.45f;
 
+    /** A chunk that is not finished has the width in its file. With a huge one, it would take minutes. */
+    public BridgeShape {
+        if (width < NARROWEST || width > WIDEST) {
+            throw new IllegalArgumentException("No bridge is that wide: " + width);
+        }
+    }
+
     /** From a bank or pillar to the next one, without both. */
     public int spans() {
         return Math.max(1, (width + LONGEST_SPAN - 1) / LONGEST_SPAN);
