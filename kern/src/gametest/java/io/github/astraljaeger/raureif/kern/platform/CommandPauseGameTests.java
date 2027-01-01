@@ -63,7 +63,8 @@ public final class CommandPauseGameTests {
         return allowed;
     }
 
-    @GameTest(template = TEMPLATE)
+    // In a batch of its own, because it goes on for several ticks.
+    @GameTest(template = TEMPLATE, batch = "raureif_kern_command_pause")
     public static void onlyPlayersHaveToWait(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Consumer<CommandEvent> pause = new CommandPause()::onCommand;
