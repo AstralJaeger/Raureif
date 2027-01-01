@@ -34,12 +34,12 @@ public final class HazeView {
     private float lastThickness;
 
     /**
-     * @param wanted thickness of the smoke here, from 0 to 1
+     * @param wanted thickness of the smoke here, from 0 to 1. A server could send anything, and more than 1 counts as 1.
      * @param depth blocks below the surface, or less than 0 above it
      */
     public void tick(float wanted, int depth) {
         lastThickness = thickness;
-        float target = wanted * Math.clamp((DEEP - depth) / (float) (DEEP - SHALLOW), 0f, 1f);
+        float target = Math.clamp(wanted, 0f, 1f) * Math.clamp((DEEP - depth) / (float) (DEEP - SHALLOW), 0f, 1f);
         thickness += Math.clamp(target - thickness, -1f / FADE_TICKS, 1f / FADE_TICKS);
     }
 

@@ -52,6 +52,9 @@ public final class TestPlants {
     static final DeferredBlock<BackwardsCrop> BACKWARDS_CROP =
             BLOCKS.registerBlock("gametest_backwards_crop", BackwardsCrop::new, WHEAT);
 
+    static final DeferredBlock<BrokenCrop> BROKEN_CROP =
+            BLOCKS.registerBlock("gametest_broken_crop", BrokenCrop::new, WHEAT);
+
     // These three are in the tag for crops through data of this source set.
     static final DeferredBlock<OffsetPlant> OFFSET_PLANT =
             BLOCKS.registerBlock("gametest_offset_plant", OffsetPlant::new, WHEAT);
@@ -122,6 +125,21 @@ public final class TestPlants {
         @Override
         public int getAge(BlockState state) {
             return 7 - super.getAge(state);
+        }
+    }
+
+    /** Throws an error once somebody asks for another stage. */
+    static final class BrokenCrop extends CropBlock {
+        int asked;
+
+        BrokenCrop(BlockBehaviour.Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public BlockState getStateForAge(int age) {
+            asked++;
+            throw new UnsupportedOperationException("as a mod with an error could do it");
         }
     }
 

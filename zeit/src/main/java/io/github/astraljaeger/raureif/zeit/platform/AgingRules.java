@@ -6,6 +6,7 @@ import io.github.astraljaeger.raureif.zeit.api.BlockAgedEvent;
 import io.github.astraljaeger.raureif.zeit.api.BlockAgingEvent;
 import io.github.astraljaeger.raureif.zeit.domain.Exposure;
 import io.github.astraljaeger.raureif.zeit.domain.Fate;
+import io.github.astraljaeger.raureif.zeit.domain.MarkedCube;
 import io.github.astraljaeger.raureif.zeit.domain.Weathering;
 import java.util.List;
 import java.util.function.Predicate;
@@ -346,6 +347,49 @@ final class AgingRules {
                         : isNearMachine(level, pos, ZeitConfig.MACHINES.getAsInt())
                                 ? Keeper.MACHINE
                                 : protections.isProtected(level, pos, state) ? Keeper.OTHER_MOD : null;
+    }
+
+    /** The same question for all blocks of a cube, because each single one would look at all machines and honeycomb around. */
+    interface Kept {
+        boolean isKept(BlockPos pos, BlockState state);
+    }
+
+    /** As it is now. Never loads a chunk. */
+    Kept keptIn(ServerLevel level, BlockPos middle, int radius) {
+        MarkedCube marked = new MarkedCube(middle.getX(), middle.getY(), middle.getZ(), radius);
+        int machines = ZeitConfig.MACHINES.getAsInt();
+        int reach = radius + Math.max(machines, Honeycombs.RADIUS);
+        for (int x = middle.getX() - reach >> 4; x <= middle.getX() + reach >> 4; x++) {
+            for (int z = middle.getZ() - reach >> 4; z <= middle.getZ() + reach >> 4; z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                Honeycombs.mark(chunk, x, z, marked);
+                if (chunk == null) {
+                    markChunk(x, z, machines, marked);
+                    continue;
+                }
+                for (BlockPos other : chunk.getBlockEntitiesPos()) {
+                    if (!isOfTheGame(chunk.getBlockState(other))) {
+                        marked.add(other.getX(), other.getY(), other.getZ(), machines);
+                    }
+                }
+            }
+        }
+        return (pos, state) -> marked.contains(pos.getX(), pos.getY(), pos.getZ())
+                || touchesKeeper(level, pos)
+                || protections.isProtected(level, pos, state);
+    }
+
+    /** Everything close to a chunk of which nobody knows what is in it. */
+    static void markChunk(int x, int z, int distance, MarkedCube marked) {
+        int blockX = SectionPos.sectionToBlockCoord(x);
+        int blockZ = SectionPos.sectionToBlockCoord(z);
+        marked.add(
+                blockX - distance,
+                Integer.MIN_VALUE / 2,
+                blockZ - distance,
+                blockX + 15 + distance,
+                Integer.MAX_VALUE / 2,
+                blockZ + 15 + distance);
     }
 
     private static boolean touchesKeeper(ServerLevel level, BlockPos pos) {

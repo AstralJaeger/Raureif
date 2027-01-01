@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.zeit.platform;
 
 import com.mojang.logging.LogUtils;
+import io.github.astraljaeger.raureif.zeit.domain.MarkedCube;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
@@ -44,9 +45,9 @@ final class Honeycombs {
 
     /** What was saved, if it cannot be read. It is written back as it is, for the version that knows it. */
     @Nullable
-    private final CompoundTag unreadable;
+    private final Tag unreadable;
 
-    private Honeycombs(@Nullable CompoundTag unreadable) {
+    private Honeycombs(@Nullable Tag unreadable) {
         this.unreadable = unreadable;
     }
 
@@ -101,6 +102,26 @@ final class Honeycombs {
         return nearest == null ? null : new Found(nearest);
     }
 
+    /**
+     * Everything that a chunk protects.
+     *
+     * @param chunk null if it is not loaded
+     */
+    static void mark(@Nullable LevelChunk chunk, int x, int z, MarkedCube marked) {
+        if (chunk != null && !chunk.hasData(TYPE)) {
+            return;
+        }
+        Honeycombs data = chunk == null ? null : chunk.getData(TYPE);
+        if (data == null || data.unreadable != null) {
+            AgingRules.markChunk(x, z, RADIUS, marked);
+            return;
+        }
+        for (int place : data.places) {
+            BlockPos comb = unpack(chunk.getPos(), place);
+            marked.add(comb.getX(), comb.getY(), comb.getZ(), RADIUS);
+        }
+    }
+
     private static boolean reaches(BlockPos comb, BlockPos pos) {
         return Math.abs(comb.getX() - pos.getX()) <= RADIUS
                 && Math.abs(comb.getY() - pos.getY()) <= RADIUS
@@ -128,12 +149,14 @@ final class Honeycombs {
         return true;
     }
 
-    private static final class Serializer implements IAttachmentSerializer<CompoundTag, Honeycombs> {
+    /** For any kind of tag, because NeoForge would drop one of another kind, and with it the protection. */
+    private static final class Serializer implements IAttachmentSerializer<Tag, Honeycombs> {
         @Override
-        public Honeycombs read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
+        public Honeycombs read(IAttachmentHolder holder, Tag tag, HolderLookup.Provider provider) {
             Honeycombs data = new Honeycombs(null);
-            boolean isValid = tag.getInt(VERSION_KEY) == VERSION && tag.contains(PLACES_KEY, Tag.TAG_INT_ARRAY);
-            for (int place : tag.getIntArray(PLACES_KEY)) {
+            CompoundTag saved = tag instanceof CompoundTag compound ? compound : new CompoundTag();
+            boolean isValid = saved.getInt(VERSION_KEY) == VERSION && saved.contains(PLACES_KEY, Tag.TAG_INT_ARRAY);
+            for (int place : saved.getIntArray(PLACES_KEY)) {
                 isValid &= place >= 0 && place >> 8 < 2 * LOWEST;
                 data.places.add(place);
             }
@@ -141,15 +164,16 @@ final class Honeycombs {
                 return data;
             }
             LogUtils.getLogger().error(
-                    "Cannot read where honeycomb protects blocks in {}, so nothing ages there: {}",
+                    "Cannot read where honeycomb protects blocks in {}, so nothing ages there. Version {}, {} bytes",
                     holder instanceof LevelChunk chunk ? "the chunk " + chunk.getPos() : "a chunk",
-                    tag);
+                    saved.getInt(VERSION_KEY),
+                    tag.sizeInBytes());
             return new Honeycombs(tag.copy());
         }
 
         @Override
         @Nullable
-        public CompoundTag write(Honeycombs data, HolderLookup.Provider provider) {
+        public Tag write(Honeycombs data, HolderLookup.Provider provider) {
             if (data.unreadable != null) {
                 return data.unreadable.copy();
             }

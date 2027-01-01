@@ -1,0 +1,29 @@
+# Updates of what builds and tests the mods, once a month as one pull request each. Minecraft, NeoForge, Parchment and the mods in
+# packtest/mods.txt are not in it: somebody has to test a new version of them in the game.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # The first one is for the workflows. Actions of our own have to be named.
+    directories: ["/", "/.github/actions/setup"]
+    schedule:
+      interval: monthly
+    # A version with malware is mostly found within days.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    # Gradle itself, and gradle/libs.versions.toml
+    directory: "/"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "net.neoforged:neoforge"
+      - dependency-name: "org.parchmentmc.*"
+      - dependency-name: "maven.modrinth:*"

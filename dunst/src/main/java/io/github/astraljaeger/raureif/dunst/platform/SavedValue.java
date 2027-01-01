@@ -26,6 +26,9 @@ record SavedValue(String name, NbtPath path, Either<Boolean, String> expected) {
     static final Codec<List<SavedValue>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.either(Codec.BOOL, Codec.STRING))
             .comapFlatMap(SavedValue::read, SavedValue::write);
 
+    /** Letters. The game reads nested names without a limit, and a very deep one would end in a {@link StackOverflowError}. */
+    private static final int LONGEST = 256;
+
     /** What the data say. */
     enum Answer {
         YES,
@@ -38,6 +41,9 @@ record SavedValue(String name, NbtPath path, Either<Boolean, String> expected) {
         List<SavedValue> read = new ArrayList<>();
         for (Map.Entry<String, Either<Boolean, String>> value : values.entrySet()) {
             String name = value.getKey();
+            if (name.length() > LONGEST) {
+                return DataResult.error(() -> "The name of a place in saved data has more than " + LONGEST + " letters");
+            }
             try {
                 NbtPath path = NbtPath.of(name);
                 if (name.isBlank() || !path.asString().equals(name)) {

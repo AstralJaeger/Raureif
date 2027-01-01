@@ -30,6 +30,8 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Every player can use `/raureif water` to find out about the water in a place, if a mod such as Wetter or Wasser has something to say about it. Mods can add their own lines. This part of the API is experimental.
 - Mods can tell others about something that is only true in some places, such as acid rain, without knowing each other. This part of the API is experimental.
 - Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons. Next to one of them, all Raureif mods except Weite and Wege switch themselves off, and a warning says what to do. The game still starts and the date of the world is kept.
+- Players without rights can use one Raureif command every half a second, so nobody can slow down a server with them.
+- If the calendar of a world is damaged or from a newer version, the log says so and keeps the old time. The world then starts with a new date.
 - `/raureif` alone lists the commands that you can use. `/raureif climate` also shows the IDs of conditions, which some settings ask for.
 - Packs can give seasons to dimensions of other mods with the tag `raureif_kern:has_seasons`.
 - Numbers in the answers of commands have the decimal sign of the language of each player. Mods can use this too. This part of the API is experimental.
@@ -68,7 +70,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Rain through smog is acid after a minute. Crops under the open sky then grow half as fast, and a quarter as fast in heavy smog. Any roof protects, and three chunks away from a factory there is hardly any. Players are warned at the start of the rain.
 - Smoke never harms players, villagers, animals, saplings, machines or buildings.
 - Smoke keeps out the late and early frosts of Wetter: haze half of the cold, smog all of it.
-- Every player can use `/raureif air` to see how the air is, what burns, and what helps. Operators can change the smoke with `/raureif air set` and find machines without an entry with `/raureif air sources`.
+- Every player can use `/raureif air` to see how the air is, what burns within 16 blocks, and what helps. Operators can change the smoke with `/raureif air set` and find machines without an entry with `/raureif air sources`.
 - An icon below the season shows smog and acid rain. You can hide it, make the haze weaker or turn it off, and turn off the warning.
 - Machines of Create, Mekanism, Immersive Engineering, Powah, Iron Furnaces and EnderIO that burn fuel give off smoke without setup, and so do machines from other mods that are built on the furnace of the game. Electric ones do not, also not a furnace beside an External Heater. Pack makers can add others with the data map `raureif_dunst:emissions`, by the state of the block or by what a machine saves, leave out whole mods with the setting `smoke.ignoredMods`, and protect crops with the block tag `raureif_dunst:acid_resistant`.
 - Servers can change all numbers, switch off smoke, acid rain or the help against frost, and choose a strict preset.
@@ -128,7 +130,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - A world remembers its size. It stays the same if somebody changes the settings, copies the world or moves it to a server. Older worlds are never changed.
 - Only the Overworld is larger. Packs can add other dimensions with the setting `size.dimensions`.
 - If a world would begin in the sea, on a small island, in a large desert or in the snow, it begins at the nearest mild place on land instead. Packs can turn this off with `start.mild`, and exclude biomes with the biome tag `raureif_weite:no_start`.
-- Searches for structures and biomes give up after 20 seconds in larger worlds, so that a map of a villager or `/locate` cannot stop a server for minutes. Players nearby see a message. Packs can change this with `search.limit` and `search.maxSeconds`.
+- Searches for structures and biomes give up after 20 seconds in larger worlds, so that a map of a villager or `/locate` cannot stop a server for minutes. Searches soon after each other share this time. Players nearby see a message. Packs can change this with `search.limit` and `search.maxSeconds`.
 - Operators can see the size of a world with `/raureif biomes`. If another mod prevents the larger biomes, a new world keeps the usual size for good, and the log, the command and a message for operators say so.
 - Only the server needs Weite. Players can join with or without it, and it needs no other mod.
 - Do not remove Weite from a world that was created with it, or new land does not fit to the old.

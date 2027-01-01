@@ -245,6 +245,20 @@ public final class TemperatureSyncGameTests {
         helper.succeed();
     }
 
+    /** A mistake of another mod must neither stop the server nor throw players out. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void aModifierWithoutANumberIsLeftOut(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            for (float wrong : new float[] {Float.NaN, Float.POSITIVE_INFINITY}) {
+                session.setModifier((level, pos) -> wrong);
+                TemperaturePayload sent = TemperatureSync.measure(session.level, session.pos);
+                helper.assertValueEqual(sent.offset(), 0f, "all with " + wrong);
+                helper.assertValueEqual(sent.local(), 0f, "the modifier with " + wrong);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Tests and bots of other mods can add players that have no channel. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void playerWithoutChannelIsSkipped(GameTestHelper helper) {
@@ -254,6 +268,28 @@ public final class TemperatureSyncGameTests {
             session.tick(100);
             session.assertOffsets(without, "without a channel");
             session.assertOffsets(player, "to the other player", 0f);
+        }
+        helper.succeed();
+    }
+
+    /** From a hostile server. Such a number would stay on the screen after all later ones. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void onlyNumbersAreTemperatures(GameTestHelper helper) {
+        for (float wrong : new float[] {Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            for (boolean isLocal : new boolean[] {false, true}) {
+                FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+                buffer.writeResourceKey(Level.OVERWORLD);
+                buffer.writeFloat(isLocal ? 1 : wrong);
+                buffer.writeFloat(isLocal ? wrong : 1);
+                buffer.writeBoolean(true);
+                boolean isRejected = false;
+                try {
+                    TemperaturePayload.STREAM_CODEC.decode(buffer);
+                } catch (IllegalArgumentException e) {
+                    isRejected = true;
+                }
+                helper.assertTrue(isRejected, wrong + " was accepted");
+            }
         }
         helper.succeed();
     }

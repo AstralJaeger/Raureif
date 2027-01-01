@@ -58,8 +58,13 @@ final class TemperatureSync {
                 BiomeClimate.yearlyAverage(level.getBiome(pos)), 0f, false, pos.getY(), altitudeCooling);
         return new TemperaturePayload(
                 level.dimension(),
-                ClimateApi.get().temperature(level, pos) - known,
-                ((ClimateApiImpl) ClimateApi.get()).modifierOffset(level, pos),
+                finite(ClimateApi.get().temperature(level, pos) - known),
+                finite(((ClimateApiImpl) ClimateApi.get()).modifierOffset(level, pos)),
                 altitudeCooling);
+    }
+
+    /** Another mod can add anything, such as the result of a division by zero. Clients would leave because of it. */
+    private static float finite(float offset) {
+        return Float.isFinite(offset) ? offset : 0;
     }
 }

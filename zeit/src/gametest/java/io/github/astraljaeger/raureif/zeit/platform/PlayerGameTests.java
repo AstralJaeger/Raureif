@@ -35,6 +35,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -278,6 +279,65 @@ public final class PlayerGameTests {
                     "preview[16, " + open[0] + ", " + open[1] + "]",
                     "after it is over, with honeycomb");
             helper.assertValueEqual(session.level.getBlockState(session.at(8, 0, 8)), BRICKS, "the preview changes nothing");
+        }
+        helper.succeed();
+    }
+
+    /** The preview asks for a whole cube at once, because one block after the other took seconds next to many machines. */
+    @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
+    public static void aCubeIsKeptLikeItsBlocks(GameTestHelper helper) {
+        try (AgingSession session = new AgingSession(helper)) {
+            session.fill(session.at(-6, 0, -6), session.at(21, 0, 21), BRICKS);
+            session.fill(session.at(-6, 2, -6), session.at(21, 9, 21), Blocks.CHEST.defaultBlockState());
+            session.set(session.at(-5, 3, 4), TestMachine.MACHINE.get().defaultBlockState());
+            session.set(session.at(20, 1, 20), Blocks.PISTON.defaultBlockState());
+            Honeycombs.add(session.level, session.at(17, 7, 2));
+            session.override(ZeitConfig.MACHINES, 5);
+            BlockPos middle = session.at(8, 1, 8);
+            AgingRules.Kept kept = AgingRules.INSTANCE.keptIn(session.level, middle, Shown.RADIUS);
+            int[] count = new int[2];
+            for (BlockPos pos : BlockPos.betweenClosed(session.at(-6, 0, -6), session.at(21, 1, 21))) {
+                count[kept.isKept(pos, session.level.getBlockState(pos)) ? 1 : 0]++;
+            }
+            for (BlockPos pos : BlockPos.betweenClosed(session.at(-6, 0, -6), session.at(21, 1, 21))) {
+                BlockState state = session.level.getBlockState(pos);
+                helper.assertValueEqual(
+                        kept.isKept(pos, state), AgingRules.INSTANCE.keptBy(session.level, pos, state) != null, "kept at " + pos);
+            }
+            helper.assertTrue(count[0] > 100 && count[1] > 100, "the test needs both: " + count[0] + ", " + count[1]);
+
+            // Where the land ends that is loaded.
+            BlockPos edge = session.at(15, 40, 8);
+            while (session.level.getChunkSource().getChunkNow(edge.getX() + 1 >> 4, edge.getZ() >> 4) != null) {
+                edge = edge.east(16);
+            }
+            AgingRules.Kept atEdge = AgingRules.INSTANCE.keptIn(session.level, edge, Shown.RADIUS);
+            for (int away = 0; away <= Shown.RADIUS; away++) {
+                BlockPos pos = edge.west(away);
+                helper.assertValueEqual(
+                        atEdge.isKept(pos, BRICKS), AgingRules.INSTANCE.keptBy(session.level, pos, BRICKS) != null, "kept, blocks from the edge: " + away);
+            }
+            helper.assertFalse(atEdge.isKept(edge.west(Shown.RADIUS), BRICKS), "the test needs a place that is far enough from the edge");
+        }
+        helper.succeed();
+    }
+
+    /** A player who has just arrived somewhere. The game itself only loads the chunk in which somebody stands. */
+    @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
+    public static void askingLoadsNoChunk(GameTestHelper helper) {
+        try (AgingSession session = new AgingSession(helper)) {
+            ServerPlayer player = session.join(session.at(8, 1, 8));
+            BlockPos far = session.at(500_015, 20, 8);
+            BlockPos beside = far.east();
+            player.setPos(Vec3.atBottomCenterOf(far));
+            session.look(player, far.offset(20, 1, 0));
+            helper.assertValueEqual(session.ask(player, 0, "raureif aging"), List.of("look"), "answer");
+            helper.assertTrue(session.level.getChunkSource().getChunkNow(beside.getX() >> 4, beside.getZ() >> 4) == null, "a chunk was loaded");
+            player.pick(32, 1, false);
+            helper.assertTrue(
+                    session.level.getChunkSource().getChunkNow(beside.getX() >> 4, beside.getZ() >> 4) != null,
+                    "a look loads none either, so this proves nothing");
+            player.setPos(Vec3.atBottomCenterOf(session.at(8, 1, 8)));
         }
         helper.succeed();
     }

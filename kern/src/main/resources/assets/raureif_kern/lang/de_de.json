@@ -11,6 +11,7 @@
   "number.raureif_kern.decimal": "%s,%s",
   "fml.menu.mods.info.description.raureif_kern": "Jahreszeiten und örtliche Temperaturen. Alle anderen Raureif-Mods außer Weite und Wege brauchen diese Mod.\n\nNicht kompatibel mit Serene Seasons, Homeostatic Seasons und Ecliptic Seasons. Raureif neben einer dieser Mods wird nicht unterstützt: Alle Raureif-Mods außer Weite und Wege schalten sich dann selbst aus.",
   "commands.raureif_kern.help": "Diese Raureif-Befehle kannst du benutzen:",
+  "commands.raureif_kern.wait": "Warte einen Moment bis zum nächsten Raureif-Befehl.",
   "commands.raureif.help.season": "%s: Datum anzeigen oder ändern",
   "commands.raureif.help.climate": "%s: Temperatur und Zustände an einem Ort",
   "commands.raureif.help.water": "%s: ob das Wasser hier gefriert oder sich erneuert",

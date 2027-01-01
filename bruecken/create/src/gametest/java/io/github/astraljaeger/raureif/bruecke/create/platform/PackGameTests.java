@@ -100,20 +100,6 @@ public final class PackGameTests {
             return found.getFirst();
         }
 
-        /** Create stops a train with a player in it as long as entities stand still 16 blocks ahead. */
-        void keepChunksAround(boolean forced) {
-            ChunkPos chunk = new ChunkPos(corner);
-            for (int x = -2; x <= 2; x++) {
-                if (x != 0) { // the game keeps that of the test
-                    level.setChunkForced(chunk.x + x, chunk.z, forced);
-                }
-            }
-        }
-
-        boolean isTickingAround() {
-            return level.isPositionEntityTicking(corner.west(16)) && level.isPositionEntityTicking(corner.east(16));
-        }
-
         /** Runs a part of a test. If it fails, nothing of it stays. */
         void run(Consumer<Site> part) {
             try {
@@ -131,7 +117,6 @@ public final class PackGameTests {
         void clear() {
             TestCold.fixed = null;
             BrueckeCreateConfig.SHELTER.set(true);
-            keepChunksAround(false);
             for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(corner).inflate(40), entity ->
                     entity instanceof AbstractContraptionEntity || entity instanceof SuperGlueEntity || entity instanceof SeatEntity)) {
                 if (entity instanceof CarriageContraptionEntity wagon && wagon.getCarriage() != null) {
@@ -163,10 +148,10 @@ public final class PackGameTests {
      */
     @GameTest(template = "empty", batch = "bruecke_create_train", skyAccess = true, timeoutTicks = 400)
     public static void aRealTrain(GameTestHelper helper) {
+        // Create stops a train with a player in it as long as entities stand still 16 blocks ahead.
+        TestChunks.loadAround(helper, 2);
         Site site = Site.of(helper);
-        site.keepChunksAround(true);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(site.isTickingAround(), "the chunks around still stand still"))
                 .thenExecute(() -> site.run(PackGameTests::buildTracks))
                 .thenExecuteAfter(10, () -> site.run(PackGameTests::aimStation))
                 .thenExecuteAfter(10, () -> site.run(PackGameTests::buildWagon))

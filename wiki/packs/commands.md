@@ -21,13 +21,13 @@ Operators can use these commands, also from the console:
 | Zeit | `/raureif aging restore <radius>` | Makes mossy and cracked blocks new again where Zeit could have aged them. That can include some that a player has placed. What honeycomb, a mod or a machine nearby protects stays as it is. |
 | Weite | `/raureif biomes` | Shows how large climate zones, mountain areas and continents are in this world, and whether something went wrong |
 
-Every player can use these:
+Every player can use these. Players without rights have to wait half a second between two of them.
 
 | Mod | Command | Effect |
 | --- | --- | --- |
 | Wetter | `/raureif growth` | Shows how fast crops grow where you stand: now, under the open sky, below a roof, and with a heat source. Rain is not counted. It also says what would help. |
 | Hitze | `/raureif warmth` | Shows how warm it feels where you stand, what is comfortable, how cold or hot you are, and what would help first. It also names armour that needs energy and has none. The last line says whether ordinary animals are comfortable there. |
 | Kern, with Wetter or Wasser | `/raureif water` | Shows what the mods know about the water where you stand, and what would help. Wasser: how much the chunk can still renew, and how fast it comes back. Wetter: whether still and flowing water freeze. |
-| Dunst | `/raureif air` | Shows how the air is in the chunk where you stand: how much smoke there is, how much burns, how fast it clears, whether rain is acid, and what helps. |
+| Dunst | `/raureif air` | Shows how the air is in the chunk where you stand: how much smoke there is, how much burns within 16 blocks of you, how fast it clears, whether rain is acid, and what helps. |
 | Zeit | `/raureif aging` | Shows what will become of the block that you look at, and why. If [honeycomb](../guide/aging.md#keep-it-as-it-is) protects it, particles show the area. |
 | Zeit | `/raureif aging preview` | Shows you particles on the blocks within 16 blocks that will age some day, for 10 seconds and at most 128 of them. Nobody else sees them. |

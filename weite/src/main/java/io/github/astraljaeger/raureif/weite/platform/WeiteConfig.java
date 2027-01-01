@@ -67,7 +67,9 @@ final class WeiteConfig {
                         "Where the game gives up a search for a structure or biome that takes too long: for the maps of villagers, for",
                         "treasure maps and for /locate. In larger worlds, a search can otherwise stop a server for minutes.")
                 .defineEnum("limit", Limit.LARGER_WORLDS);
-        MAX_SECONDS = builder.comment("After how many seconds. By default, a server stops itself if it hangs for 60 seconds.")
+        MAX_SECONDS = builder.comment(
+                        "After how many seconds. Searches soon after each other share this time, and take twice as long together at",
+                        "most. By default, a server stops itself if it hangs for 60 seconds.")
                 .defineInRange("maxSeconds", 20, 1, 600);
         builder.pop();
         SPEC = builder.build();
@@ -76,7 +78,13 @@ final class WeiteConfig {
     private WeiteConfig() {}
 
     static Factors factors() {
-        return new Factors(CLIMATE.getAsDouble(), MOUNTAINS.getAsDouble(), CONTINENTS.getAsDouble());
+        return new Factors(number(CLIMATE), number(MOUNTAINS), number(CONTINENTS));
+    }
+
+    /** NeoForge lets {@code nan} through, and then no world would open. */
+    private static double number(ModConfigSpec.DoubleValue setting) {
+        double value = setting.getAsDouble();
+        return Double.isNaN(value) ? setting.getDefault() : value;
     }
 
     static List<ResourceKey<Level>> dimensions() {

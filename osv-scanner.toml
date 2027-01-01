@@ -1,0 +1,28 @@
+# Known vulnerabilities that .github/scan.sh lets through. Each one needs a reason and an end, after which somebody has to look again.
+
+# commons-compress 1.18 is in the tools with which ModDevGradle prepares Minecraft on the computer that builds. They only unpack files
+# of Mojang and NeoForge, whose hashes they check. In the worst case, such a file would stop the build. Nothing of it is in a release.
+[[IgnoredVulns]]
+id = "GHSA-53x6-4x5p-rrvv"
+effectiveUntil = 2027-07-01
+reason = "Only unpacks files of Mojang and NeoForge while building"
+
+[[IgnoredVulns]]
+id = "GHSA-7hfm-57qf-j43q"
+effectiveUntil = 2027-07-01
+reason = "Only unpacks files of Mojang and NeoForge while building"
+
+[[IgnoredVulns]]
+id = "GHSA-crv7-7245-f45f"
+effectiveUntil = 2027-07-01
+reason = "Only unpacks files of Mojang and NeoForge while building"
+
+[[IgnoredVulns]]
+id = "GHSA-mc84-pj99-q6hh"
+effectiveUntil = 2027-07-01
+reason = "Only unpacks files of Mojang and NeoForge while building"
+
+[[IgnoredVulns]]
+id = "GHSA-xqfj-vm6h-2x34"
+effectiveUntil = 2027-07-01
+reason = "Only unpacks files of Mojang and NeoForge while building"

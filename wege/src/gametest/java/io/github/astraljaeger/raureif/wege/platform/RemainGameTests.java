@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wege.platform;
 
+import io.github.astraljaeger.raureif.wege.domain.BridgeShape;
 import io.github.astraljaeger.raureif.wege.domain.Compass;
 import io.github.astraljaeger.raureif.wege.domain.Distance;
 import java.util.ArrayDeque;
@@ -17,6 +18,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ChunkResult;
@@ -33,8 +36,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasurePieces;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -66,6 +71,22 @@ public final class RemainGameTests {
 
     private static void make(ServerLevel level, List<ChunkPos> chunks) {
         chunks.forEach(chunk -> level.getChunk(chunk.x, chunk.z, ChunkStatus.FEATURES));
+    }
+
+    /** The game drops such a piece while it loads the chunk, and keeps the others. */
+    @GameTest(template = TEMPLATE)
+    public static void aDamagedBridgeIsDropped(GameTestHelper helper) {
+        StructurePieceSerializationContext context = StructurePieceSerializationContext.fromLevel(helper.getLevel());
+        BridgePiece bridge = new BridgePiece(new BridgeShape(1, 20), Direction.Axis.X, 0, 0, 70, 6, 6, 50, false);
+        CompoundTag damaged = bridge.createTag(context);
+        damaged.putInt("width", 2_000_000_000);
+        ListTag pieces = new ListTag();
+        pieces.add(damaged);
+        pieces.add(bridge.createTag(context));
+        List<StructurePiece> loaded = PiecesContainer.load(pieces, context).pieces();
+        helper.assertValueEqual(loaded.size(), 1, "pieces");
+        helper.assertValueEqual(((BridgePiece) loaded.getFirst()).width(), 20, "width");
+        helper.succeed();
     }
 
     /** All blocks in the box of a remain, without the land deep below it. */

@@ -53,15 +53,37 @@ class StartRuleTest {
     }
 
     @Test
-    void searchesOfATickShareTheirTime() {
+    void searchesShareTheirTime() {
+        long second = 1_000_000_000;
         SearchTime time = new SearchTime();
-        assertEquals(20, time.left(5, 20));
-        time.use(15);
-        assertEquals(5, time.left(5, 20));
-        time.use(30);
-        assertEquals(2, time.left(5, 20)); // enough for what is close
-        assertEquals(20, time.left(6, 20));
-        time.use(1);
-        assertEquals(20, time.left(5, 20)); // not only later ones
+        assertEquals(20 * second, time.left(5, 20 * second));
+        time.use(15 * second);
+        assertEquals(5 * second, time.left(5, 20 * second));
+        time.use(15 * second);
+        assertEquals(2 * second, time.left(5, 20 * second)); // enough for what is close
+        time.use(9 * second);
+        assertEquals(second, time.left(5, 20 * second));
+        time.use(5 * second);
+        assertEquals(0, time.left(5, 20 * second));
+        // 40 ticks give back a second.
+        assertEquals(2 * second, time.left(5 + 10 * 40, 20 * second));
+        assertEquals(6 * second, time.left(5 + 30 * 40, 20 * second));
+        assertEquals(20 * second, time.left(5 + 44 * 40, 20 * second));
+        assertEquals(20 * second, time.left(1_000_000_000, 20 * second));
+    }
+
+    /** One search in each tick, as villagers or a player with many maps could cause them. Each tick also needs some time itself. */
+    @Test
+    void aServerNeverFallsAMinuteBehind() {
+        SearchTime time = new SearchTime();
+        long behind = 0;
+        long most = 0;
+        for (int tick = 0; tick < 10_000; tick++) {
+            long left = time.left(tick, 20_000_000_000L);
+            time.use(left);
+            behind = Math.max(0, behind + left + 20_000_000 - 50_000_000);
+            most = Math.max(most, behind);
+        }
+        assertTrue(most < 45_000_000_000L, "nanoseconds behind: " + most);
     }
 }

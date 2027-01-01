@@ -29,13 +29,16 @@ final class AirSync {
     // By connection, which stays the same when a player respawns or travels, and is forgotten when the player has left.
     private final Map<ServerGamePacketListenerImpl, AirPayload> sent = new WeakHashMap<>();
 
-    /** By player, so that nobody is told twice after coming back. Only until the server stops. */
-    private final Map<UUID, Told> told = new HashMap<>();
+    /** Ticks after which every rain is over. */
+    static final int LONGEST_RAIN = 72_000;
+
+    /** By player, so that nobody is told twice after coming back. Only as long as the rain can last. */
+    final Map<UUID, Told> told = new HashMap<>();
 
     /** The last message of a player: for which rain, and in which tick of the server. */
-    private record Told(AirClockKey rain, int tick) {}
+    record Told(AirClockKey rain, int tick) {}
 
-    private record AirClockKey(int era, int rain) {}
+    record AirClockKey(int era, int rain) {}
 
     private AirSync() {}
 
@@ -125,6 +128,7 @@ final class AirSync {
                 || !player.connection.hasChannel(RainWarning.TYPE)) {
             return;
         }
+        told.values().removeIf(old -> now - old.tick > LONGEST_RAIN);
         told.put(player.getUUID(), new Told(rain, now));
         PacketDistributor.sendToPlayer(player, new RainWarning(falling));
     }

@@ -193,6 +193,16 @@ public final class PlayerGameTests {
         helper.succeed();
     }
 
+    /** A file can contain {@code nan}, which is not in any range, but NeoForge does not correct it. */
+    @GameTest(template = TEMPLATE)
+    public static void aSettingThatIsNoNumberStopsNoWorld(GameTestHelper helper) {
+        try (TestLevels levels = new TestLevels(helper)) {
+            levels.set(WeiteConfig.CLIMATE, Double.NaN);
+            helper.assertValueEqual(WeiteConfig.factors().climate(), WeiteConfig.CLIMATE.getDefault(), "climate");
+        }
+        helper.succeed();
+    }
+
     /** At a villager or a command. Nobody else has to know. Who joins a world with a problem is told if he can do something. */
     @GameTest(template = TEMPLATE)
     public static void playersAreTold(GameTestHelper helper) {

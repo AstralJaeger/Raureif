@@ -11,11 +11,13 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -93,11 +95,27 @@ final class AgingCommand {
     @Nullable
     private static BlockPos target(CommandSourceStack source) {
         if (source.getEntity() instanceof ServerPlayer player) {
-            return player.pick(SIGHT, 1, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+            return isLoadedInSight(player)
+                            && player.pick(SIGHT, 1, false) instanceof BlockHitResult hit
+                            && hit.getType() == HitResult.Type.BLOCK
                     ? hit.getBlockPos()
                     : null;
         }
         return BlockPos.containing(source.getPosition().add(0, -0.2, 0));
+    }
+
+    /** Or the look would load chunks, or even generate them, and the server would wait for that. */
+    private static boolean isLoadedInSight(ServerPlayer player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1).scale(SIGHT));
+        return SectionPos.betweenClosedStream(
+                        Mth.floor(Math.min(eye.x, end.x)) >> 4,
+                        0,
+                        Mth.floor(Math.min(eye.z, end.z)) >> 4,
+                        Mth.floor(Math.max(eye.x, end.x)) >> 4,
+                        0,
+                        Mth.floor(Math.max(eye.z, end.z)) >> 4)
+                .allMatch(section -> player.serverLevel().getChunkSource().getChunkNow(section.x(), section.z()) != null);
     }
 
     private static int describe(CommandSourceStack source, ServerLevel level, BlockPos pos) {
@@ -243,9 +261,10 @@ final class AgingCommand {
             return 0;
         }
         int[] changed = new int[1];
-        forEachAging(level, BlockPos.containing(source.getPosition()), radius, (pos, state, forms, plan) -> {
-            if (AgingRules.INSTANCE.keptBy(level, pos, state) == null
-                    && AgingRules.INSTANCE.age(level, pos, state, forms, plan)) {
+        BlockPos middle = BlockPos.containing(source.getPosition());
+        AgingRules.Kept kept = AgingRules.INSTANCE.keptIn(level, middle, radius);
+        forEachAging(level, middle, radius, (pos, state, forms, plan) -> {
+            if (!kept.isKept(pos, state) && AgingRules.INSTANCE.age(level, pos, state, forms, plan)) {
                 changed[0]++;
             }
         });
@@ -261,10 +280,12 @@ final class AgingCommand {
         }
         ServerLevel level = source.getLevel();
         int[] changed = new int[1];
-        forEach(level, BlockPos.containing(source.getPosition()), radius, (pos, state) -> {
+        BlockPos middle = BlockPos.containing(source.getPosition());
+        AgingRules.Kept kept = AgingRules.INSTANCE.keptIn(level, middle, radius);
+        forEach(level, middle, radius, (pos, state) -> {
             BlockState renewed = AgingRules.INSTANCE.renewed(level, pos, state);
             if (renewed != null
-                    && AgingRules.INSTANCE.keptBy(level, pos, state) == null
+                    && !kept.isKept(pos, state)
                     && level.setBlock(pos.immutable(), renewed, AgingRules.QUIETLY)) {
                 changed[0]++;
             }

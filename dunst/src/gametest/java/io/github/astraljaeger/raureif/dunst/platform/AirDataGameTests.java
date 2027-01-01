@@ -196,6 +196,7 @@ public final class AirDataGameTests {
         entries.put("{\"smoke\": 1, \"data\": {\"\": true}}", false);
         entries.put("{\"smoke\": 1, \"data\": {\"two words\": true}}", false);
         entries.put("{\"smoke\": 1, \"data\": {\"Items[\": true}}", false);
+        entries.put("{\"smoke\": 1, \"data\": {\"" + "{a:".repeat(100_000) + "\": true}}", false);
         entries.put("{\"cases\": []}", false);
         entries.put("{\"cases\": [{\"state\": {\"lit\": \"true\"}}]}", false);
         entries.put("{\"cases\": [{\"smoke\": 1, \"stat\": {}}]}", false);

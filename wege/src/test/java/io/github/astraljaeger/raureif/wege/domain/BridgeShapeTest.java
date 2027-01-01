@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.wege.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayDeque;
@@ -23,6 +24,13 @@ class BridgeShapeTest {
                 int length = bridge.support(span + 1) - bridge.support(span);
                 assertTrue(length >= 2 && length <= BridgeShape.LONGEST_SPAN + 1, "width " + width + ": " + length);
             }
+        }
+    }
+
+    @Test
+    void noFileCanMakeAnEndlessBridge() {
+        for (int width : new int[] {2_000_000_000, BridgeShape.WIDEST + 1, BridgeShape.NARROWEST - 1, 0, -5}) {
+            assertThrows(IllegalArgumentException.class, () -> new BridgeShape(0, width));
         }
     }
 

@@ -38,5 +38,5 @@
   "raureif_weite.configuration.limit.always": "Immer",
   "raureif_weite.configuration.limit.never": "Nie",
   "raureif_weite.configuration.maxSeconds": "Nach wie vielen Sekunden",
-  "raureif_weite.configuration.maxSeconds.tooltip": "Bleib deutlich unter 60: Ein Server beendet sich selbst, wenn er 60 Sekunden lang hängt, falls der Betreiber das nicht geändert hat."
+  "raureif_weite.configuration.maxSeconds.tooltip": "Bleib unter 30: Suchen kurz nacheinander teilen sich diese Zeit und brauchen zusammen höchstens doppelt so lange. Ein Server beendet sich selbst, wenn er 60 Sekunden lang hängt, falls der Betreiber das nicht geändert hat."
 }

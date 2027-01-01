@@ -3,11 +3,13 @@ package io.github.astraljaeger.raureif.kern.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.domain.CalendarDate;
 import io.github.astraljaeger.raureif.kern.domain.Season;
+import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -75,6 +77,36 @@ public final class CalendarStartGameTests {
             CalendarData data = world.load();
             helper.assertValueEqual(data.calendar().elapsedTicks(), 18 * DAY + 30, "time after a restart");
             helper.assertValueEqual(data.startTicks(), 18 * DAY, "start after a restart");
+        }
+        helper.succeed();
+    }
+
+    /** A time near the largest number would stop the server in every tick, and a missing one would silently become day 1. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void aDamagedCalendarStartsAgain(GameTestHelper helper) throws IOException {
+        try (World world = new World(helper)) {
+            KernConfig.START_DAY.set(19);
+            CompoundTag good = world.save(world.load(), 7);
+            helper.assertValueEqual(good.getLong("elapsed_ticks"), 18 * DAY + 7, "the test needs a good one");
+            List<Consumer<CompoundTag>> damages = List.of(
+                    tag -> tag.putInt("format", 2),
+                    tag -> tag.remove("format"),
+                    tag -> tag.remove("elapsed_ticks"),
+                    tag -> tag.putString("elapsed_ticks", "5"),
+                    tag -> tag.putLong("elapsed_ticks", -5),
+                    tag -> tag.putLong("elapsed_ticks", Long.MAX_VALUE),
+                    tag -> tag.putLong("start_ticks", Long.MAX_VALUE));
+            for (Consumer<CompoundTag> damage : damages) {
+                CompoundTag tag = good.copy();
+                damage.accept(tag);
+                world.write(tag);
+                helper.assertValueEqual(world.load().calendar().elapsedTicks(), 18 * DAY, "time after " + tag);
+            }
+            good.putLong("elapsed_ticks", WorldCalendar.LATEST);
+            world.write(good);
+            WorldCalendar latest = world.load().calendar();
+            latest.advance();
+            helper.assertTrue(latest.date(1_000).year() > 1_000_000, "the latest time: " + latest.date(1_000));
         }
         helper.succeed();
     }

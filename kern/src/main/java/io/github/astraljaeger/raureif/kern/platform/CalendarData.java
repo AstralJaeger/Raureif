@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.kern.platform;
 import io.github.astraljaeger.raureif.kern.domain.WorldCalendar;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -74,9 +75,22 @@ final class CalendarData extends SavedData {
         return true;
     }
 
+    /** If this throws, the game logs the error and starts with a new calendar. The log then still has the old time. */
     private static CalendarData load(CompoundTag tag, HolderLookup.Provider registries) {
-        return new CalendarData(
-                new WorldCalendar(Math.max(0, tag.getLong(ELAPSED_TICKS))), Math.max(0, tag.getLong(START_TICKS)));
+        int format = tag.getInt(FORMAT);
+        long elapsed = tag.getLong(ELAPSED_TICKS);
+        long start = tag.getLong(START_TICKS);
+        if (format != CURRENT_FORMAT
+                || !tag.contains(ELAPSED_TICKS, Tag.TAG_LONG)
+                || elapsed < 0
+                || elapsed > WorldCalendar.LATEST
+                || start < 0
+                || start > WorldCalendar.LATEST) {
+            throw new IllegalArgumentException("The calendar is damaged or from a newer version, so this world starts with a new"
+                    + " date. An operator can change it with /raureif season set. Format: " + format + ", ticks: " + elapsed
+                    + ", start: " + start);
+        }
+        return new CalendarData(new WorldCalendar(elapsed), start);
     }
 
     @Override

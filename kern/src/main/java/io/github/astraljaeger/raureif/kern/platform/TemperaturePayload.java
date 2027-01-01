@@ -33,6 +33,13 @@ record TemperaturePayload(ResourceKey<Level> dimension, float offset, float loca
             TemperaturePayload::altitudeCooling,
             TemperaturePayload::new);
 
+    TemperaturePayload {
+        // It would stay in all later values, because they move there from the last one.
+        if (!Float.isFinite(offset) || !Float.isFinite(local)) {
+            throw new IllegalArgumentException("Not a temperature: " + offset + ", " + local);
+        }
+    }
+
     @Override
     public Type<TemperaturePayload> type() {
         return TYPE;

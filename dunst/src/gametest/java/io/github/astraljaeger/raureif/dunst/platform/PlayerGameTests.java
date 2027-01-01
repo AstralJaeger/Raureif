@@ -184,6 +184,30 @@ public final class PlayerGameTests {
         helper.succeed();
     }
 
+    /** Or a server would remember everybody who was ever there. */
+    @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
+    public static void playersWhoHaveLeftAreForgotten(GameTestHelper helper) {
+        try (AirSession session = new AirSession(helper)) {
+            int now = session.server.getTickCount();
+            session.later(() -> setTickCount(session, now));
+            ServerPlayer first = session.join(session.at(8, 0, 8));
+            session.setSmoke(1_500);
+            session.setRain(true);
+            session.step(60);
+            helper.assertValueEqual(AirSync.INSTANCE.told.keySet(), Set.of(first.getUUID()), "told");
+            session.server.getPlayerList().remove(first);
+            session.setRain(false);
+            session.step(40);
+            session.setSmoke(1_500);
+            setTickCount(session, now + AirSync.LONGEST_RAIN + 100);
+            ServerPlayer second = session.join(session.at(8, 0, 8));
+            session.setRain(true);
+            session.step(60);
+            helper.assertValueEqual(AirSync.INSTANCE.told.keySet(), Set.of(second.getUUID()), "told after an hour");
+        }
+        helper.succeed();
+    }
+
     /** A rain that goes on while smoke is switched off is a new one afterwards, with its own warning. */
     @GameTest(template = TEMPLATE, batch = AirSession.BATCH)
     public static void warnsAgainAfterSwitchingOn(GameTestHelper helper) {
@@ -240,6 +264,10 @@ public final class PlayerGameTests {
             session.set(session.at(5, 0, 5), AirSession.lit(Blocks.CAMPFIRE));
             session.setSmoke(20);
             assertReport(session, "here[clear, 20, haze, 40]", "burning.unfiltered[4, 3.2]", "clearing[1]");
+            helper.assertValueEqual(
+                    session.report(session.at(8, 20, 8)),
+                    List.of("here[clear, 20, haze, 40]", "clearing[1]"),
+                    "answer far above, where nobody hears the furnaces");
             session.setSmoke(60);
             assertReport(session, "here[haze, 60, smog, 120]", "burning.unfiltered[4, 3.2]", "clearing[1]", "advice");
             session.setSmoke(150);

@@ -29,6 +29,9 @@ record Aboard(boolean roof, boolean heat) {
     /** Blocks between two points that are looked at. Short enough to miss no block, also in a structure that is tilted. */
     private static final double STEP = 0.5;
 
+    /** Blocks above the feet in which a roof counts. The size of a structure comes from a file, which can contain anything. */
+    private static final double HIGHEST_ROOF = 384;
+
     /** Ticks that pass on a fast connection until the server knows a place: the client also shows everything a bit later. */
     private static final int LEAST_LAG = 5;
 
@@ -123,7 +126,8 @@ record Aboard(boolean roof, boolean heat) {
         boolean hasRoof() {
             for (Vec3 point : points) {
                 BlockPos feet = local(blocks, point);
-                for (double y = point.y + STEP; y <= blocks.box().maxY + 1; y += STEP) {
+                double top = Math.min(blocks.box().maxY + 1, point.y + HIGHEST_ROOF);
+                for (double y = point.y + STEP; y <= top; y += STEP) {
                     BlockPos above = local(blocks, new Vec3(point.x, y, point.z));
                     BlockState state = above.equals(feet) ? null : visible(blocks, above);
                     if (state != null && Heightmap.Types.MOTION_BLOCKING.isOpaque().test(state)) {

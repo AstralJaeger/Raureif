@@ -11,6 +11,7 @@
   "number.raureif_kern.decimal": "%s.%s",
   "fml.menu.mods.info.description.raureif_kern": "Seasons and local temperatures. All other Raureif mods except Weite and Wege need it.\n\nIncompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons. Running them side by side is not supported: next to one of them, all Raureif mods except Weite and Wege switch themselves off.",
   "commands.raureif_kern.help": "Raureif commands that you can use:",
+  "commands.raureif_kern.wait": "Wait a moment before you use the next Raureif command.",
   "commands.raureif.help.season": "%s: shows or changes the date",
   "commands.raureif.help.climate": "%s: temperature and conditions at a place",
   "commands.raureif.help.water": "%s: whether the water here freezes or renews",

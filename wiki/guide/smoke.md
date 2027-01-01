@@ -57,7 +57,7 @@ A usual base stays clear, because its furnaces do not burn all the time. Ten in 
 
 ## See how the air is
 
-Every player can run `/raureif air`. It shows the smoke in the chunk where you stand, how much burns there, how fast it clears, and what helps.
+Every player can run `/raureif air`. It shows the smoke in the chunk where you stand, how much burns there within 16 blocks of you, how fast it clears, and what helps.
 
 ## What helps
 

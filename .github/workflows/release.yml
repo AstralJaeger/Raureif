@@ -89,9 +89,11 @@ jobs:
           FOLDER: ${{ steps.plan.outputs.FOLDER }}
           OPTIONS: ${{ steps.plan.outputs.OPTIONS }}
         run: |
-          ./gradlew ${OPTIONS:+"$OPTIONS"} ":$MODULE:stageRelease"
-          mkdir release
+          ./gradlew ${OPTIONS:+"$OPTIONS"} ":$MODULE:stageRelease" :kern:buildTools :build-logic:buildTools
+          mkdir -p release/tools
           cp -R "$FOLDER/build/staging" build/workflows/notes.md release/
+          cp -R kern/build/reports/tools release/tools/mods
+          cp -R build-logic/build/reports/tools release/tools/build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned files
@@ -99,11 +101,28 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # Before anybody has to decide about the release. The names of libraries go to osv.dev, and nothing else.
+  scan:
+    name: Known vulnerabilities
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned files
+          path: release
+      - run: .github/scan.sh release | tee -a "$GITHUB_STEP_SUMMARY"
+
   # The only job with the keys. The environment lets nothing in but the tags of releases, and asks the maintainer first.
   sign:
     name: Sign
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [build, scan]
+    if: ${{ !cancelled() && needs.scan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: release
@@ -173,10 +192,35 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # A statement of GitHub that exactly these files come from this workflow and this commit. It needs no key of ours.
+  attest:
+    name: Provenance
+    needs: sign
+    if: ${{ !cancelled() && needs.sign.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # to prove to Sigstore which workflow this is
+      attestations: write # to store the statement
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: files to publish
+          path: release
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/staging/**/*.jar
+            release/staging/**/*.zip
+            release/staging/**/*.json
+            release/staging/**/*.pom
+            release/staging/**/*.module
+            release/staging/**/*.asc
+
   github:
     name: GitHub release
-    needs: [build, sign]
-    if: ${{ !cancelled() && needs.sign.result == 'success' }}
+    needs: [build, attest]
+    if: ${{ !cancelled() && needs.attest.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

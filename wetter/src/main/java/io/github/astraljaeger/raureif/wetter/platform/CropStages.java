@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.lang.reflect.Method;
 import java.util.Map;
@@ -40,6 +41,18 @@ final class CropStages {
                 || isHalfOfAPlant(state)) {
             return null;
         }
+        try {
+            return stageBefore(state);
+        } catch (RuntimeException | LinkageError e) {
+            // Otherwise, the server would stop in each tick with hail.
+            AGES.put(state.getBlock(), Optional.empty());
+            LogUtils.getLogger().error("Could not find the growth stages of {}. Hail does not harm it.", state.getBlock(), e);
+            return null;
+        }
+    }
+
+    @Nullable
+    private static BlockState stageBefore(BlockState state) {
         Property<Integer> age = AGES.computeIfAbsent(state.getBlock(), CropStages::findAge).orElse(null);
         if (age == null) {
             return null;

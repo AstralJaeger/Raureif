@@ -53,6 +53,8 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 2. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
 3. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken are different: there, the server is enough.
 
+To check that a file really comes from here, run `gh attestation verify <file> --repo AstralJaeger/Raureif` with the [GitHub CLI](https://cli.github.com). It also works [with the signature](CONTRIBUTING.md#check-a-file).
+
 **Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Running them side by side is not supported: next to one of them, all Raureif mods except Weite and Wege switch themselves off. Keep Weite if your world was created with it. [More about this](wiki/guide/other-season-mods.md)
 
 Next to Cold Sweat, Tough As Nails and similar mods, Hitze lets the other mod decide how warm or cold you are. [More about this](wiki/guide/other-temperature-mods.md)

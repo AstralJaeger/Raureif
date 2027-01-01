@@ -53,9 +53,17 @@ tasks.withType<PublishToMavenRepository>().configureEach {
     mustRunAfter(cleanStaging)
 }
 
+val checkStaging = tasks.register<CheckStaging>("checkStaging") {
+    description = "Checks that the files of a release only have what belongs there."
+    dependsOn(cleanStaging, "publishAllPublicationsToStagingRepository")
+    staging = layout.buildDirectory.dir("staging")
+}
+
 tasks.register("stageRelease") {
     group = "publishing"
-    description = "Puts all files of a release into build/staging."
-    dependsOn(cleanStaging, "publishAllPublicationsToStagingRepository")
+    description = "Puts all files of a release into build/staging, and checks them."
+    dependsOn(checkStaging)
 }
+// Not only when somebody releases it.
+tasks.named("check") { dependsOn(checkStaging) }
 

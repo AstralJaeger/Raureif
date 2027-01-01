@@ -38,5 +38,5 @@
   "raureif_weite.configuration.limit.always": "Always",
   "raureif_weite.configuration.limit.never": "Never",
   "raureif_weite.configuration.maxSeconds": "After how many seconds",
-  "raureif_weite.configuration.maxSeconds.tooltip": "Keep this well below 60: a server stops itself if it hangs for 60 seconds, unless its owner has changed that."
+  "raureif_weite.configuration.maxSeconds.tooltip": "Keep this below 30: searches soon after each other share this time, and take twice as long together at most. A server stops itself if it hangs for 60 seconds, unless its owner has changed that."
 }
