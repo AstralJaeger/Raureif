@@ -1,6 +1,6 @@
 # May I use it in my modpack?
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.1, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.3, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.1, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Yes. You do not need to ask.**
 

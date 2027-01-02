@@ -46,6 +46,15 @@ final class Report {
         }
     }
 
+    /** @param delay in hundredths of a second */
+    void publishFilm(String name, List<Picture> pictures, int delay) {
+        try {
+            PictureFiles.writeGif(file("publish/" + name + ".gif"), pictures, delay);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** A picture of a menu for the guide. */
     void publishMenu(String name, Picture picture) {
         try {

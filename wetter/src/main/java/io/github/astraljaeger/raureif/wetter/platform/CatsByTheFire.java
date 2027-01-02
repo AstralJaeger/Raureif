@@ -230,7 +230,7 @@ final class CatsByTheFire extends Goal {
      * above them too, because one can lie behind the low edge of a fireplace. Glass right before the fire is no wall, but a window
      * above one is.
      */
-    private static boolean isOpen(ServerLevel level, BlockPos place, BlockPos fire, BlockBehaviour.StatePredicate isWall) {
+    static boolean isOpen(ServerLevel level, BlockPos place, BlockPos fire, BlockBehaviour.StatePredicate isWall) {
         return BlockGetter.traverseBlocks(
                 place.getCenter(),
                 fire.getCenter(),

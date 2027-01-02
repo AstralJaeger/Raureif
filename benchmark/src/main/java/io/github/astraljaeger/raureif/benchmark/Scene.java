@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -54,6 +57,7 @@ final class Scene {
     private static final int VIEW_DISTANCE = 10;
 
     private static final String OURS = "benchmark";
+    private static final String EVENING = "benchmark_evening";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int DISTANCE = 3_000;
 
@@ -391,6 +395,43 @@ final class Scene {
             set(hut, there ? Blocks.IRON_BLOCK : Blocks.AIR);
         }
         return huts;
+    }
+
+    /** High above each player a square with snow, a bell, a fire, 10 dogs and 20 villagers. */
+    void setEvening(boolean there) {
+        List<Entity> old = new ArrayList<>();
+        level.getAllEntities().forEach(entity -> {
+            if (entity.getTags().contains(EVENING)) {
+                old.add(entity);
+            }
+        });
+        old.forEach(Entity::discard);
+        for (BlockPos site : sites) {
+            BlockPos corner = site.offset(-9, 50, -9);
+            BlockPos.betweenClosed(corner.offset(0, -1, 0), corner.offset(17, -1, 17)).forEach(pos -> set(pos, there ? Blocks.SNOW_BLOCK : Blocks.AIR));
+            BlockPos bell = corner.offset(3, 0, 3);
+            set(bell, there ? Blocks.BELL : Blocks.AIR);
+            set(corner.offset(10, 0, 10), there ? Blocks.CAMPFIRE : Blocks.AIR);
+            for (int i = 0; there && i < 30; i++) {
+                Mob mob = (i < 10 ? EntityType.WOLF : EntityType.VILLAGER).create(level);
+                mob.moveTo(corner.offset(2 + i % 6 * 2, 0, 5 + i / 6 * 2).getBottomCenter());
+                mob.setPersistenceRequired();
+                mob.addTag(OURS);
+                mob.addTag(EVENING);
+                if (mob instanceof Villager villager) {
+                    villager.getBrain().setMemory(MemoryModuleType.MEETING_POINT, GlobalPos.of(level.dimension(), bell));
+                }
+                level.addFreshEntity(mob);
+            }
+        }
+    }
+
+    /** From when they meet at the bell until shortly before they go to bed, and then again. */
+    void keepEvening() {
+        long time = level.getDayTime() % 24_000;
+        if (time < 10_000 || time > 11_900) {
+            level.setDayTime(level.getDayTime() - time + 10_000);
+        }
     }
 
     /** In the places of the huts, but without them, so that they see the sky. */

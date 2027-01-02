@@ -31,5 +31,6 @@ For all others, such as cows, that means:
 - **Green particles** around an animal show that it has just gained some time, about every 40 seconds. Adults that can already breed have none.
 - **To check a place,** stand there and run `/raureif warmth`. The last line is about ordinary animals such as cows, not about goats or camels.
 - **Trees** count as a roof, and so does water above an animal that dives.
+- **Dogs and wolves** show what they think of the weather if you have Wetter, also without a roof. They run around in snow and shake it off. From 30 °C on, they look for shallow water or shade, except for the rusty, spotted and striped ones, which come from hot places. Dogs that you have told to sit stay where they are.
 - **Bees** are left out, because they have [rules of their own](bees.md) with Wetter. Tadpoles, all eggs, wool and milk are as in vanilla, and so are villagers. Turtles drop their scute when they grow up, so also sooner.
 - **A frost or a blizzard** never harms an animal. It can pause the gain, or start it for animals that like the cold.

@@ -176,6 +176,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: pictures-${{ github.run_number }}
         run: |
-          gh release create "$TAG" artifact/{game,game-create}/pictures/publish/*.{jpg,png} \
+          gh release create "$TAG" artifact/{game,game-create}/pictures/publish/*.{jpg,png} artifact/game/pictures/publish/*.gif \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "Pictures $GITHUB_RUN_NUMBER" --notes "Pictures of the game for the README and the guide. There are no mods here."

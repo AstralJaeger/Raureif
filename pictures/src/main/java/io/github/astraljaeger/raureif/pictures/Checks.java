@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntBinaryOperator;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * Whether a picture really shows what it is for. All limits lie well between what is measured with the effect and without it, so a
@@ -41,6 +42,22 @@ final class Checks {
 
     private static Predicate<Place> land() {
         return place -> !place.isSky();
+    }
+
+    /** Long enough, and not the same picture again and again. */
+    static Findings moving(List<Picture> film) {
+        double changed = IntStream.range(1, film.size())
+                .mapToDouble(i -> {
+                    int[] before = film.get(i - 1).colours();
+                    int[] after = film.get(i).colours();
+                    return IntStream.range(0, before.length)
+                                    .filter(j -> Math.abs(Picture.brightness(before[j]) - Picture.brightness(after[j])) > 16)
+                                    .count()
+                            / (double) before.length;
+                })
+                .average()
+                .orElse(0);
+        return new Findings().atLeast("pictures in a row", film.size(), 30).atLeast("share that changes from one to the next", changed, 0.002);
     }
 
     /** Green leaves, and nothing of the winter. */

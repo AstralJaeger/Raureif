@@ -218,6 +218,12 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Land that is already there never changes. Wege adds no blocks, so you can remove it from a world at any time.
 - Only the server needs Wege. Players can join with or without it, and it needs no other mod.
 
+## wetter 0.1.0-alpha.3
+
+- Dogs and wolves love snow: when they have nothing to do, they run in circles through it and shake it off, and others nearby join in. On some winter nights, a tame dog sits down in the snow like a guard. Servers can switch it off with the setting `dogs.playInSnow`.
+- From 30 °C on, dogs and wolves go into shallow water or sit down in the shade, except for the three kinds that live in hot places. Servers can switch it off with the setting `dogs.seekShade`.
+- On cold evenings, villagers find a warmer place than the bell. Servers can switch it off with the setting `villagers.gatherAtFires`.
+
 ## wetter 0.1.0-alpha.2
 
 - The heaters of Raureif: Glut and of other mods count as heat sources for crops, hives and ice, as far as they reach. Below a roof, coolers let crops grow where it is too hot, and bone meal works there too.

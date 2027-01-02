@@ -4,11 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.IntBinaryOperator;
 import java.util.stream.IntStream;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.metadata.IIOMetadataNode;
+import javax.imageio.stream.ImageInputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class PictureTest {
     private static final int SIZE = 100;
@@ -45,6 +56,28 @@ class PictureTest {
         Picture broken = paint((x, y) -> x < 8 && y < 8 ? ((x / 4 + y / 4) % 2 == 0 ? 0x940094 : 0) : FOREST.at(x, y));
         assertEquals(1, broken.problems(0.7).size());
         assertTrue(broken.problems(0.7).getFirst().contains("missing texture"));
+    }
+
+    @Test
+    void aFilmMovesAndStartsAgain(@TempDir Path folder) throws IOException {
+        List<Picture> film = IntStream.range(0, 30).mapToObj(i -> paint((x, y) -> x >= i && x < i + 9 && y > 50 ? 0xFFFFFF : FOREST.at(x, y))).toList();
+        assertEquals(List.of(), Checks.moving(film).problems());
+        assertEquals(1, Checks.moving(Collections.nCopies(30, FOREST)).problems().size(), "nothing moves");
+        Path file = folder.resolve("film.gif");
+        PictureFiles.writeGif(file, film, 8);
+        ImageReader reader = ImageIO.getImageReadersByFormatName("gif").next();
+        try (ImageInputStream input = ImageIO.createImageInputStream(file.toFile())) {
+            reader.setInput(input);
+            assertEquals(30, reader.getNumImages(true));
+            assertEquals(0xFFFFFF, reader.read(20).getRGB(24, 80) & 0xFFFFFF);
+            assertEquals(LEAF, reader.read(20).getRGB(5, 80) & 0xFFFFFF);
+            IIOMetadata data = reader.getImageMetadata(20);
+            IIOMetadataNode root = (IIOMetadataNode) data.getAsTree(data.getNativeMetadataFormatName());
+            assertEquals("8", ((IIOMetadataNode) root.getElementsByTagName("GraphicControlExtension").item(0)).getAttribute("delayTime"));
+        } finally {
+            reader.dispose();
+        }
+        assertTrue(new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1).contains("NETSCAPE2.0"), "it starts again");
     }
 
     @Test
