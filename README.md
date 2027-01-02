@@ -37,7 +37,7 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 | Mod | What it does | Needs |
 | --- | --- | --- |
 | Raureif: Brücke Cold Sweat | Cold Sweat takes the temperature of biomes, seasons, nights and weather from Raureif. | Kern, Cold Sweat |
-| Raureif: Brücke Create | Roofs and heat sources on trains and other contraptions of Create count for Hitze. Does nothing without Hitze. | Kern, Create |
+| Raureif: Brücke Create | A heater and a cooler that run on the rotation of Create. Roofs and heat sources on its trains and other contraptions count for Hitze. | Kern, Create |
 | Raureif: Brücke KubeJS | KubeJS scripts can react to seasons, weather, water, air and aging blocks, and read their values. | Kern, KubeJS |
 
 ## Install
@@ -55,7 +55,7 @@ To put single mods into your own pack:
 1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
 2. On GitHub, take the file that the text of the release names. The others are for developers.
 3. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
-4. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken are different: there, the server is enough.
+4. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken for Cold Sweat and KubeJS are different: there, the server is enough.
 
 To check that a file really comes from here, run `gh attestation verify <file> --repo AstralJaeger/Raureif` with the [GitHub CLI](https://cli.github.com). It also works [with the signature](CONTRIBUTING.md#check-a-file).
 
@@ -80,7 +80,7 @@ You can add every mod to an existing world, and remove it again. The one excepti
 | Zeit | Your buildings begin to age. | Mossy and cracked blocks stay as they are. |
 | Weite | Nothing changes. Only new worlds are larger. | **Never remove it from a world that was created with it.** New land would no longer fit to the old, with cliffs and straight borders. |
 | Wege | Remains only appear in land that nobody has seen yet. | Remains stay. They are ordinary blocks of the game. |
-| Brücken | They work at once. | Nothing is left. |
+| Brücken | They work at once. | The heaters and coolers of Brücke Create are gone. Nothing else is left. |
 
 ## Where to find what
 

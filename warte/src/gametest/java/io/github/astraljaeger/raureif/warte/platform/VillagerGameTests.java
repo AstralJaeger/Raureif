@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.warte.platform;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -29,12 +31,16 @@ public final class VillagerGameTests {
     private VillagerGameTests() {}
 
     /** A room of glass in the air with a bell in a corner. */
-    private record Room(GameTestHelper helper, ServerLevel level, BlockPos middle) {
+    private record Room(GameTestHelper helper, ServerLevel level, BlockPos middle, List<Mob> mobs) {
         static Room build(GameTestHelper helper) {
             TestChunks.loadAround(helper, 1); // or nobody moves
             BlockPos origin = helper.absolutePos(BlockPos.ZERO);
             Room room = new Room(
-                    helper, helper.getLevel(), new ChunkPos(origin).getMiddleBlockPosition(origin.getY() + 20));
+                    helper,
+                    helper.getLevel(),
+                    new ChunkPos(origin).getMiddleBlockPosition(origin.getY() + 20),
+                    new ArrayList<>());
+            AfterFailure.run(helper, room::clear);
             room.fill(-7, -1, 7, 4, Blocks.GLASS);
             room.fill(-6, 0, 6, 3, Blocks.AIR);
             room.fill(-7, -1, 7, -1, Blocks.STONE); // villagers do not flee over glass
@@ -66,13 +72,13 @@ public final class VillagerGameTests {
             T mob = type.create(level);
             mob.moveTo(middle.offset(x, 0, z).getBottomCenter());
             level.addFreshEntity(mob);
+            mobs.add(mob);
             return mob;
         }
 
-        void clear(Mob... mobs) {
-            for (Mob mob : mobs) {
-                mob.discard();
-            }
+        void clear() {
+            TestWeather.reset();
+            mobs.forEach(Mob::discard);
             fill(-7, -1, 7, 4, Blocks.AIR);
         }
     }
@@ -99,7 +105,7 @@ public final class VillagerGameTests {
                 .thenExecuteAfter(320, () -> {
                     helper.assertFalse(isHiding(villager), "16 seconds after the bell, which is still powered");
                     helper.assertFalse(remembersBell(villager), "it has forgotten the bell");
-                    room.clear(villager);
+                    room.clear();
                 })
                 .thenSucceed();
     }
@@ -122,7 +128,7 @@ public final class VillagerGameTests {
                 })
                 .thenExecuteAfter(40, () -> {
                     helper.assertFalse(isHiding(villager), "a bed frees it");
-                    room.clear(villager);
+                    room.clear();
                 })
                 .thenSucceed();
     }
@@ -155,36 +161,36 @@ public final class VillagerGameTests {
                             room.level.getBlockState(station).getValue(StationBlock.SIGN), Sign.DANGER, "the signal stays on");
                     helper.assertFalse(isHiding(villager), "30 seconds after the bell");
                     helper.assertFalse(remembersBell(villager), "it has forgotten the bell");
-                    TestWeather.reset();
-                    room.clear(villager);
+                    room.clear();
                 })
                 .thenSucceed();
     }
 
-    /** Both see the same zombie. Only the one that has not heard the bell walks away from it. */
+    /** It sees the zombie all the time, but only runs once it has forgotten the bell. */
     @GameTest(template = TEMPLATE, batch = "warte_zombie", timeoutTicks = 2_000)
     public static void aVillagerThatIsStuckDoesNotFlee(GameTestHelper helper) {
         Room room = Room.build(helper);
         Villager villager = room.add(EntityType.VILLAGER, 2, 2);
-        double[] before = new double[1];
-        var zombie = EntityType.ZOMBIE.create(room.level);
-        zombie.setNoAi(true);
+        Vec3 place = room.middle.getBottomCenter();
         helper.startSequence()
                 .thenExecuteAfter(20, room::ring)
                 .thenExecuteAfter(400, () -> {
-                    zombie.moveTo(villager.position().add(villager.getX() > room.middle.getX() ? 3 : -3, 0, 0));
-                    room.level.addFreshEntity(zombie);
-                    before[0] = villager.distanceTo(zombie);
+                    villager.moveTo(place); // until the bell, it has walked around
+                    var zombie = room.add(EntityType.ZOMBIE, -3, 0);
+                    zombie.setNoAi(true);
+                    zombie.setInvulnerable(true); // it burns by day
                 })
-                .thenExecuteAfter(100, () -> {
-                    helper.assertTrue(villager.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE), "it sees the zombie");
-                    helper.assertTrue(villager.distanceTo(zombie) < before[0] + 1, "it stays: " + villager.distanceTo(zombie));
-                    villager.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
+                .thenWaitUntil(() -> helper.assertTrue(
+                        villager.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE), "it must see the zombie"))
+                .thenExecuteFor(200, () -> {
+                    helper.assertTrue(isHiding(villager), "it hides and does not panic");
+                    helper.assertTrue(villager.position().closerThan(place, 0.5), "it stays, but is at " + villager.position());
                 })
-                .thenExecuteAfter(100, () -> {
-                    helper.assertTrue(villager.distanceTo(zombie) > before[0] + 1, "it flees: " + villager.distanceTo(zombie) + ", hides: " + isHiding(villager));
-                    room.clear(villager, zombie);
-                })
+                .thenExecute(() -> villager.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME))
+                // Where it runs to is chance, and it can also be a corner. That it wants to is not.
+                .thenWaitUntil(() -> helper.assertTrue(
+                        villager.getBrain().isActive(Activity.PANIC), "it must panic once it has forgotten the bell"))
+                .thenExecute(room::clear)
                 .thenSucceed();
     }
 }

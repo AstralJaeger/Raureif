@@ -11,17 +11,22 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +36,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -40,6 +46,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Everything that a scene can ask for. Each method only adds a step, which {@link Director} runs later, one after the other. So
@@ -75,6 +85,11 @@ final class Stage {
 
     private static final double MOST_OF_ONE_COLOUR = 0.8;
 
+    private static final TooltipText NO_TOOLTIP = new TooltipText(List.of());
+
+    /** Until a tooltip of Create has faded in, in client ticks. It takes 24 frames. */
+    private static final int FADING = 160;
+
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Report report;
     private final boolean isScouting;
@@ -86,6 +101,12 @@ final class Stage {
 
     private World world;
     private View view;
+
+    /** The last one that was drawn. */
+    private TooltipText tooltip = NO_TOOLTIP;
+
+    /** The last picture with something over the world. */
+    private Picture lastFlat;
 
     // Of the step that runs now
 
@@ -101,6 +122,9 @@ final class Stage {
     Stage(Report report, boolean isScouting) {
         this.report = report;
         this.isScouting = isScouting;
+        // Those of items, and also those that Create shows with goggles.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderTooltipEvent.GatherComponents event) -> tooltip = new TooltipText(
+                event.getTooltipElements().stream().flatMap(line -> line.left().stream()).map(FormattedText::getString).toList()));
     }
 
     // For the director
@@ -211,6 +235,14 @@ final class Stage {
             }
             running.getFirst().join();
             return true;
+        });
+    }
+
+    /** Waits until something is so on the server. */
+    void waitFor(String name, int seconds, Predicate<ServerLevel> isSo) {
+        step("wait for " + name, seconds, () -> {}, () -> {
+            MinecraftServer server = minecraft.getSingleplayerServer();
+            return ticks % 10 == 0 && server.submit(() -> isSo.test(server.overworld())).join();
         });
     }
 
@@ -427,6 +459,7 @@ final class Stage {
     /** Waits until everything in sight is drawn. */
     void drawn() {
         step("draw it", 240, () -> {
+            minecraft.options.hideGui = true;
             minecraft.options.fov().set(view.fieldOfView());
             minecraft.getToasts().clear();
         }, () -> {
@@ -495,6 +528,68 @@ final class Stage {
         }, () -> true);
     }
 
+    // Tooltips
+
+    /** Everything that a player sees around the picture, until the camera moves again. */
+    void showHud() {
+        step("show what is around the picture", 30, () -> minecraft.options.hideGui = false, () -> true);
+    }
+
+    /** Waits until there is one, and until it can be read well. */
+    void waitForTooltip() {
+        step("wait for the tooltip", 60, () -> tooltip = NO_TOOLTIP, () -> {
+            minecraft.getToasts().clear();
+            minecraft.gui.getChat().clearMessages(false);
+            return !tooltip.lines().isEmpty() && ticks > FADING;
+        });
+    }
+
+    /** Puts the mouse on a slot of the open screen, and waits for the tooltip of what is in it. */
+    void pointAt(int slot) {
+        step("point at slot " + slot, 30, () -> {}, () -> {
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) minecraft.screen;
+            Slot place = screen.getMenu().getSlot(slot);
+            double scale = (double) minecraft.getWindow().getScreenWidth() / minecraft.getWindow().getGuiScaledWidth();
+            // Not with the real mouse, because that only works in a window with the focus.
+            setMouse("xpos", (screen.getGuiLeft() + place.x + 8) * scale);
+            setMouse("ypos", (screen.getGuiTop() + place.y + 8) * scale);
+            if (ticks == QUIET / 2) {
+                tooltip = NO_TOOLTIP; // that of the last slot
+            }
+            return screen.getSlotUnderMouse() == place && !tooltip.lines().isEmpty() && ticks > QUIET;
+        });
+    }
+
+    private void setMouse(String field, double value) {
+        ObfuscationReflectionHelper.setPrivateValue(MouseHandler.class, minecraft.mouseHandler, value, field);
+    }
+
+    void sayTooltip() {
+        step("read the tooltip", 30, () -> tooltip.lines().forEach(line -> report.say("    " + line.strip())), () -> true);
+    }
+
+    /** @param texts keys of a language file, or texts that are the same in all languages */
+    void checkTooltip(List<String> texts) {
+        step("check the tooltip", 30, () -> {
+            List<String> missing = texts.stream()
+                    .filter(text -> !tooltip.says(Language.getInstance().getOrDefault(text)))
+                    .toList();
+            if (!missing.isEmpty()) {
+                throw new IllegalStateException("The tooltip does not say " + missing);
+            }
+        }, () -> true);
+    }
+
+    /** @param colour that much of its text has, and nothing else in the picture */
+    void takeTooltip(String name, int colour) {
+        takeFlat(name, picture -> Checks.text(picture, colour));
+    }
+
+    /** A number on a block, as in the value boxes of Create. @param place its middle */
+    Findings label(Vec3 place) {
+        return Checks.label(lastFlat, view.lens().find(view.offset(place)));
+    }
+
     // Screens
 
     /** Opens the screen of a block, as a right click does. The camera must be close to it. */
@@ -513,14 +608,20 @@ final class Stage {
 
     /** A picture of the open screen, with what is behind it. */
     void takeScreen(String name) {
+        takeFlat(name, Checks::window);
+    }
+
+    /** Something lies over the world, so nobody asks which blocks are where. */
+    private void takeFlat(String name, Function<Picture, Findings> check) {
         step("take " + name, 60, () -> {
             Picture picture = picture("pictures/" + name);
             List<String> problems = new ArrayList<>(picture.problems(MOST_OF_ONE_COLOUR));
-            problems.addAll(Checks.window(picture).problems());
+            problems.addAll(check.apply(picture).problems());
             if (!problems.isEmpty()) {
                 throw new IllegalStateException(name + ": " + String.join(". ", problems));
             }
             report.publish(name, picture);
+            lastFlat = picture;
         }, () -> true);
     }
 

@@ -30,6 +30,12 @@ final class Checks {
     /** Fewer places say nothing. */
     private static final int ENOUGH = 300;
 
+    /** In brightness, from 0 to 255. */
+    private static final double FLICKER = 12;
+
+    /** Of the numbers in the value boxes of Create. */
+    private static final int LABEL = 0xEDEDED;
+
     private Checks() {}
 
     private static Predicate<Place> land() {
@@ -210,6 +216,37 @@ final class Checks {
                 .atLeast("part of it that glows", shot.share(glows, heater), glowing);
     }
 
+    /**
+     * Something in this block moves, such as a shaft. The light of a lantern flickers a little, and that is not enough.
+     *
+     * @param shots of the same view, one soon after the other
+     */
+    static Findings turning(List<Shot> shots, String block) {
+        Shot first = shots.getFirst();
+        Predicate<Place> isThere = place -> place.block().equals(block);
+        double most = shots.stream()
+                .skip(1)
+                .mapToDouble(later -> first.share(
+                        place -> Math.abs(Picture.brightness(first.colour(place)) - Picture.brightness(later.colour(place))) >= FLICKER,
+                        isThere))
+                .max()
+                .orElse(0);
+        return new Findings().atLeast("places of " + block, first.count(isThere), 40).atLeast("part of it that moves", most, 0.02);
+    }
+
+    /** It is on now, and there is frost on it, which makes it whiter. */
+    static Findings cold(Shot off, Shot on, String block) {
+        Predicate<Place> isLit = place -> place.block().equals(block) && place.detail() == 1;
+        Shot[] same = off.both(on, (before, after) -> before.block().equals(block) && after.block().equals(block));
+        return new Findings()
+                .atMost("places of " + block + " that was on before", off.count(isLit), 0)
+                .atLeast("places of it that is on", on.count(isLit), 60)
+                .atLeast(
+                        "how much whiter it is",
+                        same[1].average(place -> true, Picture::whiteness) - same[0].average(place -> true, Picture::whiteness),
+                        5);
+    }
+
     /** The red cone hangs at the mast, and the lamp beside the station is on. Both were different before. */
     static Findings danger(Shot calm, Shot danger) {
         Predicate<Place> lamp = place -> place.block().equals("minecraft:redstone_lamp") && place.detail() == 1;
@@ -246,6 +283,33 @@ final class Checks {
         return new Findings()
                 .atLeast("share of the window", (double) window / picture.colours().length, 0.15)
                 .atLeast("dark text on it", (double) text / Math.max(1, window), 0.01);
+    }
+
+    /** There is text in exactly this colour, and not only a word of it. */
+    static Findings text(Picture picture, int colour) {
+        return new Findings().atLeast("pixels of text", Arrays.stream(picture.colours()).filter(other -> isLike(other, colour)).count(), 600);
+    }
+
+    /** @param point where it should be, from 0 to 1, or null if that is behind the camera */
+    static Findings label(Picture picture, double[] point) {
+        int text = 0;
+        if (point != null) {
+            int reach = picture.height() / 16;
+            int middleX = (int) (point[0] * picture.width());
+            int middleY = (int) (point[1] * picture.height());
+            for (int y = Math.max(0, middleY - reach); y < Math.min(picture.height(), middleY + reach); y++) {
+                for (int x = Math.max(0, middleX - reach); x < Math.min(picture.width(), middleX + reach); x++) {
+                    text += isLike(picture.at(x, y), LABEL) ? 1 : 0;
+                }
+            }
+        }
+        return new Findings().atLeast("light pixels on the label", text, 40);
+    }
+
+    private static boolean isLike(int colour, int other) {
+        return Math.abs(Picture.red(colour) - Picture.red(other)) <= 6
+                && Math.abs(Picture.green(colour) - Picture.green(other)) <= 6
+                && Math.abs(Picture.blue(colour) - Picture.blue(other)) <= 6;
     }
 
     /**

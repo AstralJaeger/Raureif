@@ -12,9 +12,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 val raureifMods = rootProject.subprojects.mapNotNull { mod ->
     val file = mod.projectDir.resolve("gradle.properties")
     val values = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
-    // A Brücke only starts next to the other mod.
+    // A Brücke only starts next to the other mod. For pictures, -Pmods names the one that is there.
     val otherMod = values.getProperty("other_mod")
-    values.getProperty("mod_id")?.takeIf { otherMod == null || hasProperty("with_bruecken") }?.let { Triple(mod, it, otherMod) }
+    val isThere = otherMod == null || hasProperty("with_bruecken") || hasProperty("with_scenes") && otherMod == findProperty("mods")
+    values.getProperty("mod_id")?.takeIf { isThere }?.let { Triple(mod, it, otherMod) }
 }
 raureifMods.forEach { (mod) -> evaluationDependsOn(mod.path) }
 // For the scripts that build on this one.

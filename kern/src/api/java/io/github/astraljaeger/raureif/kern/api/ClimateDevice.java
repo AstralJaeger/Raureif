@@ -1,6 +1,8 @@
 package io.github.astraljaeger.raureif.kern.api;
 
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,6 +43,29 @@ public final class ClimateDevice {
 
         /** Takes what the device has used. It is over, so if something is missing by now, take what is left. */
         void use(long amount);
+
+        /**
+         * For something that nobody can store, such as a shaft that turns. What the device does not need is lost. Call {@link
+         * ClimateDevice#look} when it changes.
+         *
+         * @param watts that come in now
+         */
+        static PowerSupply steady(BooleanSupplier isOn, IntSupplier watts) {
+            return new PowerSupply() {
+                @Override
+                public boolean isOn() {
+                    return isOn.getAsBoolean();
+                }
+
+                @Override
+                public long left() {
+                    return (long) watts.getAsInt() * PAUSE;
+                }
+
+                @Override
+                public void use(long amount) {}
+            };
+        }
     }
 
     /** How many times as much a device needs without a closed room around it. */
@@ -67,6 +92,9 @@ public final class ClimateDevice {
 
     /** Watts since the last look. */
     private int drawn;
+
+    /** Watts that it would draw if it could. */
+    private int wanted;
 
     /** Watts that the room needs altogether. */
     private int needed;
@@ -239,9 +267,40 @@ public final class ClimateDevice {
         return needed;
     }
 
+    /** Only for {@link #powered}: watts that it would draw if it could. Less than {@link #needed} if other devices help. */
+    public int wanted() {
+        return wanted;
+    }
+
     /** Only for {@link #powered}: the temperature in the room by day. */
     public float reached() {
         return reached;
+    }
+
+    /** What to tell a player about the room around it. */
+    public RoomState room() {
+        return RoomState.of(run == null ? null : ClimateApi.get().room(run.level, run.pos));
+    }
+
+    /** Only for {@link #powered}: whether it is enough, and if not, why. */
+    public Verdict verdict() {
+        RoomState room = room();
+        if (state == DeviceState.DISABLED) {
+            return Verdict.DISABLED;
+        }
+        if (room == RoomState.UNKNOWN && drawn == 0) {
+            return Verdict.MEASURING;
+        }
+        // In tenths, as players see it.
+        int missing = Math.round(thermostat.target() * 10) - Math.round(reached * 10);
+        return Verdict.of(
+                state != DeviceState.OFF,
+                state == DeviceState.EMPTY,
+                needed,
+                drawn,
+                rated,
+                thermostat.job() == Thermostat.Job.HEAT ? missing <= 0 : missing >= 0,
+                room == RoomState.OPEN);
     }
 
     /**
@@ -345,7 +404,8 @@ public final class ClimateDevice {
         needed = (int) Math.ceil(heat / factor);
         // What others give is there already. So a second device only does what the first one cannot.
         int others = room.watts(heats) - drawn * factor;
-        drawn = Math.clamp((long) Math.ceil((heat - others) / factor), 0, available);
+        wanted = Math.max(0, (int) Math.ceil((heat - others) / factor));
+        drawn = Math.min(wanted, available);
         int total = others + drawn * factor;
         // Rounded, so that 10 degrees are not a little less because of the last digit.
         reached = Math.round(RoomPower.reached(perDegree, outdoors, heats ? total : -total) * 100) / 100f;

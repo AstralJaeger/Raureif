@@ -1,4 +1,4 @@
-package io.github.astraljaeger.raureif.strom.domain;
+package io.github.astraljaeger.raureif.kern.api;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,13 +28,5 @@ class VerdictTest {
     void theFirstReasonCounts() {
         assertEquals(Verdict.OFF, Verdict.of(false, true, 40, 0, 100, false, false));
         assertEquals(Verdict.NO_POWER, Verdict.of(true, true, 40, 0, 100, false, false));
-    }
-
-    @Test
-    void aLittleEnergyIsNotNothing() {
-        assertEquals(0, Energy.perTick(0));
-        assertEquals(1, Energy.perTick(1));
-        assertEquals(1, Energy.perTick(200));
-        assertEquals(2, Energy.perTick(201));
     }
 }

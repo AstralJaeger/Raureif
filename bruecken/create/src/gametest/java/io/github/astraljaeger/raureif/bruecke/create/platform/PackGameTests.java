@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -52,6 +53,10 @@ public final class PackGameTests {
     private static final int HEIGHT = 120;
 
     private PackGameTests() {}
+
+    static Item item(String id) {
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow();
+    }
 
     static BlockState state(String id, String... states) {
         Block block = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElseThrow();

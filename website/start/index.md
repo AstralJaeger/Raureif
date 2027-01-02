@@ -107,7 +107,7 @@ For Minecraft 1.21.1 on NeoForge. **These are alphas,** so make copies of your w
 - **You want single mods for your own pack?** They are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). [How to install them](https://github.com/AstralJaeger/Raureif#install)
 - **You prefer CurseForge?** Soon. Kern, Weite and Wege are uploaded, and CurseForge is still looking at them. The others follow.
 
-On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken, the server is enough.
+On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken for Cold Sweat and KubeJS, the server is enough.
 
 **Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
 

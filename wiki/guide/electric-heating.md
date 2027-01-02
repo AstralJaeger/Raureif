@@ -2,7 +2,7 @@
 
 [Wiki](../README.md) | Applies to Raureif: Strom 0.1.0-alpha.1 on Minecraft 1.21.1
 
-Your first generator hums, and your house is still cold? **Raureif: Strom** has a heater and an air conditioner that run on the energy (FE) of any tech mod. Strom is German for electricity. It needs Kern, and makes sense with [Wetter](farming.md) or [Hitze](heat-and-cold.md). It does not need [Glut](heaters-and-coolers.md), whose heaters burn coal and wood.
+Your first generator hums, and your house is still cold? **Raureif: Strom** has a heater and an air conditioner that run on the energy (FE) of any tech mod. Strom is German for electricity. It needs Kern, and makes sense with [Wetter](farming.md) or [Hitze](heat-and-cold.md). It does not need [Glut](heaters-and-coolers.md), whose heaters burn coal and wood. For rotation, there is a [heater for Create](with-create.md#a-heater-and-a-cooler-that-run-on-rotation).
 
 | Block | What it does | Draws at most |
 | --- | --- | --- |

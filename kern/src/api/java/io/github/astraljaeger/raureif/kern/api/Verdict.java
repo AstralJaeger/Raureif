@@ -1,7 +1,15 @@
-package io.github.astraljaeger.raureif.strom.domain;
+package io.github.astraljaeger.raureif.kern.api;
 
-/** The answer to the question of every player who looks at a device: is it enough? */
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * The answer to the question of every player who looks at a device: is it enough? See {@link ClimateDevice#verdict}. A later version can
+ * add more, so a {@code switch} over them needs a default.
+ */
+@ApiStatus.Experimental
 public enum Verdict {
+    // Mods send them to their clients. So a new one also needs a new network version of Kern.
+
     /** Nothing that a player can change: the settings of the world, or Raureif itself is off. */
     DISABLED,
     /** Nobody knows the room yet, right after the device was placed or loaded. */
@@ -25,7 +33,7 @@ public enum Verdict {
      * @param isReached whether the room is as warm or cold as it should be
      * @param isOpen whether the sky can be seen from the room
      */
-    public static Verdict of(boolean on, boolean empty, int needed, int drawn, int rated, boolean isReached, boolean isOpen) {
+    static Verdict of(boolean on, boolean empty, int needed, int drawn, int rated, boolean isReached, boolean isOpen) {
         if (!on) {
             return OFF;
         }

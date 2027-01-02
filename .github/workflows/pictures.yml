@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "Only these scenes, such as bridge,wall. Empty for all"
+        description: "Only these scenes, such as bridge,wall or create-goggles. Empty for all"
         required: false
       scout:
         description: "Also take other good views, to choose from"
@@ -30,8 +30,36 @@ defaults:
     shell: bash
 
 jobs:
+  # Scenes whose names begin with "create-" need the game with Create, and all others the one without it.
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      usual: ${{ steps.plan.outputs.usual }}
+      create: ${{ steps.plan.outputs.create }}
+    steps:
+      - id: plan
+        env:
+          SCENES: ${{ inputs.scenes }}
+        run: |
+          usual=false
+          create=false
+          if [[ -z "${SCENES// /}" ]]; then usual=true; create=true; fi
+          IFS=, read -ra names <<< "$SCENES"
+          for name in "${names[@]}"; do
+            case "${name// /}" in
+              "") ;;
+              create-*) create=true ;;
+              *) usual=true ;;
+            esac
+          done
+          printf 'usual=%s\ncreate=%s\n' "$usual" "$create" | tee -a "$GITHUB_OUTPUT"
+
   pictures:
     name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.usual == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -55,7 +83,13 @@ jobs:
       GALLIUM_DRIVER: llvmpipe
       # There is no sound card.
       ALSOFT_DRIVERS: "null"
-    steps:
+      MODS: ${{ matrix.mods }}
+      SCENES: ${{ matrix.scenes || inputs.scenes }}
+      SCOUT: ${{ inputs.scout }}
+      GAME: ${{ matrix.game }}
+      ARTIFACT: ${{ matrix.artifact }}
+      BRUECKEN: -PwithoutBruecken
+    steps: &steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -71,23 +105,17 @@ jobs:
           timeout 60 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" glxinfo -B | tee pictures/build/graphics.txt
       - name: Compile, and get the game
         timeout-minutes: 20
-        run: ./gradlew -PwithoutBruecken :pictures:classes :pictures:downloadAssets :pictures:preparePicturesRun
+        run: ./gradlew $BRUECKEN "-Pmods=$MODS" :pictures:classes :pictures:downloadAssets :pictures:preparePicturesRun
       # The game has limits of its own, which are shorter. This one is for a start that hangs before any mod is there.
       - name: Take the pictures
         timeout-minutes: 35
-        env:
-          MODS: ${{ matrix.mods }}
-          SCENES: ${{ matrix.scenes || inputs.scenes }}
-          SCOUT: ${{ inputs.scout }}
         run: |
           options=("-Pmods=$MODS" "-Pscenes=$SCENES")
           if [[ "$SCOUT" == true ]]; then options+=(-Pscout); fi
           xvfb-run -a -e /dev/stderr -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
-            ./gradlew -PwithoutBruecken :pictures:runPictures "${options[@]}"
+            ./gradlew $BRUECKEN :pictures:runPictures "${options[@]}"
       - name: Show the report
         if: always()
-        env:
-          GAME: ${{ matrix.game }}
         run: |
           report="pictures/build/$GAME/pictures/report.txt"
           [[ -f "$report" ]] || { echo "There is no report." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
@@ -95,15 +123,35 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: ${{ matrix.artifact }}
+          name: ${{ env.ARTIFACT }}
           # Only these, never the folders with the game, the world or mods of others.
           path: |
             pictures/build/graphics.txt
-            pictures/build/${{ matrix.game }}/pictures/
-            pictures/build/${{ matrix.game }}/logs/
-            pictures/build/${{ matrix.game }}/crash-reports/
+            pictures/build/${{ env.GAME }}/pictures/
+            pictures/build/${{ env.GAME }}/logs/
+            pictures/build/${{ env.GAME }}/crash-reports/
           if-no-files-found: warn
           retention-days: 14
+
+  # The heater and the cooler of our Brücke, in the game with the real Create. Gradle downloads it for this job alone: it is in no
+  # cache and in no artifact.
+  create:
+    name: The machines with Create
+    needs: plan
+    if: needs.plan.outputs.create == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+      ALSOFT_DRIVERS: "null"
+      MODS: create
+      SCENES: ${{ inputs.scenes }}
+      SCOUT: ${{ inputs.scout }}
+      GAME: game-create
+      ARTIFACT: pictures with Create
+      BRUECKEN: ""
+    steps: *steps
 
   # Only if somebody asks for it. It runs no code of this repository.
   publish:

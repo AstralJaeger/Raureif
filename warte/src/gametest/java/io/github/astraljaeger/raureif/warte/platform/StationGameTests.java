@@ -209,13 +209,21 @@ public final class StationGameTests {
             }
         };
         NeoForge.EVENT_BUS.addListener(VanillaGameEvent.class, count);
+        Runnable cleanUp = () -> {
+            NeoForge.EVENT_BUS.unregister(count);
+            for (BlockPos pos : List.of(farBell, repeater, repeater.below())) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            site.close();
+        };
+        AfterFailure.run(helper, cleanUp);
         List<Forecast> danger = List.of(TestWeather.storm(level, 0, true, true));
         List<Forecast> another = List.of(TestWeather.storm(level, 100, true, true));
         helper.startSequence()
-                .thenExecuteAfter(5, () -> {
-                    helper.assertValueEqual(site.state().getValue(StationBlock.SIGN), Sign.CALM, "it has looked by itself");
-                    TestWeather.fix(danger);
-                })
+                // In the next tick. But a test before may have had a station in the same place, and then it takes over its next look.
+                .thenWaitUntil(() -> helper.assertValueEqual(
+                        site.state().getValue(StationBlock.SIGN), Sign.CALM, "it has to look by itself"))
+                .thenExecuteAfter(4, () -> TestWeather.fix(danger))
                 .thenExecuteAfter(StationBlock.PAUSE, () -> helper.assertValueEqual(strokes[0], 1, "strokes at first"))
                 .thenExecuteAfter(2 * StationBlock.PAUSE, () -> {
                     helper.assertValueEqual(strokes[0], 1, "strokes while the signal stays on");
@@ -241,13 +249,9 @@ public final class StationGameTests {
                     TestWeather.fix(danger);
                 })
                 .thenExecuteAfter(StationBlock.PAUSE, () -> {
-                    NeoForge.EVENT_BUS.unregister(count);
                     helper.assertValueEqual(strokes[0], 3, "strokes for the next danger");
                     helper.assertValueEqual(farStrokes[0], 3, "all strokes behind a repeater");
-                    for (BlockPos pos : List.of(farBell, repeater, repeater.below())) {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                    }
-                    site.close();
+                    cleanUp.run();
                 })
                 .thenSucceed();
     }

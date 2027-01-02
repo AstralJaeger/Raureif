@@ -3,7 +3,6 @@ package io.github.astraljaeger.raureif.strom.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.DeviceState;
-import io.github.astraljaeger.raureif.kern.api.RoomInfo;
 import io.github.astraljaeger.raureif.kern.api.Thermostat;
 import io.github.astraljaeger.raureif.strom.domain.Energy;
 import net.minecraft.core.BlockPos;
@@ -193,29 +192,20 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
     @Override
     public int get(int index) {
         return switch (Reading.VALUES[index]) {
-            case JOB -> device.thermostat().job().ordinal();
+            case VERDICT -> device.verdict().ordinal();
             case TARGET -> Math.round(device.thermostat().target());
-            case STATE -> device.state().ordinal();
             case DRAWN -> Energy.perTick(device.drawn());
             case RATED -> Energy.perTick(device.rated());
             case NEEDED -> Math.min(Short.MAX_VALUE, Energy.perTick(device.needed()));
             case REACHED -> tenths(device.reached());
             case OUTDOORS -> tenths(ClimateApi.get().dayTemperature((ServerLevel) getLevel(), worldPosition));
-            case ROOM -> room().ordinal();
+            case ROOM -> device.room().ordinal();
             case STORED -> (int) (100L * energy.getEnergyStored() / energy.getMaxEnergyStored());
         };
     }
 
     private static int tenths(float celsius) {
         return Math.round(Math.clamp(celsius, -1_000, 1_000) * 10);
-    }
-
-    private Reading.Room room() {
-        RoomInfo room = ClimateApi.get().room((ServerLevel) getLevel(), worldPosition);
-        if (room == null) {
-            return Reading.Room.UNKNOWN;
-        }
-        return room.isCovered() ? Reading.Room.CLOSED : room.opening() == null ? Reading.Room.TOO_LARGE : Reading.Room.OPEN;
     }
 
     /** Only the client sets values, and it has no block entity in its menu. */

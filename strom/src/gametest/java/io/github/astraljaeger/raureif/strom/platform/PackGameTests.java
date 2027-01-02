@@ -17,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,15 +50,24 @@ public final class PackGameTests {
         static Line start(GameTestHelper helper) {
             TestChunks.loadAround(helper, 1); // or no machine ticks
             ServerLevel level = helper.getLevel();
-            BlockPos pos = new ChunkPos(helper.absolutePos(BlockPos.ZERO))
-                    .getMiddleBlockPosition(helper.absolutePos(BlockPos.ZERO).getY() + 20);
+            // Above its own place, as all tests of this run. Their machines stay, and a structure of Immersive Engineering falls
+            // apart when something is built into it.
+            BlockPos pos = helper.absolutePos(BlockPos.ZERO).above(20);
             FakePlayer player = FakePlayerFactory.get(level, new GameProfile(new UUID(7, 10), "strom-worker"));
             player.setPos(pos.getCenter().add(0, 2, 0));
-            return new Line(helper, level, pos, player);
+            Line line = new Line(helper, level, pos, player);
+            for (BlockPos at : line.space()) {
+                helper.assertTrue(level.isEmptyBlock(at), "another test has left " + level.getBlockState(at) + " at " + at.toShortString());
+            }
+            return line;
         }
 
         BlockPos heater() {
             return generator.east(3);
+        }
+
+        private Iterable<BlockPos> space() {
+            return BlockPos.betweenClosed(generator.below(), heater().above());
         }
 
         void set(BlockPos at, String block) {
@@ -153,7 +161,7 @@ public final class PackGameTests {
                         helper.assertTrue(
                                 perTick >= least && perTick <= most,
                                 what + " gives " + perTick + " FE per tick, not " + least + " to " + most);
-                        for (BlockPos at : BlockPos.betweenClosed(generator.offset(0, -1, 0), heater().offset(0, 1, 0))) {
+                        for (BlockPos at : space()) {
                             level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         }
                     })
@@ -214,6 +222,7 @@ public final class PackGameTests {
         ItemStack coil = line.item("immersiveengineering:wirecoil_copper");
         line.click(first, Direction.UP, coil);
         line.click(last, Direction.UP, coil);
+        helper.assertTrue(coil.isEmpty(), "the wire was not connected");
         // The store is full after a while, so it counts from an empty one.
         helper.runAfterDelay(WARM_UP - 1, () -> ((ElectricBlockEntity) line.level.getBlockEntity(line.heater())).energy.set(0));
         line.measure("Immersive Engineering, LV wire", 100, 256);

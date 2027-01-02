@@ -15,12 +15,12 @@ The other mod will change. The question is only what happens then.
 ```mermaid
 flowchart TD
     M["BrueckeCreateMod<br/>names no foreign class"] -->|"Is Hitze installed?"| S["Shelter<br/>events of Hitze, and a Guard"]
-    S -->|"only inside of the Guard"| C["Contraptions<br/>the only class that names Create"]
+    S -->|"only inside of the Guard"| C["Contraptions<br/>the only one for trains that names Create"]
     C --> X["Create"]
     C -. "a method is gone" .-> G["Guard: this part is off,<br/>one line in the log, the game goes on"]
 ```
 
-Java looks for a class when it is needed for the first time, not when the game starts. So all code that names a class of the other mod is in **one** class, and only a `Guard` of Kern touches it. If something is missing, the error comes up there, where somebody catches it.
+The picture shows the part for trains. Java looks for a class when it is needed for the first time, not when the game starts. So all code of a part that names a class of the other mod is in **one** class, and only a `Guard` of Kern touches it. [Blocks](#if-it-brings-blocks) need more than one. If something is missing, the error comes up there, where somebody catches it.
 
 ```java
 static void register() {
@@ -35,6 +35,14 @@ static void register() {
 ```
 
 [Code for other mods](../api/other-mods.md) explains the `Guard`. Your own mod can use it too.
+
+## If it brings blocks
+
+Brücke Create also has a heater and a cooler, and their classes extend those of Create. Three things are different then:
+
+- **The blocks must be there even if the other mod does not fit.** A block that nobody registers is gone from the world. So `Machines` loads these classes in the constructor of the mod, inside of a `Guard`. If that fails, it registers `StandIn` with the same names and states, which does nothing. After an update of the Brücke, the machines run again.
+- **A Guard cannot help later.** Once the blocks are there, the other mod calls them, and not the other way round. So keep them small, and leave everything about heat to `ClimateDevice` of Kern.
+- **Every player needs the Brücke,** and not only the server. Write that into the README and the changelog.
 
 ## Step by step
 

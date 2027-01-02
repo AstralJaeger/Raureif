@@ -43,7 +43,7 @@ versionRange = "${other_mod_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 
-# Without it, there is nothing to do.
+# Without it, roofs and heat sources on contraptions change nothing.
 [[dependencies.${mod_id}]]
 modId = "raureif_hitze"
 type = "optional"

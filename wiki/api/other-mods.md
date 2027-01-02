@@ -2,7 +2,7 @@
 
 [Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
-If your mod uses the classes of another one, an update of that one can break it, for example because a method is gone. `Guard` of Kern catches such errors. The part of your mod is then off until the game is started again, the log says so in one line, and the game goes on. The Brücken of Raureif use it. This is the one for Create, where `Contraptions` is the only class that names a class of Create. It is experimental and can still change.
+If your mod uses the classes of another one, an update of that one can break it, for example because a method is gone. `Guard` of Kern catches such errors. The part of your mod is then off until the game is started again, the log says so in one line, and the game goes on. The Brücken of Raureif use it. This is the one for the trains of Create, where `Contraptions` is the only class that names a class of Create. It is experimental and can still change.
 
 ```java
 /** The part for Hitze: roofs and heat sources on contraptions. Only loaded if Hitze is installed. */

@@ -10,6 +10,7 @@ import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** Each check accepts what it is for, and notices when the effect is missing. The colours are like those in the game. */
@@ -252,6 +253,47 @@ class ChecksTest {
         assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("bricks", 0x201810)), isInside), "dark");
         assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("stone", 0x909090)), isInside), "cold");
         assertBad(Checks.warmLight(shot(i -> new Cell("bricks", 0xA06040)), isInside), "no window");
+    }
+
+    @Test
+    void aShaftTurns() {
+        // The heater is on the left. Its shaft is 5 of 20 columns wide.
+        IntFunction<Shot> turned = light -> shot(i -> i % WIDTH < 20
+                ? new Cell(HEATER, 1, 5, i % WIDTH < 5 ? light * 0x010101 : 0x7C8388)
+                : new Cell("spruce_planks", 0x735431));
+        assertFine(Checks.turning(List.of(turned.apply(120), turned.apply(120), turned.apply(160)), HEATER));
+        assertBad(Checks.turning(List.of(turned.apply(120), turned.apply(120), turned.apply(120)), HEATER), "it stands still");
+        assertBad(Checks.turning(List.of(turned.apply(120), turned.apply(125)), HEATER), "only the light flickers");
+        assertBad(Checks.turning(List.of(shot(i -> MEADOW), shot(i -> BRICKS)), HEATER), "it is not there");
+    }
+
+    @Test
+    void aCoolerIsWhiteWithFrost() {
+        IntFunction<Shot> cooler = lit -> shot(i -> i % WIDTH < 20 ? new Cell(HEATER, lit, 5, lit == 1 ? 0xA8B4BA : 0x7C8388) : BRICKS);
+        assertFine(Checks.cold(cooler.apply(0), cooler.apply(1), HEATER));
+        assertBad(Checks.cold(cooler.apply(1), cooler.apply(1), HEATER), "it was on before");
+        assertBad(Checks.cold(cooler.apply(0), cooler.apply(0), HEATER), "it is off");
+        assertBad(Checks.cold(cooler.apply(0), shot(i -> i % WIDTH < 20 ? new Cell(HEATER, 1, 5, 0x7C8388) : BRICKS), HEATER), "no frost");
+    }
+
+    @Test
+    void textHasItsColour() {
+        IntFunction<Picture> withText = pixels -> shot(i -> BRICKS.painted(i < pixels ? 0x55FFFF : BRICKS.colour)).picture();
+        assertFine(Checks.text(withText.apply(700), 0x55FFFF));
+        assertBad(Checks.text(withText.apply(100), 0x55FFFF), "only a word");
+        assertBad(Checks.text(withText.apply(700), 0xAAAAAA), "another colour");
+    }
+
+    @Test
+    void aLabelIsWhereItBelongs() {
+        int size = 400;
+        Picture picture = new Picture(size, size, IntStream.range(0, size * size)
+                .map(i -> Math.abs(i % size - 200) < 8 && Math.abs(i / size - 200) < 8 ? 0xEDEDED : BRICKS.colour)
+                .toArray());
+        assertFine(Checks.label(picture, new double[] {0.5, 0.5}));
+        assertBad(Checks.label(picture, new double[] {0.2, 0.5}), "somewhere else");
+        assertBad(Checks.label(picture, null), "behind the camera");
+        assertBad(Checks.label(shot(i -> BRICKS).picture(), new double[] {0.5, 0.5}), "no label");
     }
 
     @Test
