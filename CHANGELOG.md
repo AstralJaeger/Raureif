@@ -2,16 +2,14 @@
 
 Each release has a heading `## <module> <version>`, which the release workflow uses for the release notes.
 
-## kern 0.1.0-alpha.3
-
-- Everything that the heaters and coolers of Raureif: Glut need, and that other mods can use for theirs: a thermostat, a range of up to 16 blocks, one or two sides, and rooms.
-- The heat and cold of such devices stop at walls, if there are walls and a roof on all sides. Campfires, lava and machines of other mods warm everything within 8 blocks as before.
-- Mods can ask whether something keeps the cold or the heat away from a place, for the room around a device, and how much power it needs. These parts of the API are experimental.
-- Packs can make any glass greenhouse glass with the block tag `raureif_kern:greenhouse_glass`.
-- The setting `heat.ignoredMods` also counts for devices.
-
 ## kern 0.1.0-alpha.2
 
+- Everything that the devices of Raureif: Glut and Raureif: Strom need, and that other mods can use for theirs: a thermostat, a range of up to 16 blocks, one or two sides, and rooms.
+- The heat and cold of such devices stop at walls, if there are walls and a roof on all sides. Campfires, lava and machines of other mods warm everything within 8 blocks as before.
+- Devices can draw as much power as their room really needs. If they are too weak, the room does not get warm or cool enough, and crops, bees, ice, players and animals notice it. Several devices in a closed room help each other.
+- Mods can ask whether something keeps the cold or the heat away from a place and how warm or cool it makes it, for the room around a device, and how much power it needs. These parts of the API are experimental.
+- Packs can make any glass greenhouse glass with the block tag `raureif_kern:greenhouse_glass`.
+- The setting `heat.ignoredMods` also counts for devices. They then use neither fuel nor energy, and say why.
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
 - `/raureif climate` also works if another mod adds something to the temperature that is no number, and shows it.
 - There is a fourth set of short settings files, for a whole year in one evening of about 4 hours.
@@ -73,7 +71,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 ## bruecke-kubejs 0.1.0-alpha.2
 
 - `Raureif.hasHeatSource(level, place)` also knows devices that heat, and the new `Raureif.isCooled(level, place)` those that cool. With a distance, `hasHeatSource` only looks for blocks, as before.
-- It needs Kern 0.1.0-alpha.3.
+- It needs Kern 0.1.0-alpha.2.
 
 ## bruecke-kubejs 0.1.0-alpha.1
 
@@ -112,12 +110,13 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Both burn everything that burns in a furnace, but much more slowly: a stack of coal is enough for a season. They only burn while it is cold or hot enough outside. A right click sets from when on, as on a repeater, and redstone switches them off. Hoppers can fill them.
 - Without walls and a roof all around, they burn three times as fast. Right-click while sneaking to see the room, or where it is open.
 - Below Greenhouse Glass and with a heat source, or something that cools where it is very hot, crops grow at 1.5 times the usual speed in every season. Heaters reach 16 blocks there.
-- It needs Kern. Without Wetter and Hitze, nobody needs it.
+- It needs Kern 0.1.0-alpha.2. Without Wetter and Hitze, nobody needs it.
 
 ## hitze 0.1.0-alpha.2
 
 - The heaters and coolers of Raureif: Glut and of other mods help players, and animals below a roof. `/raureif warmth` says so too.
-- It needs Kern 0.1.0-alpha.3.
+- Players and animals feel the exact temperature that an electric heater or air conditioner of Raureif: Strom reaches, also if it is not enough.
+- It needs Kern 0.1.0-alpha.2.
 
 ## hitze 0.1.0-alpha.1
 
@@ -143,6 +142,16 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Mods can tell Hitze about a roof or a heat source that is no block of the world, such as in a vehicle. Together with Raureif: Brücke Create, those of trains count.
 - For somebody who sits, the seat itself is no roof any more.
 - Hitze must be installed on both the server and every client. It works with Kern alone, and together with Wetter.
+
+## strom 0.1.0-alpha.1
+
+- First version, for everybody who has energy (FE) of any tech mod and a house that is too cold or too hot. Tested with the cables of Mekanism, Powah, EnderIO and Immersive Engineering.
+- The Electric Heater warms a room, up to 12 blocks far, with up to 100 FE per tick. The Air Conditioner cools what is in front of it with up to 20 FE per tick, and its back gets warm. It belongs into a wall.
+- They draw what the room really needs: more if it is colder outside, if the room is larger, or if it has more windows. In plains, the first generator of a tech mod is enough for a small house in winter, and a hall needs a real plant. In mild weather, they draw nothing.
+- If the energy is not enough, the room really stays too cold or too hot. Several devices in one closed room help each other.
+- Without walls and a roof all around, they need three times as much as with them.
+- A screen sets the temperature in the room in steps of one degree, says whether the energy is enough, and shows the room with particles. It works with the keyboard alone, and the narrator reads it.
+- It needs Kern 0.1.0-alpha.2. Without Wetter and Hitze, nobody needs it.
 
 ## wasser 0.1.0-alpha.1
 
@@ -186,7 +195,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - The heaters of Raureif: Glut and of other mods count as heat sources for crops, hives and ice, as far as they reach. Below a roof, coolers let crops grow where it is too hot, and bone meal works there too.
 - Below greenhouse glass and with the heat or the cooling that it needs, a crop grows at least 1.5 times as fast as usual in every season. Such glass also keeps out a frost.
 - When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
-- It needs Kern 0.1.0-alpha.3.
+- It needs Kern 0.1.0-alpha.2.
 
 ## wetter 0.1.0-alpha.1
 

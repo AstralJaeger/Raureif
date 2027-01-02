@@ -35,7 +35,10 @@ final class Rooms {
     /** Ticks after which a room is looked at again in any case. */
     private static final int EXPIRES = 6_000;
 
-    /** The same if a part of it was not loaded, or if it is open or too large. Then somebody will probably close it. */
+    /**
+     * The same if a part of it was not loaded, or if it is open or too large. Then somebody will probably close it. It is a little
+     * longer for a large one, so that many of them do not keep the search busy all the time.
+     */
     private static final int EXPIRES_SOON = 600;
 
     private static final Direction[] SIDES = Direction.values();
@@ -70,7 +73,7 @@ final class Rooms {
 
     void refresh(ServerLevel level, Outlet outlet) {
         if (outlet.room != null && level.getGameTime() >= outlet.room.expires) {
-            search(level, outlet);
+            lookAgain(level, outlet.room); // all together, because they count what they give to it
         }
     }
 
@@ -223,7 +226,7 @@ final class Rooms {
         List<SharedRoom> there = bySection.get(SectionPos.asLong(pos));
         for (int i = 0; there != null && i < there.size(); i++) {
             SharedRoom room = there.get(i);
-            // All who have seen the sky have their own, because it is found at once.
+            // All who have seen the sky have their own, because there, each one only warms what is close to it.
             if (room.opening() == null
                     && !room.old
                     && level.getGameTime() < room.expires
@@ -241,7 +244,7 @@ final class Rooms {
         }
         Room room = search.result();
         boolean isSure = room.isComplete() && room.isCovered();
-        SharedRoom shared = new SharedRoom(room, level.getGameTime() + (isSure ? EXPIRES : EXPIRES_SOON));
+        SharedRoom shared = new SharedRoom(room, level.getGameTime() + (isSure ? EXPIRES : EXPIRES_SOON + Math.min(EXPIRES_SOON, search.effort())));
         if (room.opening() != null) {
             byOpening
                     .computeIfAbsent(column(room.opening()[0], room.opening()[2]), key -> new ArrayList<>())
@@ -257,6 +260,7 @@ final class Rooms {
             outlet.room = room;
             room.users.add(outlet);
         }
+        outlet.onRoom.run();
     }
 
     int count() {

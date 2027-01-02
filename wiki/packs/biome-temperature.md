@@ -1,6 +1,6 @@
 # Biome temperature
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Every biome has a yearly average temperature, and the seasons move it up and down by up to 13 °C. The average comes from the vanilla temperature of the biome (20 × that value - 5), so biomes from other mods work without setup. To change one, put a file at `data/raureif_kern/data_maps/worldgen/biome/climate.json` in a datapack:
 

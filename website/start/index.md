@@ -87,6 +87,7 @@ Take only those that you want. All need Kern, except for Weite and Wege.
 | Wetter | [Farming](guide/farming.md) by temperature, snow, ice, and [weather events](guide/weather-events.md) from hail to blizzards |
 | Hitze | You feel [heat and cold](guide/heat-and-cold.md), and can do something about it |
 | Glut | [Heaters, coolers and greenhouse glass](guide/heaters-and-coolers.md) that run on coal and wood |
+| Strom | [An electric heater and an air conditioner](guide/electric-heating.md) that draw what a room really needs |
 | Wasser | Small ponds [run out](guide/water.md) |
 | Dunst | Burning fuel makes [smoke](guide/smoke.md), and too much of it smog |
 | Zeit | Stone outside turns [mossy or cracks](guide/aging.md) |

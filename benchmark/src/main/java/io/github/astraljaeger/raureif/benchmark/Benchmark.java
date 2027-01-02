@@ -151,7 +151,7 @@ final class Benchmark {
         if (phase != Phase.LOADING && is(Extra.PONDS)) {
             scene.useLargePonds(tick);
         }
-        if (phase == Phase.MEASURING && is(Extra.HUTS)) {
+        if (phase == Phase.MEASURING && hasHuts()) {
             scene.changeHuts(tick);
         }
     }
@@ -328,12 +328,16 @@ final class Benchmark {
         if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
             List<BlockPos> heaters =
                     scene.setGreenhouses(Blocks.GLASS, is(Extra.CAMPFIRES) ? Blocks.CAMPFIRE : Blocks.IRON_BLOCK);
-            devices = hasRaureif && is(Extra.DEVICES) ? new Devices(scene.level, heaters) : null;
+            devices = hasRaureif && is(Extra.DEVICES) ? new Devices(scene.level, heaters, false) : null;
         }
-        if (is(Extra.HUTS)) {
+        if (hasHuts()) {
             List<BlockPos> huts = scene.setHuts(true);
-            devices = hasRaureif ? new Devices(scene.level, huts) : null;
+            devices = hasRaureif ? new Devices(scene.level, huts, is(Extra.ELECTRIC_HUTS)) : null;
         }
+    }
+
+    private boolean hasHuts() {
+        return is(Extra.HUTS) || is(Extra.ELECTRIC_HUTS);
     }
 
     private void startEvent() {
@@ -349,7 +353,7 @@ final class Benchmark {
         if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
             scene.setGreenhouses(Blocks.AIR, Blocks.AIR);
         }
-        if (is(Extra.HUTS)) {
+        if (hasHuts()) {
             scene.setHuts(false);
         }
         if (devices != null) {

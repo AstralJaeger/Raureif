@@ -12,13 +12,16 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkTrackingView;
@@ -27,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -35,6 +39,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -360,6 +365,38 @@ final class Stage {
         });
     }
 
+    private Stream<Cat> cats(List<String> names) {
+        return StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), false)
+                .filter(entity -> entity instanceof Cat && entity.hasCustomName() && names.contains(entity.getCustomName().getString()))
+                .map(Cat.class::cast);
+    }
+
+    /** Waits until all of them have found their place and lie there. */
+    void waitForCats(List<String> names) {
+        step("wait for " + String.join(" and ", names), 120, () -> {}, () -> cats(names).filter(Cat::isLying).count() == names.size());
+        pause("let them curl up", 60);
+    }
+
+    /**
+     * They lie at the fire, each in a block of its own, and one sees them.
+     *
+     * @param starts where they were at first, in the order of their names
+     */
+    Findings cats(List<String> names, List<BlockPos> starts, BlockPos fire) {
+        Findings findings = new Findings();
+        for (int i = 0; i < names.size(); i++) {
+            String name = names.get(i);
+            Cat cat = cats(List.of(name)).findFirst().orElseThrow(() -> new IllegalStateException(name + " is not there"));
+            findings.atLeast(name + " lies", cat.isLying() ? 1 : 0, 1)
+                    .atLeast(name + " is in the picture", isInSight(cat, 0.1, 0.9) ? 1 : 0, 1)
+                    .atMost("blocks from " + name + " to the fire", cat.blockPosition().distManhattan(fire), 1)
+                    .atLeast("blocks that " + name + " has walked", cat.blockPosition().distManhattan(starts.get(i)), 2);
+        }
+        return findings
+                .atLeast("places where they lie", cats(names).map(Entity::blockPosition).distinct().count(), names.size())
+                .atLeast("strength of the snowfall", minecraft.level.getRainLevel(1), 0.9);
+    }
+
     private boolean isInSight(Entity entity, double left, double right) {
         double[] offset = view.offset(entity.getEyePosition());
         double[] point = view.lens().find(offset);
@@ -440,6 +477,73 @@ final class Stage {
             }
             result.accept(new Shot(name, picture, view.places(minecraft.level, picture.width(), picture.height(), picture.width() / COLUMNS)));
         }, () -> true);
+    }
+
+    // Screens
+
+    /** Opens the screen of a block, as a right click does. The camera must be close to it. */
+    void open(String name, Function<ServerLevel, BlockPos> block) {
+        server("click on " + name, 30, level -> {
+            BlockPos pos = block.apply(level);
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            level.getBlockState(pos).useWithoutItem(level, player, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+        });
+        // Its numbers arrive a little later than the screen.
+        step("wait for the screen of " + name, 30, () -> {}, () -> {
+            minecraft.getToasts().clear();
+            return minecraft.screen instanceof AbstractContainerScreen && ticks > QUIET;
+        });
+    }
+
+    /** A picture of the open screen, with what is behind it. */
+    void takeScreen(String name) {
+        step("take " + name, 60, () -> {
+            Picture picture = picture("pictures/" + name);
+            List<String> problems = new ArrayList<>(picture.problems(MOST_OF_ONE_COLOUR));
+            problems.addAll(Checks.window(picture).problems());
+            if (!problems.isEmpty()) {
+                throw new IllegalStateException(name + ": " + String.join(". ", problems));
+            }
+            report.publish(name, picture);
+        }, () -> true);
+    }
+
+    /** Waits until the open screen says something. @param key of the text in the language file */
+    void waitForText(String key) {
+        step("read " + key, 30, () -> {}, () -> ScreenReader.keys(minecraft.screen).contains(key));
+    }
+
+    /** Goes once through the open screen with Tab, as somebody without a mouse, and notes what the narrator says. */
+    void readWithKeyboard(List<String> keys) {
+        step("go through the screen with Tab", 30, () -> {
+            List<ScreenReader.Stop> stops = ScreenReader.walk(minecraft.screen);
+            stops.forEach(stop -> report.say("    Tab: " + stop.says()));
+            List<String> silent = stops.stream().filter(stop -> stop.says().isBlank()).map(ScreenReader.Stop::key).toList();
+            List<String> missing = new ArrayList<>(keys);
+            missing.removeAll(stops.stream().map(ScreenReader.Stop::key).toList());
+            if (!missing.isEmpty() || !silent.isEmpty()) {
+                throw new IllegalStateException("Tab does not reach " + missing + ", and nobody hears " + silent);
+            }
+        }, () -> true);
+    }
+
+    /** Goes to a button with Tab, and presses Enter. @param text on the button */
+    void pressWithKeyboard(String text) {
+        step("press " + text + " with Enter", 30, () -> ScreenReader.press(minecraft.screen, text), () -> true);
+    }
+
+    /** What the screen shows now, for the report. */
+    void sayScreen() {
+        step("read the screen", 30, () -> ScreenReader.texts(minecraft.screen).forEach(text -> report.say("    " + text)), () -> true);
+    }
+
+    /** The first number in a text of the open screen, or NaN. */
+    double screenNumber(String key) {
+        return ScreenReader.number(minecraft.screen, key);
+    }
+
+    void closeScreen() {
+        step("close the screen", 30, () -> minecraft.player.closeContainer(), () -> minecraft.screen == null);
     }
 
     /** One picture made of others, without shaders. The one in the README comes from {@link MixedTitle}. */

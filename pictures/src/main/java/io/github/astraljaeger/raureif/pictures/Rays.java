@@ -6,6 +6,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
@@ -23,6 +24,9 @@ final class Rays {
         int detail() {
             if (state.hasProperty(SnowLayerBlock.LAYERS)) {
                 return state.getValue(SnowLayerBlock.LAYERS);
+            }
+            if (state.getOptionalValue(BlockStateProperties.LIT).orElse(false)) {
+                return 1;
             }
             return state.getBlock() instanceof CropBlock crop ? 100 * crop.getAge(state) / crop.getMaxAge() : 0;
         }

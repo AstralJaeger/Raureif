@@ -19,11 +19,15 @@ final class Outlet {
     /** Game time from which on a search makes sense. */
     long due;
 
+    /** Comes whenever a room was found for it. */
+    final Runnable onRoom;
+
     /** After its device has changed or gone. */
     boolean gone;
 
-    Outlet(BlockPos pos, ClimateSource source) {
+    Outlet(BlockPos pos, ClimateSource source, Runnable onRoom) {
         this.pos = pos;
         this.source = source;
+        this.onRoom = onRoom;
     }
 }

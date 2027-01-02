@@ -26,6 +26,14 @@ public interface RoomInfo {
     @Nullable
     BlockPos opening();
 
+    /**
+     * What all devices give to this room together, so that several weak ones can warm a large hall. Only those count that say how much
+     * it is, see {@link ClimateSource#reaching}.
+     *
+     * @param warm whether to count those that heat, or else those that cool
+     */
+    int watts(boolean warm);
+
     /** Also true for the walls, and for everything that stands in the room. */
     boolean contains(BlockPos pos);
 }

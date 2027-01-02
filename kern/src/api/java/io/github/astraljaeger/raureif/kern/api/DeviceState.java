@@ -5,13 +5,15 @@ import org.jetbrains.annotations.ApiStatus;
 /** What a {@link ClimateDevice} does right now. */
 @ApiStatus.Experimental
 public enum DeviceState {
-    /** Switched off, for example by redstone, or because Raureif itself is. */
+    /** Switched off, for example by redstone. */
     OFF,
     /** Not enough fuel or energy. */
     EMPTY,
     /** The thermostat says that nobody needs it now. */
     IDLE,
-    RUNNING;
+    RUNNING,
+    /** The server has left out its mod with the setting {@code heat.ignoredMods}, or Raureif itself is off. So it uses nothing. */
+    DISABLED;
 
     static DeviceState next(DeviceState before, Thermostat thermostat, float outdoors, boolean on, boolean hasSupply) {
         if (!on) {

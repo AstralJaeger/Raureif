@@ -61,14 +61,14 @@ final class WarmthCommand {
         ComfortRange range = Surroundings.comfortRange(player);
         float outside = ClimateApi.get().temperature(level, pos);
         float alone = Surroundings.felt(here, outside);
-        boolean heated = alone < range.coldest() && (player.isOnFire() || here.isHeated());
-        boolean cooled = alone > range.hottest() && here.isCooled();
         float felt = alone;
-        if (heated) {
-            felt = Comfort.nearHeat(alone);
-        } else if (cooled) {
-            felt = Comfort.nearCooling(range.coldest(), range.hottest());
+        if (alone < range.coldest()) {
+            felt = Comfort.nearHeat(alone, player.isOnFire() ? Float.POSITIVE_INFINITY : here.warmth());
+        } else if (alone > range.hottest()) {
+            felt = Comfort.nearCooling(alone, here.coolness(), range.coldest(), range.hottest());
         }
+        boolean heated = felt > alone;
+        boolean cooled = felt < alone;
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
         int result = degrees(felt, range);
 
@@ -76,7 +76,7 @@ final class WarmthCommand {
         boolean roofsHelp = here.roofsHelp();
         float roof = Comfort.felt(outside, true, pos.getY());
         if (roofsHelp) {
-            send(source, "options", result, degrees(outside, range), degrees(roof, range), degrees(Comfort.nearHeat(outside), range));
+            send(source, "options", result, degrees(outside, range), degrees(roof, range), degrees(Comfort.nearHeat(outside, Float.POSITIVE_INFINITY), range));
         }
         List<Component> withoutEnergy = player.getInventory().armor.stream()
                 .filter(Protection::isOutOfEnergy)

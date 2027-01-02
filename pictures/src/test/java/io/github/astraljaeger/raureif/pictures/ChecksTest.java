@@ -202,6 +202,42 @@ class ChecksTest {
         assertBad(Checks.greenhouse(fields(100, 0, MEADOW), isInside), "no winter");
     }
 
+    // The electric heater and its screen
+
+    private static final String HEATER = "raureif_strom:electric_heater";
+
+    private static Shot livingRoom(int lit, int coils) {
+        return shot(i -> i % WIDTH < 20
+                ? new Cell(HEATER, lit, 5, i % WIDTH % 4 == 0 ? coils : 0x7C8388)
+                : new Cell("spruce_planks", 0x735431));
+    }
+
+    @Test
+    void aHeaterBurnsAndGlows() {
+        assertFine(Checks.burning(livingRoom(1, 0xF2691B), HEATER, 100));
+        assertBad(Checks.burning(livingRoom(0, 0xF2691B), HEATER, 100), "it is off");
+        assertBad(Checks.burning(livingRoom(1, 0x6B3322), HEATER, 100), "nobody sees it burn");
+        assertBad(Checks.burning(shot(i -> MEADOW), HEATER, 100), "it is not there");
+    }
+
+    @Test
+    void aRoomIsWarm() {
+        Predicate<Place> isInside = place -> !place.isSky();
+        IntFunction<Cell> night = i -> new Cell("", 0, 200, 0x101018);
+        assertFine(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("bricks", 0xA06040)), isInside));
+        assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("bricks", 0x201810)), isInside), "dark");
+        assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("stone", 0x909090)), isInside), "cold");
+        assertBad(Checks.warmLight(shot(i -> new Cell("bricks", 0xA06040)), isInside), "no window");
+    }
+
+    @Test
+    void aWindowHasText() {
+        IntUnaryOperator window = i -> i % WIDTH < 40 ? (i % 20 == 0 ? 0x404040 : 0xC6C6C6) : 0x305030;
+        assertFine(Checks.window(shot(i -> new Cell("stone", window.applyAsInt(i))).picture()));
+        assertBad(Checks.window(shot(i -> new Cell("stone", i % WIDTH < 40 ? 0xC6C6C6 : 0x305030)).picture()), "it is empty");
+        assertBad(Checks.window(shot(i -> MEADOW).picture()), "no window");
+    }
+
     // The sign
 
     private static final int WOOD = 0xB08850;

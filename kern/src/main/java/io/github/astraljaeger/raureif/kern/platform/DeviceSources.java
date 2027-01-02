@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.kern.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.RoomInfo;
 import io.github.astraljaeger.raureif.kern.domain.HeatRange;
@@ -32,6 +33,10 @@ final class DeviceSources {
         final String mod;
 
         final List<Outlet> outlets = new ArrayList<>(2);
+
+        /** Null if it looks around by itself. */
+        @Nullable
+        ClimateDevice.Run run;
 
         Device(BlockPos pos, Block block) {
             this.pos = pos;
@@ -86,10 +91,13 @@ final class DeviceSources {
         for (int i = 0; i < sources.length; i++) {
             if (i < outlets.size() && isSameWay(outlets.get(i).source, sources[i])) {
                 outlets.get(i).source = sources[i];
+                if (outlets.get(i).room != null) {
+                    outlets.get(i).room.onSource(sources[i]);
+                }
                 rooms.refresh(level, outlets.get(i));
                 continue;
             }
-            Outlet outlet = new Outlet(device.pos, sources[i]);
+            Outlet outlet = new Outlet(device.pos, sources[i], () -> onRoom(device));
             if (i < outlets.size()) {
                 rooms.leave(outlets.set(i, outlet));
             } else {
@@ -99,6 +107,22 @@ final class DeviceSources {
         }
         while (outlets.size() > sources.length) {
             rooms.leave(outlets.removeLast());
+        }
+    }
+
+    /** So that it knows at once how much it has to do. */
+    private void onRoom(Device device) {
+        if (device.run != null) {
+            device.run.wake();
+        }
+    }
+
+    void start(BlockPos pos, ClimateDevice.Run run) {
+        clock.start(pos, run);
+        List<Device> there = byChunk.get(ChunkPos.asLong(pos));
+        Device device = there == null ? null : find(there, pos);
+        if (device != null) {
+            device.run = run;
         }
     }
 
@@ -145,10 +169,11 @@ final class DeviceSources {
         return device == null ? null : device.outlets.getFirst().room;
     }
 
-    /** Whether any of them warms, or else cools, this position. */
-    boolean reach(BlockPos pos, boolean warm) {
+    /** The highest temperature to which one of them warms this position, or else the lowest to which one cools it. */
+    float best(BlockPos pos, boolean warm) {
+        float best = warm ? Float.NEGATIVE_INFINITY : Float.POSITIVE_INFINITY;
         if (byChunk.isEmpty()) {
-            return false;
+            return best;
         }
         int maxX = SectionPos.blockToSectionCoord(pos.getX() + ClimateApi.MAX_HEAT_RADIUS);
         int maxZ = SectionPos.blockToSectionCoord(pos.getZ() + ClimateApi.MAX_HEAT_RADIUS);
@@ -156,16 +181,14 @@ final class DeviceSources {
             for (int z = SectionPos.blockToSectionCoord(pos.getZ() - ClimateApi.MAX_HEAT_RADIUS); z <= maxZ; z++) {
                 List<Device> there = byChunk.get(ChunkPos.asLong(x, z));
                 for (int i = 0; there != null && i < there.size(); i++) {
-                    if (reaches(there.get(i), pos, warm)) {
-                        return true;
-                    }
+                    best = better(there.get(i), pos, warm, best);
                 }
             }
         }
-        return false;
+        return best;
     }
 
-    private static boolean reaches(Device device, BlockPos pos, boolean warm) {
+    private static float better(Device device, BlockPos pos, boolean warm, float best) {
         int dx = pos.getX() - device.pos.getX();
         int dy = pos.getY() - device.pos.getY();
         int dz = pos.getZ() - device.pos.getZ();
@@ -173,15 +196,18 @@ final class DeviceSources {
             Outlet outlet = device.outlets.get(i);
             ClimateSource source = outlet.source;
             Direction side = source.side();
+            float limit = outlet.room == null ? source.limit() : outlet.room.limit(source);
             if (source.isActive()
                     && source.isWarm() == warm
+                    && (warm ? limit > best : limit < best)
                     && HeatRange.contains(dx, dy, dz, source.range())
                     && (side == null || HeatRange.isInFront(dx, dy, dz, side.getStepX(), side.getStepY(), side.getStepZ()))
-                    && (outlet.room == null || !outlet.room.isCovered() || outlet.room.contains(pos))) {
-                return !HeatSources.isIgnored(device.mod);
+                    && (outlet.room == null || !outlet.room.isCovered() || outlet.room.contains(pos))
+                    && !HeatSources.isIgnored(device.mod)) {
+                best = limit;
             }
         }
-        return false;
+        return best;
     }
 
     int count() {

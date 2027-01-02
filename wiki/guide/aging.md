@@ -65,6 +65,6 @@ This is how long it takes on average until a block that can age has aged. Only h
 ## Always safe
 
 - **Chests, furnaces and everything else with a content** never change.
-- **Machines of other mods:** nothing within 8 blocks of them ages, because their structure could need exactly these blocks. The heaters and coolers of [Glut](heaters-and-coolers.md) do not count.
+- **Machines of other mods:** nothing within 8 blocks of them ages, because their structure could need exactly these blocks. The devices of [Glut](heaters-and-coolers.md) and [Strom](electric-heating.md) do not count.
 - **Beside lava, pistons, observers, dispensers and droppers,** nothing ages, so cobblestone generators stay clean.
 - **If you remove Zeit,** mossy and cracked blocks stay as they are. They are ordinary blocks of the game.

@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -203,12 +204,32 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public boolean isWarmed(ServerLevel level, BlockPos pos) {
         // Devices first, because the search for blocks takes much longer.
-        return KernMod.SOURCES.of(level).reach(pos, true) || HeatSources.isNearby(level, pos, USUAL_HEAT_RADIUS);
+        return KernMod.SOURCES.of(level).best(pos, true) >= WARM_ENOUGH
+                || HeatSources.isNearby(level, pos, USUAL_HEAT_RADIUS);
+    }
+
+    @Override
+    public float warmth(ServerLevel level, BlockPos pos) {
+        float devices = KernMod.SOURCES.of(level).best(pos, true);
+        return devices < Float.POSITIVE_INFINITY && HeatSources.isNearby(level, pos, USUAL_HEAT_RADIUS)
+                ? Float.POSITIVE_INFINITY
+                : devices;
+    }
+
+    @Override
+    public boolean isDeviceAllowed(ServerLevel level, BlockPos pos) {
+        Block block = level.getBlockState(pos).getBlock();
+        return isActive() && !HeatSources.isIgnored(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
+    }
+
+    @Override
+    public float coolness(ServerLevel level, BlockPos pos) {
+        return KernMod.SOURCES.of(level).best(pos, false);
     }
 
     @Override
     public boolean isCooled(ServerLevel level, BlockPos pos) {
-        return KernMod.SOURCES.of(level).reach(pos, false);
+        return KernMod.SOURCES.of(level).best(pos, false) <= COOL_ENOUGH;
     }
 
     @Override
@@ -219,7 +240,7 @@ public final class ClimateApiImpl implements ClimateApi {
 
     @Override
     public void startDevice(ServerLevel level, BlockPos pos, ClimateDevice.Run device) {
-        KernMod.SOURCES.of(level).clock.start(pos, device);
+        KernMod.SOURCES.of(level).start(pos, device);
     }
 
     @Override

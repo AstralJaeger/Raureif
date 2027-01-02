@@ -1,6 +1,6 @@
 # Climate
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
 `ClimateApi.get().temperature(level, pos)` is the temperature right now. Use `dayTemperature` for anything that should not change twice a day, such as the growth of plants. It is the same without the colder nights. This method is experimental and can still change.
 

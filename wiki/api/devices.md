@@ -1,10 +1,10 @@
 # Heaters and coolers
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
 
 If a block of your mod is simply hot, such as a stove, [an entry as a heat source](../packs/heat-sources.md) is enough. It then warms everything within 8 blocks. A device can do more: cool, reach up to 16 blocks, work on two sides, have a thermostat, and warm a room up to its walls. Crops, hives, animals, water and players follow, without knowing your mod.
 
-All of this is experimental and can still change. [Glut](../guide/heaters-and-coolers.md) is made with it, and a Brücke can use it for a heater in the style of another mod.
+All of this is experimental and can still change. [Glut](../guide/heaters-and-coolers.md) and [Strom](../guide/electric-heating.md) are made with it, and a Brücke can use it for a heater in the style of another mod.
 
 ## A whole device
 
@@ -66,9 +66,21 @@ public final class AirConditionerExample implements ClimateDevice.Supply {
 - **No ticker.** Kern lets each device look around every 10 seconds, so thousands of them cost hardly anything. Call `device.look()` if something has changed. Without walls and a roof on all sides, it asks for three times as many ticks.
 - **The front** is the side that does the job, and the back gives the opposite while it runs. With `null`, there are no sides, as for a heater.
 - **The thermostat** is `device.thermostat()`. Set another one with `device.setThermostat`, from a click with `next()`, or from a computer with `withTarget(degrees)`. `device.save` and `device.load` keep it.
-- **`device.state()`** is `OFF`, `EMPTY`, `IDLE` or `RUNNING`. In mild weather, an idle device still counts for its job, but not for its back.
+- **`device.state()`** is `DISABLED`, `OFF`, `EMPTY`, `IDLE` or `RUNNING`. It is disabled while the server leaves out your mod. In mild weather, an idle device still counts for its job, but not for its back.
 - **For players,** `device.describe()` is a line about thermostat and state, `ClimateDevice.describeRoom` one about the room, and `ClimateDevice.showRoom` shows it with particles.
 - **The block must not be a heat source too,** or it reaches 8 blocks in all directions as well. If it has a block entity, add it to the tag [`raureif_zeit:harmless_machines`](../packs/aging.md#machines), so that stones beside it still age.
+
+## A device that draws what the room needs
+
+`ClimateDevice.powered(job, range, rangeOutdoors, length, rated, factor)` is for energy that can be drawn in any amount. It asks a `PowerSupply` and not a `Supply`, and all amounts are watts, or watts for one tick:
+
+- **`left()`** is what you have stored, and **`use(amount)`** takes what was used. How many watts one unit of your energy is, is up to you. Strom takes 200 W for 1 FE per tick.
+- **`rated`** is the most that it draws, and **`factor`** how much heat it moves with each watt: 1 for a heater, 3 for the air conditioner of Strom.
+- **The target is the temperature in the room** and not outside.
+- **`drawn()`, `needed()` and `reached()`** are for your screen: what it draws, what the room needs, and how warm or cold it gets.
+- **Call `onEnergy()`** when energy has come in, or a new cable would only help after 10 seconds. It is cheap.
+- **Save your energy after `device.save`,** because that takes what it has used until now.
+- **If it is too weak, that counts.** Below 10 °C, or above 30 °C for cooling, `isWarmed` and `isCooled` are false. Devices in one closed room add up.
 
 ## Only the heat
 
@@ -81,11 +93,14 @@ If your machine has rules of its own, tell Kern itself what it gives to its surr
 | Something warm or cold | `ClimateSource.warm(range)` and `ClimateSource.cold(range)`, from 1 to 16 blocks |
 | Only on one side | `.toward(direction)`, for all that is in front of that side |
 | A device of several blocks | `.length(blocks)`, so that it is not a wall for its own heat |
+| Something that may be too weak | `.reaching(celsius, watts)`. Without it, it is always warm or cold enough |
 | Nothing for now, but keep an eye on the room | `.inactive()` |
+| Know whether it has any effect | `ClimateApi.get().isDeviceAllowed(level, pos)`. False if the server has left out your mod. `ClimateDevice` asks by itself |
 | Know the room around it | `ClimateApi.get().room(level, pos)`, about a second after the device has come |
 | Know how much power a room needs | `RoomPower`, in watts, by the size, the walls and the temperature outside |
 | Know whether something keeps the cold away from a place | `ClimateApi.get().isWarmed(level, pos)`, for blocks and devices |
 | Know whether something keeps the heat away | `ClimateApi.get().isCooled(level, pos)` |
+| Know how many degrees it is at least or at most because of that | `ClimateApi.get().warmth(level, pos)` and `coolness(level, pos)`, infinite beside a campfire |
 | Know whether the roof is greenhouse glass | `ClimateApi.get().hasGreenhouseRoof(level, pos)` |
 
 - **Call `setSources` when the block entity is loaded, when something changes, and when it is removed.** Kern saves nothing, and forgets the devices of a chunk that is unloaded. Calling it every second does no harm.

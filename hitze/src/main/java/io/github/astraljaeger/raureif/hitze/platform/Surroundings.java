@@ -107,16 +107,18 @@ final class Surroundings {
     /**
      * What roof, heat sources and range mean, the same for players and animals. The search for a heat source only takes place
      * if it is too cold without one. A heat source never makes it too hot, because nobody has to go closer than they like. For the
-     * same reason, something that cools is always enough against the heat.
+     * same reason, something that cools never makes it too cold. An electric device that is too weak only helps a little.
      */
     private static float discomfort(Place place, float outside, boolean roof, ComfortRange range, boolean burning) {
         float felt = Comfort.felt(outside, roof, place.pos().getY());
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
-        if (discomfort < 0 && (burning || place.isHeated())) {
-            float heated = Math.min(Comfort.nearHeat(felt), range.hottest());
-            return Comfort.discomfort(heated, range.coldest(), range.hottest());
+        if (discomfort < 0) {
+            float warmth = burning ? Float.POSITIVE_INFINITY : place.warmth();
+            felt = Math.min(Comfort.nearHeat(felt, warmth), range.hottest());
+        } else if (discomfort > 0) {
+            felt = Comfort.nearCooling(felt, place.coolness(), range.coldest(), range.hottest());
         }
-        return discomfort > 0 && place.isCooled() ? 0f : discomfort;
+        return Comfort.discomfort(felt, range.coldest(), range.hottest());
     }
 
     /** Without heat sources, devices that cool and water. */
