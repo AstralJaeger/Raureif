@@ -6,7 +6,7 @@ plugins {
 // they are signed and get into the GitHub release like everything else.
 val presetsZip = tasks.register<Zip>("presetsZip") {
     from(rootProject.layout.projectDirectory.dir("presets"))
-    from(rootProject.layout.projectDirectory.file("LICENSE"))
+    from(rootProject.layout.projectDirectory.files("LICENSE", "NOTICE"))
     archiveBaseName = "raureif_kern"
     archiveClassifier = "presets"
     destinationDirectory = layout.buildDirectory.dir("presets")

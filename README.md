@@ -8,6 +8,8 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 
 **New here?** [Your first year](wiki/guide/your-first-year.md) tells you what to do on day 1, and what to have ready before winter.
 
+**May I use it in my modpack?** [Yes. You do not need to ask.](#may-i-use-it-in-my-modpack)
+
 | Mod | The name means | What it does |
 | --- | --- | --- |
 | Raureif: Kern | Core | The calendar with four seasons, and how warm it is in each place. All other mods except Weite and Wege need it. |
@@ -30,7 +32,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-aged.jpg) Zeit: the same wall after a long time |
 | ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge-sign.jpg) Wege: its sign shows the way to a village |
 
-Wetter, Hitze, Glut, Strom, Warte, Wasser, Dunst and Zeit do not need each other, but Warte has nothing to see without Wetter. Start with Kern, Wetter and Hitze if you only want a few.
+Wetter, Hitze, Glut, Strom, Warte, Wasser, Dunst and Zeit do not need each other. But Warte has nothing to see without Wetter, and Glut and Strom are only useful with Wetter or Hitze. Start with Kern, Wetter and Hitze if you only want a few. [Which ones do I want?](https://raureif.astraljaeger.dev/guide/install/#which-ones-do-i-want)
 
 A Brücke, German for bridge, connects Raureif with one other mod:
 
@@ -46,41 +48,23 @@ A Brücke, German for bridge, connects Raureif with one other mod:
 
 | You want | Take it from |
 | --- | --- |
-| To play, without putting anything together. **This is right for most people.** | The modpack [Raureif: Public Test](https://raureif.astraljaeger.dev/rpt/), for Prism Launcher. It has all eight mods and a few large machine mods, and updates itself. |
-| Single mods, for your own pack | The [releases on GitHub](https://github.com/AstralJaeger/Raureif/releases), for all mods and Brücken. Follow the steps below. |
+| To play, without putting anything together. **This is right for most people.** | The modpack [Raureif: Public Test](https://raureif.astraljaeger.dev/rpt/), for Prism Launcher. It has most of our mods and a few large machine mods, and updates itself. |
+| Single mods, for your own pack | The [releases on GitHub](https://github.com/AstralJaeger/Raureif/releases), for all mods and Brücken |
 | The mods on CurseForge | Soon. People there look at each file before everybody can see it. The pages: [Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern), [Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter), [Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze), [Glut](https://www.curseforge.com/minecraft/mc-mods/raureif-glut), [Strom](https://www.curseforge.com/minecraft/mc-mods/raureif-strom), [Warte](https://www.curseforge.com/minecraft/mc-mods/raureif-warte), [Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser), [Dunst](https://www.curseforge.com/minecraft/mc-mods/raureif-dunst), [Zeit](https://www.curseforge.com/minecraft/mc-mods/raureif-zeit), [Weite](https://www.curseforge.com/minecraft/mc-mods/raureif-weite), [Wege](https://www.curseforge.com/minecraft/mc-mods/raureif-wege) and [Brücke Create](https://www.curseforge.com/minecraft/mc-mods/raureif-brucke-create). Until then, take the files from GitHub. |
 
-To put single mods into your own pack:
+**[Install Raureif](https://raureif.astraljaeger.dev/guide/install/)** says step by step how, who needs which mod, which ones go well together, and what happens in a world that you already have.
 
-1. Install NeoForge 21.1.268 or newer for Minecraft 1.21.1.
-2. On GitHub, take the file that the text of the release names. The others are for developers.
-3. Put Kern and the mods you want into the `mods` folder. Only Weite and Wege do not need Kern.
-4. On a server, every player needs the same Raureif mods as the server. Only Weite, Wege and the Brücken for Cold Sweat and KubeJS are different: there, the server is enough.
-
-To check that a file really comes from here, run `gh attestation verify <file> --repo AstralJaeger/Raureif` with the [GitHub CLI](https://cli.github.com). It also works [with the signature](CONTRIBUTING.md#check-a-file).
+- **You need** NeoForge 21.1.268 or newer for Minecraft 1.21.1, and Kern. Only Weite and Wege do not need Kern.
+- **On a server,** every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken for Cold Sweat and KubeJS, the server is enough.
+- **Never remove Weite from a world that was created with it.** For all others, the page says what to look out for.
 
 **Incompatible with Serene Seasons, Homeostatic Seasons and Ecliptic Seasons.** Running them side by side is not supported: next to one of them, all Raureif mods except Weite and Wege switch themselves off. Keep Weite if your world was created with it. [More about this](wiki/guide/other-season-mods.md)
 
 Next to Cold Sweat, Tough As Nails and similar mods, Hitze lets the other mod decide how warm or cold you are. [More about this](wiki/guide/other-temperature-mods.md)
 
-### In a world that you already have
+## May I use it in my modpack?
 
-You can add every mod to an existing world, and remove it again. The one exception: never remove Weite from a world that was created with it. Make a copy of the world first, as always.
-
-| Mod | If you add it | If you remove it |
-| --- | --- | --- |
-| Kern | The calendar begins on the first day of spring. | The other mods except Weite and Wege need it, so remove them too. |
-| Wetter | Snow and ice soon fit the season, also in old places. Snow that you have placed outdoors can melt. | **Wait for summer first.** Snow and ice that are left never melt in warm places, frozen streams stay packed ice, and grass below deep snow turns to dirt. |
-| Hitze | Nothing changes in the world. | Armour only loses its linings. Loose linings are gone. |
-| Glut | Nothing changes. You build its blocks yourself. | Its heaters, coolers and glass are gone, with the fuel in them. |
-| Strom | Nothing changes. You build its blocks yourself. | Its heaters and air conditioners are gone. |
-| Warte | Nothing changes. You build its station yourself. | Its stations, calendars and barometers are gone. |
-| Wasser | Small ponds are limited from now on, and full at first. | All water renews again. |
-| Dunst | The air is clean at first. | Nothing is left. |
-| Zeit | Your buildings begin to age. | Mossy and cracked blocks stay as they are. |
-| Weite | Nothing changes. Only new worlds are larger. | **Never remove it from a world that was created with it.** New land would no longer fit to the old, with cliffs and straight borders. |
-| Wege | Remains only appear in land that nobody has seen yet. | Remains stay. They are ordinary blocks of the game. |
-| Brücken | They work at once. | The heaters and coolers of Brücke Create are gone. Nothing else is left. |
+**Yes. You do not need to ask.** That is so for public and private packs, servers and videos, also if you earn money with them. Please name the mods, the project and the author, with a link. Settings, datapacks and scripts are welcome. [More about this](https://raureif.astraljaeger.dev/packs/modpacks/), also for changed versions.
 
 ## Where to find what
 
@@ -127,7 +111,7 @@ The ideas and decisions come from the maintainer. Most of the code, the texts an
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](LICENSE), with a short [NOTICE](NOTICE) that says where it comes from. Please give a changed version a name and a logo of its own.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 

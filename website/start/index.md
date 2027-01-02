@@ -79,7 +79,7 @@ Raureif gives Minecraft a real year: crops follow the temperature, rain turns in
 
 ## Which mods there are
 
-Take only those that you want. All need Kern, except for Weite and Wege.
+Take only those that you want. All need Kern, except for Weite and Wege. **[Which ones do I want?](guide/install.md#which-ones-do-i-want)**
 
 | Mod | What it does |
 | --- | --- |
@@ -103,11 +103,15 @@ Three more connect them with [Create](guide/with-create.md), [Cold Sweat](guide/
 
 For Minecraft 1.21.1 on NeoForge. **These are alphas,** so make copies of your world.
 
-- **You want to play?** Take the [Public Test](rpt/index.md). It is a small modpack with all eight mods, which updates itself. That is right for most people.
-- **You want single mods for your own pack?** They are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). [How to install them](https://github.com/AstralJaeger/Raureif#install)
-- **You prefer CurseForge?** Soon. [All mods have a page there](https://github.com/AstralJaeger/Raureif#install), but people at CurseForge look at each file first.
+- **You want to play?** Take the [Public Test](rpt/index.md). It is a small modpack with most of our mods, which updates itself. That is right for most people.
+- **You want single mods for your own pack?** They are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). [How to install them, and who needs which](guide/install.md)
+- **You prefer CurseForge?** Soon. [The pages](guide/install.md#who-needs-which-mod) are there, but people at CurseForge look at each file first.
 
 On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken for Cold Sweat and KubeJS, the server is enough.
+
+## May I use it in my modpack?
+
+**Yes. You do not need to ask.** That is so for public and private packs, servers and videos, also if you earn money with them. Please name the mods, the project and the author, with a link. [More about this](packs/modpacks.md)
 
 **Found a bug, or have an idea?** [Tell us on GitHub](https://github.com/AstralJaeger/Raureif/issues/new/choose). You do not have to know what causes it.
 

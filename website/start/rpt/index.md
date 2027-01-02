@@ -8,7 +8,7 @@ hide:
 
 # Raureif: Public Test
 
-A small modpack with all eight Raureif mods, a few large machine mods and a wide world to freeze in. It is an alpha, so things will go wrong. That is what you are here for: **you are the test persons.** There is no control group, and winter has read no safety rules.
+A small modpack with most Raureif mods, a few large machine mods and a wide world to freeze in. It is an alpha, so things will go wrong. That is what you are here for: **you are the test persons.** There is no control group, and winter has read no safety rules.
 
 ## Install it
 
