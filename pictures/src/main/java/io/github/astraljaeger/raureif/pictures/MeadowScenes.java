@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.pictures;
 
 import io.github.astraljaeger.raureif.dunst.platform.DunstScene;
 import io.github.astraljaeger.raureif.warte.platform.WarteScene;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
@@ -304,8 +306,8 @@ final class MeadowScenes {
         stage.camera(() -> view);
         // Only now, because they belong to the player, and a cat does not stay where its owner is far away.
         stage.server("let the cats in", 30, level -> {
-            addCat(level, CATS.get(0), CatVariant.TABBY, starts.get(0));
-            addCat(level, CATS.get(1), CatVariant.RED, starts.get(1));
+            addCat(level, CATS.get(0), CatVariant.ALL_BLACK, starts.get(0).getBottomCenter());
+            addCat(level, CATS.get(1), CatVariant.TABBY, starts.get(1).getBottomCenter());
         });
         stage.waitForCats(CATS);
         stage.camera(() -> view); // a cat can have pushed the player on its way
@@ -355,16 +357,59 @@ final class MeadowScenes {
         return new Site(level, COTTAGE).at(0, 0, -2);
     }
 
-    private static void addCat(ServerLevel level, String name, ResourceKey<CatVariant> variant, BlockPos pos) {
+    private static Cat addCat(ServerLevel level, String name, ResourceKey<CatVariant> variant, Vec3 place) {
         Cat cat = EntityType.CAT.create(level);
         cat.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(variant));
         cat.setCustomName(Component.literal(name));
         cat.tame(level.getServer().getPlayerList().getPlayers().getFirst());
-        cat.moveTo(pos.getBottomCenter());
+        cat.moveTo(place);
         level.addFreshEntity(cat);
+        return cat;
+    }
+
+    /**
+     * The two cats of the maintainer, as they really look. First with the coats of the game, and then the same cats with other coats
+     * and with the names that make them look like that. Not published, because players should find it themselves.
+     */
+    static void realCats(Stage stage) {
+        Shot[] shots = new Shot[2];
+        List<Cat> cats = new ArrayList<>();
+        stage.world(World.MEADOW);
+        stage.place("the cottage", level -> COTTAGE);
+        stage.server("build a cottage", 60, level -> {
+            Site site = new Site(level, COTTAGE);
+            buildCottage(site);
+            site.fill(0, -2, 1, 0, -1, 1, Blocks.AIR); // for the feet of the player, or the floor would push the camera away
+        });
+        stage.date("winter", 18, FORENOON);
+        stage.camera(() -> View.at(point(COTTAGE, 0.5, 0.5, 1.6), point(COTTAGE, 0.5, 0.42, -0.5), 40));
+        // On both sides of the fire, because its flames move.
+        stage.server("let the cats sit down", 30, level -> {
+            cats.add(addCat(level, CATS.get(0), CatVariant.ALL_BLACK, point(COTTAGE, -0.35, 0, -0.5)));
+            cats.add(addCat(level, CATS.get(1), CatVariant.TABBY, point(COTTAGE, 1.35, 0, -0.5)));
+            for (Cat cat : cats) {
+                cat.setNoAi(true); // or they would look around
+                cat.setOrderedToSit(true);
+                cat.setInSittingPose(true);
+            }
+        });
+        stage.pause("let them appear", 40);
+        stage.takeToCompare("cats-of-the-game", shot -> shots[0] = shot);
+        stage.server("give them their real names", 30, level -> {
+            for (Cat cat : cats) {
+                cat.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariant.WHITE));
+                cat.setCustomName(Component.literal("_" + cat.getCustomName().getString()));
+            }
+        });
+        stage.pause("let them change", 40);
+        stage.takeToCompare("cats-real", shot -> shots[1] = shot);
+        stage.check("the real cats", () -> Checks.realCats(
+                shots[0].picture(), shots[1].picture(), stage.part("_" + CATS.get(0)), stage.part("_" + CATS.get(1))));
     }
 
     private static void buildCottage(Site site) {
+        // Those of the last scene would still be at the fire
+        site.level.getEntitiesOfClass(Cat.class, new AABB(site.at(0, 0, 0)).inflate(16)).forEach(Cat::discard);
         site.clear(-20, -14, 26, 20);
         site.wood(-70, -70, 70, -16, 110);
         // 7 x 7 x 3 blocks of air between bricks and wood

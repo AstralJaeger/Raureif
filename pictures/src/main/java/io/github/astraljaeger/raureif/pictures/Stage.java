@@ -45,6 +45,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -445,6 +446,33 @@ final class Stage {
         return findings
                 .atLeast("places where they lie", cats(names).map(Entity::blockPosition).distinct().count(), names.size())
                 .atLeast("strength of the snowfall", minecraft.level.getRainLevel(1), 0.9);
+    }
+
+    /** Where a cat is in the last picture. */
+    Picture.Part part(String name) {
+        Cat cat = cats(List.of(name)).findFirst().orElseThrow(() -> new IllegalStateException(name + " is not there"));
+        AABB box = cat.getBoundingBox();
+        double left = 1;
+        double top = 1;
+        double right = 0;
+        double bottom = 0;
+        for (int corner = 0; corner < 8; corner++) {
+            double[] point = view.lens().find(view.offset(new Vec3(
+                    (corner & 1) == 0 ? box.minX : box.maxX,
+                    (corner & 2) == 0 ? box.minY : box.maxY,
+                    (corner & 4) == 0 ? box.minZ : box.maxZ)));
+            left = Math.min(left, point[0]);
+            top = Math.min(top, point[1]);
+            right = Math.max(right, point[0]);
+            bottom = Math.max(bottom, point[1]);
+        }
+        int width = minecraft.getMainRenderTarget().width;
+        int height = minecraft.getMainRenderTarget().height;
+        return new Picture.Part(
+                (int) Math.max(0, left * width),
+                (int) Math.max(0, top * height),
+                (int) Math.min(width, right * width),
+                (int) Math.min(height, bottom * height));
     }
 
     private boolean isInSight(Entity entity, double left, double right) {

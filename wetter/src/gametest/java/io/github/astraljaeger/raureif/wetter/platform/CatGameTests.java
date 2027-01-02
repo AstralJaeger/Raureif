@@ -1,8 +1,15 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -236,7 +243,7 @@ public final class CatGameTests {
             Cat stranger = cat(session, 5, 8, "Garfield");
             warn(session);
             tickUntilAllLie(session, "the first one", stranger);
-            Cat findus = cat(session, 2, 2, "Findus");
+            Cat findus = cat(session, 2, 2, "_Findus");
             Cat aristoteles = cat(session, 13, 13, "Aristoteles");
             tickUntilAllLie(session, "three at one fire", stranger, findus, aristoteles);
             for (Cat cat : new Cat[] {stranger, findus, aristoteles}) {
@@ -244,6 +251,27 @@ public final class CatGameTests {
                 helper.assertValueEqual(blocks == 1, cat != stranger, cat.getName().getString() + " right beside it");
             }
             helper.assertFalse(findus.blockPosition().equals(aristoteles.blockPosition()), "not one on top of the other");
+        }
+        helper.succeed();
+    }
+
+    /** They lie above the coat of the game, so everything else has to be empty. */
+    @GameTest(template = TEMPLATE)
+    public static void realCatsHaveTheirMarks(GameTestHelper helper) throws IOException {
+        for (var marks : Map.of("findus", Set.of("28 4"), "aristoteles", Set.of("8 6", "9 6")).entrySet()) {
+            try (InputStream file = WetterMod.class.getResourceAsStream("/assets/raureif_wetter/textures/entity/cat/" + marks.getKey() + ".png")) {
+                BufferedImage image = ImageIO.read(file);
+                Set<String> found = new HashSet<>();
+                for (int i = 0; i < image.getWidth() * image.getHeight(); i++) {
+                    int x = i % image.getWidth();
+                    int y = i / image.getWidth();
+                    if (image.getRGB(x, y) >>> 24 != 0) {
+                        found.add(x + " " + y);
+                    }
+                }
+                helper.assertValueEqual(image.getWidth() + "x" + image.getHeight(), "64x32", "size for " + marks.getKey());
+                helper.assertValueEqual(found, marks.getValue(), "pixels of " + marks.getKey());
+            }
         }
         helper.succeed();
     }

@@ -41,8 +41,8 @@ final class CatsByTheFire extends Goal {
     private static final TagKey<Block> ALSO_WARM =
             TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(WetterMod.ID, "cats_like"));
 
-    /** The cats of the maintainer. They get the best place. */
-    private static final Set<String> SPECIAL = Set.of("findus", "aristoteles");
+    /** The cats of the maintainer. They get the best place. With an underscore, they also look like them, see {@link RealCats}. */
+    private static final Set<String> SPECIAL = Set.of("findus", "aristoteles", "_findus", "_aristoteles");
 
     /** As for lying on a bed. Only fish is more important. */
     private static final int PRIORITY = 5;

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntBinaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -135,6 +136,29 @@ record Picture(int width, int height, int[] colours) {
             }
         }
         return (double) sum / count;
+    }
+
+    /**
+     * Compares a part of it with the same part of another picture of the same size.
+     *
+     * @param value of the two colours of a pixel
+     * @return the sum of these values
+     */
+    int sum(Picture after, Part part, IntBinaryOperator value) {
+        int sum = 0;
+        for (int y = part.top; y < part.bottom; y++) {
+            for (int x = part.left; x < part.right; x++) {
+                sum += value.applyAsInt(at(x, y), after.at(x, y));
+            }
+        }
+        return sum;
+    }
+
+    /** In pixels. The right and the lower end do not belong to it. */
+    record Part(int left, int top, int right, int bottom) {
+        int size() {
+            return (right - left) * (bottom - top);
+        }
     }
 
     int at(int x, int y) {
