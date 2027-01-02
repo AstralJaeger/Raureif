@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 final class StationBlockEntity extends BlockEntity {
     private static final String WATCHING_SINCE = "watching_since";
     private static final String RANG_AT = "rang_at";
+    private static final String RANG_FOR = "rang_for";
 
     /** For {@link #watchingSince}: there is a roof. */
     private static final long NEVER = -1;
@@ -24,6 +25,9 @@ final class StationBlockEntity extends BlockEntity {
 
     /** When the signal went on, in game time, or {@link #NEVER} after the villagers have been freed. */
     private long rangAt = NEVER;
+
+    /** The start of the danger for which the signal went on. Another one can have come while the chunk was not loaded. */
+    private long rangFor = StationReading.NO_DANGER;
 
     StationBlockEntity(BlockPos pos, BlockState state) {
         super(WarteMod.STATION_ENTITY.get(), pos, state);
@@ -51,11 +55,17 @@ final class StationBlockEntity extends BlockEntity {
             case ROOF -> watchSince(NEVER);
             case UNKNOWN, NO_WEATHER -> {} // nothing that a player has done wrong, so nothing is lost
         }
+        Sign before = state.getValue(StationBlock.SIGN);
         Sign sign = reading.sign();
-        if (state.getValue(StationBlock.SIGN) != sign) {
+        if (before == Sign.DANGER && sign == Sign.DANGER && reading.danger() != rangFor) {
+            // A bell only rings when the signal goes on. So it is off until the next look, or a repeater would not notice.
+            sign = Sign.COMING;
+        }
+        if (before != sign) {
             level.setBlockAndUpdate(worldPosition, state.setValue(StationBlock.SIGN, sign));
             if (sign == Sign.DANGER) {
                 rangAt = now;
+                rangFor = reading.danger();
                 setChanged();
             }
         }
@@ -79,6 +89,7 @@ final class StationBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putLong(WATCHING_SINCE, watchingSince);
         tag.putLong(RANG_AT, rangAt);
+        tag.putLong(RANG_FOR, rangFor);
     }
 
     @Override
@@ -86,5 +97,6 @@ final class StationBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         watchingSince = tag.contains(WATCHING_SINCE) ? tag.getLong(WATCHING_SINCE) : NEVER;
         rangAt = tag.contains(RANG_AT) ? tag.getLong(RANG_AT) : NEVER;
+        rangFor = tag.contains(RANG_FOR) ? tag.getLong(RANG_FOR) : StationReading.NO_DANGER;
     }
 }

@@ -127,7 +127,7 @@ public final class VillagerGameTests {
                 .thenSucceed();
     }
 
-    /** The same villager and the same bell, but with a station. */
+    /** The same villager and the same bell, but with a station. Its chunk is loaded again meanwhile, while that of the villager stays. */
     @GameTest(template = TEMPLATE, batch = "warte_all_clear", skyAccess = true, timeoutTicks = 2_000)
     public static void theStationFreesThoseWithoutABed(GameTestHelper helper) {
         Room room = Room.build(helper);
@@ -146,7 +146,10 @@ public final class VillagerGameTests {
                     StuckVillagers.free(room.level, station);
                     helper.assertTrue(remembersBell(villager), "nobody is disturbed while they may still hide");
                 })
-                .thenExecuteAfter(5, () -> helper.assertTrue(isHiding(villager), "10 seconds after the bell"))
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(isHiding(villager), "10 seconds after the bell");
+                    StationGameTests.reload(room.level, station);
+                })
                 .thenExecuteAfter(400, () -> {
                     helper.assertValueEqual(
                             room.level.getBlockState(station).getValue(StationBlock.SIGN), Sign.DANGER, "the signal stays on");

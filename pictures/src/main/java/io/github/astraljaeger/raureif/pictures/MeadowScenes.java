@@ -158,8 +158,9 @@ final class MeadowScenes {
         View view = View.at(point(GREENHOUSE, 7.5, 3.6, 10.5), point(GREENHOUSE, 3.5, 1.8, 0), View.USUAL_FIELD);
         greenhouse(stage, "greenhouse", GREENHOUSE, view, site -> {
             buildGreenhouse(site, Blocks.GLASS);
-            // The fire in the middle warms all of it. Its light keeps snow away from the walls, but not from the field.
-            site.set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+            // It warms all of it. Right in the middle, its light would keep a single block before the front wall free of snow.
+            site.set(0, -1, -1, Blocks.STONE_BRICKS);
+            site.set(0, 0, -1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
         });
     }
 
@@ -473,7 +474,8 @@ final class MeadowScenes {
         stage.place("the lookout", level -> LOOKOUT);
         stage.server("build a lookout", 60, level -> buildLookout(new Site(level, LOOKOUT)));
         stage.date("winter", 5, FORENOON);
-        stage.camera(() -> View.at(point(LOOKOUT, 2.9, 6.2, 4), point(LOOKOUT, 0.4, 5.1, 0.5), View.USUAL_FIELD));
+        // From below the edge of the roof, so that they stand against the sky, and no snow on the roof can hide them
+        stage.camera(() -> View.at(point(LOOKOUT, 1.7, 2.7, 3.7), point(LOOKOUT, 0.6, 3.9, 0.5), View.USUAL_FIELD));
         stage.take("station-calm", shot -> shots[0] = shot);
 
         stage.plannedDay("winter", 8, FORENOON);
@@ -491,26 +493,27 @@ final class MeadowScenes {
     }
 
     private static BlockPos stationOf(ServerLevel level) {
-        return new Site(level, LOOKOUT).at(0, 4, 0);
+        return new Site(level, LOOKOUT).at(0, 3, 0);
     }
 
+    /** A small house with a flat roof. All three stand on its front edge, and the wood is far behind it. */
     private static void buildLookout(Site site) {
         site.clear(-20, -14, 20, 20);
-        site.wood(-70, -70, 70, -16, 110);
-        site.fill(-3, 0, -3, 3, 2, 3, Blocks.STONE_BRICKS);
-        site.fill(-2, 0, -2, 2, 2, 2, Blocks.AIR);
-        site.fill(-3, 3, -3, 3, 3, 3, Blocks.SPRUCE_PLANKS);
-        site.fill(-3, 4, -3, 3, 4, -3, Blocks.SPRUCE_FENCE);
+        site.wood(-70, -70, 70, -45, 60);
+        site.fill(-4, 0, -6, 4, 1, 0, Blocks.BRICKS);
+        site.fill(-3, 0, -5, 3, 1, -1, Blocks.AIR);
+        site.fill(-4, 2, -6, 4, 2, 0, Blocks.STONE_BRICKS);
+        site.fill(-1, 1, 0, 1, 1, 0, Blocks.GLASS);
         Block station = block("raureif_warte:weather_station");
         site.set(
                 0,
-                4,
+                3,
                 0,
                 withValue(station.defaultBlockState(), station.getStateDefinition().getProperty("barometer"), "true")
                         .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        site.set(1, 4, 0, Blocks.BELL);
-        site.set(-1, 4, 0, Blocks.REDSTONE_LAMP);
-        WarteScene.letItLearn(site.level, site.at(0, 4, 0));
+        site.set(1, 3, 0, Blocks.BELL);
+        site.set(-1, 3, 0, Blocks.REDSTONE_LAMP);
+        WarteScene.letItLearn(site.level, site.at(0, 3, 0));
     }
 
     // The factory

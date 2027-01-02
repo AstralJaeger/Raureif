@@ -81,7 +81,8 @@ final class StationBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (placer instanceof ServerPlayer builder && !ClimateApi.get().isSheltered(builder.serverLevel(), pos)) {
+        ClimateApi climate = ClimateApi.get();
+        if (placer instanceof ServerPlayer builder && climate.isActive() && !climate.isSheltered(builder.serverLevel(), pos)) {
             PLACED_OUTSIDE.trigger(builder);
         }
     }

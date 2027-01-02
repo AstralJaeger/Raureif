@@ -24,6 +24,9 @@ public final class CatGameTests {
     /** Longer than a cat waits between two looks, and than it walks. */
     private static final int A_WHILE = 500;
 
+    /** Ticks without any cat that gets up. */
+    private static final int QUIET = 40;
+
     private static final BlockState FIRE = Blocks.CAMPFIRE.defaultBlockState();
 
     private CatGameTests() {}
@@ -61,10 +64,15 @@ public final class CatGameTests {
         }
     }
 
-    /** They walk at random moments and push each other, so nobody knows how long it takes. */
+    /**
+     * They walk at random moments and push each other, so nobody knows how long it takes. A cat that has just been pushed out of its
+     * place only gets up in the next tick, so all of them have to lie still for a moment.
+     */
     private static void tickUntilAllLie(EventSession session, String what, Cat... cats) {
+        int still = 0;
         for (int i = 0; i < 8 * A_WHILE; i++) {
-            if (Stream.of(cats).allMatch(Cat::isLying)) {
+            still = Stream.of(cats).allMatch(Cat::isLying) ? still + 1 : 0;
+            if (still > QUIET) {
                 return;
             }
             tick(session, 1, cats);

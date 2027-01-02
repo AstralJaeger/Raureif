@@ -17,11 +17,13 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param reach how far it sees, in ticks
  * @param isFarthest whether it will never see farther, unless somebody builds something into it
- * @param hasSignal whether it gives a redstone signal
+ * @param danger when the danger starts for which it gives a redstone signal, or {@link #NO_DANGER}
  * @param outlooks in the order of their start
  */
 record StationReading(
-        Status status, long reach, boolean isFarthest, boolean hasBarometer, boolean hasSignal, List<Outlook> outlooks) {
+        Status status, long reach, boolean isFarthest, boolean hasBarometer, long danger, List<Outlook> outlooks) {
+    static final long NO_DANGER = -1;
+
     enum Status {
         /** No mod here plans the weather, or Raureif is switched off. */
         UNKNOWN,
@@ -35,7 +37,7 @@ record StationReading(
     record Outlook(Forecast.Kind kind, @Nullable Component name, Distance distance, boolean reachesHere, boolean isHarmful) {}
 
     private static StationReading blind(Status status, boolean hasBarometer) {
-        return new StationReading(status, 0, false, hasBarometer, false, List.of());
+        return new StationReading(status, 0, false, hasBarometer, NO_DANGER, List.of());
     }
 
     /** @param watched ticks for which the station has watched the open sky */
@@ -54,16 +56,17 @@ record StationReading(
         if (climate.isSheltered(level, pos)) {
             return blind(Status.ROOF, hasBarometer);
         }
-        boolean hasSignal = false;
-        for (Forecast each : forecasts) {
-            hasSignal |= each.reachesHere() && each.isHarmful() && Signal.isOn(now, reach, each.warning(), each.end());
-        }
+        long danger = forecasts.stream()
+                .filter(each -> each.reachesHere() && each.isHarmful() && Signal.isOn(now, reach, each.warning(), each.end()))
+                .mapToLong(Forecast::start)
+                .findFirst()
+                .orElse(NO_DANGER);
         return new StationReading(
                 Status.WATCHING,
                 reach,
                 reach == Reach.most(seasonLength, hasBarometer),
                 hasBarometer,
-                hasSignal,
+                danger,
                 forecasts.stream().map(each -> outlook(each, now)).toList());
     }
 
@@ -77,10 +80,14 @@ record StationReading(
                 forecast.isHarmful());
     }
 
+    boolean hasSignal() {
+        return danger != NO_DANGER;
+    }
+
     Sign sign() {
         if (status != Status.WATCHING) {
             return Sign.BLIND;
         }
-        return hasSignal ? Sign.DANGER : outlooks.stream().anyMatch(Outlook::reachesHere) ? Sign.COMING : Sign.CALM;
+        return hasSignal() ? Sign.DANGER : outlooks.stream().anyMatch(Outlook::reachesHere) ? Sign.COMING : Sign.CALM;
     }
 }

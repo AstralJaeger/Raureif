@@ -25,6 +25,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -104,6 +105,8 @@ public final class StationGameTests {
             site.expect(Sign.COMING, "before the signal");
             TestWeather.fix(List.of(TestWeather.storm(level, 6_000, true, true)));
             site.expect(Sign.DANGER, "5 minutes before the warning");
+            TestWeather.fix(List.of());
+            site.expect(Sign.CALM, "when it is called off");
             TestWeather.fix(List.of(TestWeather.storm(level, -14_399, true, true)));
             site.expect(Sign.DANGER, "in its last tick");
             TestWeather.fix(List.of(TestWeather.storm(level, 0, true, false)));
@@ -177,21 +180,37 @@ public final class StationGameTests {
         helper.succeed();
     }
 
+    /** As with its chunk: only what is saved stays. */
+    static void reload(ServerLevel level, BlockPos pos) {
+        var saved = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
+        level.removeBlockEntity(pos);
+        level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess()));
+    }
+
     /** From the first tick on, by itself. A chunk that is loaded again must not ring again. */
-    @GameTest(template = TEMPLATE, batch = "warte_bell", skyAccess = true, timeoutTicks = 2_000)
+    @GameTest(template = TEMPLATE, batch = "warte_bell", skyAccess = true, timeoutTicks = 3_000)
     public static void aBellRingsOnceForEachDanger(GameTestHelper helper) {
         Site site = Site.build(helper);
         ServerLevel level = site.level;
         BlockPos bell = site.pos.east();
         level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+        BlockPos repeater = site.pos.west();
+        BlockPos farBell = repeater.west();
+        level.setBlockAndUpdate(repeater.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(repeater, Blocks.REPEATER.defaultBlockState().setValue(RepeaterBlock.FACING, Direction.EAST));
+        level.setBlockAndUpdate(farBell, Blocks.BELL.defaultBlockState());
         int[] strokes = new int[1];
+        int[] farStrokes = new int[1];
         Consumer<VanillaGameEvent> count = event -> {
-            if (event.getVanillaEvent().value() == GameEvent.BLOCK_CHANGE.value() && BlockPos.containing(event.getEventPosition()).equals(bell)) {
-                strokes[0]++;
+            if (event.getVanillaEvent().value() == GameEvent.BLOCK_CHANGE.value()) {
+                BlockPos rings = BlockPos.containing(event.getEventPosition());
+                strokes[0] += rings.equals(bell) ? 1 : 0;
+                farStrokes[0] += rings.equals(farBell) ? 1 : 0;
             }
         };
         NeoForge.EVENT_BUS.addListener(VanillaGameEvent.class, count);
         List<Forecast> danger = List.of(TestWeather.storm(level, 0, true, true));
+        List<Forecast> another = List.of(TestWeather.storm(level, 100, true, true));
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
                     helper.assertValueEqual(site.state().getValue(StationBlock.SIGN), Sign.CALM, "it has looked by itself");
@@ -200,22 +219,34 @@ public final class StationGameTests {
                 .thenExecuteAfter(StationBlock.PAUSE, () -> helper.assertValueEqual(strokes[0], 1, "strokes at first"))
                 .thenExecuteAfter(2 * StationBlock.PAUSE, () -> {
                     helper.assertValueEqual(strokes[0], 1, "strokes while the signal stays on");
-                    var saved = site.station().saveWithFullMetadata(level.registryAccess());
-                    level.removeBlockEntity(site.pos);
-                    level.setBlockEntity(BlockEntity.loadStatic(site.pos, site.state(), saved, level.registryAccess()));
+                    reload(level, site.pos);
                 })
                 .thenExecuteAfter(StationBlock.PAUSE, () -> {
                     helper.assertValueEqual(strokes[0], 1, "strokes after loading");
                     helper.assertTrue(site.look().reach() > 3 * StationBlock.PAUSE, "it still knows since when it watches");
+                    reload(level, site.pos);
+                    TestWeather.fix(another);
+                })
+                .thenExecuteAfter(2 * StationBlock.PAUSE, () -> {
+                    helper.assertValueEqual(strokes[0], 2, "strokes for a danger that came while it was not loaded");
+                    helper.assertValueEqual(farStrokes[0], 2, "the same behind a repeater");
+                    helper.assertValueEqual(site.state().getValue(StationBlock.SIGN), Sign.DANGER, "the signal is on again");
+                })
+                .thenExecuteAfter(2 * StationBlock.PAUSE, () -> {
+                    helper.assertValueEqual(strokes[0], 2, "strokes while that one goes on");
                     TestWeather.fix(List.of());
                 })
                 .thenExecuteAfter(StationBlock.PAUSE, () -> {
-                    helper.assertValueEqual(strokes[0], 1, "strokes when it is over");
+                    helper.assertValueEqual(strokes[0], 2, "strokes when it is over");
                     TestWeather.fix(danger);
                 })
                 .thenExecuteAfter(StationBlock.PAUSE, () -> {
                     NeoForge.EVENT_BUS.unregister(count);
-                    helper.assertValueEqual(strokes[0], 2, "strokes for the next danger");
+                    helper.assertValueEqual(strokes[0], 3, "strokes for the next danger");
+                    helper.assertValueEqual(farStrokes[0], 3, "all strokes behind a repeater");
+                    for (BlockPos pos : List.of(farBell, repeater, repeater.below())) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
                     site.close();
                 })
                 .thenSucceed();
