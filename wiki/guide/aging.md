@@ -54,6 +54,27 @@ This is how long it takes on average until a block that can age has aged. Only h
 - **With something in the other hand,** such as a torch, food or a shield, the axe does nothing to these blocks unless you sneak. Only a totem of undying does not matter.
 - **In the crafting grid,** a mossy block becomes a new one. A cracked one also needs a clay ball.
 
+<details markdown>
+<summary>All 13 recipes</summary>
+
+| Recipe | What you need |
+| --- | --- |
+| ![A crafting table that makes cobblestone from mossy cobblestone](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-cobblestone-from-mossy-cobblestone.png) | **Cobblestone:** mossy cobblestone |
+| ![A crafting table that makes cobblestone slab from mossy cobblestone slab](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-cobblestone-slab-from-mossy-cobblestone-slab.png) | **Cobblestone slab:** mossy cobblestone slab |
+| ![A crafting table that makes cobblestone stairs from mossy cobblestone stairs](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-cobblestone-stairs-from-mossy-cobblestone-stairs.png) | **Cobblestone stairs:** mossy cobblestone stairs |
+| ![A crafting table that makes cobblestone wall from mossy cobblestone wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-cobblestone-wall-from-mossy-cobblestone-wall.png) | **Cobblestone wall:** mossy cobblestone wall |
+| ![A crafting table that makes deepslate bricks from cracked deepslate bricks and a clay ball](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-deepslate-bricks-from-cracked-deepslate-bricks.png) | **Deepslate bricks:** cracked deepslate bricks and a clay ball |
+| ![A crafting table that makes deepslate tiles from cracked deepslate tiles and a clay ball](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-deepslate-tiles-from-cracked-deepslate-tiles.png) | **Deepslate tiles:** cracked deepslate tiles and a clay ball |
+| ![A crafting table that makes nether bricks from cracked nether bricks and a clay ball](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-nether-bricks-from-cracked-nether-bricks.png) | **Nether bricks:** cracked nether bricks and a clay ball |
+| ![A crafting table that makes polished blackstone bricks from cracked polished blackstone bricks and a clay ball](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-polished-blackstone-bricks-from-cracked-polished-blackstone-bricks.png) | **Polished blackstone bricks:** cracked polished blackstone bricks and a clay ball |
+| ![A crafting table that makes stone brick slab from mossy stone brick slab](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-stone-brick-slab-from-mossy-stone-brick-slab.png) | **Stone brick slab:** mossy stone brick slab |
+| ![A crafting table that makes stone brick stairs from mossy stone brick stairs](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-stone-brick-stairs-from-mossy-stone-brick-stairs.png) | **Stone brick stairs:** mossy stone brick stairs |
+| ![A crafting table that makes stone brick wall from mossy stone brick wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-stone-brick-wall-from-mossy-stone-brick-wall.png) | **Stone brick wall:** mossy stone brick wall |
+| ![A crafting table that makes stone bricks from cracked stone bricks and a clay ball](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-stone-bricks-from-cracked-stone-bricks.png) | **Stone bricks:** cracked stone bricks and a clay ball |
+| ![A crafting table that makes stone bricks from mossy stone bricks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-zeit-stone-bricks-from-mossy-stone-bricks.png) | **Stone bricks:** mossy stone bricks |
+
+</details>
+
 ## Keep it as it is
 
 **Right-click a block from the list above with honeycomb,** in the Overworld. Everything within 8 blocks in each direction then stays as it is, whether it is new or old. Particles show the area for a moment. A castle of 40 x 40 blocks with walls 12 blocks high needs at least 8, about halfway up the walls. If you simply put one right after another, it is about 16.

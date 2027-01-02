@@ -71,10 +71,10 @@ As for every machine of Create, the stress only depends on the speed, and not on
 
 ### How to make them
 
-| | Recipe |
+| Recipe | What you need |
 | --- | --- |
-| **Friction Heater** | Andesite casing in the middle, a shaft on the left and right, and an iron sheet above and below |
-| **Mechanical Cooler** | Andesite casing in the middle, a shaft on the left and right, a propeller above, and a mechanical pump below |
+| ![A crafting table that makes a Friction Heater from andesite casing, 2 shafts and 2 iron sheets](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-bruecke-create-friction-heater.png) | **Friction Heater:** andesite casing in the middle, a shaft on the left and right, and an iron sheet above and below |
+| ![A crafting table that makes a Mechanical Cooler from andesite casing, 2 shafts, a propeller and a mechanical pump](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-bruecke-create-mechanical-cooler.png) | **Mechanical Cooler:** andesite casing in the middle, a shaft on the left and right, a propeller above, and a mechanical pump below |
 
 They make no [smoke](smoke.md). If you remove Brücke Create from a world, these blocks are gone.
 

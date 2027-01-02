@@ -7,8 +7,8 @@ You can put a lining into any armour for players, one per piece. **It replaces t
 | Worn | Comfortable from | Up to |
 | --- | --- | --- |
 | Nothing, or most armour without linings | 0 °C | 32 °C |
-| Each **warm lining**: 2 wool, and 1 rabbit hide or leather between them | 3 °C lower | 1 °C lower |
-| Each **cool lining**: 2 string, and 1 paper between them | 1 °C higher | 3 °C higher |
+| Each **warm lining** | 3 °C lower | 1 °C lower |
+| Each **cool lining** | 1 °C higher | 3 °C higher |
 | Each piece of leather armour | 1 °C lower | No change |
 | Four warm linings | -12 °C | 28 °C |
 | Four warm linings in leather armour | -16 °C | 28 °C |
@@ -16,6 +16,13 @@ You can put a lining into any armour for players, one per piece. **It replaces t
 | Two of each | -4 °C | 36 °C |
 
 **To put one in,** use a smithing table: the armour in the middle, the lining on the right, and nothing in the place for the template. A new lining replaces the old one, which is lost. You cannot take one out.
+
+| Recipe | What you need |
+| --- | --- |
+| ![A crafting table that makes a warm lining from 2 wool with a rabbit hide between them](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-hitze-warm-lining.png) | **Warm lining:** rabbit hide or leather between 2 wool |
+| ![A crafting table that makes a cool lining from 2 string with paper between them](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-hitze-cool-lining.png) | **Cool lining:** paper between 2 string |
+| ![A smithing table that puts a warm lining into an iron chestplate, without a template](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-hitze-warm-lining-smithing.png) | **Put in a warm lining:** any armour for players and the lining, without a template |
+| ![A smithing table that puts a cool lining into an iron chestplate, without a template](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-hitze-cool-lining-smithing.png) | **Put in a cool lining:** the same with the other lining |
 
 This is what they do in dangerous weather, at y = 80 or below:
 

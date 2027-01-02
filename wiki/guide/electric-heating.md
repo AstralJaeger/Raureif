@@ -62,15 +62,23 @@ It also notices when energy is running out, and draws less from then on. So it d
 
 Right-click a device to open it.
 
-| Picture | What it shows |
+![The menu of an Electric Heater with the numbers 1 to 10, which the list below explains](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/menu-electric.png)
+
+1. **How much energy is stored**
+2. **Room for a battery**
+3. **One degree colder**
+4. **The temperature in the room** that you want: 0 to 30 °C for the heater, 15 to 40 °C for the air conditioner. More costs more.
+5. **One degree warmer**
+6. **How much it draws now,** in FE per tick. A full bar is all that it can.
+7. **The room:** click it to see it with green particles, or the place where it is open. With a warning sign, the room is open or too large, and needs three times as much.
+8. **The temperature that it reaches in the room,** by day
+9. **The temperature outside,** by day
+10. **A check mark: it is enough.** If it draws nothing then, other devices do the work.
+
+There can also be another picture in the place of the check mark:
+
+| Picture | What it means |
 | --- | --- |
-| **− and +** | The temperature in the room, in steps of one degree: 0 to 30 °C for the heater, 15 to 40 °C for the air conditioner. More costs more. |
-| **Orange bar** | How much it draws now, in FE per tick. A full bar is all that it can. |
-| **Red bar** | How much energy is stored |
-| **Slot** | Room for a battery |
-| **House with a frame** | Click it to see the room with green particles, or the place where it is open. With a warning sign, the room is open or too large, and needs three times as much. |
-| **Small house and tree** | The temperature that it reaches in the room, and outside, both by day |
-| **Check mark** | It is enough. If it draws nothing then, other devices do the work. |
 | **Battery with a warning sign** | Not enough energy comes in. Point at it to see how much the room needs. |
 | **Thermometer with a warning sign** | The room needs more than one device can give. Close it, make it smaller, or add devices. |
 | **Moon** | Nobody needs it now |
@@ -85,9 +93,9 @@ You need no mouse wheel. Tab goes through the buttons and pictures, and the narr
 
 ## How to make them
 
-| | Recipe |
+| Recipe | What you need |
 | --- | --- |
-| **Electric Heater** | 4 iron ingots in the corners, iron bars in the middle, redstone below, and 3 copper ingots on the other sides |
-| **Air Conditioner** | 4 iron ingots in the corners, iron bars in the middle, packed ice on the left and right, a copper ingot above, and a block of redstone below |
+| ![A crafting table that makes an Electric Heater from 4 iron ingots, 3 copper ingots, iron bars and redstone](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-strom-electric-heater.png) | **Electric Heater:** 4 iron ingots in the corners, iron bars in the middle, redstone below, and 3 copper ingots on the other sides |
+| ![A crafting table that makes an Air Conditioner from 4 iron ingots, a copper ingot, 2 packed ice, iron bars and a block of redstone](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-strom-air-conditioner.png) | **Air Conditioner:** 4 iron ingots in the corners, iron bars in the middle, packed ice on the left and right, a copper ingot above, and a block of redstone below |
 
 They make no [smoke](smoke.md) themselves, but your generator may. If you remove Strom from a world, its blocks are gone.
