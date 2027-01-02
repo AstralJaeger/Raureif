@@ -49,18 +49,16 @@ class ThermostatTest {
         assertEquals(expected, Thermostat.usual(Job.HEAT).withTarget(sent).target());
     }
 
-    /** Four clicks, and it is as before. A target in between goes on to the next one. */
+    /** A target in between goes on to the next one, and at the end it stays. */
     @ParameterizedTest
-    @CsvSource({"HEAT, 10, 15, 0, 5", "COOL, 30, 35, 40, 25"})
-    void clicksGoInACircle(Job job, float first, float second, float third, float fourth) {
-        Thermostat thermostat = Thermostat.usual(job);
-        for (int round = 0; round < 2; round++) {
-            for (float expected : new float[] {first, second, third, fourth}) {
-                assertEquals(expected, thermostat.target());
-                thermostat = thermostat.next();
-            }
-        }
-        assertEquals(second, thermostat.withTarget(first + 1).next().target());
+    @CsvSource({
+        "HEAT, 10, 15, 5", "HEAT, 15, 15, 10", "HEAT, 0, 5, 0", "HEAT, 11, 15, 10", "HEAT, 40, 40, 15",
+        "COOL, 30, 35, 25", "COOL, 40, 40, 35", "COOL, 25, 30, 25", "COOL, 3, 25, 3"
+    })
+    void buttonsGoUpAndDown(Job job, float target, float higher, float lower) {
+        Thermostat thermostat = Thermostat.usual(job).withTarget(target);
+        assertEquals(higher, thermostat.stepped(1).target());
+        assertEquals(lower, thermostat.stepped(-1).target());
     }
 
     @ParameterizedTest

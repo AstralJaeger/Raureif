@@ -78,9 +78,7 @@ final class CreateScenes {
                 "create.tooltip.stressImpact",
                 GOGGLES + "room",
                 GOGGLES + "outside",
-                GOGGLES + "heat",
-                GOGGLES + "room.closed",
-                GOGGLES + "verdict.enough"));
+                GOGGLES + "heat"));
         stage.check("the value box", () -> stage.label(point(0.5, 1, -1.5)));
     }
 

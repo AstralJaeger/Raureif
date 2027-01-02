@@ -454,14 +454,6 @@ public final class ClimateDevice {
                 covered && climate.hasGreenhouseRoof(run.level, top) ? ClimateApi.MAX_HEAT_RADIUS : usual);
     }
 
-    /** One line for a player: what is set, and what it does. */
-    public Component describe() {
-        return Component.translatable(
-                "device.raureif_kern." + name(thermostat.job()),
-                Math.round(thermostat.target()),
-                Component.translatable("device.raureif_kern.state." + name(state)));
-    }
-
     /** One line about the room that it warms or cools, and where it is open. */
     public static Component describeRoom(ServerLevel level, BlockPos pos) {
         RoomInfo room = ClimateApi.get().room(level, pos);
@@ -469,13 +461,13 @@ public final class ClimateDevice {
             return Component.translatable("room.raureif_kern.unknown");
         }
         if (room.isCovered()) {
-            return Component.translatable("room.raureif_kern.covered", room.size());
+            return Component.translatable("room.raureif_kern.covered");
         }
         BlockPos opening = room.opening();
         return opening == null
-                ? Component.translatable("room.raureif_kern.too_large", UNCOVERED)
+                ? Component.translatable("room.raureif_kern.too_large")
                 : Component.translatable(
-                        "room.raureif_kern.open", opening.getX(), opening.getY(), opening.getZ(), UNCOVERED);
+                        "room.raureif_kern.open", opening.getX(), opening.getY(), opening.getZ());
     }
 
     /** Shows one player how far the room goes, or the place where it is open. */

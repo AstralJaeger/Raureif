@@ -196,7 +196,6 @@ public final class MachineGameTests {
                 .thenExecuteAfter(2 * A_MOMENT, () -> {
                     MechanicalBlockEntity heater = session.machine(places[1]);
                     helper.assertValueEqual(verdict(heater), Verdict.TOO_WEAK, "one alone, which cannot do it at any speed");
-                    assertNear(helper, heater.reading().stress(), heater.device().needed() / 5.859, 1, "SU for the whole hall");
                     session.close();
                 })
                 .thenSucceed();
@@ -355,8 +354,7 @@ public final class MachineGameTests {
                                 .toList();
                         helper.assertValueEqual(
                                 texts,
-                                List.of(Component.translatable(
-                                        "room.raureif_kern.covered", ClimateApi.get().room(session.level, session.pos).size())),
+                                List.of(Component.translatable("room.raureif_kern.covered")),
                                 "what the player reads");
                         helper.assertTrue(packets.stream().anyMatch(ClientboundLevelParticlesPacket.class::isInstance), "particles in the room");
                     }

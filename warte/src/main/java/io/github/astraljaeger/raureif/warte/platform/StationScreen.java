@@ -1,39 +1,52 @@
 package io.github.astraljaeger.raureif.warte.platform;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.astraljaeger.raureif.kern.api.client.Hint;
+import io.github.astraljaeger.raureif.kern.api.client.Symbol;
+import io.github.astraljaeger.raureif.kern.api.client.Window;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 
-/** The page of a station. Each line is a widget of its own, so that one can reach it with Tab and the narrator reads it. */
+/** Three windows to the sky, for today and the next two days. What they mean is in their hints. */
 final class StationScreen extends Screen {
-    /** A plain window of the game, so that resource packs change it too. */
-    private static final ResourceLocation BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/demo_background.png");
+    private static final String KEY = "screen.raureif_warte.";
+    private static final List<Component> DAYS =
+            List.of(text("day.today"), text("day.tomorrow"), text("day.after_tomorrow"));
 
-    private static final int WIDTH = 248;
-    private static final int HEIGHT = 166;
-    private static final int TEXT = 0xFF404040;
-    private static final int MARGIN = 10;
-    private static final int GAP = 2;
+    private static final int WIDTH = 194;
+    private static final int HEIGHT = 112;
+    private static final int SKY = 48;
+    private static final int FIRST_DAY = 11;
+    private static final int NEXT_DAY = 62;
+    private static final int SKY_TOP = 19;
+    private static final int SIGN_TOP = 87;
+    private static final int SIGN = 16;
 
-    private final List<Component> lines;
+    /** Of the colours of something that does not come here. */
+    private static final float DIM = 0.6f;
 
-    private StationScreen(List<Component> lines) {
+    private final StationPage page;
+
+    private StationScreen(StationPage page) {
         super(WarteMod.STATION.get().getName());
-        this.lines = lines;
+        this.page = page;
     }
 
-    static void open(List<Component> lines) {
-        Minecraft.getInstance().setScreen(new StationScreen(lines));
+    static void open(StationPage page) {
+        Minecraft.getInstance().setScreen(new StationScreen(page));
+    }
+
+    private static Component text(String key) {
+        return Component.translatable(KEY + key);
+    }
+
+    private static ResourceLocation sprite(String name) {
+        return ResourceLocation.fromNamespaceAndPath(WarteMod.ID, name);
     }
 
     private int left() {
@@ -46,55 +59,72 @@ final class StationScreen extends Screen {
 
     @Override
     protected void init() {
-        int y = top() + 22;
-        for (Component line : lines) {
-            y += addRenderableWidget(new Line(left() + MARGIN, y, WIDTH - 2 * MARGIN, line)).getHeight() + GAP;
+        for (int i = 0; i < page.days().size(); i++) {
+            StationPage.Day day = page.days().get(i);
+            addRenderableWidget(new Symbol(
+                    left() + FIRST_DAY + i * NEXT_DAY,
+                    top() + SKY_TOP,
+                    SKY,
+                    SKY,
+                    (graphics, x, y) -> draw(graphics, day, x, y),
+                    new Hint(DAYS.get(i), day.lines())));
         }
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(left() + WIDTH / 2 - 50, top() + HEIGHT - 27, 100, 20)
-                .build());
+        addSign(73, page.hasBarometer() ? "barometer" : "barometer_missing",
+                new Hint(page.sight().getFirst(), page.sight().subList(1, page.sight().size())));
+        addSign(105, page.hasSignal() ? "signal_on" : "signal_off", Hint.of(text(page.hasSignal() ? "signal.on" : "signal.off")));
+    }
+
+    private void addSign(int x, String name, Hint hint) {
+        ResourceLocation sprite = sprite(name);
+        addRenderableWidget(new Symbol(
+                left() + x, top() + SIGN_TOP, SIGN, SIGN, (graphics, at, y) -> graphics.blitSprite(sprite, at, y, SIGN, SIGN), hint));
+    }
+
+    private void draw(GuiGraphics graphics, StationPage.Day day, int x, int y) {
+        boolean isThere = !minecraft.getGuiSprites().getSprite(day.picture()).contents().name().equals(MissingTextureAtlasSprite.getLocation());
+        float light = day.passesBy() ? DIM : 1;
+        graphics.setColor(light, light, light, 1);
+        graphics.blitSprite(isThere ? day.picture() : day.usual(), x, y, SKY, SKY);
+        graphics.setColor(1, 1, 1, 1);
+        if (day.isHazy()) {
+            graphics.blitSprite(sprite("sky/haze"), x, y, SKY, SKY);
+        }
+        if (day.passesBy()) {
+            graphics.blitSprite(sprite("sky/passes_by"), x + 33, y + 2, 13, 10);
+        }
+        if (day.hasMore()) {
+            graphics.blitSprite(sprite("sky/more"), x + 39, y + 39, 7, 7);
+        }
     }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(BACKGROUND, left(), top(), 0, 0, WIDTH, HEIGHT);
-        graphics.drawString(font, title, left() + (WIDTH - font.width(title)) / 2, top() + 7, TEXT, false);
+        Window.draw(graphics, left(), top(), WIDTH, HEIGHT);
+        graphics.drawString(font, title, left() + (WIDTH - font.width(title)) / 2, top() + 6, Window.TEXT, false);
+        for (int i = 0; i < DAYS.size(); i++) {
+            Component day = DAYS.get(i);
+            int middle = left() + FIRST_DAY + i * NEXT_DAY + SKY / 2;
+            graphics.drawString(font, day, middle - font.width(day) / 2, top() + SKY_TOP + SKY + 4, Window.TEXT, false);
+        }
+    }
+
+    /** As in all windows of blocks, the key for the inventory closes it. */
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (super.keyPressed(key, scanCode, modifiers)) {
+            return true;
+        }
+        if (minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(key, scanCode))) {
+            onClose();
+            return true;
+        }
+        return false;
     }
 
     /** The weather goes on meanwhile. */
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    /** A text that one can reach with Tab. */
-    private final class Line extends AbstractWidget {
-        private final List<FormattedCharSequence> rows;
-
-        Line(int x, int y, int width, Component text) {
-            super(x, y, width, 0, text);
-            rows = font.split(text, width - 4);
-            height = rows.size() * font.lineHeight + 2;
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            for (int i = 0; i < rows.size(); i++) {
-                graphics.drawString(font, rows.get(i), getX() + 2, getY() + 2 + i * font.lineHeight, TEXT, false);
-            }
-            if (isFocused()) {
-                graphics.renderOutline(getX(), getY(), width, height, 0xFF000000);
-            }
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
-            output.add(NarratedElementType.TITLE, getMessage());
-        }
-
-        /** It is no button. */
-        @Override
-        public void playDownSound(SoundManager sounds) {}
     }
 }

@@ -65,9 +65,9 @@ public final class AirConditionerExample implements ClimateDevice.Supply {
 
 - **No ticker.** Kern lets each device look around every 10 seconds, so thousands of them cost hardly anything. Call `device.look()` if something has changed. Without walls and a roof on all sides, it asks for three times as many ticks.
 - **The front** is the side that does the job, and the back gives the opposite while it runs. With `null`, there are no sides, as for a heater.
-- **The thermostat** is `device.thermostat()`. Set another one with `device.setThermostat`, from a click with `next()`, or from a computer with `withTarget(degrees)`. `device.save` and `device.load` keep it.
+- **The thermostat** is `device.thermostat()`. Set another one with `device.setThermostat`, from a button with `stepped(direction)`, or from a computer with `withTarget(degrees)`. `device.save` and `device.load` keep it.
 - **`device.state()`** is `DISABLED`, `OFF`, `EMPTY`, `IDLE` or `RUNNING`. It is disabled while the server leaves out your mod. In mild weather, an idle device still counts for its job, but not for its back.
-- **For players,** `device.describe()` is a line about thermostat and state, `ClimateDevice.describeRoom` one about the room, and `ClimateDevice.showRoom` shows it with particles.
+- **For players,** `ClimateDevice.describeRoom` is a line about the room, and `ClimateDevice.showRoom` shows it with particles.
 - **The block must not be a heat source too,** or it reaches 8 blocks in all directions as well. If it has a block entity, add it to the tag [`raureif_zeit:harmless_machines`](../packs/aging.md#machines), so that stones beside it still age.
 
 ## A device that draws what the room needs
@@ -83,6 +83,15 @@ public final class AirConditionerExample implements ClimateDevice.Supply {
 - **Call `onEnergy()`** when energy has come in, or a new cable would only help after 10 seconds. It is cheap.
 - **Save your energy after `device.save`,** because that takes what it has used until now.
 - **If it is too weak, that counts.** Below 10 °C, or above 30 °C for cooling, `isWarmed` and `isCooled` are false. Devices in one closed room add up.
+
+## A menu for it
+
+If your device has one slot for what it runs on, take the menu of Glut and Strom. It has the thermostat, the state, the room and the inventory of the player, works with the keyboard and the narrator, and never trusts what a client sends.
+
+- **`DeviceMenu`** in the package `kern.api.menu` is the menu. Your block entity implements `DeviceMenu.Device`, and your menu says how many of an item fit into the slot. The rules of your item handler for taking something out are for hoppers. Players may always take out everything.
+- **`DeviceScreen`** in the package `kern.api.client` is the screen. You say what the target, the state and the room are, and add your own pictures with `symbol`. Each of them has a `Hint`. Take `Hint.onlyForNarrator` for everything that one can see, as in the screens of the game.
+- **A computer does not need the menu.** Everything that it can do is in `ClimateDevice` and your item handler.
+- **Never name `kern.api.client` outside of your client code,** or a dedicated server crashes.
 
 ## Only the heat
 

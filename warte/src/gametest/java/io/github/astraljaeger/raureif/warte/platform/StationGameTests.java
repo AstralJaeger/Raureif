@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.warte.platform;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.Forecast;
 import io.github.astraljaeger.raureif.warte.domain.Reach;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 /** A station under the open sky, with weather that the test decides. */
 @GameTestHolder(WarteMod.ID)
@@ -264,28 +267,82 @@ public final class StationGameTests {
                 .toList();
     }
 
+    /** Its picture, its marks and its lines. */
+    private static String describe(StationPage.Day day) {
+        return day.picture().getPath().replace("sky/", "")
+                + (day.isHazy() ? " hazy" : "")
+                + (day.passesBy() ? " passes" : "")
+                + (day.hasMore() ? " more" : "")
+                + " " + keys(day.lines());
+    }
+
+    private static void assertDays(GameTestHelper helper, StationPage page, String when, String... days) {
+        helper.assertValueEqual(page.days().stream().map(StationGameTests::describe).toList(), List.of(days), "days, " + when);
+    }
+
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void thePageSaysNoMoreThanItShould(GameTestHelper helper) {
         try (Site site = Site.build(helper)) {
             ServerLevel level = site.level;
-            helper.assertValueEqual(keys(StationPage.lines(site.look())), List.of("new", "reach", "signal.off"), "a new one");
+            long toMorning = Reach.DAY - Math.floorMod(level.getDayTime(), Reach.DAY);
+            site.look();
+            StationPage page = StationPage.of(site.look());
+            assertDays(helper, page, "a new one", "fogged [fog, learning]", "fogged [fog, learning]", "fogged [fog, learning]");
+            helper.assertValueEqual(keys(page.sight()), List.of("reach", "learning"), "sight of a new one");
+
             site.watched(100 * Reach.DAY);
+            page = StationPage.of(site.look());
+            helper.assertValueEqual(keys(page.sight()), List.of("reach", "barometer"), "sight without a barometer");
+            helper.assertValueEqual(describe(page.days().get(0)), "calm [calm]", "today without a barometer");
+            helper.assertValueEqual(describe(page.days().get(2)), "fogged [fog, barometer]", "the day after without a barometer");
+
             level.setBlockAndUpdate(site.pos, site.state().setValue(StationBlock.BAROMETER, true));
-            helper.assertValueEqual(keys(StationPage.lines(site.look())), List.of("calm", "reach", "signal.off"), "nothing in sight");
+            page = StationPage.of(site.look());
+            assertDays(helper, page, "nothing in sight", "calm [calm]", "calm [calm]", "calm [calm]");
+            helper.assertValueEqual(keys(page.sight()), List.of("reach"), "with a barometer");
+            helper.assertFalse(page.hasSignal(), "no signal");
+
+            // It starts 2,400 ticks after the warning, and lasts half a day.
             TestWeather.fix(List.of(
-                    TestWeather.storm(level, 20_000, true, true),
-                    TestWeather.storm(level, 30_000, false, true),
-                    TestWeather.storm(level, 31_000, true, true)));
-            List<Component> lines = StationPage.lines(site.look());
+                    TestWeather.storm(level, toMorning + Reach.DAY - 2_400, false, true),
+                    TestWeather.storm(level, toMorning + Reach.DAY, true, true)));
+            page = StationPage.of(site.look());
+            assertDays(helper, page, "two in two days", "calm [calm]", "calm [calm]", "storm more [later.storm, later.storm, unsure]");
+            helper.assertFalse(page.days().get(2).passesBy(), "the one that comes here is in the picture");
+            helper.assertFalse(page.toString().contains(TestWeather.NAME), "no name from farther away");
+            helper.assertFalse(page.toString().contains("raureif_warte:test"), "no ID from farther away");
+
+            TestWeather.fix(List.of(
+                    TestWeather.storm(level, toMorning + Reach.DAY, true, false), TestWeather.storm(level, toMorning + Reach.DAY + 1, true, false)));
             helper.assertValueEqual(
-                    keys(lines), List.of("outlook.today", "later.storm", "passes_by", "unsure", "reach", "signal.off"), "two of three");
-            helper.assertTrue(lines.get(0).getString().contains(TestWeather.NAME), "a name within a day");
-            helper.assertFalse(lines.get(1).getString().contains(TestWeather.NAME), "no name from farther away");
+                    describe(StationPage.of(site.look()).days().get(2)), "storm more [later.storm, unsure]", "nothing is said twice");
+            TestWeather.fix(List.of(TestWeather.storm(level, toMorning + 2 * Reach.DAY, true, true)));
+            assertDays(helper, StationPage.of(site.look()), "in three days", "calm [calm]", "calm [calm]", "calm [calm]");
+            helper.assertValueEqual(site.look().sign(), Sign.CALM, "the mast shows no more than the windows");
+
             TestWeather.fix(List.of(TestWeather.storm(level, 0, false, true)));
-            helper.assertValueEqual(
-                    keys(StationPage.lines(site.look())), List.of("outlook.elsewhere", "reach", "signal.off"), "in another biome");
+            helper.assertTrue(
+                    describe(StationPage.of(site.look()).days().get(toMorning > 2_400 ? 0 : 1))
+                            .equals("raureif_warte/test passes [outlook.elsewhere]"),
+                    "in another biome");
+
             TestWeather.fix(List.of(TestWeather.storm(level, -2_400, true, true)));
-            helper.assertValueEqual(keys(StationPage.lines(site.look())), List.of("outlook.now", "reach", "signal.on"), "while it runs");
+            page = StationPage.of(site.look());
+            helper.assertValueEqual(describe(page.days().getFirst()), "raureif_warte/test [outlook.now]", "while it runs");
+            helper.assertTrue(page.days().getFirst().lines().getFirst().getString().contains(TestWeather.NAME), "a name within a day");
+            helper.assertTrue(page.hasSignal(), "a signal");
+            helper.assertValueEqual(
+                    describe(page.days().get(1)),
+                    toMorning < 12_000 ? "raureif_warte/test [outlook.goes_on]" : "calm [calm]",
+                    "whether it lasts until tomorrow");
+
+            TestWeather.fix(null);
+            page = StationPage.of(site.look());
+            assertDays(helper, page, "in the End", "no_weather [blind.no_weather]", "no_weather [blind.no_weather]", "no_weather [blind.no_weather]");
+
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess(), ConnectionType.NEOFORGE);
+            StationPage.STREAM_CODEC.encode(buffer, page);
+            helper.assertValueEqual(StationPage.STREAM_CODEC.decode(buffer), page, "what a client gets");
         }
         helper.succeed();
     }

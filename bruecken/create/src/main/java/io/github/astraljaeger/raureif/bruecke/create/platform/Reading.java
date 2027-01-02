@@ -11,15 +11,13 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param reached in the room, and the next one outside of it, in tenths of a degree
  * @param heat watts that it gives to the room, or takes from it
- * @param possible the same at the speed of now
  * @param speed RPM at which it would be enough together with the others in the room
- * @param stress SU that the whole room needs
  */
-record Reading(Verdict verdict, RoomState room, int reached, int outdoors, int heat, int possible, int speed, int stress) {
-    static Reading of(Machine machine, ClimateDevice device, int watts, float outdoors) {
+record Reading(Verdict verdict, RoomState room, int reached, int outdoors, int heat, int speed) {
+    static Reading of(Machine machine, ClimateDevice device, float outdoors) {
         int speed = Work.speed(machine.impact, device.wanted());
         Verdict verdict = device.verdict();
-        if (verdict == Verdict.TOO_LITTLE_POWER && speed > Work.FASTEST) {
+        if ((verdict == Verdict.TOO_LITTLE_POWER || verdict == Verdict.NO_POWER) && speed > Work.FASTEST) {
             // Nobody should build gears for a room that stays cold anyway.
             verdict = device.room() == RoomState.OPEN ? Verdict.TOO_OPEN : Verdict.TOO_WEAK;
         } else if (verdict == Verdict.TOO_LITTLE_POWER && device.room() == RoomState.UNKNOWN) {
@@ -31,9 +29,7 @@ record Reading(Verdict verdict, RoomState room, int reached, int outdoors, int h
                 tenths(device.reached()),
                 tenths(outdoors),
                 device.drawn() * machine.factor,
-                watts * machine.factor,
-                speed,
-                Work.stress(device.needed()));
+                speed);
     }
 
     private static int tenths(float celsius) {
@@ -41,7 +37,7 @@ record Reading(Verdict verdict, RoomState room, int reached, int outdoors, int h
     }
 
     int[] toNumbers() {
-        return new int[] {verdict.ordinal(), room.ordinal(), reached, outdoors, heat, possible, speed, stress};
+        return new int[] {verdict.ordinal(), room.ordinal(), reached, outdoors, heat, speed};
     }
 
     /** @return null if nobody has sent any */
@@ -55,8 +51,6 @@ record Reading(Verdict verdict, RoomState room, int reached, int outdoors, int h
                         numbers[2],
                         numbers[3],
                         numbers[4],
-                        numbers[5],
-                        numbers[6],
-                        numbers[7]);
+                        numbers[5]);
     }
 }

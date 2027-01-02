@@ -58,12 +58,12 @@ In winter, water wheels in cold places [freeze](ice.md). Windmills do not.
 As for every machine of Create, the stress only depends on the speed, and not on the weather. So a network that runs when you build it also runs in the next blizzard. What the room does not need is lost.
 
 - **Redstone switches it off.** The brake pads lift, and it takes no stress at all, while the shaft still turns for the machines behind it. That is good for summer, and a [weather station](weather-station.md) can do it for you.
-- **Several in one closed room help each other.** The first one does what it can, and the next one the rest. One that has nothing to do still takes its stress, and its goggles tell you.
+- **Several in one closed room help each other.** The first one does what it can, and the next one the rest. One that has nothing to do still takes its stress. Its goggles then say that it gives 0 kW.
 - **If it is too slow,** the room gets a little warmer, and everybody in it notices. [How much that helps](electric-heating.md#if-it-is-not-enough)
 
 ### Goggles, wrench and value box
 
-- **With Engineer's Goggles,** you see the temperature in the room and outside, how much heat it gives, whether the room is closed, and whether it is enough. If not, they say at how many RPM it would be.
+- **With Engineer's Goggles,** you see the temperature in the room and outside, and how much heat it gives. If something is wrong, there is one line more: the room is open or too large, it needs more RPM, one machine is not enough, or the [settings of the server](../packs/settings-kern.md) leave it out. An open room needs three times as much, so close that first. More machines do not help in it.
 - **The value box on its top** sets the temperature in the room: 0 to 30 °C for the heater, 15 to 40 °C for the cooler. More takes more.
 - **A right click with an empty hand** beside the value box shows the room with green particles, or the place where it is open.
 - **A wrench** turns it if you click the top, and takes it away while you sneak.

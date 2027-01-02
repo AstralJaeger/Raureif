@@ -37,7 +37,7 @@ public final class WarteMod {
     private static final String NETWORK_VERSION = "1";
 
     /** Shows the page of a station to the player. Only a client has one. */
-    static Consumer<List<Component>> reader = lines -> {};
+    static Consumer<StationPage> reader = page -> {};
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
@@ -77,7 +77,7 @@ public final class WarteMod {
                 .playToClient(
                         StationPage.TYPE,
                         StationPage.STREAM_CODEC,
-                        (page, context) -> reader.accept(page.lines())));
+                        (page, context) -> reader.accept(page)));
     }
 
     private static void onFillTab(BuildCreativeModeTabContentsEvent event) {

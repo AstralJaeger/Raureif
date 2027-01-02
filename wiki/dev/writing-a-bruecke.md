@@ -55,7 +55,7 @@ Brücke Create also has a heater and a cooler, and their classes extend those of
 7. **Keep the rules in classes that know nothing of the other mod,** and test them with stand-ins. `:bruecke-<name>:runGameTestServer` runs them, with the other mod installed.
 8. **Then test the real thing,** in a class `PackGameTests` with `@GameTestHolder("raureif_packtest_<set>")`. It runs in `packtest`, next to all other mods of its set, and may use classes of the other mod. All other tests of a Brücke run there once more, so they must also pass next to these mods. For a new set, copy the empty structure of another one in `packtest/src/main/resources`.
 9. **If scripts or other files of a user belong to it,** keep examples as real files, as in `bruecken/kubejs/examples/`. Its tests load them, check what they do, and compare them with the wiki.
-10. **Tell people.** Add it to the README, to the page about the other mod, and to the form for bugs. The CI finds it by itself. The maintainer runs `.github/repository/setup.sh` for its label.
+10. **Tell people.** Add it to the README, to the page about the other mod, and to the form for bugs. The CI finds it by itself. The maintainer runs `.github/repository/setup.sh` for its label. If it gets a page at CurseForge, its `gradle.properties` also needs `curseforge_required`, the end of the address of the other mod there. All mods in `feature_mods` are named there as optional.
 
 That mod and Kern are required, all others are optional. The run of `together` leaves the Brücken out, because they do not start without the other mod, and `-PwithoutBruecken` leaves them out of the whole build. The CI builds the other mods like that, so they do not depend on a download, and has a job of its own for each Brücke.
 

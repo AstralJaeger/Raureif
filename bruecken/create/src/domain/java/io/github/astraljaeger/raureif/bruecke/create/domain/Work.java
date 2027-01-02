@@ -18,11 +18,6 @@ public final class Work {
         return (int) (impact * Math.min(Math.abs(speed), FASTEST) * WATTS);
     }
 
-    /** Rounded up, so that it is enough. */
-    public static int stress(int watts) {
-        return (int) Math.ceil(watts / WATTS);
-    }
-
     /** At which a machine does so much work. Rounded up, so that it is enough. */
     public static int speed(int impact, int watts) {
         return (int) Math.ceil(watts / (impact * WATTS));

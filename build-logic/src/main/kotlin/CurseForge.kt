@@ -27,6 +27,8 @@ fun Module.curseForge(): CurseForgeProject? {
     return CurseForgeProject(id, slug)
 }
 
+private fun Module.names(key: String) = values[key].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
 /**
  * What release.yml sends to CurseForge, or null if the mod has no page there. The fields of `metadata` are those of
  * https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api
@@ -42,15 +44,25 @@ fun curseForgeUpload(module: Module, modules: List<Module>, changelog: String): 
     if (!listOf("Client", "Server").containsAll(environment)) {
         throw GradleException("${module.folder}/gradle.properties: curseforge_environment can be Client, Server or both, not $environment")
     }
-    val needed = if (module.oldest("kern") == null) emptyList() else {
-        listOf(modules.single { it.project == "kern" }.curseForge() ?: throw GradleException("${module.title} needs Kern, which has no page at CurseForge"))
+    fun page(name: String): String {
+        val other = modules.find { it.project == name } ?: throw GradleException("${module.folder}/gradle.properties: there is no mod called $name")
+        return other.curseForge()?.slug ?: throw GradleException("${module.title} names ${other.title}, which has no page at CurseForge")
     }
+    val othersNeeded = module.names("curseforge_required")
+    if (module.isBruecke && othersNeeded.isEmpty()) {
+        throw GradleException("${module.folder}/gradle.properties: a Brücke needs curseforge_required, the end of the address of the other mod there")
+    }
+    val required = listOfNotNull("kern".takeIf { module.oldest(it) != null }).map(::page) + othersNeeded
+    // A Brücke already says which of our mods it works with.
+    val optional = (module.names("feature_mods") + module.names("curseforge_optional")).map(::page)
+    val relations = required.map { mapOf("slug" to it, "type" to "requiredDependency") } +
+        optional.map { mapOf("slug" to it, "type" to "optionalDependency") }
     val version = module.version.substringBefore('+')
     val metadata = listOfNotNull(
         "displayName" to module.releaseTitle,
         "releaseType" to if ("-alpha" in version) "alpha" else if ("-beta" in version) "beta" else "release",
         "gameVersionNames" to listOf(module.version.substringAfter("+mc"), "NeoForge", "Java 21") + environment,
-        ("relations" to mapOf("projects" to needed.map { mapOf("slug" to it.slug, "type" to "requiredDependency") })).takeIf { needed.isNotEmpty() },
+        ("relations" to mapOf("projects" to relations)).takeIf { relations.isNotEmpty() },
         "changelogType" to "markdown",
         "changelog" to changelog,
     ).toMap()

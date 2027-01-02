@@ -1,6 +1,6 @@
 # Droughts
 
-[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.2 on Minecraft 1.21.1
 
 In a drought, no [limited water](water.md) comes back. What a chunk has left can still be used, and nothing dries out.
 

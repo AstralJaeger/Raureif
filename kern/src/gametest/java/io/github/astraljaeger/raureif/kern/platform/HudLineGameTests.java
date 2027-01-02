@@ -35,9 +35,12 @@ public final class HudLineGameTests {
     /** The smallest screen of the game is 320 x 240. */
     private static final int[] WIDTHS = {320, 383, 384, 427, 480, 640, 960, 1920, 3840};
 
+    /** This part of the API is for screens, so it may use everything. */
+    private static final String CLIENT_API = "raureif/kern/api/client/";
+
     /** In a class file, a name ends with something that is not a letter. */
-    private static final Pattern CLIENT_CLASS =
-            Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/|platform/(KernClient|SeasonHud)(?![A-Za-z])");
+    private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/|" + CLIENT_API
+            + "|platform/(KernClient|SeasonHud)(?![A-Za-z])");
 
     private static final AtomicInteger ASKED_ON_SERVER = new AtomicInteger();
     private static boolean registeredOnServer;
@@ -205,8 +208,8 @@ public final class HudLineGameTests {
         Path tests = testClasses();
         for (var data : ModList.get().getModFileById(KernMod.ID).getFile().getScanResult().getClasses()) {
             String name = data.clazz().getInternalName();
-            if (Files.exists(tests.resolve(name + ".class"))) {
-                continue; // in no jar
+            if (name.contains(CLIENT_API) || Files.exists(tests.resolve(name + ".class"))) {
+                continue; // tests are in no jar
             }
             try (InputStream file = KernMod.class.getResourceAsStream("/" + name + ".class")) {
                 String content = new String(file.readAllBytes(), StandardCharsets.ISO_8859_1);

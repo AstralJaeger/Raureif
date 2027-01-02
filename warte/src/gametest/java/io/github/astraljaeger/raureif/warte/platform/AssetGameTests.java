@@ -13,11 +13,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -94,6 +96,19 @@ public final class AssetGameTests {
         helper.succeed();
     }
 
+    /** One for each kind of weather, and for all that Raureif: Wetter plans. */
+    @GameTest(template = TEMPLATE)
+    public static void everySkyHasAPicture(GameTestHelper helper) {
+        for (String sprite : new String[] {
+            "sky/calm", "sky/cold", "sky/heat", "sky/storm", "sky/fogged", "sky/haze", "sky/roof", "sky/no_weather", "sky/unknown", "sky/passes_by",
+            "sky/more", "sky/raureif_wetter/blizzard", "sky/raureif_wetter/early_frost", "sky/raureif_wetter/hail", "sky/raureif_wetter/heatwave",
+            "sky/raureif_wetter/late_frost", "sky/raureif_wetter/thunderstorm", "barometer", "barometer_missing", "signal_on", "signal_off"
+        }) {
+            helper.assertTrue(open("textures/gui/sprites/" + sprite + ".png") != null, sprite);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
         Set<String> needed = new TreeSet<>(Set.of(
@@ -106,8 +121,9 @@ public final class AssetGameTests {
                 "item.raureif_warte.barometer.hint",
                 "fml.menu.mods.info.description.raureif_warte"));
         for (String name : new String[] {
-            "new", "calm", "outlook.elsewhere", "passes_by", "unsure", "barometer", "signal.on", "signal.off", "reach", "reach.learning", "reach.less",
-            "reach.half_a_day", "reach.a_day", "reach.two_days", "reach.three_days"
+            "day.today", "day.tomorrow", "day.after_tomorrow", "calm", "calm_so_far", "part", "fog", "learning", "farthest", "outlook.elsewhere",
+            "outlook.goes_on", "later.goes_on", "passes_by", "unsure", "barometer", "has_barometer", "signal.on", "signal.off", "reach",
+            "reach.less", "reach.half_a_day", "reach.a_day", "reach.two_days", "reach.three_days"
         }) {
             needed.add(TEXT + name);
         }
@@ -150,6 +166,24 @@ public final class AssetGameTests {
             helper.assertTrue(server.getAdvancements().get(id) != null, "advancement " + id);
         }
         helper.assertTrue(WarteMod.STATION.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE), "a pickaxe for the station");
+        helper.succeed();
+    }
+
+    /** A dedicated server crashes as soon as it loads a client class. */
+    @GameTest(template = TEMPLATE)
+    public static void onlyTheClientPartUsesClientClasses(GameTestHelper helper) throws IOException {
+        Pattern client = Pattern.compile(
+                "net/minecraft/client/|net/neoforged/neoforge/client/|raureif/kern/api/client/|platform/(StationScreen|WarteClient)(?![A-Za-z])");
+        Set<String> found = new TreeSet<>();
+        for (var data : ModList.get().getModFileById(WarteMod.ID).getFile().getScanResult().getClasses()) {
+            String name = data.clazz().getInternalName();
+            try (InputStream file = WarteMod.class.getResourceAsStream("/" + name + ".class")) {
+                if (!name.contains("GameTest") && client.matcher(new String(file.readAllBytes(), StandardCharsets.ISO_8859_1)).find()) {
+                    found.add(name.substring(name.lastIndexOf('/') + 1).replaceAll("\\$.*", ""));
+                }
+            }
+        }
+        helper.assertValueEqual(found, Set.of("StationScreen", "WarteClient"), "classes that use the client");
         helper.succeed();
     }
 }

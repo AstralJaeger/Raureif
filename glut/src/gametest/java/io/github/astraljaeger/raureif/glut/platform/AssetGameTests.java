@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -88,14 +90,22 @@ public final class AssetGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void theFlameHasItsPictures(GameTestHelper helper) {
+        for (String sprite : new String[] {"flame", "flame_out"}) {
+            helper.assertTrue(open("textures/gui/sprites/" + sprite + ".png") != null, sprite);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
         Set<String> needed = new TreeSet<>(Set.of(
                 "block.raureif_glut.heater.hint",
                 "block.raureif_glut.cooler.hint",
-                "item.raureif_glut.uncovered",
-                "message.raureif_glut.fuel",
-                "message.raureif_glut.no_fuel",
                 "fml.menu.mods.info.description.raureif_glut"));
+        for (String name : new String[] {"target.heat", "target.cool", "runs.heat", "runs.cool"}) {
+            needed.add("screen.raureif_glut." + name);
+        }
         for (var item : BuiltInRegistries.ITEM) {
             if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(GlutMod.ID)) {
                 needed.add(item.getDescriptionId());
@@ -152,6 +162,24 @@ public final class AssetGameTests {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(GlutMod.ID, "raureif/" + name);
             helper.assertTrue(server.getAdvancements().get(id) != null, "advancement " + name);
         }
+        helper.succeed();
+    }
+
+    /** A dedicated server crashes as soon as it loads a client class. */
+    @GameTest(template = TEMPLATE)
+    public static void onlyTheClientPartUsesClientClasses(GameTestHelper helper) throws IOException {
+        Pattern client = Pattern.compile(
+                "net/minecraft/client/|net/neoforged/neoforge/client/|raureif/kern/api/client/|platform/(FuelScreen|GlutClient)(?![A-Za-z])");
+        Set<String> found = new TreeSet<>();
+        for (var data : ModList.get().getModFileById(GlutMod.ID).getFile().getScanResult().getClasses()) {
+            String name = data.clazz().getInternalName();
+            try (InputStream file = GlutMod.class.getResourceAsStream("/" + name + ".class")) {
+                if (!name.contains("GameTest") && client.matcher(new String(file.readAllBytes(), StandardCharsets.ISO_8859_1)).find()) {
+                    found.add(name.substring(name.lastIndexOf('/') + 1).replaceAll("\\$.*", ""));
+                }
+            }
+        }
+        helper.assertValueEqual(found, Set.of("FuelScreen", "GlutClient"), "classes that use the client");
         helper.succeed();
     }
 }

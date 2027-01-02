@@ -3,6 +3,8 @@ package io.github.astraljaeger.raureif.pictures;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.InputType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -57,6 +59,7 @@ final class ScreenReader {
     }
 
     private static AbstractWidget tab(Screen screen) {
+        Minecraft.getInstance().setLastInputType(InputType.KEYBOARD_TAB); // or hints would only follow the mouse
         screen.keyPressed(InputConstants.KEY_TAB, 0, 0);
         if (screen.getFocused() instanceof AbstractWidget widget) {
             return widget;
@@ -84,6 +87,17 @@ final class ScreenReader {
             }
         }
         throw new IllegalStateException("Tab does not reach " + text);
+    }
+
+    /** Goes to a place with Tab, so that its hint is open. @return what the narrator reads there */
+    static String focus(Screen screen, String key) {
+        for (int i = 0; i < MOST; i++) {
+            AbstractWidget widget = tab(screen);
+            if (key(widget.getMessage()).equals(key)) {
+                return narration(widget);
+            }
+        }
+        throw new IllegalStateException("Tab does not reach " + key);
     }
 
     private static String narration(AbstractWidget widget) {

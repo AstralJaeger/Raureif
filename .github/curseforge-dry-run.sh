@@ -85,6 +85,11 @@ for upload in build/workflows/curseforge/*.json; do
   run upload || { cat "$work/log"; exit 1; }
   echo "== $(basename "$upload" .json)"
   cat "$SENT"
+  # No mod twice, and a Brücke needs Kern and the other mod.
+  jq -e --arg module "$(basename "$upload" .json)" '[.metadata.relations.projects[]?] as $all
+    | ($all | map(.slug) | length == (unique | length))
+      and (($module | startswith("bruecke-") | not) or ($all | map(select(.type == "requiredDependency")) | length >= 2))' \
+    "$upload" > /dev/null || { echo "The relations of $upload are wrong" >&2; exit 1; }
   count=$((count + 1))
 done
 [[ "$count" -gt 0 ]]

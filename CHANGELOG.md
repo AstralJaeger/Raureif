@@ -9,6 +9,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Devices can draw as much power as their room really needs. If they are too weak, the room does not get warm or cool enough, and crops, bees, ice, players and animals notice it. Several devices in a closed room help each other.
 - Mods can ask whether something keeps the cold or the heat away from a place and how warm or cool it makes it, for the room around a device, and how much power it needs. These parts of the API are experimental.
 - Mods can build a device for something that cannot be stored, such as a shaft that turns, and ask whether a device is enough for its room. These parts of the API are experimental.
+- Mods can give a device a menu with one slot and the screen that goes with it. This part of the API is experimental.
 - Packs can make any glass greenhouse glass with the block tag `raureif_kern:greenhouse_glass`.
 - The setting `heat.ignoredMods` also counts for devices. They then use neither fuel nor energy, and say why.
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
@@ -64,7 +65,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 ## bruecke-create 0.1.0-alpha.2
 
 - **The Friction Heater and the Mechanical Cooler** run on rotation. The faster the shaft turns, the larger and colder a room can be. One SU is worth as much as with the motors of Create Crafts & Additions, and FE as much as in Raureif: Strom.
-- Goggles show the temperature in the room and outside, whether the room is closed, and at how many RPM it is enough. The value box on top sets the temperature.
+- Goggles show the temperature in the room and outside, how much heat it gives, and what is wrong: an open room, or how many RPM it needs. The value box on top sets the temperature.
 - Redstone lifts the brake pads, and the machine then takes no stress.
 - Both are made with andesite casing, before brass.
 - **Every player needs this mod now,** and not only the server.
@@ -119,8 +120,9 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 - First version, for everybody who wants to keep a house, a barn or a greenhouse warm or cool, with blocks that look as if they belonged to the game.
 - The Brick Heater is two blocks high and warms a room, up to 10 blocks far. The Swamp Cooler is two blocks long, with a cold side and a hot one, and belongs into a wall.
-- Both burn everything that burns in a furnace, but much more slowly: a stack of coal is enough for a season. They only burn while it is cold or hot enough outside. A right click sets from when on, as on a repeater, and redstone switches them off. Hoppers can fill them.
-- Without walls and a roof all around, they burn three times as fast. Right-click while sneaking to see the room, or where it is open.
+- Both burn everything that burns in a furnace, but much more slowly: a stack of coal is enough for a season. They only burn while it is cold or hot enough outside, and redstone switches them off.
+- A menu as that of a furnace: one slot for the fuel, a flame that burns down, and two buttons for the temperature from which on they run. A right click with fuel puts it in as well, and hoppers can fill them.
+- Without walls and a roof all around, they burn three times as fast. A button in the menu shows the room, or where it is open.
 - Below Greenhouse Glass and with a heat source, or something that cools where it is very hot, crops grow at 1.5 times the usual speed in every season. Heaters reach 16 blocks there.
 - It needs Kern 0.1.0-alpha.2. Without Wetter and Hitze, nobody needs it.
 
@@ -162,17 +164,22 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - They draw what the room really needs: more if it is colder outside, if the room is larger, or if it has more windows. In plains, the first generator of a tech mod is enough for a small house in winter, and a hall needs a real plant. In mild weather, they draw nothing.
 - If the energy is not enough, the room really stays too cold or too hot. Several devices in one closed room help each other.
 - Without walls and a roof all around, they need three times as much as with them.
-- A screen sets the temperature in the room in steps of one degree, says whether the energy is enough, and shows the room with particles. It works with the keyboard alone, and the narrator reads it.
+- A screen with two bars shows how much they draw and how much energy is stored. It sets the temperature in the room in steps of one degree, warns if the energy is not enough, and shows the room with particles. It works with the keyboard alone, and the narrator reads it.
+- Before you have cables, they charge themselves from a battery or any other item with energy. Hoppers put in full ones and take out empty ones.
 - It needs Kern 0.1.0-alpha.2. Without Wetter and Hitze, nobody needs it.
 
 ## warte 0.1.0-alpha.1
 
-- First version, with a weather station that sees late and early frosts, heatwaves, hail and blizzards coming, and also thunderstorms. Ball, cone or nothing at its mast tell you from afar how things are, and a right click tells you more.
+- First version, with a weather station that sees late and early frosts, heatwaves, hail and blizzards coming, and also thunderstorms. Ball, cone or nothing at its mast tell you from afar how things are. A right click opens three windows to the sky, for today, tomorrow and the day after. What the station cannot see yet lies in fog.
 - It gives a redstone signal some minutes before everybody is warned, until the danger is over. A bell beside it rings once, and villagers run to their houses. Thunderstorms give no signal.
 - The longer it watches the open sky, the farther it sees, up to a day, and with a barometer up to three days. It never tells you the exact time.
 - Villagers without a bed who hear a bell hide for ever in the game. The station lets them go on with their day after its own bell.
 - A calendar shows the season and the day.
 - It needs Kern 0.1.0-alpha.2, and Wetter 0.1.0-alpha.2 to have any weather to see.
+
+## wasser 0.1.0-alpha.2
+
+- Nothing has changed in the game. CurseForge did not take the first version, because the address of Kern's page there has changed.
 
 ## wasser 0.1.0-alpha.1
 

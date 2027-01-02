@@ -17,7 +17,21 @@ You can read it from afar, by the shape at its mast:
 | **A yellow ball** | Something is coming. That can also be a thunderstorm. |
 | **A red and white cone** | Danger. It is close or already here, and the station gives a redstone signal. |
 
-Right-click it to read more. From more than a day away, it only tells you whether something cold, something hot or a storm is coming. Within a day, it knows the name. It also says if something does not come to this place, such as a blizzard to a desert. The page has room for the next two.
+Right-click it to see more: three windows to the sky, for **today, tomorrow and the day after**. A day begins in the morning.
+
+| In the window | It means |
+| --- | --- |
+| **A green meadow** | Nothing in sight |
+| **A snowflake, a sun or dark clouds** | More than a day away: something cold, something hot or a storm. Nobody knows more yet. |
+| **A scene of its own,** such as a blizzard or a frozen flower | Within a day: this is what comes |
+| **An arrow, and darker** | It does not come to this place, such as a blizzard to a desert |
+| **A small plus** | There is more on this day. The hint has all of it. |
+| **Fog** | The station does not see that far, or not all of this day |
+| **Planks** | There is a roof above it |
+| **Night with a line through it** | This dimension has no weather |
+| **Night with a question mark** | Wetter is missing or switched off |
+
+Point at a window, or go to it with Tab, and it tells you more. Below them are the barometer, which says how far the station sees, and a redstone torch, which is lit while it gives its signal.
 
 **A plan is not a promise.** An operator, another mod or a good night's sleep can still change it.
 
@@ -37,7 +51,7 @@ Put a bell **right beside** the station, not on top of it. You cannot craft one:
 
 - **The bell is a call, and no shelter.** Villagers come out again after about a quarter of a minute. The weather does not hurt them anyway.
 - **They need beds within 32 blocks.** In the game, a villager without a bed who hears a bell hides for ever, and neither works nor sleeps. After its own signal, the station lets those within 48 blocks go on with their day, after 20 to 30 seconds. After a bell that you ring yourself, it does not help them.
-- **Thunderstorms never ring it.** They only show as a ball and on the page.
+- **Thunderstorms never ring it.** They only show as a ball and in the windows.
 
 ## Redstone
 

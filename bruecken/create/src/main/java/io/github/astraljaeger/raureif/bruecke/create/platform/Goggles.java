@@ -1,19 +1,16 @@
 package io.github.astraljaeger.raureif.bruecke.create.platform;
 
-import com.simibubi.create.foundation.item.TooltipHelper;
-import io.github.astraljaeger.raureif.bruecke.create.domain.Work;
-import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.RoomState;
 import io.github.astraljaeger.raureif.kern.api.Verdict;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.createmod.catnip.lang.FontHelper.Palette;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import org.jetbrains.annotations.Nullable;
 
-/** What somebody with goggles reads on a machine, below its stress. */
+/** What somebody with goggles reads on a machine, below its stress. Nothing that one can see without them. */
 final class Goggles {
     private static final String KEY = "goggles.raureif_bruecke_create.";
 
@@ -22,65 +19,50 @@ final class Goggles {
 
     private Goggles() {}
 
-    /** Only on the client, because it asks for the language. */
-    static void show(List<Component> tooltip, Machine machine, Reading reading, boolean overstressed) {
-        for (Component line : numbers(machine, reading)) {
-            tooltip.add(Component.literal(INDENT).append(line));
-        }
-        Palette colours = isFine(reading.verdict()) ? Palette.GRAY_AND_WHITE : Palette.GRAY_AND_GOLD;
-        for (Component line : TooltipHelper.cutTextComponent(verdict(reading, overstressed), colours.highlight(), colours.highlight())) {
+    static void show(List<Component> tooltip, Machine machine, Reading reading) {
+        for (Component line : lines(machine, reading)) {
             tooltip.add(Component.literal(INDENT).append(line));
         }
     }
 
-    private static boolean isFine(Verdict verdict) {
-        return switch (verdict) {
-            case ENOUGH, OTHERS, NOT_NEEDED, MEASURING, OFF -> true;
-            default -> false;
-        };
-    }
-
-    static List<Component> numbers(Machine machine, Reading reading) {
+    static List<Component> lines(Machine machine, Reading reading) {
         if (reading.room() == RoomState.UNKNOWN) {
             return List.of();
         }
-        return List.of(
-                line("room", degrees(reading.reached())),
-                line("outside", degrees(reading.outdoors())),
-                line(name(machine.job), kilowatts(reading.heat()), kilowatts(reading.possible())),
-                Component.translatable(KEY + "room." + name(reading.room()), ClimateDevice.UNCOVERED)
-                        .withStyle(reading.room() == RoomState.CLOSED ? ChatFormatting.GRAY : ChatFormatting.GOLD));
+        List<Component> lines = new ArrayList<>(List.of(
+                line("room", reading.reached() / 10.0),
+                line("outside", reading.outdoors() / 10.0),
+                line(name(machine.job), reading.heat() / 1_000.0)));
+        Component problem = problem(reading);
+        if (problem != null) {
+            lines.add(problem.copy().withStyle(ChatFormatting.GOLD));
+        }
+        return lines;
     }
 
-    /** @param overstressed then the shaft stands still, although there is one */
-    static Component verdict(Reading reading, boolean overstressed) {
-        if (overstressed && reading.verdict() == Verdict.NO_POWER) {
-            return Component.translatable(KEY + "overstressed");
+    /** The one that somebody should solve first, or null. */
+    @Nullable
+    private static Component problem(Reading reading) {
+        if (reading.verdict() == Verdict.DISABLED) {
+            return text("disabled");
+        }
+        if (reading.room() != RoomState.CLOSED) {
+            return text(name(reading.room()));
         }
         return switch (reading.verdict()) {
-            case TOO_LITTLE_POWER -> text(reading.verdict(), reading.speed());
-            case TOO_WEAK, TOO_OPEN -> text(reading.verdict(), reading.stress(), Work.FASTEST);
-            default -> text(reading.verdict());
+            case NO_POWER, TOO_LITTLE_POWER -> reading.speed() > 0 ? text("speed", reading.speed()) : null;
+            case TOO_WEAK -> text("too_weak");
+            default -> null;
         };
     }
 
-    private static Component text(Verdict verdict, Object... arguments) {
-        return Component.translatable(KEY + "verdict." + name(verdict), arguments);
+    private static Component text(String key, Object... arguments) {
+        return Component.translatable(KEY + key, arguments);
     }
 
-    private static Component line(String key, MutableComponent... values) {
-        for (MutableComponent value : values) {
-            value.withStyle(ChatFormatting.AQUA);
-        }
-        return Component.translatable(KEY + key, (Object[]) values).withStyle(ChatFormatting.GRAY);
-    }
-
-    private static MutableComponent degrees(int tenths) {
-        return LocalNumbers.exactly(tenths / 10.0, 1);
-    }
-
-    private static MutableComponent kilowatts(int watts) {
-        return LocalNumbers.exactly(watts / 1_000.0, 1);
+    private static Component line(String key, double value) {
+        return Component.translatable(KEY + key, LocalNumbers.exactly(value, 1).withStyle(ChatFormatting.AQUA))
+                .withStyle(ChatFormatting.GRAY);
     }
 
     private static String name(Enum<?> value) {
