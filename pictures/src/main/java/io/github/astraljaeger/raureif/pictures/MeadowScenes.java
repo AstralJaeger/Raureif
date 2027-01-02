@@ -13,8 +13,6 @@ import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.CatVariant;
@@ -35,7 +33,6 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -321,9 +318,21 @@ final class MeadowScenes {
                 piece(site, x, 3, -3, "raureif_glut:bamboo_pipe");
             }
             sprinklers.forEach(pos -> piece(level, pos, "raureif_glut:sprinkler"));
-            click(level, garden.offset(5, 3, -3), Site.block("raureif_glut:greenhouse_glass"));
-            click(level, small, Blocks.HAY_BLOCK);
         });
+        BlockPos wall = garden.offset(5, 3, -3);
+        Block inGlass = Site.block("raureif_glut:bamboo_pipe_in_greenhouse_glass");
+        stage.click(
+                "a pipe in the glass",
+                View.at(point(GARDEN, 3.5, 4.2, -0.5), wall.getCenter(), View.USUAL_FIELD),
+                wall,
+                Site.block("raureif_glut:greenhouse_glass").asItem(),
+                level -> level.getBlockState(wall).is(inGlass));
+        stage.click(
+                "a coat of straw",
+                View.at(point(GARDEN, -5, 1.7, 2.8), small.getCenter(), View.USUAL_FIELD),
+                small,
+                Items.HAY_BLOCK,
+                level -> level.getBlockState(small).toString().contains("straw=true"));
         stage.waitFor(
                 "the sprinklers", 60, level -> sprinklers.stream().allMatch(pos -> level.getBlockState(pos).toString().contains("flow=water")));
         stage.server("let crops grow", 60, level -> grow(new Site(level, GARDEN), -5, 12, BEDS));
@@ -332,7 +341,9 @@ final class MeadowScenes {
         stage.takeToCompare("rain-reservoirs", shot -> {});
         stage.camera(() -> View.at(point(GARDEN, 1.8, 4.6, 0.6), point(GARDEN, 5, 3.4, -2.5), 60));
         stage.takeToCompare("rain-pipe-in-glass", shot -> {});
-        stage.camera(() -> View.at(point(GARDEN, -5, 6.2, 10.5), point(GARDEN, 0.5, 2.2, -3), View.USUAL_FIELD));
+        // Close to the sprinkler, or its drops are too small to see
+        stage.camera(() -> View.at(point(GARDEN, -2.5, 4.6, 6), point(GARDEN, -1.5, 2.2, -3), View.USUAL_FIELD));
+        stage.waitForDrops(20);
         stage.take("rain", shot -> shots[0] = shot);
         stage.check("the garden", () -> Checks.rainwater(shots[0], place -> place.blockX() == small.getX() && place.blockZ() == small.getZ()));
     }
@@ -352,13 +363,6 @@ final class MeadowScenes {
     /** With all that it connects to, as if a player had placed it. */
     private static void piece(ServerLevel level, BlockPos pos, String block) {
         level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(Site.block(block).defaultBlockState(), level, pos));
-    }
-
-    /** As a player with this block in the hand. */
-    private static void click(ServerLevel level, BlockPos pos, Block block) {
-        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-        player.gameMode.useItemOn(
-                player, level, new ItemStack(block), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.SOUTH, pos, false));
     }
 
     private static void buildGarden(Site site) {

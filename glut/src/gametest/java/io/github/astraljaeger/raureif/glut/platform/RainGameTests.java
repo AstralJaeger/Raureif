@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -376,6 +377,32 @@ public final class RainGameTests {
                         "no straw without a bale");
                 test.add(broken);
             }
+        }
+        helper.succeed();
+    }
+
+    /** With what the game of a real player sends. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void clicksOfARealPlayer(GameTestHelper helper) {
+        try (Rain test = new Rain(helper)) {
+            ServerPlayer player = test.session.visitor();
+            BlockPos pipe = test.pos.east(2);
+            test.add(test.pos);
+            test.piece(GlutMod.PIPE, pipe);
+            DeviceSession.click(player, test.pos, new ItemStack(Items.HAY_BLOCK, 2));
+            helper.assertTrue(test.hasStraw(test.pos), "straw");
+            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "bales left");
+            DeviceSession.click(player, test.pos, new ItemStack(Items.SHEARS));
+            helper.assertFalse(test.hasStraw(test.pos), "straw after the shears");
+            helper.assertValueEqual(player.getInventory().countItem(Items.HAY_BLOCK), 1, "bales given back");
+
+            DeviceSession.click(player, pipe, new ItemStack(GlutMod.GREENHOUSE_GLASS_ITEM.get(), 2));
+            helper.assertTrue(test.session.state(pipe).is(GlutMod.PIPE_IN_GREENHOUSE_GLASS.get()), "a pipe in the glass");
+            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "glass left");
+            player.setShiftKeyDown(true);
+            DeviceSession.click(player, pipe, ItemStack.EMPTY);
+            helper.assertTrue(test.session.state(pipe).is(GlutMod.PIPE.get()), "a pipe again");
+            helper.assertValueEqual(player.getInventory().countItem(GlutMod.GREENHOUSE_GLASS_ITEM.get()), 1, "glass given back");
         }
         helper.succeed();
     }

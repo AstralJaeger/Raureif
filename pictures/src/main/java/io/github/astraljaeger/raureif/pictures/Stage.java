@@ -34,10 +34,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -618,6 +621,37 @@ final class Stage {
     /** A number on a block, as in the value boxes of Create. @param place its middle */
     Findings label(Vec3 place) {
         return Checks.label(lastFlat, view.lens().find(view.offset(place)));
+    }
+
+    /**
+     * A right click with something in the hand, by the game of the player and not by the server alone.
+     *
+     * @param view from close by, or the server does not believe it
+     * @param isDone what it has to lead to
+     */
+    void click(String name, View view, BlockPos block, Item item, Predicate<ServerLevel> isDone) {
+        camera(() -> view);
+        hold(new ItemStack(item));
+        step("click on " + name, 30, () -> {}, () -> {
+            if (!minecraft.player.getMainHandItem().is(item)) {
+                return false;
+            }
+            minecraft.gameMode.useItemOn(
+                    minecraft.player, InteractionHand.MAIN_HAND, new BlockHitResult(block.getCenter(), Direction.SOUTH, block, false));
+            return true;
+        });
+        waitFor(name, 30, isDone);
+        hold(ItemStack.EMPTY);
+    }
+
+    private void hold(ItemStack item) {
+        server("hold " + item, 30, level -> level.getServer().getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, item));
+    }
+
+    /** Waits until at least so many particles are in the air, and then until they have fallen a little. */
+    void waitForDrops(int least) {
+        step("wait for drops", 60, () -> {}, () -> Integer.parseInt(minecraft.particleEngine.countParticles()) >= least);
+        pause("let them fall", 4);
     }
 
     // Screens

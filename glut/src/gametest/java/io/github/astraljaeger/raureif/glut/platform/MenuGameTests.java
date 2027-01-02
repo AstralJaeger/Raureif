@@ -3,11 +3,6 @@ package io.github.astraljaeger.raureif.glut.platform;
 import io.github.astraljaeger.raureif.glut.domain.Fuel;
 import io.github.astraljaeger.raureif.kern.api.menu.DeviceMenu;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -18,7 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -30,7 +24,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -60,7 +53,6 @@ public final class MenuGameTests {
         final DeviceSession session;
         final BlockPos pos;
         final DeviceBlockEntity device;
-        private final Deque<ServerPlayer> players = new ArrayDeque<>();
 
         Visit(GameTestHelper helper) {
             this.helper = helper;
@@ -71,12 +63,7 @@ public final class MenuGameTests {
         }
 
         ServerPlayer player() {
-            ServerPlayer player = helper.makeMockServerPlayerInLevel();
-            players.push(player);
-            player.setGameMode(GameType.SURVIVAL);
-            player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
-            player.getInventory().clearContent();
-            return player;
+            return session.visitor();
         }
 
         /** With an empty hand, and at the chimney, so that both blocks are tried. */
@@ -104,27 +91,8 @@ public final class MenuGameTests {
             helper.assertTrue(inside().is(item) && inside().getCount() == count, when + ": " + inside());
         }
 
-        /** The server saves a player on removal, so the files are deleted afterwards. */
         @Override
         public void close() {
-            MinecraftServer server = session.level.getServer();
-            for (ServerPlayer player : players) {
-                player.containerMenu.setCarried(ItemStack.EMPTY);
-                player.getInventory().clearContent();
-                server.getPlayerList().remove(player);
-                String id = player.getStringUUID();
-                try {
-                    for (Path file : List.of(
-                            server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat"),
-                            server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat_old"),
-                            server.getWorldPath(LevelResource.PLAYER_STATS_DIR).resolve(id + ".json"),
-                            server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(id + ".json"))) {
-                        Files.deleteIfExists(file);
-                    }
-                } catch (IOException e) {
-                    throw new IllegalStateException(e);
-                }
-            }
             session.close();
         }
     }
