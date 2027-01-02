@@ -17,7 +17,17 @@ You can read it from afar, by the shape at its mast:
 | **A yellow ball** | Something is coming. That can also be a thunderstorm. |
 | **A red and white cone** | Danger. It is close or already here, and the station gives a redstone signal. |
 
-Right-click it to see more: three windows to the sky, for **today, tomorrow and the day after**. A day begins in the morning.
+Right-click it to see more:
+
+![The window of a weather station with the numbers 1 to 5, which the list below explains](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/menu-station.png)
+
+1. **The sky today.** A day begins in the morning.
+2. **The sky tomorrow**
+3. **The sky in two days**
+4. **The barometer** says how far the station sees.
+5. **The redstone torch** is lit while the station gives its signal.
+
+Point at one of them, or go to it with Tab, and it tells you more.
 
 | In the window | It means |
 | --- | --- |
@@ -30,8 +40,6 @@ Right-click it to see more: three windows to the sky, for **today, tomorrow and 
 | **Planks** | There is a roof above it |
 | **Night with a line through it** | This dimension has no weather |
 | **Night with a question mark** | Wetter is missing or switched off |
-
-Point at a window, or go to it with Tab, and it tells you more. Below them are the barometer, which says how far the station sees, and a redstone torch, which is lit while it gives its signal.
 
 **A plan is not a promise.** An operator, another mod or a good night's sleep can still change it.
 
@@ -69,10 +77,10 @@ Right-click with it to see the season and the day, or point at it in your invent
 
 ## How to make them
 
-| | Recipe |
+| Recipe | What you need |
 | --- | --- |
-| **Calendar** | 4 paper and any dye |
-| **Weather Station** | A lightning rod above. Below it glass, a calendar and glass, and below that a copper ingot, redstone and a copper ingot |
-| **Barometer** | A clock in the middle, glass on the left and right, and a copper ingot above and below |
+| ![A crafting table that makes a calendar from 4 paper and a dye](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-warte-calendar.png) | **Calendar:** 4 paper and any dye |
+| ![A crafting table that makes a Weather Station from a lightning rod, 2 glass, a calendar, 2 copper ingots and redstone](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-warte-weather-station.png) | **Weather Station:** a lightning rod above. Below it glass, a calendar and glass, and below that a copper ingot, redstone and a copper ingot |
+| ![A crafting table that makes a barometer from a clock, 2 glass and 2 copper ingots](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-warte-barometer.png) | **Barometer:** a clock in the middle, glass on the left and right, and a copper ingot above and below |
 
 If you remove Warte from a world, its stations, calendars and barometers are gone.

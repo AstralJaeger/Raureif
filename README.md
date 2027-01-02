@@ -1,6 +1,6 @@
 # Raureif
 
-![The logo of Raureif, a snowflake and the name with hoarfrost on them, over the same village four times, in slices: green trees in summer, white leaves in the first frost, a house in the snow, and a blizzard that hides everything but the closest tree](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/title-readme.jpg)
+![The logo of Raureif, a snowflake and the name with hoarfrost on them, over the same village four times, in slices: green trees in summer, white leaves in the first frost, a house in the snow, and a blizzard that hides everything but the closest tree](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/title-readme.jpg)
 
 *Summer, frost and snow are shown with the shader pack [Photon](https://modrinth.com/shader/photon-shader) 1.4 by SixthSurge, and the blizzard without it. No shader pack comes with the mods.*
 
@@ -26,11 +26,12 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 
 | | |
 | --- | --- |
-| ![Hoarfrost on the leaves of several kinds of trees at sunrise](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/hoarfrost.jpg) Wetter: hoarfrost on a cold morning | ![A greenhouse with ripe crops in the snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/greenhouse.jpg) Wetter: a greenhouse with a fire. Outside, nothing grows. |
-| ![A village in deep snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/village-snow.jpg) Wetter: a village in winter | ![The same village in a blizzard](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/village-blizzard.jpg) Wetter: the same village in a blizzard |
-| ![A factory in clean air](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/factory-clean.jpg) Dunst: a new factory | ![The same factory in smog](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/factory-smog.jpg) Dunst: the same factory after its 344 blast furnaces have burned for 10 hours |
-| ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-aged.jpg) Zeit: the same wall after a long time |
-| ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge-sign.jpg) Wege: its sign shows the way to a village |
+| ![Hoarfrost on the leaves of several kinds of trees at sunrise](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/hoarfrost.jpg) Wetter: hoarfrost on a cold morning | ![A greenhouse with ripe crops in the snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/greenhouse.jpg) Wetter: a greenhouse with a fire. Outside, nothing grows. |
+| ![A village in deep snow](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/village-snow.jpg) Wetter: a village in winter | ![The same village in a blizzard](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/village-blizzard.jpg) Wetter: the same village in a blizzard |
+| ![Two cats lie by a burning brick heater in a wooden room, while snow falls outside the windows](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/cats.jpg) Glut: a brick heater on a winter night | ![A wooden workshop with snow outside, where cogwheels and a shaft drive a heater, with two coolers in the wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/create-workshop.jpg) Brücke Create: a heater that runs on rotation |
+| ![A factory in clean air](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/factory-clean.jpg) Dunst: a new factory | ![The same factory in smog](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/factory-smog.jpg) Dunst: the same factory after its 344 blast furnaces have burned for 10 hours |
+| ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/wall-aged.jpg) Zeit: the same wall after a long time |
+| ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/bridge-sign.jpg) Wege: its sign shows the way to a village |
 
 Wetter, Hitze, Glut, Strom, Warte, Wasser, Dunst and Zeit do not need each other. But Warte has nothing to see without Wetter, and Glut and Strom are only useful with Wetter or Hitze. Start with Kern, Wetter and Hitze if you only want a few. [Which ones do I want?](https://raureif.astraljaeger.dev/guide/install/#which-ones-do-i-want)
 

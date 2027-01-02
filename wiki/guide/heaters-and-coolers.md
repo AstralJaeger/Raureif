@@ -51,12 +51,19 @@ Lava leaves an empty bucket, which a hopper below can take out. It never takes o
 
 Right-click a device with an empty hand. It works like a furnace:
 
-| Picture | What it shows |
+![The menu of a Brick Heater with the numbers 1 to 6, which the list below explains](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/menu-heater.png)
+
+1. **Fuel.** The flame above it burns while the device runs, and shows what is left of the piece in it.
+2. **One step colder**
+3. **The temperature outside** below which a heater runs, or above which a cooler runs
+4. **One step warmer**
+5. **The room:** click it to see it. With a warning sign, the room is open or too large.
+6. **The temperature outside** by day
+
+If it does not run, a picture on the right can say why:
+
+| Picture | What it means |
 | --- | --- |
-| **Flame** | It burns while the device runs, and shows what is left of the piece in it |
-| **− and +** | Below or above which temperature outside it runs |
-| **House** | Click it to see the room. With a warning sign, the room is open or too large. |
-| **Tree** | The temperature outside by day |
 | **Moon** | Nobody needs it now |
 | **Dark torch** | Redstone has switched it off |
 | **Red circle** | It does nothing in this world: the [settings of the server](../packs/settings-kern.md) leave it out, or Raureif is off |
@@ -97,12 +104,12 @@ In a closed room with this glass above the heater, heat reaches 16 blocks instea
 
 ## How to make them
 
-| | Recipe |
+| Recipe | What you need |
 | --- | --- |
-| **Fan** | 4 copper ingots around an iron ingot |
-| **Brick Heater** | 5 blocks of bricks, iron bars in the middle, and a fan in the middle below |
-| **Swamp Cooler** | A row of iron ingots above and below. Between them a fan, a water bucket and a furnace. You get the bucket back. |
-| **4 Greenhouse Glass** | 4 glass around a gold ingot |
+| ![A crafting table that makes a fan from 4 copper ingots around an iron ingot](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-glut-fan.png) | **Fan:** 4 copper ingots around an iron ingot |
+| ![A crafting table that makes a Brick Heater from 5 blocks of bricks, iron bars and a fan](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-glut-heater.png) | **Brick Heater:** 5 blocks of bricks, iron bars in the middle, and a fan in the middle below |
+| ![A crafting table that makes a Swamp Cooler from 6 iron ingots, a fan, a water bucket and a furnace](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-glut-cooler.png) | **Swamp Cooler:** a row of iron ingots above and below. Between them a fan, a water bucket and a furnace. You get the bucket back. |
+| ![A crafting table that makes 4 Greenhouse Glass from 4 glass around a gold ingot](https://github.com/AstralJaeger/Raureif/releases/download/pictures-19/recipe-glut-greenhouse-glass.png) | **4 Greenhouse Glass:** 4 glass around a gold ingot |
 
 **Is the glass worth its gold?** Only the roof has to be of it: above each crop, and above the heater for its larger range. For a field of 9 x 9 blocks with a heater in the middle, that is 21 gold ingots, once. In plains, it then gives about 16 harvests more each year. For 23 x 23 blocks, it is 133 ingots, and one heater does the work of nine campfires. If you have more land than gold, a second field below ordinary glass is cheaper.
 

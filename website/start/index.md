@@ -75,6 +75,11 @@ Raureif gives Minecraft a real year: crops follow the temperature, rain turns in
 <figcaption markdown>What is left of an [ancient road](guide/ancient-roads.md)</figcaption>
 </figure>
 
+<figure markdown>
+![Two cats lie by a burning brick heater in a wooden room, while snow falls outside the windows](pictures/cats-640.jpg){ width="640" height="360" loading=lazy }
+<figcaption markdown>A [brick heater](guide/heaters-and-coolers.md) on a winter night</figcaption>
+</figure>
+
 </div>
 
 ## Which mods there are
