@@ -80,12 +80,12 @@ public final class PacktestMod {
             }
             assertLoaded(helper, List.of(
                     "raureif_kern", "raureif_wetter", "raureif_hitze", "raureif_wasser", "raureif_dunst", "raureif_zeit", "raureif_weite",
-                    "raureif_wege", "raureif_bruecke_create", "raureif_bruecke_kubejs",
+                    "raureif_wege", "raureif_glut", "raureif_strom", "raureif_warte", "raureif_bruecke_create", "raureif_bruecke_kubejs",
                     "create", "mekanism", "mekanismgenerators", "immersiveengineering", "powah", "ironfurnaces", "enderio", "ae2",
                     "kubejs", "terralith", "tectonic", "lithostitched", "jei", "jade", "lithium", "ferritecore"));
         }
 
-        /** KubeJS loads the data of the pack for each world. */
+        /** The pack once had data of its own for it. The versions of Kern and Dunst in it must know it themselves. */
         @GameTest(template = "empty")
         public static void vibrationChamberHasSmokeAndHeat(GameTestHelper helper) {
             var chamber = ResourceKey.create(Registries.BLOCK, ResourceLocation.parse("ae2:vibration_chamber"));

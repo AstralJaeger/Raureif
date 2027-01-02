@@ -10,5 +10,8 @@ dunst           0.1.0-alpha.1+mc1.21.1   db8b866321b376df3ec7efed8fc6425a6aa14d7
 zeit            0.1.0-alpha.1+mc1.21.1   3a61feefba58a84811289fc8a33d901c83a8a5be4254c3df03c9487fc6ebb5879a6bf6fe590929dfefc859e8048f01721d0d6c86946d53c01d36988d0bb1dabd
 weite           0.1.0-alpha.1+mc1.21.1   51c2af57a8d326baee645df453a5b9cbdb8ec2d82d1047652acbd12ced8f4194c367c1aacea75093243665a858651c76a8524d3e4c7f2d202be340ba5b9b516d
 wege            0.1.0-alpha.1+mc1.21.1   87d33824e62dc3f9a9bb46e6b42aa483d1fe24e594e79c4c77e14af5d079ee3770acf1099e22d0f13c4f481324541a538232ae0f2f1448a1ba6f983bece9ea98
+glut            missing
+strom           missing
+warte           missing
 bruecke-create  0.1.0-alpha.1+mc1.21.1   d4c993dfb8122bae1bad5823a7937e7c3c004ff8151d11b602219b3a7c4417e2200cb102aab442798a5c5518c20f26ad8f776b3e633a78aa03539b9416f3c15b
 bruecke-kubejs  0.1.0-alpha.1+mc1.21.1   cb9b3facbb4e585a2cbbf025fb7ce7c56649a5e8e787e9b4dc27996de27baedc9b03bc3b79cfc75abb5c788ccae3ebd4024a2a8fe4877c6143571c9885acbb08

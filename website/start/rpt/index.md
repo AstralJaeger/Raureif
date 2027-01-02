@@ -43,6 +43,16 @@ You have nothing to do. Before each start, the pack looks for a new version and 
 
 If this website cannot be reached, a window says so. Click **Continue without updating** to play anyway.
 
+## New in 1.2
+
+**Winter has had months to prepare. Now you can too.** Your worlds stay, and everything new works in them.
+
+- **[Heaters and coolers](../guide/heaters-and-coolers.md):** a Brick Heater burns coal and wood and keeps a closed room warm, and a Swamp Cooler does the opposite. Below Greenhouse Glass, crops also grow in winter.
+- **[Electric heating and cooling](../guide/electric-heating.md):** for everybody with a generator. It draws what the room needs, so close the door.
+- **[Machines of Create](../guide/with-create.md#a-heater-and-a-cooler-that-run-on-rotation):** the Friction Heater and the Mechanical Cooler run on rotation. The faster, the warmer.
+- **[A weather station](../guide/weather-station.md):** it warns you before everybody else. Put a bell from a village beside it, and it rings when something dangerous comes.
+- **Cats** look for a burning heater too when a [blizzard](../guide/blizzards.md) comes. If yours lies down by the fire, do not go out.
+
 ## Join a server
 
 1. Close the game and start it again, so that you have the same version as the server.
@@ -63,20 +73,26 @@ The server updates itself each time that it starts, too. Make a copy of the fold
 
 ## A whole year in one evening
 
-A year takes 48 hours of play. If you only have one evening, make a world in which a season has 3 days and a year takes about 4 hours. Your other worlds stay as they are.
+A year takes 48 hours of play. If you only have one evening, there is the same pack once more, in which a season has 3 days and a year takes about 4 hours. It lies next to the usual one, and your worlds there stay as they are.
 
-1. Create a new world with **Allow Commands** on. When you are in it, click **Save and Quit to Title**.
-2. Select the world, click **Edit**, then **Open World Folder**.
-3. Download [the short year](Raureif%20Short%20Year.zip) and unpack it. Put the files from its folder `serverconfig` into the folder `serverconfig` of the world.
-4. Play the world. The top left must say **Spring, day 1 of 3**.
+1. In Prism, click **Add Instance**, then **Import**, paste this address and click **OK**:
 
-On a server, stop it, put the files into `world/serverconfig`, and start it again.
+    ```text
+    https://raureif.astraljaeger.dev/rpt/Raureif%20One%20Evening.zip
+    ```
+
+2. Start it, and create a new world with **Allow Commands** on. The top left must say **Spring, day 1 of 3**.
+
+It loads all mods once more, so do that before the evening begins. Every new world in this pack has the short year. Do not copy a world from the usual pack into it, because its date would jump.
+
+**Together on a server:** only the server needs the short year, and players can join with either pack. Start the server once, so that it creates its world, and stop it. Download [the files for it](Raureif%20Short%20Year.zip), unpack them, put those from the folder `serverconfig` into `world/serverconfig`, and start it again. The same works for a single world in the usual pack: to find its folder, select the world, click **Edit**, then **Open World Folder**.
 
 - **The first 80 minutes are calm.** Build a house, sow, and do not get used to it.
 - **After that, each season has its own idea of fun.** Most years have a heatwave in summer, a frost in fall and a blizzard in winter. Each only lasts seven and a half minutes. You will not call them short.
 - **Crops grow twice as fast as usual,** so a field is ripe once or twice in each season except for winter. That is for wheat in rows with a gap between them: without gaps, it takes twice as long, as always.
+- **The weather station sees less far:** half a day, and a whole one with a barometer. That is 10 or 20 minutes.
 - **The winter was too kind?** Type `/raureif event start blizzard`.
-- **You want to keep the world?** Then leave the files in it. Without them, the date jumps.
+- **You want to keep the world?** Then it needs the short year for ever. Without it, the date jumps.
 
 ## Report something
 
@@ -84,7 +100,7 @@ On a server, stop it, put the files into `world/serverconfig`, and start it agai
 
 Strange, unfair, ugly, too cold, or just not funny? [Tell us with this form](https://github.com/AstralJaeger/Raureif/issues/new?template=public-test.yml). It asks for these:
 
-- **The version of the pack.** You see it in the chat in light blue each time that you join a world, such as `Raureif: Public Test 1.1`.
+- **The version of the pack.** You see it in the chat in light blue each time that you join a world, such as `Raureif: Public Test 1.2`.
 - **What has happened,** and what you had expected.
 - **Where:** alone or on a server. If it is about a place, press F3 and take a screenshot with F2.
 - **The log,** if the game has crashed or something does not work. In Prism, right-click the pack and click **Folder**. There, it is `minecraft/logs/latest.log`, and after a crash also the newest file in `minecraft/crash-reports`. A log has your player name in it, and everybody can read what you send.
@@ -101,7 +117,7 @@ Each mod comes from its own page when you install the pack, and nothing of it is
 
 | Mod | Made by |
 | --- | --- |
-| Raureif: [Kern](../guide/seasons.md), [Wetter](../guide/weather-events.md), [Hitze](../guide/heat-and-cold.md), [Wasser](../guide/water.md), [Dunst](../guide/smoke.md), [Zeit](../guide/aging.md), [Weite](../guide/larger-biomes.md), [Wege](../guide/ancient-roads.md), and the Brücken to [Create](../guide/with-create.md) and [KubeJS](../packs/kubejs.md) | AstralJaeger |
+| Raureif: [Kern](../guide/seasons.md), [Wetter](../guide/weather-events.md), [Hitze](../guide/heat-and-cold.md), [Glut](../guide/heaters-and-coolers.md), [Strom](../guide/electric-heating.md), [Warte](../guide/weather-station.md), [Wasser](../guide/water.md), [Dunst](../guide/smoke.md), [Zeit](../guide/aging.md), [Weite](../guide/larger-biomes.md), [Wege](../guide/ancient-roads.md), and the Brücken to [Create](../guide/with-create.md) and [KubeJS](../packs/kubejs.md) | AstralJaeger |
 | **Machines** | |
 | [Create](https://modrinth.com/mod/create) | simibubi and the Create team |
 | [Mekanism](https://modrinth.com/mod/mekanism) and [Mekanism Generators](https://modrinth.com/mod/mekanism-generators) | Aidancbrady, Thommy101, Thiakil, pupnewfster, dizzyd |

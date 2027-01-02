@@ -13,7 +13,7 @@ body:
     attributes:
       label: Version of the pack
       description: It is in the chat in light blue each time that you join a world. If the game does not start, write that.
-      placeholder: "1.1"
+      placeholder: "1.2"
     validations:
       required: true
   - type: textarea
