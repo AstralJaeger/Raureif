@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +57,9 @@ final class Stage {
 
     /** Until a change of the temperature has reached the player, which takes 9 seconds, and the sky has changed. */
     private static final int EASING = 220;
+
+    /** Ticks without clouds on a planned day. */
+    private static final int CLEAR_HOURS = 4_000;
 
     /** Chunks at the edge can wait for neighbours that never come. In client ticks without any progress. */
     private static final int NO_PROGRESS = 300;
@@ -232,6 +234,20 @@ final class Stage {
             command(level, "time set " + time);
             stopEvents(level);
             level.setWeatherParameters(20_000_000, 0, false, false);
+        });
+        settle();
+    }
+
+    /**
+     * A day with the weather that Wetter has planned for it, so that something can be seen coming. A command keeps the sky clear for the
+     * first hours.
+     */
+    void plannedDay(String season, int day, int time) {
+        server("go to day " + day + " of " + season + ", with its weather", 60, level -> {
+            level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(true, level.getServer());
+            level.setWeatherParameters(CLEAR_HOURS, 0, false, false);
+            command(level, "raureif season set " + season + " " + day);
+            command(level, "time set " + time);
         });
         settle();
     }
@@ -491,7 +507,7 @@ final class Stage {
         // Its numbers arrive a little later than the screen.
         step("wait for the screen of " + name, 30, () -> {}, () -> {
             minecraft.getToasts().clear();
-            return minecraft.screen instanceof AbstractContainerScreen && ticks > QUIET;
+            return minecraft.screen != null && ticks > QUIET;
         });
     }
 

@@ -12,6 +12,7 @@ import io.github.astraljaeger.raureif.wetter.domain.RainPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonPlanner;
 import io.github.astraljaeger.raureif.wetter.domain.SeasonSchedule;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -128,15 +129,9 @@ final class WeatherSchedules {
         if (schedule == null
                 || !schedule.covers(time, date.seasonLength())
                 || data.calendarStart() != calendarStart) {
-            schedule = SeasonPlanner.plan(
-                    level.getSeed(),
-                    dimension(level),
-                    time / (date.seasonLength() * SeasonSchedule.TICKS_PER_DAY),
-                    date.seasonLength(),
-                    calendarStart,
-                    WetterConfig.warningTicks(),
-                    ownSky ? WetterConfig::maximum : WeatherSchedules::maximumWithoutOwnSky);
-            schedule = addRain(level, schedule);
+            schedule = addRain(
+                    level,
+                    plan(level, time / (date.seasonLength() * SeasonSchedule.TICKS_PER_DAY), date.seasonLength()));
             data.setSchedule(schedule);
             data.setCalendarStart(calendarStart);
         } else if (data.isRainMissing()) {
@@ -147,6 +142,53 @@ final class WeatherSchedules {
             data.setDirty();
         }
         return Optional.of(schedule);
+    }
+
+    /** The events of any season, with the settings of now. */
+    private SeasonSchedule plan(ServerLevel level, long seasonIndex, int seasonLength) {
+        return SeasonPlanner.plan(
+                level.getSeed(),
+                dimension(level),
+                seasonIndex,
+                seasonLength,
+                climate.calendarStart(level),
+                WetterConfig.warningTicks(),
+                hasOwnSky(level) ? WetterConfig::maximum : WeatherSchedules::maximumWithoutOwnSky);
+    }
+
+    /**
+     * Everything that is running, announced, or announced until a time. Also of the next season, which has no plan of its own yet. It
+     * will be this one, unless somebody changes a setting.
+     *
+     * @return in the order of their start, or null in a dimension without weather
+     */
+    @Nullable
+    List<PlannedEvent> upcoming(ServerLevel level, long until) {
+        SeasonSchedule schedule = current(level).orElse(null);
+        if (schedule == null) {
+            return null;
+        }
+        long time = climate.calendarTime(level);
+        List<PlannedEvent> upcoming = new ArrayList<>();
+        addUpcoming(upcoming, level, schedule, time, until);
+        if (until >= schedule.end()) {
+            addUpcoming(
+                    upcoming, level, plan(level, schedule.seasonIndex() + 1, schedule.seasonLength()), time, until);
+        }
+        return upcoming;
+    }
+
+    private static void addUpcoming(
+            List<PlannedEvent> upcoming, ServerLevel level, SeasonSchedule schedule, long time, long until) {
+        for (PlannedEvent event : schedule.events()) {
+            PlannedEvent.Phase phase = event.phase(time);
+            if (phase != PlannedEvent.Phase.OVER
+                    && phase != PlannedEvent.Phase.SKIPPED
+                    && event.warning() <= until
+                    && isInTheSky(level, event, time)) {
+                upcoming.add(event);
+            }
+        }
     }
 
     /** What players in a dimension are told about, or null. */
@@ -206,7 +248,7 @@ final class WeatherSchedules {
     }
 
     /**
-     * Whether an announced or running event takes place, if it needs the sky for that. The game rule, a command or another
+     * Whether an event takes place, if it needs the sky for that. The game rule, a command or another
      * mod can keep a thunderstorm or a blizzard away.
      */
     private static boolean isInTheSky(ServerLevel level, PlannedEvent event, long time) {
@@ -214,7 +256,7 @@ final class WeatherSchedules {
             return true;
         }
         boolean changes = level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
-        if (event.phase(time) == PlannedEvent.Phase.ANNOUNCED) {
+        if (event.phase(time) != PlannedEvent.Phase.ACTIVE) {
             // A thunderstorm can still begin later, but a blizzard only at the time that players have been told.
             long latest = event.type() == WeatherEvent.THUNDERSTORM ? event.end() : event.start();
             return changes

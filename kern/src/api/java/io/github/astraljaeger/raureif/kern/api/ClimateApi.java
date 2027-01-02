@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.kern.api;
 
+import java.util.List;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -389,6 +390,35 @@ public interface ClimateApi {
      */
     @ApiStatus.Experimental
     boolean isActiveAt(ServerLevel level, BlockPos pos, ResourceLocation condition);
+
+    /**
+     * Says who knows the weather to come. Register it once during mod setup, from any thread. There can only be one, because two plans
+     * could not both come true. It is accepted but never asked while Raureif is switched off.
+     *
+     * <p>If it throws an error, Kern logs it once and does not ask it again until the game is started again.
+     *
+     * @throws IllegalStateException if there is one already
+     */
+    @ApiStatus.Experimental
+    void registerForecast(ForecastSource source);
+
+    /** Whether anybody knows the weather to come, see {@link #registerForecast}. False while Raureif is switched off. */
+    @ApiStatus.Experimental
+    boolean hasForecast();
+
+    /**
+     * The weather to come, up to the end of the next season at the latest. A plan can still change, by a command, a setting, another
+     * mod or players who sleep.
+     *
+     * <p><b>Do not show this to players for free.</b> In Raureif, a forecast has to be earned, for example with a weather station that must
+     * be built first. Without one, players only get the warning a few minutes ahead.
+     *
+     * @param until calendar time up to which an event must be announced, to be in the list
+     * @return in the order of their start, or null in a dimension without weather and if {@link #hasForecast} is false
+     */
+    @ApiStatus.Experimental
+    @Nullable
+    List<Forecast> forecast(ServerLevel level, BlockPos pos, long until);
 
     /**
      * The part of the temperature at a position that comes from active conditions which are a danger for players, see

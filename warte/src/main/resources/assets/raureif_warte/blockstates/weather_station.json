@@ -1,0 +1,234 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "blind"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_blind"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "calm"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_calm"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "coming"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_coming"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "danger"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_danger"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "barometer": "true"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_barometer"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "blind"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_blind",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "calm"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_calm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "coming"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_coming",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "danger"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_danger",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "barometer": "true"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_barometer",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "blind"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_blind",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "calm"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_calm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "coming"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_coming",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "danger"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_danger",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "barometer": "true"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_barometer",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "blind"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_blind",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "calm"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_calm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "coming"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_coming",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "danger"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_danger",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "barometer": "true"
+      },
+      "apply": {
+        "model": "raureif_warte:block/weather_station_barometer",
+        "y": 270
+      }
+    }
+  ]
+}

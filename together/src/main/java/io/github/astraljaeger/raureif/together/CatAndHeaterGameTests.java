@@ -39,7 +39,7 @@ public final class CatAndHeaterGameTests {
                 .performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
     }
 
-    private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
+    static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
         return state.setValue(property, property.getValue(value).orElseThrow());
     }
 

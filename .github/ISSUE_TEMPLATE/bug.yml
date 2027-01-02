@@ -27,7 +27,7 @@ body:
     attributes:
       label: Which mod is it?
       multiple: true
-      options: ["Kern", "Wetter", "Hitze", "Glut", "Strom", "Wasser", "Dunst", "Zeit", "Weite", "Wege", "Brücke Cold Sweat", "Brücke Create", "Brücke KubeJS", "Not sure"]
+      options: ["Kern", "Wetter", "Hitze", "Glut", "Strom", "Warte", "Wasser", "Dunst", "Zeit", "Weite", "Wege", "Brücke Cold Sweat", "Brücke Create", "Brücke KubeJS", "Not sure"]
     validations:
       required: true
   - type: input

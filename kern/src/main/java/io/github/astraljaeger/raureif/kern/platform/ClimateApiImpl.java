@@ -5,6 +5,8 @@ import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
 import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
 import io.github.astraljaeger.raureif.kern.api.ClimateSource;
+import io.github.astraljaeger.raureif.kern.api.Forecast;
+import io.github.astraljaeger.raureif.kern.api.ForecastSource;
 import io.github.astraljaeger.raureif.kern.api.RoomInfo;
 import io.github.astraljaeger.raureif.kern.api.HudLine;
 import io.github.astraljaeger.raureif.kern.api.PlaceCondition;
@@ -13,6 +15,7 @@ import io.github.astraljaeger.raureif.kern.api.WaterReport;
 import io.github.astraljaeger.raureif.kern.domain.LocalClimate;
 import io.github.astraljaeger.raureif.kern.domain.RecentOffsets;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -304,6 +307,22 @@ public final class ClimateApiImpl implements ClimateApi {
         return isActive()
                 && (KernMod.PLACE_CONDITIONS.isActive(level, pos, condition)
                         || conditions(level).contains(condition));
+    }
+
+    @Override
+    public void registerForecast(ForecastSource source) {
+        KernMod.FORECASTS.register(source);
+    }
+
+    @Override
+    public boolean hasForecast() {
+        return isActive() && KernMod.FORECASTS.isKnown();
+    }
+
+    @Override
+    @Nullable
+    public List<Forecast> forecast(ServerLevel level, BlockPos pos, long until) {
+        return isActive() ? KernMod.FORECASTS.upcoming(level, pos, until) : null;
     }
 
     @Override

@@ -1,6 +1,6 @@
 # Exact times and damage
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Warte 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
 
 The guide for players says what is dangerous and what helps, but not how many minutes there are. Here are the numbers, for packs and for everybody who really wants to know.
 
@@ -14,6 +14,8 @@ All times are in minutes and seconds, at y = 80 or below, for the default settin
 | Heatwave | At least 2 minutes | 20 to 30 minutes, which is 1 to 1.5 days |
 | Late and early frost | At least 2 minutes | 20 minutes, which is one day |
 | Hail | At least 2 minutes | 2 to 4 minutes |
+
+A [weather station](../guide/weather-station.md) gives its signal 5 minutes before the warning, so usually 7 minutes before the event. One that has watched for less than 5 minutes is later, and each can be 10 seconds late.
 
 `events.warningMinutes` in the [settings of Wetter](settings-wetter.md) makes the warning longer. The fog of a blizzard comes and goes within 5 seconds. [Weather events by season](weather-plan.md) says how many there are.
 

@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import io.github.astraljaeger.raureif.dunst.platform.DunstScene;
+import io.github.astraljaeger.raureif.warte.platform.WarteScene;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -50,6 +51,7 @@ final class MeadowScenes {
     private static final BlockPos HEATED_GREENHOUSE = new BlockPos(600, 0, 400);
     private static final BlockPos FACTORY = new BlockPos(0, 0, 600);
     private static final BlockPos ELECTRIC_HOUSE = new BlockPos(600, 0, 800);
+    private static final BlockPos LOOKOUT = new BlockPos(600, 0, 1_600);
     private static final BlockPos COTTAGE = new BlockPos(600, 0, 1_200);
 
     private MeadowScenes() {}
@@ -458,6 +460,57 @@ final class MeadowScenes {
         site.set(3, 0, -3, Blocks.CRAFTING_TABLE);
         site.set(3, 1, -3, Blocks.POTTED_FERN);
         site.set(1, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+    }
+
+    // The weather station
+
+    private static final String PAGE = "screen.raureif_warte.";
+
+    /** On a quiet day, and then on one for which a blizzard is planned in this world. */
+    static void station(Stage stage) {
+        Shot[] shots = new Shot[2];
+        stage.world(World.MEADOW);
+        stage.place("the lookout", level -> LOOKOUT);
+        stage.server("build a lookout", 60, level -> buildLookout(new Site(level, LOOKOUT)));
+        stage.date("winter", 5, FORENOON);
+        stage.camera(() -> View.at(point(LOOKOUT, 2.9, 6.2, 4), point(LOOKOUT, 0.4, 5.1, 0.5), View.USUAL_FIELD));
+        stage.take("station-calm", shot -> shots[0] = shot);
+
+        stage.plannedDay("winter", 8, FORENOON);
+        stage.server("let it look", 30, level -> WarteScene.letItLearn(level, stationOf(level)));
+        stage.pause("let the light follow", 20);
+        stage.take("station", shot -> shots[1] = shot);
+        stage.check("the warning", () -> Checks.danger(shots[0], shots[1]));
+
+        stage.open("the station", MeadowScenes::stationOf);
+        stage.waitForText(PAGE + "outlook.soon");
+        stage.sayScreen();
+        stage.takeScreen("station-page");
+        stage.readWithKeyboard(List.of(PAGE + "outlook.soon", PAGE + "reach", PAGE + "signal.on", "gui.done"));
+        stage.closeScreen();
+    }
+
+    private static BlockPos stationOf(ServerLevel level) {
+        return new Site(level, LOOKOUT).at(0, 4, 0);
+    }
+
+    private static void buildLookout(Site site) {
+        site.clear(-20, -14, 20, 20);
+        site.wood(-70, -70, 70, -16, 110);
+        site.fill(-3, 0, -3, 3, 2, 3, Blocks.STONE_BRICKS);
+        site.fill(-2, 0, -2, 2, 2, 2, Blocks.AIR);
+        site.fill(-3, 3, -3, 3, 3, 3, Blocks.SPRUCE_PLANKS);
+        site.fill(-3, 4, -3, 3, 4, -3, Blocks.SPRUCE_FENCE);
+        Block station = block("raureif_warte:weather_station");
+        site.set(
+                0,
+                4,
+                0,
+                withValue(station.defaultBlockState(), station.getStateDefinition().getProperty("barometer"), "true")
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        site.set(1, 4, 0, Blocks.BELL);
+        site.set(-1, 4, 0, Blocks.REDSTONE_LAMP);
+        WarteScene.letItLearn(site.level, site.at(0, 4, 0));
     }
 
     // The factory

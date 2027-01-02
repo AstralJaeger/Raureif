@@ -40,6 +40,7 @@ public final class WetterMod {
         triggers.register(modBus);
         modBus.addListener((RegisterDataMapTypesEvent event) -> event.register(PlantEntry.DATA_MAP));
         ClimateApi.get().registerWaterReport(ResourceLocation.fromNamespaceAndPath(ID, "ice"), new IceReport());
+        ClimateApi.get().registerForecast(new WeatherForecast(ClimateApi.get()));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar(NETWORK_VERSION)
                 .playToClient(
                         EventPayload.TYPE,

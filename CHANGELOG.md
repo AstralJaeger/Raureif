@@ -13,6 +13,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
 - `/raureif climate` also works if another mod adds something to the temperature that is no number, and shows it.
 - There is a fourth set of short settings files, for a whole year in one evening of about 4 hours.
+- A mod that plans the weather can tell others what is to come, for example for a weather station. This part of the API is experimental.
 
 ## kern 0.1.0-alpha.1
 
@@ -153,6 +154,15 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - A screen sets the temperature in the room in steps of one degree, says whether the energy is enough, and shows the room with particles. It works with the keyboard alone, and the narrator reads it.
 - It needs Kern 0.1.0-alpha.2. Without Wetter and Hitze, nobody needs it.
 
+## warte 0.1.0-alpha.1
+
+- First version, with a weather station that sees late and early frosts, heatwaves, hail and blizzards coming, and also thunderstorms. Ball, cone or nothing at its mast tell you from afar how things are, and a right click tells you more.
+- It gives a redstone signal some minutes before everybody is warned, until the danger is over. A bell beside it rings once, and villagers run to their houses. Thunderstorms give no signal.
+- The longer it watches the open sky, the farther it sees, up to a day, and with a barometer up to three days. It never tells you the exact time.
+- Villagers without a bed who hear a bell hide for ever in the game. The station lets them go on with their day after its own bell.
+- A calendar shows the season and the day.
+- It needs Kern 0.1.0-alpha.2, and Wetter 0.1.0-alpha.2 to have any weather to see.
+
 ## wasser 0.1.0-alpha.1
 
 - First version. Small water only renews as long as its chunk has water left: 200 sources, of which 1 comes back per minute, and 10 per minute in rain. Then a hole stays where you take water, and fills by itself when there is some again.
@@ -195,6 +205,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - The heaters of Raureif: Glut and of other mods count as heat sources for crops, hives and ice, as far as they reach. Below a roof, coolers let crops grow where it is too hot, and bone meal works there too.
 - Below greenhouse glass and with the heat or the cooling that it needs, a crop grows at least 1.5 times as fast as usual in every season. Such glass also keeps out a frost.
 - When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
+- Wetter tells Kern what weather is planned, also for the next season. The weather station of Raureif: Warte uses it. Players do not see it without a station.
 - It needs Kern 0.1.0-alpha.2.
 
 ## wetter 0.1.0-alpha.1

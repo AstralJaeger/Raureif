@@ -20,6 +20,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Wetter | [Ice](guide/ice.md) | When water freezes, and how to keep it liquid |
 | Wetter | [Places you leave](guide/places-you-leave.md) | What happens while you are away |
 | Wetter | [Weather events](guide/weather-events.md) | All events, their warnings, what helps, and what they cost a farm |
+| Warte | [Weather station](guide/weather-station.md) | How to know of bad weather sooner, and how to ring a bell for it |
 | Wetter | [Hail and frosts](guide/hail-and-frosts.md) | How to protect crops |
 | Wetter, Hitze | [Heatwaves](guide/heatwaves.md) | Good for wet fields, dangerous for players |
 | Wetter, Hitze | [Blizzards](guide/blizzards.md) | Deep snow, and how to survive the cold |

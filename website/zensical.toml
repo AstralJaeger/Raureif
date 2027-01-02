@@ -18,6 +18,7 @@ nav = [
     { "Seasons and weather" = [
       "guide/seasons.md",
       "guide/weather-events.md",
+      "guide/weather-station.md",
       "guide/blizzards.md",
       "guide/heatwaves.md",
       "guide/hail-and-frosts.md",

@@ -6,6 +6,6 @@ Raureif has a tab of its own among the advancements, with one for each season. T
 
 - **Seasons** count for everybody who is online, wherever you are.
 - **Weather events** count if you are under the open sky while one is running. You can also come out late. Hail, snow and thunderstorms must really fall where you stand, so go somewhere else than a desert. You only see these advancements once you have earned them. That is on purpose, so we will not tell you their names here.
-- **A few others** are about a greenhouse in the cold, a comfortable barn, linings, a campfire in a blizzard, a pond that has run dry, the rain after a drought, acid rain, air that is clear again after heavy smog, a heater, a cooler, greenhouse glass, a block that grows old, and honeycomb that prevents it.
+- **A few others** are about a greenhouse in the cold, a comfortable barn, linings, a campfire in a blizzard, a pond that has run dry, the rain after a drought, acid rain, air that is clear again after heavy smog, a heater, a cooler, greenhouse glass, a weather station, a barometer, a block that grows old, and honeycomb that prevents it.
 
 Weather events that an operator starts do not count, except for the campfire.

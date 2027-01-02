@@ -36,7 +36,7 @@ final class Blizzard implements ClimateCondition {
      * Not in biomes where nothing ever falls, such as deserts and the void. The temperature has just asked for the same
      * biome, so its chunk is at hand.
      */
-    private static boolean reaches(ServerLevel level, BlockPos pos) {
+    static boolean reaches(ServerLevel level, BlockPos pos) {
         return level.getBiome(pos).value().hasPrecipitation();
     }
 

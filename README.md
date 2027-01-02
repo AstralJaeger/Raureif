@@ -15,6 +15,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Hitze | Heat | You feel heat, and cold too. A roof, a fire, water and linings for your armour help. Animals grow up sooner in a comfortable barn. |
 | Raureif: Glut | Embers | A brick heater and a cooler for whole rooms. They run on everything that burns in a furnace, but only while it is needed. Below greenhouse glass, crops grow well all year. |
 | Raureif: Strom | Electricity | An electric heater and an air conditioner for the energy of any tech mod. They draw as much as the room really needs, and if that is more than they get, it stays too cold. |
+| Raureif: Warte | Lookout | A weather station that sees frosts, heatwaves, hail and blizzards coming, and warns you with redstone and a bell before the sky does. |
 | Raureif: Wasser | Water | Small ponds only refill slowly once their water is used up, and in most places faster in rain. Rivers, oceans and large lakes are endless. In summer, there can be a drought. |
 | Raureif: Dunst | Haze | Burning fuel makes smoke that spreads and clears. Large factories bring haze and smog, and rain through smog slows down crops. |
 | Raureif: Zeit | Time | Some stones outside slowly turn mossy or crack. An axe makes them new, and honeycomb keeps them as they are. |
@@ -29,7 +30,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | ![A new wall](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-new.jpg) Zeit: a new wall | ![The same wall with moss and cracks](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/wall-aged.jpg) Zeit: the same wall after a long time |
 | ![A ruined bridge over a river](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge.jpg) Wege: what is left of a bridge | ![A sign at the bridge that names a village, its direction and its distance](https://github.com/AstralJaeger/Raureif/releases/download/pictures-7/bridge-sign.jpg) Wege: its sign shows the way to a village |
 
-Wetter, Hitze, Glut, Strom, Wasser, Dunst and Zeit do not need each other. Start with Kern, Wetter and Hitze if you only want a few.
+Wetter, Hitze, Glut, Strom, Warte, Wasser, Dunst and Zeit do not need each other, but Warte has nothing to see without Wetter. Start with Kern, Wetter and Hitze if you only want a few.
 
 A Brücke, German for bridge, connects Raureif with one other mod:
 
@@ -73,6 +74,7 @@ You can add every mod to an existing world, and remove it again. The one excepti
 | Hitze | Nothing changes in the world. | Armour only loses its linings. Loose linings are gone. |
 | Glut | Nothing changes. You build its blocks yourself. | Its heaters, coolers and glass are gone, with the fuel in them. |
 | Strom | Nothing changes. You build its blocks yourself. | Its heaters and air conditioners are gone. |
+| Warte | Nothing changes. You build its station yourself. | Its stations, calendars and barometers are gone. |
 | Wasser | Small ponds are limited from now on, and full at first. | All water renews again. |
 | Dunst | The air is clean at first. | Nothing is left. |
 | Zeit | Your buildings begin to age. | Mossy and cracked blocks stay as they are. |
