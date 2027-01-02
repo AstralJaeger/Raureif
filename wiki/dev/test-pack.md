@@ -9,10 +9,10 @@
 | `mods.txt` | The mods of others, as links with hashes |
 | `raureif.txt` | Our own mods, only as they were released |
 | `version.txt` | The version that players see in the chat |
-| `pack/` | What gets into the folder of the game: a welcome with the version, and data |
+| `pack/` | What gets into the folder of the game: a welcome with the version |
 | `prism/`, `server/` | What is in the two zips that people download once |
 
-`website/start/rpt/index.md` is the page. The zip with a [whole year in one evening](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening) is made from `presets/evening`. It is not a part of the pack, because it is only for single worlds.
+`website/start/rpt/index.md` is the page. For a [whole year in one evening](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening), there are two more zips, made from `presets/evening`. `Raureif One Evening.zip` is the same pack for Prism, with these settings in `defaultconfigs`. So each new world there has the short year, and it updates itself from the same address. `Raureif Short Year.zip` has only the settings, for a server or a single world. They are not in the pack itself, because every world would have them then.
 
 ## How an update gets to a player
 
@@ -42,7 +42,7 @@
 
 ## Data for what our mods do not know yet
 
-`pack/kubejs/data` works like a datapack. KubeJS loads it for every world, old or new, so nobody has to copy anything. At the moment, it has the Vibration Chamber of Applied Energistics 2. Dunst and Kern know that one from 0.1.0-alpha.2 on. **Delete both files there when `raureif.txt` has these versions.**
+If a machine in the pack has no smoke or heat yet, a folder `pack/kubejs/data` can add it until the next release of Dunst or Kern. It works like a datapack, and KubeJS loads it for every world, old or new, so nobody has to copy anything. Delete it when `raureif.txt` has a version that knows the machine. At the moment, there is none.
 
 ## The server
 

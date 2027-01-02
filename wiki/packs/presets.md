@@ -140,7 +140,7 @@ growthInHeavySmog = 0.0
 
 Everything gives off twice as much smoke, so ten furnaces that never stop are enough for haze. Crops hardly grow in acid rain, and not at all in heavy smog.
 
-**Evening:** a whole year in about 4 hours, for a world in which a few people want to try everything. It is not made for a world that should last. For a single world, put the files into its folder `serverconfig`, and not into `defaultconfigs`. The [Public Test](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening) has them as a zip.
+**Evening:** a whole year in about 4 hours, for a world in which a few people want to try everything. It is not made for a world that should last. For a single world, put the files into its folder `serverconfig`, and not into `defaultconfigs`. The [Public Test](https://raureif.astraljaeger.dev/rpt/#a-whole-year-in-one-evening) has a pack with them, and a zip with the files alone.
 
 `presets/evening/raureif_kern-server.toml`:
 

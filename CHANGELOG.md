@@ -293,6 +293,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Next to Immersive Weathering, that mod decides how blocks age, and Zeit does nothing.
 - Zeit adds no blocks or items, so you can remove it from a world at any time. It must be installed on both the server and every client, and works with Kern alone.
 
+## bom 0.1.0-alpha.2
+
+- Glut, Strom and Warte are new in it. Kern, Wetter, Hitze, Wasser, Dunst and Zeit have their version 0.1.0-alpha.2.
+
 ## bom 0.1.0-alpha.1
 
 - First version, with all mods except the Brücken, and their APIs.

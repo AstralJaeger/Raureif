@@ -18,28 +18,32 @@ val texts = mapOf(
     "minecraft" to providers.gradleProperty("minecraft_version").get(),
     "neoforge" to providers.gradleProperty("neo_version").get(),
 )
-val zips = TestPack.ZIPS.map { (kind, file) ->
-    tasks.register<Zip>("rpt${kind.replaceFirstChar(Char::uppercase)}") {
-        description = "Packs $file."
-        archiveFileName = file
-        destinationDirectory = layout.buildDirectory.dir("rpt/zips")
-        isPreserveFileTimestamps = false
-        isReproducibleFileOrder = true
-        filteringCharset = "UTF-8"
-        inputs.property("texts", texts)
-        doFirst(objects.newInstance<CheckPinnedMods>(updater, listOf(pinnedUpdater)))
-        from(folder.dir(kind)) {
-            filter<ReplaceTokens>("tokens" to texts)
-            if (kind == "server") eachFile { if (name.endsWith(".sh")) permissions { unix("755") } }
-        }
-        // Prism names the folder of the game like this.
-        into(if (kind == "prism") "minecraft" else "") {
-            from(updater) { rename("(.+)", pinnedUpdater.file) }
-            from(folder.file("packwiz-installer-LICENSE.txt"))
-        }
-        if (kind == "prism") from(layout.projectDirectory.file("logo/icon.png")) { rename("(.+)", "raureif.png") }
+fun zip(task: String, kind: String, file: String) = tasks.register<Zip>(task) {
+    description = "Packs $file."
+    archiveFileName = file
+    destinationDirectory = layout.buildDirectory.dir("rpt/zips")
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+    filteringCharset = "UTF-8"
+    inputs.property("texts", texts)
+    doFirst(objects.newInstance<CheckPinnedMods>(updater, listOf(pinnedUpdater)))
+    from(folder.dir(kind)) {
+        filter<ReplaceTokens>("tokens" to texts)
+        if (kind == "server") eachFile { if (name.endsWith(".sh")) permissions { unix("755") } }
     }
+    // Prism names the folder of the game like this.
+    into(if (kind == "prism") "minecraft" else "") {
+        from(updater) { rename("(.+)", pinnedUpdater.file) }
+        from(folder.file("packwiz-installer-LICENSE.txt"))
+    }
+    if (kind == "prism") from(layout.projectDirectory.file("logo/icon.png")) { rename("(.+)", "raureif.png") }
 }
+
+val zips = TestPack.ZIPS.map { (kind, file) -> zip("rpt${kind.replaceFirstChar(Char::uppercase)}", kind, file) }
+
+// The game takes these settings for each world of this pack, because it has no others yet. An update of the pack leaves them alone.
+val evening = zip("rptEvening", "prism", TestPack.EVENING)
+evening.configure { from(layout.projectDirectory.dir("presets/evening")) { into("minecraft/defaultconfigs") } }
 
 val shortYear = tasks.register<Zip>("rptShortYear") {
     description = "Packs ${TestPack.SHORT_YEAR}."
@@ -54,6 +58,6 @@ tasks.register<Sync>("rpt") {
     group = "documentation"
     description = "Makes the modpack \"Raureif: Public Test\" for the website."
     from(rptPack)
-    from(zips, shortYear)
+    from(zips, evening, shortYear)
     into(layout.buildDirectory.dir("rpt/site"))
 }
