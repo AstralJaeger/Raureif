@@ -14,6 +14,7 @@ nav = [
   { "Start" = "index.md" },
   { "Guide" = [
     "guide/index.md",
+    "guide/install.md",
     "guide/your-first-year.md",
     { "Seasons and weather" = [
       "guide/seasons.md",
@@ -60,6 +61,7 @@ nav = [
   ] },
   { "For pack makers" = [
     "packs/index.md",
+    "packs/modpacks.md",
     { "Settings and commands" = [
       "packs/settings.md",
       "packs/settings-kern.md",

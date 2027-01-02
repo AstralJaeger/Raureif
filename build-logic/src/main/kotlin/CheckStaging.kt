@@ -65,7 +65,7 @@ abstract class CheckStaging : DefaultTask() {
 
     private fun allowed(file: String): List<Regex> {
         val code = "io/github/astraljaeger/raureif/([a-z]+/)+"
-        val common = listOf("LICENSE", "META-INF/MANIFEST\\.MF")
+        val common = listOf("LICENSE", "NOTICE", "META-INF/MANIFEST\\.MF")
         return (common + when {
             file.endsWith("-presets.zip") -> listOf("[a-z]+/raureif_[a-z_]+-(common|server|client)\\.toml")
             // Whatever the JDK adds to its pages.

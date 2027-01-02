@@ -162,7 +162,8 @@ tasks.processResources {
     doLast(objects.newInstance<HasIcon>("icon.png"))
 }
 
-val licenseFile = rootProject.layout.projectDirectory.file("LICENSE")
+// Whoever passes a changed version on, has to pass the notice on too. So it keeps our name and the link.
+val licenseFiles = rootProject.layout.projectDirectory.files("LICENSE", "NOTICE")
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
@@ -178,7 +179,7 @@ tasks.withType<Javadoc>().configureEach {
 }
 
 tasks.withType<Jar>().configureEach {
-    from(licenseFile)
+    from(licenseFiles)
     manifest.attributes(
         "Specification-Title" to modName,
         "Implementation-Title" to modName,

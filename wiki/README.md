@@ -2,7 +2,7 @@
 
 These are the texts of the [website](https://raureif.astraljaeger.dev/), where they are easier to read and to search.
 
-**New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings. The README says [where to get the mods](../README.md#install).
+**New here? Start with [Your first year](guide/your-first-year.md).** It is one page, and all you need for the first evenings. [Install Raureif](guide/install.md) says where to get the mods, and which ones you want.
 
 Below it are a [guide for players](#guide-for-players) and a [reference for pack makers](#reference-for-pack-makers). How Raureif is built and its API are in the [developer wiki](dev/README.md).
 
@@ -11,6 +11,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Mod | Page | What it is about |
 | --- | --- | --- |
 | All | [Your first year](guide/your-first-year.md) | What to do on day 1 and before each season, what is dangerous, and what helps |
+| All | [Install Raureif](guide/install.md) | Which mod does what, who needs which, and what happens in an old world |
 | Kern | [Seasons and temperature](guide/seasons.md) | How warm it is where and when, and the season on the screen |
 | All | [Other season mods](guide/other-season-mods.md) | Why Raureif can be switched off |
 | Wetter | [Farming](guide/farming.md) | How fast crops and trees grow, roofs, heat and bone meal |
@@ -45,8 +46,11 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 
 ## Reference for pack makers
 
+**May I use it in my modpack? Yes. You do not need to ask.** Please name the mods, the project and the author, with a link. [More about this](packs/modpacks.md)
+
 | Mod | Page | What it is about |
 | --- | --- | --- |
+| All | [May I use it in my modpack?](packs/modpacks.md) | Yes. What we ask you for, and what counts for changed versions |
 | All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), [Wege](packs/settings-wege.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
 | All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, for strict water and air, and for a year in one evening |
