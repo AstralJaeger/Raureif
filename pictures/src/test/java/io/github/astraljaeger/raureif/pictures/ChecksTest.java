@@ -214,10 +214,21 @@ class ChecksTest {
 
     @Test
     void aHeaterBurnsAndGlows() {
-        assertFine(Checks.burning(livingRoom(1, 0xF2691B), HEATER, 100));
-        assertBad(Checks.burning(livingRoom(0, 0xF2691B), HEATER, 100), "it is off");
-        assertBad(Checks.burning(livingRoom(1, 0x6B3322), HEATER, 100), "nobody sees it burn");
-        assertBad(Checks.burning(shot(i -> MEADOW), HEATER, 100), "it is not there");
+        assertFine(Checks.burning(livingRoom(1, 0xF2691B), HEATER, 100, 0.01));
+        assertBad(Checks.burning(livingRoom(0, 0xF2691B), HEATER, 100, 0.01), "it is off");
+        assertBad(Checks.burning(livingRoom(1, 0x6B3322), HEATER, 100, 0.01), "nobody sees it burn");
+        assertBad(Checks.burning(shot(i -> MEADOW), HEATER, 100, 0.01), "it is not there");
+    }
+
+    /** As with a cat in front of it: 9 of 1,800 places. */
+    @Test
+    void aSmallFireIsEnoughIfTheSceneSaysSo() {
+        IntFunction<Shot> withFire = colour -> shot(i -> i % WIDTH < 20
+                ? new Cell(HEATER, 1, 5, i % (10 * WIDTH) == 0 ? colour : 0x7C8388)
+                : new Cell("spruce_planks", 0x735431));
+        assertFine(Checks.burning(withFire.apply(0xF2691B), HEATER, 100, 0.004));
+        assertBad(Checks.burning(withFire.apply(0xF2691B), HEATER, 100, 0.01), "too small for other scenes");
+        assertBad(Checks.burning(withFire.apply(0x6B3322), HEATER, 100, 0.004), "a cold one");
     }
 
     @Test

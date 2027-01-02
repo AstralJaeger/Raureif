@@ -136,7 +136,7 @@ public final class PlayerGameTests {
     @GameTest(template = TEMPLATE, batch = AgingSession.BATCH)
     public static void operatorsCanFinishAndRestore(GameTestHelper helper) {
         try (AgingSession session = new AgingSession(helper)) {
-            session.override(ZeitConfig.AMOUNT, 4.0);
+            session.override(ZeitConfig.AMOUNT, 8.0); // so that there is moss near the honeycomb, wherever in the world this is
             ServerPlayer player = session.join(session.at(8, 2, 8));
             for (String command : List.of("raureif aging finish 8", "raureif aging restore 8")) {
                 List<String> answers = session.ask(player, 0, command);

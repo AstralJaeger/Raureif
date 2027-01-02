@@ -199,14 +199,15 @@ final class Checks {
      * It is in the picture, it burns, and one sees that. What glows is a small part of it, behind bars.
      *
      * @param least places of it, of the 14,400 in a picture
+     * @param glowing the part of it that glows at least. Without a fire, nothing does.
      */
-    static Findings burning(Shot shot, String block, int least) {
+    static Findings burning(Shot shot, String block, int least, double glowing) {
         Predicate<Place> heater = place -> place.block().equals(block);
         Predicate<Place> glows = place -> Picture.red(shot.colour(place)) >= 180
                 && Picture.red(shot.colour(place)) - Picture.blue(shot.colour(place)) >= 100;
         return new Findings()
                 .atLeast("places of " + block + " that burns", shot.count(heater.and(place -> place.detail() == 1)), least)
-                .atLeast("part of it that glows", shot.share(glows, heater), 0.01);
+                .atLeast("part of it that glows", shot.share(glows, heater), glowing);
     }
 
     /** Bright and warm, as far as the walls of a room. */

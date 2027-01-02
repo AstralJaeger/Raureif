@@ -171,7 +171,7 @@ final class MeadowScenes {
             site.fill(3, 0, 2, 4, 0, 3, Blocks.AIR);
             placeHeater(site, 3, 0, 2);
         });
-        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 40));
+        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 40, 0.01));
     }
 
     private static final String HEATER = "raureif_glut:heater";
@@ -323,7 +323,8 @@ final class MeadowScenes {
         stage.camera(() -> view); // a cat can have pushed the player on its way
         stage.take("cats", shot -> shots[0] = shot);
         stage.check("the cats", () -> stage.cats(CATS, starts, fire));
-        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 150));
+        // Less than elsewhere, because a cat lies in front of the fire.
+        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 150, 0.004));
         Predicate<Place> isInside = place -> Math.abs(place.blockX() - COTTAGE.getX()) <= 4
                 && Math.abs(place.blockZ() - COTTAGE.getZ()) <= 4
                 && !place.isSky();
@@ -386,7 +387,7 @@ final class MeadowScenes {
         keepPowered(stage);
         stage.camera(() -> View.at(point(ELECTRIC_HOUSE, 3.1, 2.1, 3.2), point(ELECTRIC_HOUSE, -0.6, 1.1, -3), View.USUAL_FIELD));
         stage.take("electric", shot -> shots[0] = shot);
-        stage.check("the heater", () -> Checks.burning(shots[0], "raureif_strom:electric_heater", 100)
+        stage.check("the heater", () -> Checks.burning(shots[0], "raureif_strom:electric_heater", 100, 0.01)
                 .atLeast("places of the air conditioner", shots[0].count(place -> place.block().equals("raureif_strom:air_conditioner")), 20));
 
         keepPowered(stage);

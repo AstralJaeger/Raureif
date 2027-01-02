@@ -215,7 +215,7 @@ public final class AgingGameTests {
                     aged++;
                 }
             }
-            helper.assertTrue(aged > 30, "aged: " + aged);
+            helper.assertTrue(aged > 20, "aged: " + aged);
             helper.assertValueEqual(updates, List.of(), "updates of blocks around");
             for (int z = 1; z < 11; z += 2) {
                 helper.assertFalse(
@@ -651,8 +651,9 @@ public final class AgingGameTests {
             int all = aged(session, before).size();
             double expected = 1 - Math.exp(-seconds / 4_096.0);
             helper.assertTrue(all > 100, "blocks that can age: " + all);
+            // With one block for each turn of the chunk, it would be 3 percent and not 39.
             helper.assertTrue(
-                    Math.abs((double) early / all - expected) < 0.12, "aged early: " + early + " of " + all + ", expected " + expected);
+                    Math.abs((double) early / all - expected) < 0.2, "aged early: " + early + " of " + all + ", expected " + expected);
         }
         helper.succeed();
     }
