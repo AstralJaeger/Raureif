@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/stripped_bamboo_block",
+    "stick": "minecraft:block/stripped_bamboo_block",
+    "pipe": "raureif_glut:block/bamboo_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        3.7,
+        4,
+        7.5
+      ],
+      "to": [
+        4.7,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#stick"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#stick"
+        }
+      }
+    },
+    {
+      "from": [
+        11.3,
+        4,
+        7.5
+      ],
+      "to": [
+        12.3,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            6,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            6,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            6,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            6,
+            16
+          ],
+          "texture": "#stick"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#stick"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#stick"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3.6,
+        7.5
+      ],
+      "to": [
+        13,
+        4.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        },
+        "up": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            2,
+            10
+          ],
+          "texture": "#stick"
+        }
+      }
+    }
+  ]
+}

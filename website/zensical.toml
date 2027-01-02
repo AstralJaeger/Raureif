@@ -32,6 +32,7 @@ nav = [
       "guide/heat-and-cold.md",
       "guide/clothes.md",
       "guide/heaters-and-coolers.md",
+      "guide/rainwater.md",
       "guide/electric-heating.md",
     ] },
     { "Farm and water" = [
@@ -67,6 +68,7 @@ nav = [
       "packs/settings-kern.md",
       "packs/settings-wetter.md",
       "packs/settings-hitze.md",
+      "packs/settings-glut.md",
       "packs/settings-wasser.md",
       "packs/settings-dunst.md",
       "packs/settings-zeit.md",

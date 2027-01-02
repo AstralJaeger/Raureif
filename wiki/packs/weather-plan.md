@@ -1,6 +1,6 @@
 # Weather events by season
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 The plan is made when a season starts, and saved with the world. These numbers are for the default of 36 days per season:
 

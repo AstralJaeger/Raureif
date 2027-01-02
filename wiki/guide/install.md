@@ -1,6 +1,6 @@
 # Install Raureif
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.1, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.3, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.2, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Raureif is many small mods, and you take only those that you want. **Not sure? Take Kern, Wetter and Hitze.** That is a whole year with fields, weather and cold. You can add all others later, except for [Weite](#weite-before-the-world-and-for-ever).
 
@@ -28,7 +28,7 @@ Raureif is many small mods, and you take only those that you want. **Not sure? T
 | [Raureif: Kern](https://www.curseforge.com/minecraft/mc-mods/raureif-kern) | A [calendar with four seasons](seasons.md), and a temperature in each place | Nothing | Server and players |
 | [Raureif: Wetter](https://www.curseforge.com/minecraft/mc-mods/raureif-wetter) | [Crops](farming.md) follow the temperature, and there is snow, ice, hail, [blizzards and heatwaves](weather-events.md) | Kern | Server and players |
 | [Raureif: Hitze](https://www.curseforge.com/minecraft/mc-mods/raureif-hitze) | You feel [heat and cold](heat-and-cold.md), and animals like a warm barn | Kern | Server and players |
-| [Raureif: Glut](https://www.curseforge.com/minecraft/mc-mods/raureif-glut) | [Heaters, coolers](heaters-and-coolers.md) and greenhouse glass, for coal and wood | Kern. Only useful with Wetter or Hitze | Server and players |
+| [Raureif: Glut](https://www.curseforge.com/minecraft/mc-mods/raureif-glut) | [Heaters, coolers](heaters-and-coolers.md) and greenhouse glass, for coal and wood, and [rainwater](rainwater.md) for fields | Kern. Only useful with Wetter or Hitze | Server and players |
 | [Raureif: Strom](https://www.curseforge.com/minecraft/mc-mods/raureif-strom) | An [electric heater and an air conditioner](electric-heating.md) for FE | Kern, and a mod that makes FE. Only useful with Wetter or Hitze | Server and players |
 | [Raureif: Warte](https://www.curseforge.com/minecraft/mc-mods/raureif-warte) | A [weather station](weather-station.md) that warns you early | Kern. Only useful with Wetter | Server and players |
 | [Raureif: Wasser](https://www.curseforge.com/minecraft/mc-mods/raureif-wasser) | Small ponds [run out](water.md), and rain fills them again | Kern | Server and players |
@@ -86,7 +86,7 @@ You can add every mod to an existing world, and remove it again. The one excepti
 | Kern | The calendar begins on the first day of spring. | The other mods except Weite and Wege need it, so remove them too. |
 | Wetter | Snow and ice soon fit the season, also in old places. Snow that you have placed outdoors can melt. | **Wait for summer first.** Snow and ice that are left never melt in warm places, frozen streams stay packed ice, and grass below deep snow turns to dirt. |
 | Hitze | Nothing changes in the world. | Armour only loses its linings. Loose linings are gone. |
-| Glut | Nothing changes. You build its blocks yourself. | Its heaters, coolers and glass are gone, with the fuel in them. |
+| Glut | Nothing changes. You build its blocks yourself. | All of its blocks are gone, with the fuel and the water in them. |
 | Strom | Nothing changes. You build its blocks yourself. | Its heaters and air conditioners are gone. |
 | Warte | Nothing changes. You build its station yourself. | Its stations, calendars and barometers are gone. |
 | Wasser | Small ponds are limited from now on, and full at first. | All water renews again. |

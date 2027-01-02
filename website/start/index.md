@@ -86,7 +86,7 @@ Take only those that you want. All need Kern, except for Weite and Wege. **[Whic
 | Kern | The calendar with four [seasons](guide/seasons.md), and how warm it is in each place |
 | Wetter | [Farming](guide/farming.md) by temperature, snow, ice, and [weather events](guide/weather-events.md) from hail to blizzards |
 | Hitze | You feel [heat and cold](guide/heat-and-cold.md), and can do something about it |
-| Glut | [Heaters, coolers and greenhouse glass](guide/heaters-and-coolers.md) that run on coal and wood |
+| Glut | [Heaters, coolers and greenhouse glass](guide/heaters-and-coolers.md) that run on coal and wood, and [rainwater](guide/rainwater.md) for your fields |
 | Strom | [An electric heater and an air conditioner](guide/electric-heating.md) that draw what a room really needs |
 | Warte | A [weather station](guide/weather-station.md) that sees danger coming and can ring a bell |
 | Wasser | Small ponds [run out](guide/water.md) |

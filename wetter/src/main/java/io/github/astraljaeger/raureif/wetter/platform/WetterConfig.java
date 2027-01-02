@@ -3,13 +3,16 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import io.github.astraljaeger.raureif.wetter.domain.SnowCover;
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server settings, stored in the config folder. A copy in a world's serverconfig folder overrides them there. */
 final class WetterConfig {
     static final ModConfigSpec.BooleanValue GROWTH;
     static final ModConfigSpec.DoubleValue SLOWDOWN;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> LIKE_RAIN;
     static final ModConfigSpec.BooleanValue BEES_REST;
     static final ModConfigSpec.BooleanValue CATS;
     static final ModConfigSpec.BooleanValue RAIN;
@@ -34,6 +37,13 @@ final class WetterConfig {
                         "How many times as long crops and saplings take at 24 °C, as in plains in the middle of summer.",
                         "Other temperatures and the season change this further. Nothing grows faster than in the normal game.")
                 .defineInRange("slowdown", 3.0, 1.0, 100.0);
+        LIKE_RAIN = builder.comment(
+                        "Conditions of other mods that help crops under the open sky as much as rain. They never count twice.")
+                .defineListAllowEmpty(
+                        "likeRain",
+                        List.of("raureif_glut:sprinkled"),
+                        () -> "",
+                        value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
         builder.pop();
         builder.push("bees");
         BEES_REST = builder.comment(

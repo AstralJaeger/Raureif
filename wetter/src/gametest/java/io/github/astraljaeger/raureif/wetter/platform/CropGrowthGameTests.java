@@ -652,6 +652,25 @@ public final class CropGrowthGameTests {
         helper.succeed();
     }
 
+    /** As the sprinkler of Glut, of which Wetter only knows the name. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void otherWaterFromAboveHelpsAsMuch(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.restore.push(() -> TestClimate.sprinkled = null);
+            session.setClimate("summer", 24);
+            TestClimate.sprinkled = session.pos;
+            session.assertShare(WHEAT, 1.0 / 3, "a condition that nobody has chosen");
+            session.override(WetterConfig.LIKE_RAIN, List.of("raureif_wetter:gametest_sprinkled", "other:missing"));
+            session.assertShare(WHEAT, 1.25 / 3, "a sprinkler");
+            session.setRain(true);
+            session.assertShare(WHEAT, 1.25 / 3, "a sprinkler in the rain");
+            session.setRain(false);
+            session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
+            session.assertShare(WHEAT, 1.0 / 3, "a sprinkler below a roof");
+        }
+        helper.succeed();
+    }
+
     /** It rains in the dimension, but not here. Whether it snows depends on the temperature, not on the biome. */
     @GameTest(template = TEMPLATE, skyAccess = true)
     public static void desertAndSnowHaveNoRainBonus(GameTestHelper helper) {

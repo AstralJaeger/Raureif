@@ -1,0 +1,126 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/anvil",
+    "band": "minecraft:block/anvil"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.3,
+        0,
+        -0.3
+      ],
+      "to": [
+        16,
+        1.5,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            14.5,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "cullface": "east",
+          "uv": [
+            16,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            16,
+            0
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "cullface": "down",
+          "uv": [
+            0,
+            16,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.3000000000000007,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        1.5,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band",
+          "cullface": "south",
+          "uv": [
+            0,
+            14.5,
+            0,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#band",
+          "cullface": "north",
+          "uv": [
+            16,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "cullface": "down",
+          "uv": [
+            0,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

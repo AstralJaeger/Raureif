@@ -1,6 +1,6 @@
 # Blizzards
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3, Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day. There are 3 to 9 each winter. You can hardly see anything, and the snow gets deep fast. **With Hitze, it can kill you.** Nobody has ever been sorry for going home too early.
 

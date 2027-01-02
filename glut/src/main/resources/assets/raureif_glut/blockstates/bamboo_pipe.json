@@ -1,0 +1,363 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_mouth",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_alone"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "west": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_knot"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "sticks": "below"
+          },
+          {
+            "OR": [
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "east": "false",
+                "west": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_stands"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "sticks": "below"
+          },
+          {
+            "AND": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "OR": [
+                  {
+                    "east": "true"
+                  },
+                  {
+                    "west": "true"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_stands",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "sticks": "above"
+          },
+          {
+            "OR": [
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "east": "false",
+                "west": "false"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_hangs"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "sticks": "above"
+          },
+          {
+            "AND": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "OR": [
+                  {
+                    "east": "true"
+                  },
+                  {
+                    "west": "true"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_hangs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "sticks": "north"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_leans"
+      }
+    },
+    {
+      "when": {
+        "sticks": "east"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_leans",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "sticks": "south"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_leans",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "sticks": "west"
+      },
+      "apply": {
+        "model": "raureif_glut:block/bamboo_pipe_leans",
+        "y": 270
+      }
+    }
+  ]
+}

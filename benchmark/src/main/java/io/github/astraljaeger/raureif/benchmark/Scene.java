@@ -42,9 +42,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /** Ten players far apart, each with a farm of 100 animals and 320 crops, a pond and a workshop. Always the same. */
@@ -403,6 +406,43 @@ final class Scene {
                 level.setBlock(hut, station.defaultBlockState().setValue(barometer, true), FLAGS);
                 level.getBlockEntity(hut).loadWithComponents(old, level.registryAccess());
             }
+        }
+    }
+
+    /** Not there without Raureif, and then this is air. */
+    private static Block glut(String name) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse("raureif_glut:" + name));
+    }
+
+    /** For each player a full reservoir, and a line of 100 pipes below it with a sprinkler below every fifth. */
+    void setRainwater(boolean there) {
+        for (BlockPos site : sites) {
+            BlockPos first = site.offset(-50, 14, 0);
+            for (BlockPos pos : BlockPos.betweenClosed(first.offset(0, 1, 0), first.offset(2, 1, 2))) {
+                set(pos, there ? glut("rain_reservoir") : Blocks.AIR);
+                var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+                if (tank != null) {
+                    tank.fill(new FluidStack(Fluids.WATER, 12_000), IFluidHandler.FluidAction.EXECUTE);
+                }
+            }
+            for (int i = 0; i < 100; i++) {
+                setPiece(first.offset(i, 0, 0), there ? glut("bamboo_pipe") : Blocks.AIR);
+                if (i % 5 == 0) {
+                    setPiece(first.offset(i, -1, 0), there ? glut("sprinkler") : Blocks.AIR);
+                }
+            }
+        }
+    }
+
+    private void setPiece(BlockPos pos, Block block) {
+        level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(block.defaultBlockState(), level, pos));
+    }
+
+    /** In the middle of each line. */
+    void changePipes(int tick) {
+        if (tick % 20 == 0) {
+            BlockPos pos = sites.get(tick / 20 % PLAYERS).offset(0, 14, 0);
+            setPiece(pos, level.getBlockState(pos).isAir() ? glut("bamboo_pipe") : Blocks.AIR);
         }
     }
 

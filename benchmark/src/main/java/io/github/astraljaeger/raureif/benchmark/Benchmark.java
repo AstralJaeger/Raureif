@@ -157,6 +157,9 @@ final class Benchmark {
         if (phase == Phase.MEASURING && hasHuts()) {
             scene.changeHuts(tick);
         }
+        if (phase == Phase.MEASURING && is(Extra.RAINWATER)) {
+            scene.changePipes(tick);
+        }
     }
 
     void endTick() {
@@ -340,6 +343,9 @@ final class Benchmark {
         if (is(Extra.STATIONS)) {
             scene.setStations(station());
         }
+        if (is(Extra.RAINWATER)) {
+            scene.setRainwater(true);
+        }
     }
 
     /** Not there without Raureif, and then this is air. */
@@ -369,6 +375,9 @@ final class Benchmark {
         }
         if (is(Extra.STATIONS)) {
             scene.setStations(Blocks.AIR);
+        }
+        if (is(Extra.RAINWATER)) {
+            scene.setRainwater(false);
         }
         if (devices != null) {
             devices.remove();

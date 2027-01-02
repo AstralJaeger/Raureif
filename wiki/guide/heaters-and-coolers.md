@@ -1,6 +1,6 @@
 # Heaters and coolers
 
-[Wiki](../README.md) | Applies to Raureif: Glut 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Glut 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A campfire keeps you alive. **Raureif: Glut** keeps the whole house warm, the barn comfortable and the greenhouse growing all year. Glut is German for embers. It needs Kern, and makes sense with [Wetter](farming.md) or [Hitze](heat-and-cold.md).
 

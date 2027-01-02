@@ -1,6 +1,6 @@
 # Icons and sounds of weather events
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 Resource packs can replace what players see and hear. `<event>` is `hail`, `late_frost`, `early_frost`, `heatwave`, `blizzard` or `thunderstorm`:
 

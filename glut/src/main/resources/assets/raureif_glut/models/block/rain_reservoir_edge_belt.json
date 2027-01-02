@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/anvil",
+    "band": "minecraft:block/anvil"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        -0.3
+      ],
+      "to": [
+        16,
+        1.5,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band"
+        },
+        "west": {
+          "texture": "#band",
+          "cullface": "west",
+          "uv": [
+            0,
+            14.5,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "cullface": "east",
+          "uv": [
+            16,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            16,
+            0
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "cullface": "down",
+          "uv": [
+            0,
+            16,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
