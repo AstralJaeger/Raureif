@@ -1,5 +1,5 @@
 name: Pictures
-# Starts the real game without a screen and a graphics card, and takes all pictures for the README. See wiki/dev/taking-pictures.md.
+# Starts the real game without a screen and a graphics card, and takes all pictures for the README and the guide. See wiki/dev/taking-pictures.md.
 on:
   schedule:
     - cron: "17 4 * * 1"
@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       publish:
-        description: "Put them into a pre-release, for the README. Only for all scenes, on main"
+        description: "Put them into a pre-release, for the README and the guide. Only for all scenes, on main"
         type: boolean
         default: false
 
@@ -156,7 +156,7 @@ jobs:
   # Only if somebody asks for it. It runs no code of this repository.
   publish:
     name: Publish them
-    needs: pictures
+    needs: [pictures, create]
     if: inputs.publish && inputs.scenes == '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -167,11 +167,15 @@ jobs:
         with:
           name: pictures
           path: artifact
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pictures with Create
+          path: artifact
       - name: Create a pre-release with the pictures
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: pictures-${{ github.run_number }}
         run: |
-          gh release create "$TAG" artifact/game/pictures/publish/*.jpg \
+          gh release create "$TAG" artifact/{game,game-create}/pictures/publish/*.{jpg,png} \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Pictures $GITHUB_RUN_NUMBER" --notes "Pictures of the game for the README. There are no mods here."
+            --title "Pictures $GITHUB_RUN_NUMBER" --notes "Pictures of the game for the README and the guide. There are no mods here."

@@ -334,6 +334,10 @@ final class MeadowScenes {
         stage.waitForText(FUEL + "runs.heat");
         stage.sayScreen();
         stage.takeScreen("heater-screen");
+        stage.menuScale();
+        stage.takeWithNumbers("menu-heater", List.of(
+                Stage.SLOT, "-", FUEL + "runs.heat", "+", DEVICE + "show_room", DEVICE + "outside"));
+        stage.guiScale(0);
         stage.readWithKeyboard(List.of("-", "+", FUEL + "runs.heat", DEVICE + "outside", DEVICE + "show_room"));
         stage.pressWithKeyboard("+");
         stage.pause("let the server answer", 20);
@@ -463,6 +467,19 @@ final class MeadowScenes {
         stage.waitForText(DEVICE + "state.enough");
         stage.sayScreen();
         stage.takeScreen("electric-screen");
+        stage.menuScale();
+        stage.takeWithNumbers("menu-electric", List.of(
+                SCREEN + "stored",
+                Stage.SLOT,
+                "-",
+                SCREEN + "target",
+                "+",
+                SCREEN + "per_tick",
+                DEVICE + "show_room",
+                DEVICE + "inside",
+                DEVICE + "outside",
+                DEVICE + "state.enough"));
+        stage.guiScale(0);
         stage.readWithKeyboard(List.of(
                 "-",
                 "+",
@@ -552,6 +569,10 @@ final class MeadowScenes {
         stage.open("the station", MeadowScenes::stationOf);
         stage.waitForText(PAGE + "signal.on");
         stage.takeScreen("station-page");
+        stage.menuScale();
+        stage.takeWithNumbers("menu-station", List.of(
+                PAGE + "day.today", PAGE + "day.tomorrow", PAGE + "day.after_tomorrow", PAGE + "reach", PAGE + "signal.on"));
+        stage.guiScale(0);
         stage.readWithKeyboard(List.of(PAGE + "day.today", PAGE + "day.tomorrow", PAGE + "day.after_tomorrow", PAGE + "reach", PAGE + "signal.on"));
         stage.hintWithKeyboard(PAGE + "day.today", PAGE + "outlook.soon");
         stage.takeScreen("station-page-hint");

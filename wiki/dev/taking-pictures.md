@@ -2,11 +2,30 @@
 
 [Developer wiki](README.md)
 
-The pictures in the README and on the website are not made by hand. The project `pictures` starts the real game with all mods, goes through scenes by itself, and takes them. So they always show the version that exists, and each of them has a check that fails if the effect is gone. It is also a test for the screen, which no server can do.
+The pictures in the README, on the website and in the guide are not made by hand. The project `pictures` starts the real game with all mods, goes through scenes by itself, and takes them. So they always show the version that exists, and each of them has a check that fails if the effect is gone. It is also a test for the screen, which no server can do.
 
 **Do not start it on a computer that somebody uses,** because it opens the game and closes it again. Push to a branch and start `pictures.yml` by hand for it. The pictures and a report are attached to the run for 14 days. If one scene fails, the others are still taken, and the run fails at the end. With `scenes`, a run only takes those that you name, such as `bridge,wall`. Those that begin with `create-` are taken in [a game with Create](#with-create).
 
-If you ask for it with `publish`, a run on `main` puts them into a pre-release. The README links them there. The website copies them from there: `website/pictures.txt` has the name of that pre-release and the hash of each file, so change it too.
+## Publish them
+
+They are in no folder of the repository. If you ask for it with `publish`, a run on `main` with all scenes puts them into a pre-release. Then:
+
+1. Add the title picture of the README to it, [see below](#the-title-picture-of-the-readme). It can be the last one.
+2. Run `website/take-pictures.sh pictures-NUMBER`. It writes the name of the pre-release and the hash of each picture into `website/pictures.txt`, and the name into the pages of the guide. It then tells you which pages do not show a new picture yet.
+3. For the README, change the number in its links by hand.
+
+On GitHub, the pages link to the files of the pre-release. The website has copies of its own, because it loads nothing from another server. Photos become smaller there. Menus stay as they are, and a browser only loads them when somebody scrolls to them.
+
+`./gradlew checkWiki` fails if a page shows a picture that is not in `website/pictures.txt`, one of another pre-release, or one without a text for those who cannot see it. It also fails if a recipe has no picture in the guide.
+
+**For a new picture,** write `missing` and its name into `website/pictures.txt`, such as `missing recipe-glut-fan.png`. Only `main` can publish it, so the check waits until `take-pictures.sh` has found it. That script only looks for what is in the list. From then on, the guide must show each recipe.
+
+## Recipes and menus in the guide
+
+They are PNG files, cut to the window, in which a pixel of the game is exactly two pixels wide.
+
+- **Recipes:** the scene `recipes` asks the game for all recipes of our mods, and `create-recipes` for those of Brücke Create. So a new recipe needs no work here. Each one lies in a real crafting or smithing table, and the scene fails if the table makes something else of it. The picture is called after the mod and the file: `raureif_glut:greenhouse_glass` is `recipe-glut-greenhouse-glass.png`. A recipe for another kind of table needs a few lines in `RecipeScenes`.
+- **Menus with numbers:** `takeWithNumbers` puts small numbers at the parts of an open menu. It takes their places from the menu itself, so they are still right if something moves, and it fails if a part is gone. The list below the picture in the guide has the same order, which nothing can check. So if you change one, change the other.
 
 ## Add a scene
 

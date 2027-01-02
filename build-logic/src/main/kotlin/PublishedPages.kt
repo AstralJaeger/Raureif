@@ -96,7 +96,8 @@ abstract class WebsitePages : PublishedPages() {
             val to = target.resolve(folder).apply { mkdirs() }
             for (page in root.resolve("wiki/$folder").listFiles().orEmpty()) {
                 // The third line says for which versions the page is, and looks less important than the rest.
-                to.resolve(page.name).writeText(convert(page, near).replaceFirst(APPLIES, "$0\n{ .applies }") + linkToChange(page))
+                val text = GamePictures.LINK.replace(convert(page, near)) { "![${it.groupValues[1]}](../pictures/${it.groupValues[3]}){ loading=lazy }" }
+                to.resolve(page.name).writeText(text.replaceFirst(APPLIES, "$0\n{ .applies }") + linkToChange(page))
             }
             val section = convert(list, near).split(Regex("^## ", RegexOption.MULTILINE))
                 .single { it.lowercase().startsWith(heading.replace('-', ' ') + "\n") }
@@ -154,7 +155,10 @@ abstract class DeveloperWikiPages : PublishedPages() {
     }
 }
 
-/** Gets the pictures of the game for the website from a pre-release, and makes them smaller. They are in no folder of the repository. */
+/**
+ * Gets the pictures of the game for the website from a pre-release. They are in no folder of the repository. Photos become smaller.
+ * Menus stay as they are, because they are small and each of their pixels counts.
+ */
 @DisableCachingByDefault(because = "It is mostly a download")
 abstract class WebsitePictures : DefaultTask() {
     /** First the tag of the pre-release, then a line for each picture with its SHA-256 and its name. */
@@ -167,12 +171,15 @@ abstract class WebsitePictures : DefaultTask() {
 
     @TaskAction
     fun run() {
-        val lines = list.get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
-        for (line in lines.drop(1)) {
-            val (hash, name) = line.trim().split(Regex("\\s+"))
-            val content = URI("${Markdown.REPOSITORY}/releases/download/${lines.first()}/$name").toURL().openStream().use { it.readBytes() }
+        val all = GamePictures(list.get().asFile)
+        for ((name, hash) in all.hashes) {
+            val content = URI(all.address(name)).toURL().openStream().use { it.readBytes() }
             val actual = MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) }
-            if (actual != hash) throw GradleException("$name of ${lines.first()} is not the picture that ${list.get().asFile} names: $actual")
+            if (actual != hash) throw GradleException("$name of ${all.tag} is not the picture that ${list.get().asFile} names: $actual")
+            if (name.endsWith(".png")) {
+                pictures.get().asFile.resolve(name).writeBytes(content)
+                continue
+            }
             val picture = ImageIO.read(ByteArrayInputStream(content))
             for (width in WIDTHS) write(shrink(picture, width), pictures.get().asFile.resolve("${name.removeSuffix(".jpg")}-$width.jpg"))
         }

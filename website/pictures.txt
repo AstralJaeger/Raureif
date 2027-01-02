@@ -1,4 +1,5 @@
 # The pictures of the website. First the pre-release with the pictures of the game, then the SHA-256 and the name of each.
+# "missing" instead of it: the next pre-release will have it. website/take-pictures.sh fills it in.
 pictures-7
 87f940f998f04de843219255561132e525709cbc9062bfe98135a1e5dd3fdc90 title-readme.jpg
 e25984a9c486b478d6e07a2bf2003f09f50c5c1bacabb48f93ba69098fe9a4a9 hoarfrost.jpg
@@ -9,3 +10,34 @@ d84a234d4cdbb4de2b878b677bc97bd137e91f19d911002e86e257ea0f96beae factory-clean.j
 88176b1b1b9626f744e8884e4b8688808f2229ca16d852c18e11e707c52d4bdb factory-smog.jpg
 ad9b0261c54fa4276d05b8d05779d9d4bc9a7d19f5646ae209a7516b45792f49 wall-aged.jpg
 11fea030e035a0b111a761c6ee09e440221e377e658dde693b98a91cc6e097cc bridge.jpg
+missing menu-heater.png
+missing menu-electric.png
+missing menu-station.png
+missing recipe-bruecke-create-friction-heater.png
+missing recipe-bruecke-create-mechanical-cooler.png
+missing recipe-glut-cooler.png
+missing recipe-glut-fan.png
+missing recipe-glut-greenhouse-glass.png
+missing recipe-glut-heater.png
+missing recipe-hitze-cool-lining.png
+missing recipe-hitze-cool-lining-smithing.png
+missing recipe-hitze-warm-lining.png
+missing recipe-hitze-warm-lining-smithing.png
+missing recipe-strom-air-conditioner.png
+missing recipe-strom-electric-heater.png
+missing recipe-warte-barometer.png
+missing recipe-warte-calendar.png
+missing recipe-warte-weather-station.png
+missing recipe-zeit-cobblestone-from-mossy-cobblestone.png
+missing recipe-zeit-cobblestone-slab-from-mossy-cobblestone-slab.png
+missing recipe-zeit-cobblestone-stairs-from-mossy-cobblestone-stairs.png
+missing recipe-zeit-cobblestone-wall-from-mossy-cobblestone-wall.png
+missing recipe-zeit-deepslate-bricks-from-cracked-deepslate-bricks.png
+missing recipe-zeit-deepslate-tiles-from-cracked-deepslate-tiles.png
+missing recipe-zeit-nether-bricks-from-cracked-nether-bricks.png
+missing recipe-zeit-polished-blackstone-bricks-from-cracked-polished-blackstone-bricks.png
+missing recipe-zeit-stone-brick-slab-from-mossy-stone-brick-slab.png
+missing recipe-zeit-stone-brick-stairs-from-mossy-stone-brick-stairs.png
+missing recipe-zeit-stone-brick-wall-from-mossy-stone-brick-wall.png
+missing recipe-zeit-stone-bricks-from-cracked-stone-bricks.png
+missing recipe-zeit-stone-bricks-from-mossy-stone-bricks.png
