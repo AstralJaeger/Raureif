@@ -1,6 +1,6 @@
 # Server settings of Wetter
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 [Server settings](settings.md) explains where they are and how to change them.
 
@@ -9,6 +9,7 @@
 | `growth.enabled` | Crops, saplings and bone meal follow the temperature. **Turn it off to restore vanilla growth** everywhere. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
+| `cats.seekWarmth` | Cats curl up at a warm fire while a [blizzard](../guide/blizzards.md) is announced or running. Turn it off to restore vanilla cats. | `true` |
 | `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. There are no thunderstorms of Wetter and no blizzards then. | `true` |
 | `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Snow on the ground builds up and melts with the temperature, and water freezes and thaws. Turn it off to restore vanilla's rule, where only the biome and the height count. Snow and ice that are there already then stay. | `true` |
 | `snow.maxLayers` | Layers that snow builds up to, from 1 to 7. Mobs cannot walk over more than 4. Deeper snow never melts, so lower this in summer. | `4` |
@@ -26,6 +27,8 @@ A limit of 0 switches an event off at once. All other changes to `events` count 
 The limits are for a season of 36 days. If you change `calendar.seasonLengthDays`, you do not have to change them: with 18 days, a limit of 6 allows 3 events per season, and with 72 days 12.
 
 `rain.enabled` and `events.maxThunderstorms` work together: with the limit at 0, it rains without thunderstorms. With `rain.enabled` off, there are no planned thunderstorms either, whatever the limit is, only those of vanilla. The same is true for blizzards and `events.maxBlizzards`. If you turn it on again, both return with the next season. The rain bonus for crops belongs to `growth.enabled`, and also counts in vanilla rain. Hail does not depend on the rain: it also falls with `rain.enabled` off, while the game rule `doWeatherCycle` is off, and after `/weather clear`, only without rain around it. Sleeping does not end it then. To end it, use `/raureif event stop`.
+
+**Cats** look for the same [heat sources](heat-sources.md) as everybody else. Other warm blocks for them belong into the block tag `raureif_wetter:cats_like`. If such a block has a `lit` state, it must be lit.
 
 **Hail** costs a server little. It looks at about 21 columns of blocks per tick for each player who is far from the others, and never at more than 512 in a dimension. It loads no chunks. Its ice appears once every 15 seconds per player, but not where 16 pieces already lie, and not while the game rule `doMobLoot` is off.
 

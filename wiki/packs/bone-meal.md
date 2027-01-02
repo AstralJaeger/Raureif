@@ -1,6 +1,6 @@
 # Bone meal in cold and heat
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 | Block tag | Meaning | Default |
 | --- | --- | --- |

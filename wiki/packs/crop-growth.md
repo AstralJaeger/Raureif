@@ -1,6 +1,6 @@
 # Crop and sapling growth
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Every plant that uses NeoForge's `CropGrowEvent` follows the temperature, so most crops from other mods work without setup. So does every sapling that extends the vanilla sapling or is in the block tag `#minecraft:saplings`, if it uses NeoForge's `BlockGrowFeatureEvent`. All of them, also those of vanilla, like the same temperatures. To change a plant, put a file at `data/raureif_wetter/data_maps/block/crop_growth.json` in a datapack:
 

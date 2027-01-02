@@ -1,6 +1,6 @@
 # Farming
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 With Wetter, crops grow more slowly than in vanilla, and **the temperature by day decides how fast**. So a farm depends on where it is and on the time of the year.
 

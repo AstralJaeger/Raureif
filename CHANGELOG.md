@@ -153,6 +153,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Land that is already there never changes. Wege adds no blocks, so you can remove it from a world at any time.
 - Only the server needs Wege. Players can join with or without it, and it needs no other mod.
 
+## wetter 0.1.0-alpha.2
+
+- When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
+
 ## wetter 0.1.0-alpha.1
 
 - Crops grow more slowly than in vanilla, depending on the temperature by day. They are fastest at 10 to 14 °C, take three times as long as in vanilla at 24 °C, and do not grow at 6 °C or less or at 44 °C or more. Spring is a little better and fall a little worse.

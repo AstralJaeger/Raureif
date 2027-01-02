@@ -1,6 +1,6 @@
 # Snow on the ground
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 With Wetter, snow builds up layer by layer while it snows, up to 4 layers. After one snowfall of 12 minutes, nearly all of the ground is white. It takes about four snowfalls until the snow is 4 layers deep, but often only one [blizzard](blizzards.md). This is how the year looks with 36 days per season. The days differ from world to world and from year to year:
 

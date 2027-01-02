@@ -1,6 +1,6 @@
 # Places you leave
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 When you come back to a place, its snow and ice are as if you had never left. If you leave a white village in winter and return in summer, the snow is gone and the streams run again. If you were away for the first snow, everything is white. New places that you explore fit the season too.
 

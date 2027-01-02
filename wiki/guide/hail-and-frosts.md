@@ -1,6 +1,6 @@
 # Hail and frosts
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Both are announced, and both only slow your farm down. **They never harm players, animals or buildings.** This is what protects your crops:
 
