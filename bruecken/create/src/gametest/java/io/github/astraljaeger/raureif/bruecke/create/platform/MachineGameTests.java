@@ -5,13 +5,16 @@ import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
-import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.Verdict;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -330,19 +333,35 @@ public final class MachineGameTests {
     }
 
     /** A click with an empty hand shows the room, as for the other heaters. */
-    @GameTest(template = TEMPLATE, batch = "bruecke_create_click")
+    @GameTest(template = TEMPLATE, batch = "bruecke_create_click", skyAccess = true, timeoutTicks = 1_000)
     public static void aClickShowsTheRoom(GameTestHelper helper) {
-        try (MachineSession session = new MachineSession(helper); Passenger passenger = new Passenger(helper, 4)) {
-            session.place(Machines.HEATER.get(), session.pos, Direction.NORTH);
-            passenger.player.setPos(session.pos.getCenter().add(0, 1, 0));
-            var result = session.level.getBlockState(session.pos).useWithoutItem(
-                    session.level,
-                    passenger.player,
-                    new BlockHitResult(session.pos.getCenter(), Direction.NORTH, session.pos, false));
-            helper.assertTrue(result.consumesAction(), "a click with an empty hand");
-            helper.assertFalse(
-                    ClimateDevice.describeRoom(session.level, session.pos).getString().isEmpty(), "what the player reads");
-        }
-        helper.succeed();
+        MachineSession session = new MachineSession(helper);
+        session.house(3, 4);
+        session.place(Machines.HEATER.get(), session.pos, Direction.NORTH);
+        helper.startSequence()
+                .thenExecuteAfter(A_MOMENT, () -> {
+                    try (Passenger passenger = new Passenger(helper, 4)) {
+                        passenger.player.setPos(session.pos.east().getBottomCenter());
+                        List<Object> packets = passenger.receives(() -> helper.assertTrue(
+                                session.level.getBlockState(session.pos).useWithoutItem(
+                                                session.level,
+                                                passenger.player,
+                                                new BlockHitResult(session.pos.getCenter(), Direction.NORTH, session.pos, false))
+                                        .consumesAction(),
+                                "a click with an empty hand"));
+                        List<Component> texts = packets.stream()
+                                .filter(ClientboundSystemChatPacket.class::isInstance)
+                                .map(packet -> ((ClientboundSystemChatPacket) packet).content())
+                                .toList();
+                        helper.assertValueEqual(
+                                texts,
+                                List.of(Component.translatable(
+                                        "room.raureif_kern.covered", ClimateApi.get().room(session.level, session.pos).size())),
+                                "what the player reads");
+                        helper.assertTrue(packets.stream().anyMatch(ClientboundLevelParticlesPacket.class::isInstance), "particles in the room");
+                    }
+                    session.close();
+                })
+                .thenSucceed();
     }
 }

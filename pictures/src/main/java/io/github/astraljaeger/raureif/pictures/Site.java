@@ -2,14 +2,17 @@ package io.github.astraljaeger.raureif.pictures;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 /**
@@ -27,6 +30,19 @@ final class Site {
     Site(ServerLevel level, BlockPos middle) {
         this.level = level;
         this.middle = middle.atY(World.GROUND + 1);
+    }
+
+    static Block block(String name) {
+        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(name)).orElseThrow();
+    }
+
+    /** For blocks of a mod that has no API, because nobody else needs one. */
+    static BlockState with(BlockState state, String property, String value) {
+        return with(state, state.getBlock().getStateDefinition().getProperty(property), value);
+    }
+
+    private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
+        return state.setValue(property, property.getValue(value).orElseThrow());
     }
 
     BlockPos at(int x, int y, int z) {

@@ -11,16 +11,22 @@ repositories {
     modrinth()
 }
 
-// -Pmods=sodium takes the pictures with Sodium, and -Pmods=photon with Sodium, Iris and that shader pack. See mods.txt.
+// -Pmods=sodium takes the pictures with Sodium, -Pmods=photon with Sodium, Iris and that shader pack, and -Pmods=create with Create and
+// our Brücke for it. See mods.txt.
 val mods = providers.gradleProperty("mods").getOrElse("")
-val pinned = readPinnedMods(file("mods.txt")).filter { it.set == mods || mods.isNotEmpty() && it.set == "sodium" || hasShaders(mods) && it.set == "iris" }
+val pinned = readPinnedMods(file("mods.txt")).filter { it.set == mods || hasShaders(mods) && it.set in listOf("sodium", "iris") }
 require(mods.isEmpty() || pinned.any { it.set == mods }) { "pictures/mods.txt has no $mods" }
+if (mods == "create") {
+    require(findProject(":bruecke-create") != null) { "Pictures with Create need its Brücke, so leave out -PwithoutBruecken" }
+    val tested = readPinnedMods(rootProject.file("packtest/mods.txt")).map { it.hash }
+    require(pinned.all { it.hash in tested }) { "pictures/mods.txt has another Create than packtest/mods.txt" }
+}
 val downloads = configurations.create("otherMods") {
     isCanBeConsumed = false
     isTransitive = false
 }
 
-fun hasShaders(set: String) = set !in listOf("", "sodium", "iris")
+fun hasShaders(set: String) = set !in listOf("", "sodium", "iris", "create")
 
 dependencies {
     compileOnly(project(":kern", configuration = "apiOnly"))

@@ -11,7 +11,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
@@ -31,7 +30,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
@@ -40,7 +38,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  * is.
  */
 final class MeadowScenes {
-    private static final int FORENOON = 2_000;
+    static final int FORENOON = 2_000;
     private static final int LATE = 11_600;
 
     // These three are far enough from each other that nobody sees two of them.
@@ -57,7 +55,7 @@ final class MeadowScenes {
     private MeadowScenes() {}
 
     /** From the middle of a site, as in {@link Site}. */
-    private static Vec3 point(BlockPos site, double x, double y, double z) {
+    static Vec3 point(BlockPos site, double x, double y, double z) {
         return new Vec3(site.getX() + x, World.GROUND + 1 + y, site.getZ() + z);
     }
 
@@ -168,7 +166,7 @@ final class MeadowScenes {
     static void heater(Stage stage) {
         View view = View.at(point(HEATED_GREENHOUSE, 6.2, 2.6, 8.6), point(HEATED_GREENHOUSE, 4.1, 1.5, 0), View.USUAL_FIELD);
         Shot[] shots = greenhouse(stage, "heater", HEATED_GREENHOUSE, view, site -> {
-            buildGreenhouse(site, block("raureif_glut:greenhouse_glass"));
+            buildGreenhouse(site, Site.block("raureif_glut:greenhouse_glass"));
             // A way to the heater, or ripe wheat would hide it
             site.fill(3, -1, 2, 4, -1, 3, Blocks.STONE_BRICKS);
             site.fill(3, 0, 2, 4, 0, 3, Blocks.AIR);
@@ -181,24 +179,11 @@ final class MeadowScenes {
 
     /** With its opening to the camera, and with enough coal for hours. */
     private static void placeHeater(Site site, int x, int y, int z) {
-        BlockState heater = block(HEATER).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        BlockState heater = Site.block(HEATER).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
         site.set(x, y, z, heater);
-        site.set(x, y + 1, z, with(heater, "part", "second"));
+        site.set(x, y + 1, z, Site.with(heater, "part", "second"));
         var fuel = site.level.getCapability(Capabilities.ItemHandler.BLOCK, site.at(x, y, z), null);
         fuel.insertItem(0, new ItemStack(Items.COAL, 64), false);
-    }
-
-    private static Block block(String name) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(name));
-    }
-
-    /** For blocks of a mod that has no API, because nobody else needs one. */
-    private static BlockState with(BlockState state, String property, String value) {
-        return withValue(state, state.getBlock().getStateDefinition().getProperty(property), value);
-    }
-
-    private static <T extends Comparable<T>> BlockState withValue(BlockState state, Property<T> property, String value) {
-        return state.setValue(property, property.getValue(value).orElseThrow());
     }
 
     private static Shot[] greenhouse(Stage stage, String name, BlockPos where, View view, Consumer<Site> build) {
@@ -451,12 +436,12 @@ final class MeadowScenes {
         }
         site.fill(0, 1, -4, 2, 2, -4, Blocks.GLASS);
         site.fill(-4, 1, -1, -4, 2, 1, Blocks.GLASS);
-        site.set(-1, 0, -2, block("raureif_strom:electric_heater").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        site.set(-1, 0, -2, Site.block("raureif_strom:electric_heater").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         site.set(
                 -2,
                 2,
                 -4,
-                block("raureif_strom:air_conditioner").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+                Site.block("raureif_strom:air_conditioner").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         site.fill(-3, 0, -3, -3, 2, -3, Blocks.BOOKSHELF);
         site.set(3, 0, -3, Blocks.CRAFTING_TABLE);
         site.set(3, 1, -3, Blocks.POTTED_FERN);
@@ -504,12 +489,12 @@ final class MeadowScenes {
         site.fill(-3, 0, -5, 3, 1, -1, Blocks.AIR);
         site.fill(-4, 2, -6, 4, 2, 0, Blocks.STONE_BRICKS);
         site.fill(-1, 1, 0, 1, 1, 0, Blocks.GLASS);
-        Block station = block("raureif_warte:weather_station");
+        Block station = Site.block("raureif_warte:weather_station");
         site.set(
                 0,
                 3,
                 0,
-                withValue(station.defaultBlockState(), station.getStateDefinition().getProperty("barometer"), "true")
+                Site.with(station.defaultBlockState(), "barometer", "true")
                         .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         site.set(1, 3, 0, Blocks.BELL);
         site.set(-1, 3, 0, Blocks.REDSTONE_LAMP);

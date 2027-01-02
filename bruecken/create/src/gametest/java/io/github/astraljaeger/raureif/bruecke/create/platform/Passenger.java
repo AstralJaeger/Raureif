@@ -30,6 +30,7 @@ final class Passenger implements AutoCloseable {
     final ServerPlayer player;
     private final GameTestHelper helper;
     private final MinecraftServer server;
+    private final EmbeddedChannel channel;
 
     Passenger(GameTestHelper helper, int number) {
         this.helper = helper;
@@ -37,13 +38,20 @@ final class Passenger implements AutoCloseable {
         String name = "passenger-" + number;
         GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
         Connection network = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(network);
+        channel = new EmbeddedChannel(network);
         NetworkRegistry.configureMockConnection(network);
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         player = new ServerPlayer(server, helper.getLevel(), profile, cookie.clientInformation());
         server.getPlayerList().placeNewPlayer(network, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         player.setInvulnerable(true);
+    }
+
+    /** What the server sends to the client while something happens. */
+    List<Object> receives(Runnable something) {
+        channel.outboundMessages().clear();
+        something.run();
+        return List.copyOf(channel.outboundMessages());
     }
 
     /** What the Brücke tells Hitze right now. */

@@ -47,6 +47,20 @@ class PictureTest {
     @Test
     void missingModelsAreFoundInTheLog() {
         String bad = "[Worker/WARN]: Unable to load model: 'raureif_wetter:block/x' referenced from: y";
-        assertEquals(List.of(bad), LogCheck.problems(List.of("[Render thread/INFO]: Loaded 7 models", bad)));
+        String ours = "[Worker/WARN]: Missing textures in model raureif_bruecke_create:block/x:";
+        String foreign = "[Worker/WARN]: Missing textures in model create:block/x:";
+        assertEquals(List.of(bad, ours), LogCheck.problems(List.of("[Render thread/INFO]: Loaded 7 models", bad, ours, foreign)));
+    }
+
+    @Test
+    void onlyOurErrorsCount() {
+        String guard = "[Render thread/ERROR] [io.github.astraljaeger.raureif.kern.api.Guard/]: coolers are off";
+        String recipe = "[Server thread/ERROR] [net.minecraft.world.item.crafting.RecipeManager/]: Parsing error raureif_glut:fan";
+        assertEquals(List.of(guard, recipe), LogCheck.problems(List.of(
+                guard,
+                recipe,
+                "[Render thread/INFO] [io.github.astraljaeger.raureif.kern.platform.KernMod/]: fine",
+                "[Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator",
+                "[Render thread/ERROR] [some.other.Mod/]: cannot read /home/runner/work/Raureif/Raureif/pictures/build/x")));
     }
 }

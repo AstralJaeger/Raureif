@@ -4,7 +4,7 @@
 
 The pictures in the README and on the website are not made by hand. The project `pictures` starts the real game with all mods, goes through scenes by itself, and takes them. So they always show the version that exists, and each of them has a check that fails if the effect is gone. It is also a test for the screen, which no server can do.
 
-**Do not start it on a computer that somebody uses,** because it opens the game and closes it again. Push to a branch and start `pictures.yml` by hand for it. The pictures and a report are attached to the run for 14 days. If one scene fails, the others are still taken, and the run fails at the end. With `scenes`, a run only takes those that you name, such as `bridge,wall`.
+**Do not start it on a computer that somebody uses,** because it opens the game and closes it again. Push to a branch and start `pictures.yml` by hand for it. The pictures and a report are attached to the run for 14 days. If one scene fails, the others are still taken, and the run fails at the end. With `scenes`, a run only takes those that you name, such as `bridge,wall`. Those that begin with `create-` are taken in [a game with Create](#with-create).
 
 If you ask for it with `publish`, a run on `main` puts them into a pre-release. The README links them there. The website copies them from there: `website/pictures.txt` has the name of that pre-release and the hash of each file, so change it too.
 
@@ -14,12 +14,24 @@ If you ask for it with `publish`, a run on `main` puts them into a pre-release. 
 2. **Only show what a player can see.** Use the real rules, and only shorten the waiting. If a mod has to help with that, such as with smoke that needs hours, add a class in `<mod>/src/scene`. It is in no jar and in no other run.
 3. In natural land, let `Search` find good views, with a `Taste` for what should be in the picture. A run with `scout` takes a picture of each. Choose one and write it into the scene. It stays the same from then on, although the land is not exactly the same in each new world.
 4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
-5. For a screen, `open` clicks on a block, and `takeScreen` takes it with everything behind it. `readWithKeyboard` goes through it with Tab, and fails if a text cannot be reached or the narrator says nothing.
-6. Look at the picture yourself. A check cannot say whether it is beautiful.
+5. For the text of a tooltip or of the goggles of Create, `takeTooltip` takes it, and `checkTooltip` fails if a line is missing.
+6. For a screen, `open` clicks on a block, and `takeScreen` takes it with everything behind it. `readWithKeyboard` goes through it with Tab, and fails if a text cannot be reached or the narrator says nothing.
+7. Look at the picture yourself. A check cannot say whether it is beautiful.
 
 ## With Sodium and shaders
 
 `pictures/mods.txt` names Sodium, Iris and shader packs, by the same rules as `packtest/mods.txt`. `-Pmods=sodium` takes pictures with Sodium alone, and `-Pmods=photon` with that shader pack. Read the licence of a shader pack before you show a picture with it. With shaders, checks only report what they measure.
+
+## With Create
+
+`-Pmods=create` starts the game with the real Create and our Brücke for it. Its scenes are in `CreateScenes`, and their names begin with `create-`. In `pictures.yml`, they have a job of their own, which only runs if you name one of them or nothing at all. The other jobs leave them out.
+
+- **The file is the same as in `packtest/mods.txt`,** or Gradle stops. So change both lines together.
+- **Leave out `-PwithoutBruecken`** for this set.
+- **`CreateScenes` names no class of Create,** because the project is also built without it. Blocks and items have their IDs.
+- **Do not change a machine of Create with `/data merge`.** It forgets its shaft then and stands still. Set its values when you place it, with `/setblock`.
+
+At the end of each run, the log is searched for missing models and textures, and for errors of our mods. What Create itself has forgotten does not count.
 
 ## The title picture of the README
 

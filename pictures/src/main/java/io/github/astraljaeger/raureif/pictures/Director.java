@@ -159,7 +159,7 @@ final class Director {
                     minecraft.gameDirectory.toPath().resolve("logs/latest.log"), StandardCharsets.UTF_8));
             problems.stream().limit(10).forEach(report::say);
             if (!problems.isEmpty()) {
-                report.say(problems.size() + " models or textures are missing");
+                report.say(problems.size() + " lines in the log about missing models or textures, or errors of our mods");
                 failed.add("the log");
             }
         } catch (IOException e) {
