@@ -1,0 +1,18 @@
+{
+  "block.raureif_glut.heater": "Brick Heater",
+  "block.raureif_glut.cooler": "Swamp Cooler",
+  "block.raureif_glut.greenhouse_glass": "Greenhouse Glass",
+  "item.raureif_glut.fan": "Fan",
+  "block.raureif_glut.heater.hint": "Warms a room. Runs on everything that burns in a furnace.",
+  "block.raureif_glut.cooler.hint": "Cools a room on one side and gives off heat on the other. Runs on everything that burns in a furnace.",
+  "item.raureif_glut.uncovered": "Without walls and a roof all around, it burns %1$s times as fast.",
+  "message.raureif_glut.fuel": "Fuel for %1$s days of running in a closed room",
+  "message.raureif_glut.no_fuel": "No fuel. Put in coal, wood, or anything else that burns in a furnace.",
+  "advancements.raureif_glut.heater.title": "Home Fires",
+  "advancements.raureif_glut.heater.description": "Place a Brick Heater, and keep a whole room warm",
+  "advancements.raureif_glut.cooler.title": "Cold by Fire",
+  "advancements.raureif_glut.cooler.description": "Place a Swamp Cooler. Yes, it really burns something to get cold",
+  "advancements.raureif_glut.greenhouse_glass.title": "Summer Under Glass",
+  "advancements.raureif_glut.greenhouse_glass.description": "Place Greenhouse Glass. With a heater below it, crops do not care about the season",
+  "fml.menu.mods.info.description.raureif_glut": "A brick heater and a cooler that run on coal and wood, with a thermostat, and greenhouse glass, for the Raureif suite."
+}

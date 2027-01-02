@@ -713,7 +713,10 @@ public final class EventWarningGameTests {
                 "raureif_wetter.configuration.hoarfrost.enabled",
                 "raureif_wetter.configuration.hoarfrost.enabled.tooltip",
                 "raureif_wetter.configuration.warnings",
-                "raureif_wetter.configuration.warnings.tooltip"));
+                "raureif_wetter.configuration.warnings.tooltip",
+                "raureif_wetter.configuration.cats",
+                "raureif_wetter.configuration.seekWarmth",
+                "raureif_wetter.configuration.seekWarmth.tooltip"));
         for (WeatherEvent type : WeatherEvent.values()) {
             keys.add("weather_event.raureif_wetter." + type.id());
             keys.add("subtitles.raureif_wetter.warning." + type.id());

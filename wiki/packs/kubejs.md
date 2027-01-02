@@ -1,6 +1,6 @@
 # Scripts with KubeJS
 
-[Wiki](../README.md) | Applies to Raureif: Brücke KubeJS 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
 
 With **Raureif: Brücke KubeJS**, scripts of [KubeJS](https://kubejs.com) hear of seasons, weather, water, air and aging blocks, and can ask for them. Brücke is German for bridge. It needs Kern and KubeJS 2101.7.2 build 368 or later for Minecraft 1.21.1. All other Raureif mods are optional. On a server, only the server needs the Brücke.
 
@@ -59,7 +59,8 @@ They are in the object `Raureif`. `level` is a dimension, such as `event.level`.
 | `Raureif.season(level)` | `season`, `day` of the season, `length` of a season in days, `dayOfYear` and `year`. Null while Raureif is [switched off](../guide/other-season-mods.md) | Kern |
 | `Raureif.temperature(level, place)` | Degrees Celsius right now | Kern |
 | `Raureif.isSheltered(level, place)` | Whether there is a roof above | Kern |
-| `Raureif.hasHeatSource(level, place)` | Whether something [hot](heat-sources.md) is within 8 blocks. A third value sets another distance, up to 16 | Kern |
+| `Raureif.hasHeatSource(level, place)` | Whether something [hot](heat-sources.md) within 8 blocks or a [device](../api/devices.md) that heats keeps the place warm. With a third value, whether a hot block is within that distance, up to 16. Devices do not count then | Kern |
+| `Raureif.isCooled(level, place)` | Whether a [device](../api/devices.md) that cools keeps the heat away from the place | Kern |
 | `Raureif.weather(level)` | The event that is announced or running: `type`, `running`, `startsIn`, `endsIn`. Null if there is none | Wetter |
 | `Raureif.nextWeather(level)` | The next planned event of this season, or null. Players of Raureif have to earn a forecast, so please do not give it away | Wetter |
 | `Raureif.startWeather(level, type)` | Starts an event at once, and gives back whether it worked. With `true` as a third value, players are warned first | Wetter |
@@ -108,11 +109,12 @@ ItemEvents.rightClicked('minecraft:compass', event => {
   event.player.tell(`It is ${Math.round(degrees)} °C here`)
 })
 
-// A flower pot tells whether plants have a roof and heat here, as they need in winter.
+// A flower pot tells whether plants have a roof and heat here, as they need in winter, or a cooler for the summer in a desert.
 ItemEvents.rightClicked('minecraft:flower_pot', event => {
   const roof = Raureif.isSheltered(event.level, event.player)
   const heat = Raureif.hasHeatSource(event.level, event.player)
-  event.player.tell(`Roof: ${roof ? 'yes' : 'no'}, heat: ${heat ? 'yes' : 'no'}`)
+  const cooler = Raureif.isCooled(event.level, event.player)
+  event.player.tell(`Roof: ${roof ? 'yes' : 'no'}, heat: ${heat ? 'yes' : 'no'}, cooler: ${cooler ? 'yes' : 'no'}`)
 })
 ```
 

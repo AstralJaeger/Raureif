@@ -1,6 +1,6 @@
 # Other temperature mods
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
 
 If the server also has another mod with a body temperature, such as Cold Sweat or Tough As Nails, you only feel the heat and cold of that mod. So you never suffer twice for the same reason:
 

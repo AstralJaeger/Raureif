@@ -1,0 +1,27 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "raureif_glut:greenhouse_glass"
+    },
+    "title": {
+      "translate": "advancements.raureif_glut.greenhouse_glass.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_glut.greenhouse_glass.description"
+    }
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "raureif_glut:greenhouse_glass"
+          }
+        ]
+      }
+    }
+  }
+}

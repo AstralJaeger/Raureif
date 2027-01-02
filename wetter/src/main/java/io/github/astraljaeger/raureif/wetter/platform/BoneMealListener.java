@@ -1,7 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
-import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.util.Locale;
@@ -70,8 +69,8 @@ final class BoneMealListener {
             case NONE -> true;
             case ROOF, SHADE -> climate.isSheltered(level, crop);
             case HEATED_ROOF -> climate.isSheltered(level, crop)
-                    && climate.hasHeatSourceNearby(level, crop, CropGrowth.HEAT_RADIUS);
-            case HOPELESS -> false;
+                    && climate.isWarmed(level, crop);
+            case HOPELESS -> climate.isSheltered(level, crop) && climate.isCooled(level, crop);
         };
     }
 
@@ -83,7 +82,7 @@ final class BoneMealListener {
                     case ROOF -> "Too cold. This crop needs a roof here.";
                     case HEATED_ROOF -> "Too cold. This crop needs a roof and a heat source here.";
                     case SHADE -> "Too hot. This crop needs the shade of a roof here.";
-                    case HOPELESS -> "Too hot for this crop, even below a roof.";
+                    case HOPELESS -> "Too hot for this crop, even below a roof. A cooler would help.";
                 };
         return Component.translatableWithFallback(
                 "message.raureif_wetter.crop." + remedy.name().toLowerCase(Locale.ROOT), text);

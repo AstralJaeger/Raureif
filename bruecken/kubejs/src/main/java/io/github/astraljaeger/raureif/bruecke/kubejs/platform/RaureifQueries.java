@@ -15,9 +15,6 @@ import org.jetbrains.annotations.Nullable;
 public final class RaureifQueries {
     static final RaureifQueries INSTANCE = new RaureifQueries();
 
-    /** As far as heat reaches players, animals and plants. */
-    private static final int USUAL_RADIUS = 8;
-
     private static final int LARGEST_RADIUS = 16;
 
     private RaureifQueries() {}
@@ -52,17 +49,26 @@ public final class RaureifQueries {
         return KernEvents.isSheltered(where, args.pos(where, place));
     }
 
-    @Info("Whether something hot is within 8 blocks of a place.")
+    @Info("Whether a hot block within 8 blocks or a device that heats keeps a place warm.")
     public boolean hasHeatSource(Context cx, Object level, Object place) {
-        return hasHeatSource(cx, level, place, USUAL_RADIUS);
+        Arguments args = new Arguments(cx);
+        ServerLevel where = args.level(level);
+        return KernEvents.isWarmed(where, args.pos(where, place));
     }
 
-    @Info("Whether something hot is near a place. The radius is from 0 to 16 blocks.")
+    @Info("Whether a hot block is near a place. The radius is from 0 to 16 blocks. Devices do not count, because they have their own.")
     public boolean hasHeatSource(Context cx, Object level, Object place, Object radius) {
         Arguments args = new Arguments(cx);
         ServerLevel where = args.level(level);
         BlockPos pos = args.pos(where, place);
         return KernEvents.hasHeatSource(where, pos, (int) args.number(radius, 0, LARGEST_RADIUS));
+    }
+
+    @Info("Whether a device that cools keeps the heat away from a place.")
+    public boolean isCooled(Context cx, Object level, Object place) {
+        Arguments args = new Arguments(cx);
+        ServerLevel where = args.level(level);
+        return KernEvents.isCooled(where, args.pos(where, place));
     }
 
     // Wetter

@@ -27,8 +27,11 @@ public final class TestMachine {
 
     static final DeferredHolder<Block, Block> MACHINE = BLOCKS.register("gametest_machine", Machine::new);
 
+    /** The same, but it is in the tag for machines that do not matter. */
+    static final DeferredHolder<Block, Block> HARMLESS = BLOCKS.register("gametest_harmless_machine", Machine::new);
+
     private static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Entity>> ENTITY = ENTITIES.register(
-            "gametest_machine", () -> BlockEntityType.Builder.of(Entity::new, MACHINE.get()).build(null));
+            "gametest_machine", () -> BlockEntityType.Builder.of(Entity::new, MACHINE.get(), HARMLESS.get()).build(null));
 
     static boolean isAcid;
     static boolean isProtected;

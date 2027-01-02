@@ -205,7 +205,7 @@ public final class ExposureGameTests {
         int[] searches = {0};
         ClimateApi counting = (ClimateApi) Proxy.newProxyInstance(
                 ClimateApi.class.getClassLoader(), new Class<?>[] {ClimateApi.class}, (proxy, method, arguments) -> {
-                    searches[0] += method.getName().equals("hasHeatSourceNearby") ? 1 : 0;
+                    searches[0] += method.getName().equals("isWarmed") ? 1 : 0;
                     return method.invoke(ClimateApi.get(), arguments);
                 });
         try (PlayerSession session = new PlayerSession(helper)) {

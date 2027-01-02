@@ -1,10 +1,13 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import io.github.astraljaeger.raureif.dunst.platform.DunstScene;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,7 +23,9 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 /**
  * Pictures of something that is built for them, on a meadow with a wood behind it. South, where z gets larger, is where the camera
@@ -35,6 +40,7 @@ final class MeadowScenes {
     /** By chance, a little more of this wall turns mossy than of most others. Which blocks do depends on the place alone. */
     private static final BlockPos WALL = new BlockPos(-1, 0, 2);
     private static final BlockPos GREENHOUSE = new BlockPos(600, 0, 0);
+    private static final BlockPos HEATED_GREENHOUSE = new BlockPos(600, 0, 400);
     private static final BlockPos FACTORY = new BlockPos(0, 0, 600);
 
     private MeadowScenes() {}
@@ -138,31 +144,64 @@ final class MeadowScenes {
     private static final int[] ROWS = {-3, -2, -1, 1, 2, 3};
 
     static void greenhouse(Stage stage) {
+        greenhouse(stage, "greenhouse", GREENHOUSE, site -> {
+            buildGreenhouse(site, Blocks.GLASS);
+            // The fire in the middle warms all of it. Its light keeps snow away from the walls, but not from the field.
+            site.set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+        });
+    }
+
+    /** The same with the blocks of Glut. */
+    static void heater(Stage stage) {
+        greenhouse(stage, "heater", HEATED_GREENHOUSE, site -> {
+            buildGreenhouse(site, glut("greenhouse_glass"));
+            BlockState heater = glut("heater").defaultBlockState();
+            site.set(0, 0, 0, heater);
+            site.set(0, 1, 0, with(heater, "part", "second"));
+            var fuel = site.level.getCapability(Capabilities.ItemHandler.BLOCK, site.at(0, 0, 0), null);
+            fuel.insertItem(0, new ItemStack(Items.COAL, 64), false);
+        });
+    }
+
+    private static Block glut(String name) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("raureif_glut", name));
+    }
+
+    /** For blocks of a mod that has no API, because nobody else needs one. */
+    private static BlockState with(BlockState state, String property, String value) {
+        return withValue(state, state.getBlock().getStateDefinition().getProperty(property), value);
+    }
+
+    private static <T extends Comparable<T>> BlockState withValue(BlockState state, Property<T> property, String value) {
+        return state.setValue(property, property.getValue(value).orElseThrow());
+    }
+
+    private static void greenhouse(Stage stage, String name, BlockPos where, Consumer<Site> build) {
         Shot[] shots = new Shot[1];
         stage.world(World.MEADOW);
         stage.showHoarfrost(true);
-        stage.place("the greenhouse", level -> GREENHOUSE);
-        stage.server("build a greenhouse", 60, level -> buildGreenhouse(new Site(level, GREENHOUSE)));
+        stage.place("the greenhouse", level -> where);
+        stage.server("build a greenhouse", 60, level -> build.accept(new Site(level, where)));
         stage.date("winter", 18, LATE);
         // By the rules of the game and of Wetter, only without the waiting. All were sown at the same time.
-        stage.server("let crops grow", 60, level -> grow(new Site(level, GREENHOUSE)));
-        stage.camera(() -> View.at(point(GREENHOUSE, 7.5, 3.6, 10.5), point(GREENHOUSE, 3.5, 1.8, 0), View.USUAL_FIELD));
-        stage.take("greenhouse", shot -> shots[0] = shot);
-        Predicate<Place> isInside = place -> Math.abs(place.blockX() - GREENHOUSE.getX()) <= 6
-                && Math.abs(place.blockZ() - GREENHOUSE.getZ()) <= 5;
+        stage.server("let crops grow", 60, level -> grow(new Site(level, where)));
+        stage.camera(() -> View.at(point(where, 7.5, 3.6, 10.5), point(where, 3.5, 1.8, 0), View.USUAL_FIELD));
+        stage.take(name, shot -> shots[0] = shot);
+        Predicate<Place> isInside = place -> Math.abs(place.blockX() - where.getX()) <= 6
+                && Math.abs(place.blockZ() - where.getZ()) <= 5;
         stage.check("the greenhouse", () -> Checks.greenhouse(shots[0], isInside));
     }
 
-    private static void buildGreenhouse(Site site) {
+    private static void buildGreenhouse(Site site, Block glass) {
         site.clear(-20, -14, 26, 20);
         site.wood(-70, -70, 70, -16, 110);
         // The house: a floor of stone, and walls of glass between posts
         site.fill(-6, -1, -4, 6, -1, 4, Blocks.STONE_BRICKS);
         for (int y = 0; y <= 2; y++) {
-            site.fill(-6, y, -4, 6, y, -4, Blocks.GLASS);
-            site.fill(-6, y, 4, 6, y, 4, Blocks.GLASS);
-            site.fill(-6, y, -4, -6, y, 4, Blocks.GLASS);
-            site.fill(6, y, -4, 6, y, 4, Blocks.GLASS);
+            site.fill(-6, y, -4, 6, y, -4, glass);
+            site.fill(-6, y, 4, 6, y, 4, glass);
+            site.fill(-6, y, -4, -6, y, 4, glass);
+            site.fill(6, y, -4, 6, y, 4, glass);
         }
         // A steep roof of glass between rafters. All wood on it is stairs and slabs, on which no snow lies.
         for (int step = 0; step <= 3; step++) {
@@ -173,15 +212,15 @@ final class MeadowScenes {
                         .setValue(StairBlock.FACING, side > 0 ? Direction.NORTH : Direction.SOUTH);
                 for (int x = -6; x <= 6; x++) {
                     boolean isWood = step == 0 || Math.floorMod(x + 6, 4) == 0;
-                    site.set(x, 3 + step, z, isWood ? rafter : Blocks.GLASS.defaultBlockState());
+                    site.set(x, 3 + step, z, isWood ? rafter : glass.defaultBlockState());
                 }
                 for (int x : new int[] {-6, 6}) {
-                    site.fill(x, 3, z, x, 2 + step, z, Blocks.GLASS);
+                    site.fill(x, 3, z, x, 2 + step, z, glass);
                 }
             }
         }
         for (int x : new int[] {-6, 6}) {
-            site.fill(x, 3, 0, x, 6, 0, Blocks.GLASS);
+            site.fill(x, 3, 0, x, 6, 0, glass);
         }
         site.fill(-6, 7, 0, 6, 7, 0, Blocks.SPRUCE_SLAB);
         for (int x = -6; x <= 6; x += 4) {
@@ -192,11 +231,9 @@ final class MeadowScenes {
         BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
         site.set(6, 0, 0, door);
         site.set(6, 1, 0, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        // The fire in the middle warms all of it. Its light keeps snow away from the walls, but not from the field.
         field(site, -5, 5);
         site.set(5, -1, 0, Blocks.SPRUCE_PLANKS);
         site.set(0, -1, 0, Blocks.STONE_BRICKS);
-        site.set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
         // The same field under the open sky
         field(site, 9, 14);
         for (int x = 8; x <= 14; x++) {

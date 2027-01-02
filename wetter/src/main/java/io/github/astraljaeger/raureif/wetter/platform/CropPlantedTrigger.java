@@ -3,7 +3,6 @@ package io.github.astraljaeger.raureif.wetter.platform;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
-import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.util.List;
@@ -75,8 +74,7 @@ final class CropPlantedTrigger extends SimpleCriterionTrigger<CropPlantedTrigger
             return (sheltered.isEmpty() || sheltered.get() == climate.isSheltered(level, pos))
                     && (tooColdOutdoors.isEmpty() || tooColdOutdoors.get() == isTooCold(climate, level, pos, crop))
                     && (nearHeatSource.isEmpty()
-                            || nearHeatSource.get()
-                                    == climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS));
+                            || nearHeatSource.get() == climate.isWarmed(level, pos));
         }
 
         private static boolean isTooCold(ClimateApi climate, ServerLevel level, BlockPos pos, BlockState crop) {

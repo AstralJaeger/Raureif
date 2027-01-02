@@ -8,9 +8,6 @@ package io.github.astraljaeger.raureif.wetter.domain;
  * sleeping would change the harvest.
  */
 public final class CropGrowth {
-    /** How far a heat source warms a sheltered crop, in blocks. */
-    public static final int HEAT_RADIUS = 8;
-
     /** Speed at the best temperatures. Together with them, it gives plains 29 harvests a year. */
     private static final float BEST_SPEED = 1.5f;
 
@@ -34,8 +31,14 @@ public final class CropGrowth {
     /** A roof alone never gives more, so a field under the sky stays the best in good weather. */
     private static final float SHELTERED_LIMIT = 1f;
 
-    /** With a heat source, a crop below a roof grows at least this fast in any cold. */
-    private static final float HEATED = 1f;
+    /** Below a roof, a crop grows at least this fast in any cold with a heat source, and in any heat with something cold. */
+    private static final float TEMPERED = 1f;
+
+    /**
+     * The same below greenhouse glass, which is expensive: as on the best day of the year, whatever the season is. This is the only
+     * place for the number.
+     */
+    private static final float GREENHOUSE = 1.5f;
 
     private CropGrowth() {}
 
@@ -106,17 +109,32 @@ public final class CropGrowth {
      * @param sheltered speed of this crop below a roof
      */
     public static float heated(PlantClimate plant, float temperature, float sheltered) {
-        return isTooCold(plant, temperature) ? Math.max(sheltered, plant.speed() * HEATED) : sheltered;
+        return isTooCold(plant, temperature) ? Math.max(sheltered, plant.speed() * TEMPERED) : sheltered;
+    }
+
+    /** The same with something cold nearby. It only makes a difference if it is too hot for the crop also in the shade. */
+    static float cooled(PlantClimate plant, float temperature, float sheltered) {
+        return needsCooling(plant, temperature) ? Math.max(sheltered, plant.speed() * TEMPERED) : sheltered;
+    }
+
+    /** Below greenhouse glass, if nothing is left that is too cold or too hot. */
+    static float inGreenhouse(PlantClimate plant, float speed) {
+        return Math.max(speed, plant.speed() * GREENHOUSE);
+    }
+
+    /** So hot that a roof alone is not enough for a crop that grows well. */
+    static boolean needsCooling(PlantClimate plant, float temperature) {
+        return temperature > plant.bestTo() && BEST_SPEED * plant.suits(sheltered(temperature)) < SHELTERED_LIMIT;
     }
 
     /** Colder than the plant likes it, so warmth would help. */
-    private static boolean isTooCold(PlantClimate plant, float temperature) {
+    static boolean isTooCold(PlantClimate plant, float temperature) {
         return temperature < plant.bestFrom();
     }
 
     /** No crop of this kind is ever faster, whatever the weather. */
     public static float fastest(PlantClimate plant) {
-        return plant.speed() * BEST_SPEED * (1f + SEASON_SWING) * RAIN_BONUS;
+        return plant.speed() * Math.max(BEST_SPEED * (1f + SEASON_SWING), GREENHOUSE) * RAIN_BONUS;
     }
 
     /**
@@ -143,7 +161,7 @@ public final class CropGrowth {
         HEATED_ROOF,
         /** Too hot, but a roof is enough. */
         SHADE,
-        /** Too hot, also below a roof. */
+        /** Too hot, also below a roof. Only something cold nearby would help. */
         HOPELESS;
 
         /** @param keepsOutCold as in {@link CropGrowth#sheltered(PlantClimate, float, float, boolean)} */

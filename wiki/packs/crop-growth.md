@@ -1,6 +1,6 @@
 # Crop and sapling growth
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Every plant that uses NeoForge's `CropGrowEvent` follows the temperature, so most crops from other mods work without setup. So does every sapling that extends the vanilla sapling or is in the block tag `#minecraft:saplings`, if it uses NeoForge's `BlockGrowFeatureEvent`. All of them, also those of vanilla, like the same temperatures. To change a plant, put a file at `data/raureif_wetter/data_maps/block/crop_growth.json` in a datapack:
 
@@ -25,13 +25,27 @@ Here the spruce loves the cold, melons love the heat, and the cactus grows as in
 
 - If you only set one of the two ranges and the usual values of the other do not fit, they move as little as possible.
 - At its best temperatures, a plant grows at 1.5 times its `speed`. 1 is a third of vanilla speed. Nothing can grow faster than in vanilla.
-- Below a roof, a crop never gets more than 1.0 times its `speed` from the milder temperature. With a heat source, it gets at least that much if it is colder than `best`. For cactus, chorus, kelp and vines, roof and heat are measured from the block above the plant, or below it for vines that hang down.
+- Below a roof, a crop never gets more than 1.0 times its `speed` from the milder temperature. With a heat source, it gets at least that much if it is colder than `best`, and with a [device that cools](../api/devices.md) if it is too hot. For cactus, chorus, kelp and vines, roof and heat are measured from the block above the plant, or below it for vines that hang down.
 - Saplings never fall below 0.25 times their `speed`.
 - In dimensions without seasons, only `speed` and `exempt` count.
 - Keys are blocks or block tags, such as `#minecraft:crops`. If several entries match a block, only the last one counts, so put tags first. Packs that load later override earlier ones.
 - `/reload` applies changes. If a value is invalid or a field is misspelled, the log shows an error and the whole file is skipped.
 - To check an entry, stand in the plant and run `/raureif growth`. It then uses the temperatures of that plant. This does not work for saplings.
 - If another mod forces a crop to grow or not to grow through the same event, that decision stays.
+
+## Greenhouse glass
+
+Blocks in the tag `raureif_kern:greenhouse_glass` are a better roof for crops. It contains the glass of [Raureif: Glut](../guide/heaters-and-coolers.md#greenhouses). To add another one, put a file at `data/raureif_kern/tags/block/greenhouse_glass.json` in a datapack:
+
+```json
+{
+  "values": ["yourmod:greenhouse_glass"]
+}
+```
+
+- **With what it needs, a crop grows at 1.5 times its `speed` or more,** in every season. In the cold and in mild weather, that is a heat source. Where it is so hot that shade is not enough, it is a [device that cools](../api/devices.md).
+- **With nothing else, it is like any other roof,** but it also keeps out a frost.
+- Only the highest block above a crop counts. So below a tree or a second roof, it is an ordinary roof.
 
 ## Growth accelerators
 

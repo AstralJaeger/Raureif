@@ -1,6 +1,6 @@
 # Weather events
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 When a season starts, Wetter plans its weather: rain, hail, late and early frosts, heatwaves, blizzards and thunderstorms. The same world always gets the same weather.
 

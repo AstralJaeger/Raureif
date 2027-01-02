@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
 import java.io.IOException;
@@ -334,8 +335,15 @@ public final class SaplingAndBoneMealGameTests {
             session.set(session.pos.above(5), GLASS);
             session.click(WHEAT, true, List.of(), "shade at 48");
             session.setClimate("summer", 80);
-            session.click(WHEAT, false, List.of(BoneMealListener.message(Remedy.HOPELESS)), "shade at 80");
+            List<Component> hopeless = List.of(BoneMealListener.message(Remedy.HOPELESS));
+            session.click(WHEAT, false, hopeless, "shade at 80");
+            session.device(session.pos.east(12), ClimateSource.warm(12));
+            session.click(WHEAT, false, hopeless, "shade and something warm at 80");
+            session.device(session.pos.east(12), ClimateSource.cold(12));
+            session.click(WHEAT, true, List.of(), "shade and something cold at 80");
             session.set(session.pos.above(5), AIR);
+            session.click(WHEAT, false, hopeless, "something cold without a roof at 80");
+            session.device(session.pos.east(12));
 
             for (String season : List.of("spring", "summer", "fall", "winter")) {
                 session.setClimate(season, 24);
@@ -686,6 +694,11 @@ public final class SaplingAndBoneMealGameTests {
             T previous = setting.get();
             restore.push(() -> setting.set(previous));
             setting.set(value); // in memory only
+        }
+
+        void device(BlockPos at, ClimateSource... sources) {
+            restore.push(() -> ClimateApi.get().setSources(level, at));
+            ClimateApi.get().setSources(level, at, sources);
         }
 
         void set(BlockPos target, BlockState state) {

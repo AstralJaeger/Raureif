@@ -126,7 +126,7 @@ final class EventSession implements AutoCloseable {
         override(KernCalendar.setting("calendar.pauseWhenEmpty"), false);
         override(KernCalendar.setting("climate.altitudeCooling"), false);
         for (ModConfigSpec.ConfigValue<Boolean> setting : List.of(
-                WetterConfig.GROWTH, WetterConfig.BEES_REST, WetterConfig.RAIN, WetterConfig.SNOW)) {
+                WetterConfig.GROWTH, WetterConfig.BEES_REST, WetterConfig.CATS, WetterConfig.RAIN, WetterConfig.SNOW)) {
             override(setting, setting.getDefault());
         }
         override(WetterConfig.SLOWDOWN, WetterConfig.SLOWDOWN.getDefault());

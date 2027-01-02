@@ -22,9 +22,10 @@ ItemEvents.rightClicked('minecraft:compass', event => {
   event.player.tell(`It is ${Math.round(degrees)} °C here`)
 })
 
-// A flower pot tells whether plants have a roof and heat here, as they need in winter.
+// A flower pot tells whether plants have a roof and heat here, as they need in winter, or a cooler for the summer in a desert.
 ItemEvents.rightClicked('minecraft:flower_pot', event => {
   const roof = Raureif.isSheltered(event.level, event.player)
   const heat = Raureif.hasHeatSource(event.level, event.player)
-  event.player.tell(`Roof: ${roof ? 'yes' : 'no'}, heat: ${heat ? 'yes' : 'no'}`)
+  const cooler = Raureif.isCooled(event.level, event.player)
+  event.player.tell(`Roof: ${roof ? 'yes' : 'no'}, heat: ${heat ? 'yes' : 'no'}, cooler: ${cooler ? 'yes' : 'no'}`)
 })

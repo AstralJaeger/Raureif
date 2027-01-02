@@ -1,6 +1,6 @@
 # Heat and cold
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 With Hitze, you are comfortable from 0 to 32 °C. Where it is colder, you get **chilled**, and where it is hotter, **overheated**: from 0 to 100%, as an icon below the season shows. **Everyday cold and heat are only a nuisance and stop at 75%.** Only [blizzards](blizzards.md) and [heatwaves](heatwaves.md) can kill you, and they are good at it.
 
@@ -29,6 +29,7 @@ The further it is from what is comfortable, the faster this goes. In a comfortab
 | **A roof**, such as a house, glass or a tree | Brings the temperature halfway to 15 °C. Enough down to -15 °C outside. | The same. Enough up to 49 °C outside. |
 | **Underground**, below y = 40 with a roof | Always 12 °C | Always 12 °C |
 | **A heat source** within 8 blocks, such as a lit campfire or furnace, fire, lava, magma, or a [hot machine](../packs/machines.md) | Enough in any cold, also without a roof and through walls | No |
+| **A [heater or cooler](heaters-and-coolers.md)** | In the whole room, in any cold | In the whole room, in any heat |
 | **Touching water** | No, but it does not make you colder | Enough in any heat |
 | **Drinking a water bottle** | No | Takes away 25% at once |
 | **Fire Resistance** | No | Enough in any heat |

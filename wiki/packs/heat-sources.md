@@ -1,6 +1,6 @@
 # Heat sources
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3 on Minecraft 1.21.1
 
 | Block tag | Meaning | Default |
 | --- | --- | --- |
@@ -30,6 +30,6 @@ If a machine shows in another way than with `lit` that it is hot, give it an ent
 - **All values are texts,** also `"true"`. With a list, one of them is enough. Several states must all fit. Without `state`, the block always gives heat.
 - **It also counts on contraptions** of Create, if the [Brücke](../guide/with-create.md#trains-and-other-contraptions) is installed.
 - **An entry wins against the tag:** a block with an entry only gives heat in these states.
-- **To switch off all blocks of a mod,** use the setting [`heat.ignoredMods`](settings-kern.md). It counts for the tag too.
+- **To switch off all blocks of a mod,** use the setting [`heat.ignoredMods`](settings-kern.md). It counts for the tag too, and for [devices](../api/devices.md) that a mod adds with code.
 - **For mods that may be missing,** add a load condition, as in the [example for smoke](emissions.md). Otherwise the log has an error for each entry.
 - Keys are blocks or block tags. If several entries match a block, only the last one counts. `/reload` applies changes. If a field is misspelled, the log shows an error and the whole file is skipped. If a block does not have such a state, the log says so once, and the block gives no heat.

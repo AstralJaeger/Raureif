@@ -14,12 +14,28 @@ import io.github.astraljaeger.raureif.wetter.domain.CropGrowth.Remedy;
  */
 public record CropPlace(
         PlantClimate plant, float temperature, float seasonFactor, boolean roofKeepsOutCold, float harmlessHeat) {
-    /** What protects a crop, from the least to the most. */
+    /** What protects a crop. Heated and cooled mean that something warm or cold is near. */
     public enum Protection {
         OPEN_SKY,
         ROOF,
-        /** Together with a heat source nearby. */
-        HEATED_ROOF
+        HEATED_ROOF,
+        COOLED_ROOF,
+        /** Below greenhouse glass. Without anything warm or cold near, that is an ordinary roof that also keeps out a frost. */
+        HEATED_GREENHOUSE,
+        COOLED_GREENHOUSE
+    }
+
+    /** With a roof and what this place needs besides it. */
+    public Protection best(boolean greenhouse) {
+        if (needsCooling()) {
+            return greenhouse ? Protection.COOLED_GREENHOUSE : Protection.COOLED_ROOF;
+        }
+        return greenhouse ? Protection.HEATED_GREENHOUSE : Protection.HEATED_ROOF;
+    }
+
+    /** Whether the crop needs something cold below its roof, and not something warm. On wet farmland, a heatwave does no harm. */
+    public boolean needsCooling() {
+        return CropGrowth.needsCooling(plant, temperature - harmlessHeat);
     }
 
     /** Speed in dry weather. More protection never makes it slower. */
@@ -36,11 +52,17 @@ public record CropPlace(
 
     private float speed(Protection protection, float temperature) {
         float outdoor = CropGrowth.outdoor(plant, temperature, seasonFactor);
-        if (protection == Protection.OPEN_SKY) {
-            return outdoor;
-        }
         float sheltered = CropGrowth.sheltered(plant, temperature, outdoor, roofKeepsOutCold);
-        return protection == Protection.ROOF ? sheltered : CropGrowth.heated(plant, temperature, sheltered);
+        return switch (protection) {
+            case OPEN_SKY -> outdoor;
+            case ROOF -> sheltered;
+            case HEATED_ROOF -> CropGrowth.heated(plant, temperature, sheltered);
+            case COOLED_ROOF -> CropGrowth.cooled(plant, temperature, sheltered);
+            case HEATED_GREENHOUSE ->
+                CropGrowth.needsCooling(plant, temperature) ? sheltered : CropGrowth.inGreenhouse(plant, sheltered);
+            case COOLED_GREENHOUSE ->
+                CropGrowth.isTooCold(plant, temperature) ? sheltered : CropGrowth.inGreenhouse(plant, sheltered);
+        };
     }
 
     /** What lets the crop grow here if it does not. */

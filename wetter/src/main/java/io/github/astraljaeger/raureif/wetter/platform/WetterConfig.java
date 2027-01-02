@@ -11,6 +11,7 @@ final class WetterConfig {
     static final ModConfigSpec.BooleanValue GROWTH;
     static final ModConfigSpec.DoubleValue SLOWDOWN;
     static final ModConfigSpec.BooleanValue BEES_REST;
+    static final ModConfigSpec.BooleanValue CATS;
     static final ModConfigSpec.BooleanValue RAIN;
     static final ModConfigSpec.BooleanValue SNOW;
     static final ModConfigSpec.IntValue MAX_LAYERS;
@@ -39,6 +40,12 @@ final class WetterConfig {
                         "Bees stay in their hive while nights freeze, from late fall to early spring in plains.",
                         "Turn this off to get back the normal bees of the game.")
                 .define("restInWinter", true);
+        builder.pop();
+        builder.push("cats");
+        CATS = builder.comment(
+                        "Cats look for a warm fire below a roof when a blizzard is announced, and stay there until it is over.",
+                        "Those that were told to sit stay where they are.")
+                .define("seekWarmth", true);
         builder.pop();
         builder.push("rain");
         RAIN = builder.comment(

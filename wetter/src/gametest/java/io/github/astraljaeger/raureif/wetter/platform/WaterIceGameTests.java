@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -263,6 +264,20 @@ public final class WaterIceGameTests {
             session.turns(1);
             session.set(pos.offset(3, 1, 0), AIR);
             session.assertBlock(pos, Blocks.WATER, "with heat at 0.01 degrees");
+
+            BlockPos device = pos.offset(0, 12, 0);
+            session.restore.push(() -> ClimateApi.get().setSources(session.level, device));
+            session.setTemperature(-10);
+            ClimateApi.get().setSources(session.level, device, ClimateSource.warm(12).toward(Direction.DOWN));
+            session.turns(MANY);
+            session.assertBlock(pos, Blocks.WATER, "below a heater");
+            ClimateApi.get().setSources(session.level, device, ClimateSource.warm(12).toward(Direction.UP));
+            session.turns(MANY);
+            session.assertBlock(pos, Blocks.ICE, "below a heater that is turned around");
+            session.setTemperature(5);
+            ClimateApi.get().setSources(session.level, device, ClimateSource.cold(16));
+            session.turns(MANY);
+            session.assertBlock(pos, Blocks.WATER, "something cold makes no ice and keeps none");
         }
         helper.succeed();
     }

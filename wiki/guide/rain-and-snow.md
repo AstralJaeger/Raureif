@@ -1,6 +1,6 @@
 # Rain, snow and thunderstorms
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 With Wetter, the season decides when rain or snow falls, and the temperature decides which of the two. Over a year, that is 24% of the time, more than the 16% of vanilla. These numbers are for 36 days per season:
 

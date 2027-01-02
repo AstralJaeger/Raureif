@@ -16,6 +16,9 @@ tasks.named<JavaCompile>(agent.compileJavaTaskName) {
 }
 dependencies { compileOnly(agent.output) }
 
+// Only for the devices, which are only there together with Kern.
+dependencies { compileOnly(project(":kern", configuration = "apiOnly")) }
+
 // Classes of the game and of the mods can only see the counters if the virtual machine itself loads them.
 val counters = "**/benchmark/agent/Probe.class"
 val probeJar = tasks.register<Jar>("probeJar") {
@@ -65,6 +68,7 @@ groups.forEach { (task, names) ->
             systemProperty("neoforge.enabledGameTestNamespaces", "raureif_benchmark")
             systemProperty("benchmark.scenarios", setting("scenarios"))
             systemProperty("benchmark.settle", setting("settle"))
+            systemProperty("benchmark.minutes", setting("minutes"))
             systemProperty("benchmark.repeat", setting("repeat"))
             systemProperty("benchmark.report", layout.buildDirectory.file("benchmark/$set.md").get().asFile.path)
             jvmArguments.addAll("-Xms5G", "-Xmx5G", "--add-exports=$internalAsm")

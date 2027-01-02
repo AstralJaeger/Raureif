@@ -1,6 +1,6 @@
 # Weather events
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Wetter has an API of its own, `raureif_wetter-api`. It tells you which weather event is announced or running, and lets you prevent it. It is experimental and can still change. Check that `raureif_wetter` is loaded before you use it.
 

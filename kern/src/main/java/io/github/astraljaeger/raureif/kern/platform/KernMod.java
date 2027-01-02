@@ -65,6 +65,14 @@ public final class KernMod {
     static final LastLevel<DimensionConditions> LAST_CONDITIONS =
             new LastLevel<>(level -> level.getData(DIMENSION_CONDITIONS));
 
+    /** The same as for conditions: in the dimension itself, and never saved. */
+    static final DeferredHolder<AttachmentType<?>, AttachmentType<DeviceSources>> DEVICE_SOURCES =
+            ATTACHMENTS.register(
+                    "device_sources",
+                    () -> AttachmentType.builder(() -> new DeviceSources()).build());
+
+    static final LastLevel<DeviceSources> SOURCES = new LastLevel<>(level -> level.getData(DEVICE_SOURCES));
+
     static final ConditionService CONDITIONS = new ConditionService(LAST_CONDITIONS::of, NeoForge.EVENT_BUS::post);
 
     static final HudLines HUD_LINES = new HudLines();
@@ -88,6 +96,10 @@ public final class KernMod {
             event.register(HeatSource.DATA_MAP);
         });
         NeoForge.EVENT_BUS.addListener(HeatSources::onDataMaps);
+        NeoForge.EVENT_BUS.addListener(DeviceSources::onUnload);
+        // Last, because others can still cancel it.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DeviceSources::onChange);
+        NeoForge.EVENT_BUS.addListener(DeviceSources::onServerTick);
         // First, so that nobody who hears of the new tags gets an answer from the old ones.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (TagsUpdatedEvent event) -> {
             ClimateApiImpl.forget();

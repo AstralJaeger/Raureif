@@ -189,12 +189,12 @@ final class HeatSources {
     }
 
     static boolean givesHeat(BlockState state) {
-        return isHot(state) && !isIgnored(state.getBlock());
+        return isHot(state)
+                && !isIgnored(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
     }
 
-    private static boolean isIgnored(Block block) {
-        List<? extends String> mods = KernConfig.IGNORED_MODS.get();
-        return !mods.isEmpty() && mods.contains(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
+    static boolean isIgnored(String mod) {
+        return KernConfig.IGNORED_MODS.get().contains(mod);
     }
 
     private static boolean isHot(BlockState state) {

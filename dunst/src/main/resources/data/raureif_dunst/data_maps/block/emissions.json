@@ -5,6 +5,16 @@
     "minecraft:smoker": { "smoke": 2, "state": { "lit": "true" } },
     "minecraft:campfire": { "smoke": 0.2, "state": { "lit": "true" } },
     "minecraft:soul_campfire": { "smoke": 0.2, "state": { "lit": "true" } },
+    "raureif_glut:heater": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "raureif_glut" } ],
+      "smoke": 0.3,
+      "state": { "lit": "true", "part": "main" }
+    },
+    "raureif_glut:cooler": {
+      "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "raureif_glut" } ],
+      "smoke": 0.3,
+      "state": { "lit": "true", "part": "main" }
+    },
     "ae2:vibration_chamber": {
       "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "ae2" } ],
       "smoke": 4,

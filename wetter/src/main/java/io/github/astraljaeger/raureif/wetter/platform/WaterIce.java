@@ -2,7 +2,6 @@ package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.wetter.domain.ChangeBudget;
-import io.github.astraljaeger.raureif.wetter.domain.CropGrowth;
 import io.github.astraljaeger.raureif.wetter.domain.IceCover;
 import io.github.astraljaeger.raureif.wetter.platform.GroundMixinPlugin.Part;
 import java.util.ArrayDeque;
@@ -60,9 +59,6 @@ public final class WaterIce {
 
     /** Biomes where water never freezes, such as most oceans. */
     static final TagKey<Biome> WATER_STAYS_LIQUID = TagKey.create(Registries.BIOME, id("water_stays_liquid"));
-
-    /** Blocks between water or ice and a heat source, the same as for crops. */
-    static final int HEAT_RADIUS = CropGrowth.HEAT_RADIUS;
 
     private static final int TICKS_PER_DAY = 24_000;
 
@@ -296,7 +292,7 @@ public final class WaterIce {
     }
 
     boolean isHeated(ServerLevel level, BlockPos pos) {
-        return climate.hasHeatSourceNearby(level, pos, HEAT_RADIUS);
+        return climate.isWarmed(level, pos);
     }
 
     private static boolean isKeptByBlock(ServerLevel level, BlockPos pos) {

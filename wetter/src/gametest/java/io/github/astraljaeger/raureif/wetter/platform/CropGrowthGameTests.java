@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import java.lang.reflect.Proxy;
@@ -17,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -195,6 +197,59 @@ public final class CropGrowthGameTests {
             session.assertShare(WHEAT, 0.625 / 3, "glass");
             session.set(session.pos.east(2), Blocks.CAMPFIRE.defaultBlockState());
             session.assertShare(WHEAT, 0.625 / 3, "glass and campfire");
+        }
+        helper.succeed();
+    }
+
+    /** Each device with its own range. What is warm does nothing against the heat, and the other way round. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void devicesHelpBelowARoof(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            BlockPos device = session.pos.east(12);
+            Map<String, ClimateSource> sources = new LinkedHashMap<>();
+            sources.put("warm, 12 blocks", ClimateSource.warm(12));
+            sources.put("warm, too short", ClimateSource.warm(11));
+            sources.put("warm, to the other side", ClimateSource.warm(12).toward(Direction.EAST));
+            sources.put("cold, 12 blocks", ClimateSource.cold(12));
+            sources.put("cold, too short", ClimateSource.cold(11));
+            sources.forEach((name, source) -> {
+                session.device(device, source);
+                boolean warm = name.equals("warm, 12 blocks");
+                boolean cold = name.equals("cold, 12 blocks");
+                session.set(session.pos.above(5), Blocks.AIR.defaultBlockState());
+                session.setClimate("winter", -13);
+                session.assertShare(WHEAT, 0, name + ", at -13 without a roof");
+                session.set(session.pos.above(5), Blocks.GLASS.defaultBlockState());
+                session.assertShare(WHEAT, warm ? 1.0 / 3 : 0, name + ", at -13");
+                session.setClimate("summer", 48);
+                session.assertShare(WHEAT, cold ? 1.0 / 3 : 0.625 / 3, name + ", at 48");
+                session.setClimate("summer", 24);
+                session.assertShare(WHEAT, 1.0 / 3, name + ", at 24");
+            });
+        }
+        helper.succeed();
+    }
+
+    /** In the tests, yellow glass is greenhouse glass. With a campfire too, because it is as warm as any heater. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void greenhouseGlassEndsTheSeasons(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            session.set(session.pos.above(5), Blocks.YELLOW_STAINED_GLASS.defaultBlockState());
+            session.setClimate("fall", 0);
+            session.assertShare(WHEAT, 0.5625 / 3, "nothing warm at 0");
+            session.set(session.pos.east(3), Blocks.CAMPFIRE.defaultBlockState());
+            for (float temperature : new float[] {-60, 0, 12, 24, 33}) {
+                session.setClimate("fall", temperature);
+                session.assertShare(WHEAT, 1.5 / 3, "campfire at " + temperature);
+            }
+            session.setClimate("summer", 48);
+            session.assertShare(WHEAT, 0.625 / 3, "campfire in the desert");
+            session.device(session.pos.west(3), ClimateSource.cold(4));
+            session.assertShare(WHEAT, 1.5 / 3, "campfire and something cold in the desert");
+            session.setClimate("winter", -13);
+            session.assertShare(WHEAT, 1.5 / 3, "both in the winter");
+            session.set(session.pos.above(8), Blocks.OAK_LEAVES.defaultBlockState());
+            session.assertShare(WHEAT, 1.0 / 3, "below a tree");
         }
         helper.succeed();
     }
@@ -843,6 +898,11 @@ public final class CropGrowthGameTests {
             long previous = level.getDayTime();
             restore.push(() -> KernCalendar.setDayTime(level, previous));
             KernCalendar.setDayTime(level, time);
+        }
+
+        void device(BlockPos at, ClimateSource... sources) {
+            restore.push(() -> ClimateApi.get().setSources(level, at));
+            ClimateApi.get().setSources(level, at, sources);
         }
 
         /** Kern notices an event at the end of a tick. */

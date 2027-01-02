@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/anvil",
+    "bars": "minecraft:block/anvil"
+  },
+  "elements": [
+    {
+      "from": [
+        8.3,
+        11.6,
+        -0.6
+      ],
+      "to": [
+        9.5,
+        14,
+        0.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bars"
+        },
+        "east": {
+          "texture": "#bars"
+        },
+        "west": {
+          "texture": "#bars"
+        },
+        "up": {
+          "texture": "#bars"
+        },
+        "down": {
+          "texture": "#bars"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Aging of blocks
 
-[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Zeit has an API of its own, `raureif_zeit-api`. It tells you what becomes of a block, and lets you keep blocks as they are. It is experimental and can still change. Check that `raureif_zeit` is loaded before you use it.
 

@@ -18,6 +18,12 @@ record Scenario(String name, String season, int day, boolean rain, String event,
         FACTORY,
         /** Buckets take water from 50 ponds that are nearly large enough to be endless. */
         PONDS,
+        /** Glass roofs above all fields and animals, with 200 campfires. */
+        CAMPFIRES,
+        /** The same roofs with 200 devices of Kern's API. */
+        DEVICES,
+        /** 3,000 devices, each in a hut of its own, and each player changes the wall of one of them once per second. */
+        HUTS,
         /** Half of the players fly over land that they have last seen in another season. */
         TRAVEL
     }
@@ -31,6 +37,9 @@ record Scenario(String name, String season, int day, boolean rain, String event,
             new Scenario("Hail over crops", "summer", 10, true, "hail", Extra.NOTHING),
             new Scenario("Factory with 500 machines, rain", "fall", 10, true, "", Extra.FACTORY),
             new Scenario("50 nearly large ponds", "summer", 6, false, "", Extra.PONDS),
+            new Scenario("Greenhouses with 200 campfires", "winter", 18, false, "", Extra.CAMPFIRES),
+            new Scenario("Greenhouses with 200 devices", "winter", 18, false, "", Extra.DEVICES),
+            new Scenario("3000 devices in huts", "winter", 18, false, "", Extra.HUTS),
             new Scenario("Travel in winter", "winter", 18, true, "", Extra.TRAVEL),
             new Scenario("Travel in summer", "summer", 6, false, "", Extra.TRAVEL));
 

@@ -18,14 +18,14 @@ public final class Comfort {
     /** It never feels colder than this near a heat source. */
     private static final float HEATED = 15f;
 
+    /** It never feels hotter than this near something that cools. */
+    private static final float COOLED = 20f;
+
     /**
      * Neither limit of what a player can stand goes further than this from 0. Beyond every temperature of the seasons, so
      * that it only stops numbers without a meaning.
      */
     private static final double FARTHEST = 100;
-
-    /** Blocks, the same as for crops, hives and water. */
-    public static final int HEAT_RADIUS = 8;
 
     private Comfort() {}
 
@@ -58,6 +58,11 @@ public final class Comfort {
 
     public static float nearHeat(float felt) {
         return Math.max(felt, HEATED);
+    }
+
+    /** What it feels like where it is too hot and something cools. Always within the range, because nobody goes too close. */
+    public static float nearCooling(float coldest, float hottest) {
+        return Math.clamp(COOLED, coldest, hottest);
     }
 
     /** Degrees outside of a range: below 0 if it is too cold, above 0 if it is too hot, and 0 within it. */

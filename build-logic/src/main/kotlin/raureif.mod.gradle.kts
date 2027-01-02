@@ -71,6 +71,8 @@ dependencies {
     // What the run with all mods asks of the tests of each mod. It is not there in the runs of a single mod.
     add(gametest.compileOnlyConfigurationName, project(":together")) { isTransitive = false }
 
+    // Only for the parts of an API that do not need the game.
+    testImplementation(api.output)
     testImplementation(platform(lib("junit-bom")))
     testImplementation(lib("junit-jupiter"))
     testRuntimeOnly(lib("junit-launcher"))

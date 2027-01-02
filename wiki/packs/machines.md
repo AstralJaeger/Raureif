@@ -16,10 +16,12 @@ Raureif brings entries for the machines of these mods. They do nothing if the mo
 | EnderIO | 8.2.10-beta |
 | Applied Energistics 2 | 19.2.20 |
 
-**Smoke** is what a machine gives off per minute, compared with 1 for a furnace. It follows from the fuel that the machine burns, but never more than 16, and never more than 8 for a furnace. **Heat** warms players, animals and plants within 8 blocks, and keeps water liquid there.
+**Smoke** is what a machine gives off per minute, compared with 1 for a furnace. It follows from the fuel that the machine burns, but never more than 16, and never more than 8 for a furnace. **Heat** warms players, animals and plants within 8 blocks, and keeps water liquid there. The [heaters and coolers of Glut](../guide/heaters-and-coolers.md) have rules of their own for that.
 
 | Block | Smoke with Dunst | Heat |
 | --- | --- | --- |
+| **Raureif: Glut** | | |
+| `raureif_glut:heater`, `cooler` | 0.3, 0.3 | None |
 | **Create** | | |
 | `create:blaze_burner` | 1 with ordinary fuel, 2 with a blaze cake | With a blaze in it, also without fuel |
 | `create:lit_blaze_burner`, an empty one with a flame | None | Always |

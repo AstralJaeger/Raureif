@@ -149,7 +149,7 @@ public final class DisplayGameTests {
                     "message of the damage type");
         }
         for (String key : List.of(
-                "here", "options", "no_energy", "exposure", "protected", "game_mode", "switched_off", "other_mods", "advice.good", "advice.heated",
+                "here", "options", "no_energy", "exposure", "protected", "game_mode", "switched_off", "other_mods", "advice.good", "advice.heated", "advice.cooled",
                 "advice.roof", "advice.heat", "advice.shade", "advice.water", "advice.drink", "advice.in_water",
                 "advice.fire_resistance")) {
             needed.add(PREFIX + key);

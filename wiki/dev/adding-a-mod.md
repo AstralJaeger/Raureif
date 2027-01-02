@@ -6,7 +6,7 @@ First the question whether it should be one. A new mod is a new file for players
 
 ## No blocks
 
-Kern and the feature mods add no blocks, and that is a promise: you can take each of them out of a world, and no hole stays where a block was. **Whatever adds blocks is a mod of its own,** such as heaters or special glass. Zeit turns stone into mossy stone of the game for the same reason, and Wege builds its bridges from blocks that everybody has.
+Kern and the feature mods add no blocks, and that is a promise: you can take each of them out of a world, and no hole stays where a block was. **Whatever adds blocks is a mod of its own,** such as Glut with its heaters and greenhouse glass. Zeit turns stone into mossy stone of the game for the same reason, and Wege builds its bridges from blocks that everybody has.
 
 ## Step by step
 

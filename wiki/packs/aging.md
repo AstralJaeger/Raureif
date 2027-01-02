@@ -1,6 +1,6 @@
 # Blocks that age
 
-[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Zeit only lets blocks age that have an entry. To add those of another mod, put a file at `data/raureif_zeit/data_maps/block/aging.json` in a datapack:
 
@@ -31,6 +31,10 @@ Zeit only lets blocks age that have an entry. To add those of another mod, put a
 ## Damp blocks
 
 Stones age more often beside blocks with the tag `raureif_zeit:damp`. It contains soil, leaves, flowers, grass, crops, vines and other plants. Water always counts.
+
+## Machines
+
+Nothing ages close to a block with a block entity that belongs to another mod, because its structure could need exactly these stones. If that is not so for a machine, add it to the tag `raureif_zeit:harmless_machines`. It contains the heater and the cooler of Raureif: Glut.
 
 ## Blocks that keep others new
 

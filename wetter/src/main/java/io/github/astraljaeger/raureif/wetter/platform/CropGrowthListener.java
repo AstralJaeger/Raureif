@@ -53,12 +53,15 @@ final class CropGrowthListener {
                 || roll < CropGrowth.chance(place.speedInRain(), slowdown) && isRainedOn(level, pos)) {
             return true;
         }
-        if (roll >= CropGrowth.chance(place.speed(Protection.HEATED_ROOF), slowdown)
-                || !climate.isSheltered(level, pos)) {
+        if (!climate.isSheltered(level, pos)) {
             return false;
         }
-        return roll < CropGrowth.chance(place.speed(Protection.ROOF), slowdown)
-                || climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
+        if (roll < CropGrowth.chance(place.speed(Protection.ROOF), slowdown)) {
+            return true;
+        }
+        Protection best = place.best(climate.hasGreenhouseRoof(level, pos));
+        return roll < CropGrowth.chance(place.speed(best), slowdown)
+                && OutdoorGrowth.hasWhatItNeeds(climate, level, pos, place);
     }
 
     /** Asks above the crop, because bamboo itself keeps the rain off its own block. The game does the same for farmland. */

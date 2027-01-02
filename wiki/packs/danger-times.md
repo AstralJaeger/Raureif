@@ -1,6 +1,6 @@
 # Exact times and damage
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.1, Raureif: Hitze 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
 
 The guide for players says what is dangerous and what helps, but not how many minutes there are. Here are the numbers, for packs and for everybody who really wants to know.
 

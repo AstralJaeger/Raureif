@@ -1,0 +1,301 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_on"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_chimney"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_chimney",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_chimney",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "raureif_glut:block/heater_chimney",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 270
+      }
+    }
+  ]
+}
