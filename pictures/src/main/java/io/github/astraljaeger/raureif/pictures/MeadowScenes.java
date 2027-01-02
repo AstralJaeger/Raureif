@@ -13,6 +13,8 @@ import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.CatVariant;
@@ -31,9 +33,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * Pictures of something that is built for them, on a meadow with a wood behind it. South, where z gets larger, is where the camera
@@ -51,6 +57,7 @@ final class MeadowScenes {
     private static final BlockPos HEATED_GREENHOUSE = new BlockPos(600, 0, 400);
     private static final BlockPos FACTORY = new BlockPos(0, 0, 600);
     private static final BlockPos ELECTRIC_HOUSE = new BlockPos(600, 0, 800);
+    private static final BlockPos GARDEN = new BlockPos(600, 0, 2_000);
     private static final BlockPos LOOKOUT = new BlockPos(600, 0, 1_600);
     private static final BlockPos COTTAGE = new BlockPos(600, 0, 1_200);
 
@@ -196,7 +203,7 @@ final class MeadowScenes {
         stage.server("build a greenhouse", 60, level -> build.accept(new Site(level, where)));
         stage.date("winter", 18, LATE);
         // By the rules of the game and of Wetter, only without the waiting. All were sown at the same time.
-        stage.server("let crops grow", 60, level -> grow(new Site(level, where)));
+        stage.server("let crops grow", 60, level -> grow(new Site(level, where), -5, 14, ROWS));
         stage.camera(() -> view);
         stage.take(name, shot -> shots[0] = shot);
         Predicate<Place> isInside = place -> Math.abs(place.blockX() - where.getX()) <= 6
@@ -270,16 +277,122 @@ final class MeadowScenes {
         }
     }
 
-    private static void grow(Site site) {
+    private static void grow(Site site, int from, int to, int... rows) {
         for (int turn = 0; turn < RANDOM_TICKS; turn++) {
-            for (int x = -5; x <= 14; x++) {
-                for (int row : ROWS) {
+            for (int x = from; x <= to; x++) {
+                for (int row : rows) {
                     BlockPos pos = site.at(x, 0, row);
                     BlockState state = site.level.getBlockState(pos);
                     if (state.getBlock() instanceof CropBlock) {
                         state.randomTick(site.level, pos, site.level.random);
                     }
                 }
+            }
+        }
+    }
+
+    // The garden with rainwater
+
+    private static final String RESERVOIR = "raureif_glut:rain_reservoir";
+
+    /** Of each block of a reservoir, in thousandths of a bucket. */
+    private static final int WATER_IN_BLOCK = 12_000;
+
+    private static final int[] BEDS = {-7, -6, -5, -4, -3, -2, -1, 0, 1};
+
+    /** A large reservoir on a base, whose water runs to a field and through a wall of glass to another one. Beside it, a small one in straw. */
+    static void rain(Stage stage) {
+        Shot[] shots = new Shot[1];
+        BlockPos garden = GARDEN.atY(World.GROUND + 1);
+        BlockPos large = garden.offset(-9, 3, -4);
+        BlockPos small = garden.offset(-7, 0, 0);
+        List<BlockPos> sprinklers = List.of(garden.offset(-1, 2, -3), garden.offset(9, 2, -3));
+        stage.world(World.MEADOW);
+        stage.place("the garden", level -> GARDEN);
+        stage.server("build a garden", 60, level -> buildGarden(new Site(level, GARDEN)));
+        stage.date("summer", 6, FORENOON);
+        // Blocks beside each other become one by themselves, and only then there is room for all the water.
+        stage.waitFor("the reservoirs", 60, level -> room(level, large) == 27 * WATER_IN_BLOCK && room(level, small) == 2 * WATER_IN_BLOCK);
+        stage.server("fill them, and lay pipes", 60, level -> {
+            water(level, large).fill(new FluidStack(Fluids.WATER, 23 * WATER_IN_BLOCK), IFluidHandler.FluidAction.EXECUTE);
+            water(level, small).fill(new FluidStack(Fluids.WATER, WATER_IN_BLOCK), IFluidHandler.FluidAction.EXECUTE);
+            Site site = new Site(level, GARDEN);
+            for (int x = -6; x <= 9; x++) {
+                piece(site, x, 3, -3, "raureif_glut:bamboo_pipe");
+            }
+            sprinklers.forEach(pos -> piece(level, pos, "raureif_glut:sprinkler"));
+            click(level, garden.offset(5, 3, -3), Site.block("raureif_glut:greenhouse_glass"));
+            click(level, small, Blocks.HAY_BLOCK);
+        });
+        stage.waitFor(
+                "the sprinklers", 60, level -> sprinklers.stream().allMatch(pos -> level.getBlockState(pos).toString().contains("flow=water")));
+        stage.server("let crops grow", 60, level -> grow(new Site(level, GARDEN), -5, 12, BEDS));
+        // From close by, to see whether the models are right
+        stage.camera(() -> View.at(point(GARDEN, -4.2, 3.4, 4.5), point(GARDEN, -7.6, 2.9, -1.5), View.USUAL_FIELD));
+        stage.takeToCompare("rain-reservoirs", shot -> {});
+        stage.camera(() -> View.at(point(GARDEN, 1.8, 4.6, 0.6), point(GARDEN, 5, 3.4, -2.5), 60));
+        stage.takeToCompare("rain-pipe-in-glass", shot -> {});
+        stage.camera(() -> View.at(point(GARDEN, -5, 6.2, 10.5), point(GARDEN, 0.5, 2.2, -3), View.USUAL_FIELD));
+        stage.take("rain", shot -> shots[0] = shot);
+        stage.check("the garden", () -> Checks.rainwater(shots[0], place -> place.blockX() == small.getX() && place.blockZ() == small.getZ()));
+    }
+
+    private static IFluidHandler water(ServerLevel level, BlockPos reservoir) {
+        return level.getCapability(Capabilities.FluidHandler.BLOCK, reservoir, null);
+    }
+
+    private static int room(ServerLevel level, BlockPos reservoir) {
+        return water(level, reservoir).getTankCapacity(0);
+    }
+
+    private static void piece(Site site, int x, int y, int z, String block) {
+        piece(site.level, site.at(x, y, z), block);
+    }
+
+    /** With all that it connects to, as if a player had placed it. */
+    private static void piece(ServerLevel level, BlockPos pos, String block) {
+        level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(Site.block(block).defaultBlockState(), level, pos));
+    }
+
+    /** As a player with this block in the hand. */
+    private static void click(ServerLevel level, BlockPos pos, Block block) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        player.gameMode.useItemOn(
+                player, level, new ItemStack(block), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.SOUTH, pos, false));
+    }
+
+    private static void buildGarden(Site site) {
+        site.clear(-20, -14, 26, 20);
+        site.wood(-70, -70, 70, -16, 110);
+        // High enough for the water to run down
+        site.fill(-9, 0, -4, -7, 2, -2, Blocks.STONE_BRICKS);
+        site.fill(-9, 3, -4, -7, 5, -2, Site.block(RESERVOIR));
+        site.fill(-7, 0, 0, -7, 1, 0, Site.block(RESERVOIR));
+        beds(site, -5, 3);
+        // Posts below the pipe
+        for (int x : new int[] {-6, 4}) {
+            site.fill(x, 0, -3, x, 2, -3, Blocks.STRIPPED_SPRUCE_LOG);
+        }
+        // A greenhouse right beside the field
+        Block glass = Site.block("raureif_glut:greenhouse_glass");
+        site.fill(5, -1, -8, 13, -1, 2, Blocks.STONE_BRICKS);
+        site.fill(5, 0, -8, 13, 5, 2, glass);
+        site.fill(6, 0, -7, 12, 4, 1, Blocks.AIR);
+        for (int x : new int[] {5, 9, 13}) {
+            for (int z : new int[] {-8, 2}) {
+                site.fill(x, 0, z, x, 5, z, Blocks.STRIPPED_SPRUCE_LOG);
+            }
+        }
+        beds(site, 6, 12);
+        site.tree(-15, -6, TreeFeatures.BIRCH);
+        site.tree(18, -9, TreeFeatures.SPRUCE);
+    }
+
+    private static void beds(Site site, int from, int to) {
+        for (int i = 0; i < BEDS.length; i++) {
+            for (int x = from; x <= to; x++) {
+                site.set(x, -1, BEDS[i], Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
+                site.set(x, 0, BEDS[i], CROPS[i % CROPS.length]);
             }
         }
     }

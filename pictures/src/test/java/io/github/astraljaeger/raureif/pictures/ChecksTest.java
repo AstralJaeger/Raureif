@@ -203,6 +203,33 @@ class ChecksTest {
         assertBad(Checks.greenhouse(fields(100, 0, MEADOW), isInside), "no winter");
     }
 
+    // The garden with rainwater
+
+    private static final int STRAW = 0xA68826;
+    private static final int TUB = 0x735431;
+
+    /** From top to bottom: the large reservoir, the small one, pipes, the pipe in the glass, a sprinkler, and crops. */
+    private static Shot garden(int small, String inGlass) {
+        return shot(i -> switch (i / WIDTH / 10) {
+            case 0 -> new Cell("raureif_glut:rain_reservoir", 0, 12, TUB);
+            case 1 -> new Cell("raureif_glut:rain_reservoir", 0, 9, i % 2 == 0 ? small : TUB);
+            case 2 -> new Cell("raureif_glut:bamboo_pipe", 0, 12, 0x8A9A3C);
+            case 3 -> new Cell(inGlass, 0, 16, 0x8A9A3C);
+            case 4 -> new Cell("raureif_glut:sprinkler", 0, 12, 0xC06A4A);
+            default -> new Cell("wheat", 0xB8A24A);
+        });
+    }
+
+    @Test
+    void rainwaterRunsThroughGlass() {
+        String inGlass = "raureif_glut:bamboo_pipe_in_greenhouse_glass";
+        Predicate<Place> isSmall = place -> place.y() >= 10;
+        assertFine(Checks.rainwater(garden(STRAW, inGlass), isSmall));
+        assertBad(Checks.rainwater(garden(TUB, inGlass), isSmall), "no straw");
+        assertBad(Checks.rainwater(garden(STRAW, "raureif_glut:bamboo_pipe"), isSmall), "a hole in the glass");
+        assertBad(Checks.rainwater(shot(i -> MEADOW), isSmall), "nothing is there");
+    }
+
     // The electric heater and its screen
 
     private static final String HEATER = "raureif_strom:electric_heater";

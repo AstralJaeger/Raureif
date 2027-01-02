@@ -13,6 +13,7 @@ ad9b0261c54fa4276d05b8d05779d9d4bc9a7d19f5646ae209a7516b45792f49 wall-aged.jpg
 missing menu-heater.png
 missing menu-electric.png
 missing menu-station.png
+missing rain.jpg
 missing recipe-bruecke-create-friction-heater.png
 missing recipe-bruecke-create-mechanical-cooler.png
 missing recipe-glut-bamboo-pipe.png

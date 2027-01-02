@@ -202,6 +202,25 @@ final class Checks {
                 .atLeast("share of snow outside", shot.share(Place::isSnow, land().and(isInside.negate())), 0.25);
     }
 
+    /** The reservoirs, a pipe to the field and through the glass, and straw around the small one. */
+    static Findings rainwater(Shot shot, Predicate<Place> isSmall) {
+        Predicate<Place> reservoir = is("rain_reservoir");
+        // Wood has more blue than that, in any light.
+        Predicate<Place> isStraw = place -> Picture.red(shot.colour(place)) > 3 * Picture.blue(shot.colour(place));
+        return new Findings()
+                .atLeast("places of the large reservoir", shot.count(reservoir.and(isSmall.negate())), 100)
+                .atLeast("places of the small one", shot.count(reservoir.and(isSmall)), 20)
+                .atLeast("part of it in straw", shot.share(isStraw, reservoir.and(isSmall)), 0.2)
+                .atLeast("places of pipes", shot.count(is("bamboo_pipe")), 20)
+                .atLeast("places of a pipe in the glass", shot.count(is("bamboo_pipe_in_greenhouse_glass")), 1)
+                .atLeast("places of the sprinklers", shot.count(is("sprinkler")), 1)
+                .atLeast("crops", shot.count(place -> place.block().matches("minecraft:(wheat|carrots|potatoes|beetroots)")), ENOUGH / 2);
+    }
+
+    private static Predicate<Place> is(String block) {
+        return place -> place.block().equals("raureif_glut:" + block);
+    }
+
     /**
      * It is in the picture, it burns, and one sees that. What glows is a small part of it, behind bars.
      *

@@ -17,6 +17,7 @@ final class Scenes {
             new Scene("wall", MeadowScenes::wall),
             new Scene("greenhouse", MeadowScenes::greenhouse),
             new Scene("heater", MeadowScenes::heater),
+            new Scene("rain", MeadowScenes::rain),
             new Scene("cats", MeadowScenes::cats),
             new Scene("cats-real", MeadowScenes::realCats),
             new Scene("heater-menu", MeadowScenes::heaterMenu),
