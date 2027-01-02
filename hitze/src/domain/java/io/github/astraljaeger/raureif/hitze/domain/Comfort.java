@@ -56,13 +56,18 @@ public final class Comfort {
         return y < UNDERGROUND_BELOW ? UNDERGROUND : (outside + INDOORS) / 2;
     }
 
-    public static float nearHeat(float felt) {
-        return Math.max(felt, HEATED);
+    /** @param warmth degrees that the heat reaches at least, or infinity for a fire, to which one can go as close as needed */
+    public static float nearHeat(float felt, float warmth) {
+        return Math.max(felt, Math.min(warmth, HEATED));
     }
 
-    /** What it feels like where it is too hot and something cools. Always within the range, because nobody goes too close. */
-    public static float nearCooling(float coldest, float hottest) {
-        return Math.clamp(COOLED, coldest, hottest);
+    /**
+     * What it feels like where it is too hot and something cools. Never too cold, because nobody goes too close.
+     *
+     * @param coolness degrees that are left at most, or negative infinity if it is always enough
+     */
+    public static float nearCooling(float felt, float coolness, float coldest, float hottest) {
+        return Math.min(felt, Math.max(coolness, Math.clamp(COOLED, coldest, hottest)));
     }
 
     /** Degrees outside of a range: below 0 if it is too cold, above 0 if it is too hot, and 0 within it. */

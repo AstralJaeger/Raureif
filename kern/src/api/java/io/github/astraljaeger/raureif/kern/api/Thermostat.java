@@ -23,7 +23,7 @@ public final class Thermostat {
             this.usual = usual;
         }
 
-        private boolean isMissing(float outdoors, float target) {
+        boolean isMissing(float outdoors, float target) {
             return this == HEAT ? outdoors < target : outdoors > target;
         }
 
@@ -59,7 +59,7 @@ public final class Thermostat {
         return job;
     }
 
-    /** Degrees Celsius outdoors, from 0 to 40. */
+    /** Degrees Celsius, from 0 to 40: outdoors by day, or in the room for {@link ClimateDevice#powered}. */
     public float target() {
         return target;
     }

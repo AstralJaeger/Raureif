@@ -187,6 +187,29 @@ public final class DeviceSourceGameTests {
         helper.succeed();
     }
 
+    /** The best one counts, and a campfire is always enough. Below 10 and above 30 degrees, it is not enough for crops. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void weakDevicesSayHowWarmItGets(GameTestHelper helper) {
+        ClimateApi climate = ClimateApi.get();
+        try (Session session = new Session(helper)) {
+            BlockPos pos = session.pos;
+            helper.assertValueEqual(climate.warmth(session.level, pos), Float.NEGATIVE_INFINITY, "nothing warm");
+            helper.assertValueEqual(climate.coolness(session.level, pos), Float.POSITIVE_INFINITY, "nothing cold");
+            session.device(pos, ClimateSource.warm(8).reaching(9.9f, 100), ClimateSource.cold(8).reaching(30.1f, 100));
+            session.assertClimate(pos, false, false, "too weak");
+            session.device(pos.east(), ClimateSource.warm(8).reaching(10, 100), ClimateSource.cold(8).reaching(30, 100));
+            session.assertClimate(pos, true, true, "just enough");
+            helper.assertValueEqual(climate.warmth(session.level, pos), 10f, "the warmer one");
+            helper.assertValueEqual(climate.coolness(session.level, pos), 30f, "the colder one");
+            helper.assertValueEqual(climate.warmth(session.level, pos.west(8)), 9.9f, "only one reaches this");
+            session.device(pos.above(), ClimateSource.warm(8).reaching(30, 100).inactive());
+            helper.assertValueEqual(climate.warmth(session.level, pos), 10f, "one that is off");
+            session.set(pos.above(3), Blocks.MAGMA_BLOCK);
+            helper.assertValueEqual(climate.warmth(session.level, pos), Float.POSITIVE_INFINITY, "magma");
+        }
+        helper.succeed();
+    }
+
     /** Without devices, the answer is exactly the old one. And the old question is still only about blocks. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void blocksCountAsBefore(GameTestHelper helper) {
@@ -436,6 +459,12 @@ public final class DeviceSourceGameTests {
                 })
                 .thenExecuteAfter(200, () -> {
                     helper.assertValueEqual(energy[0] - machine.energy.getEnergyStored(), 200 * 30, "energy for 10 seconds");
+                    KernConfig.IGNORED_MODS.set(List.of("minecraft")); // there is no block of a mod here
+                    machine.device.lookNow();
+                    helper.assertValueEqual(machine.device.state(), DeviceState.DISABLED, "left out by the setting");
+                    KernConfig.IGNORED_MODS.set(List.of());
+                    machine.device.lookNow();
+                    helper.assertValueEqual(machine.device.state(), DeviceState.RUNNING, "as before");
                     session.level.setBlockAndUpdate(pos.above(4), Blocks.AIR.defaultBlockState());
                 })
                 .thenExecuteAfter(230, () -> energy[0] = machine.energy.getEnergyStored())

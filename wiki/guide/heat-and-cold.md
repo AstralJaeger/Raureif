@@ -30,6 +30,7 @@ The further it is from what is comfortable, the faster this goes. In a comfortab
 | **Underground**, below y = 40 with a roof | Always 12 °C | Always 12 °C |
 | **A heat source** within 8 blocks, such as a lit campfire or furnace, fire, lava, magma, or a [hot machine](../packs/machines.md) | Enough in any cold, also without a roof and through walls | No |
 | **A [heater or cooler](heaters-and-coolers.md)** | In the whole room, in any cold | In the whole room, in any heat |
+| **An [electric heater or air conditioner](electric-heating.md)** | In the whole room, if its energy is enough | The same |
 | **Touching water** | No, but it does not make you colder | Enough in any heat |
 | **Drinking a water bottle** | No | Takes away 25% at once |
 | **Fire Resistance** | No | Enough in any heat |

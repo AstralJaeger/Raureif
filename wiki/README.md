@@ -27,6 +27,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
 | Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
 | Glut | [Heaters and coolers](guide/heaters-and-coolers.md) | How to keep a house, a barn or a greenhouse warm or cool |
+| Strom | [Electric heating and cooling](guide/electric-heating.md) | What a room really needs, and which generator is enough for it |
 | Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
 | Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
 | Wasser | [Droughts](guide/droughts.md) | When no water comes back |

@@ -35,7 +35,8 @@ final class KernConfig {
         builder.pop();
         builder.push("heat");
         IGNORED_MODS = builder.comment(
-                        "IDs of mods whose blocks give no heat, such as create or mekanism. A change counts at once.")
+                        "IDs of mods whose blocks give no heat, such as create or mekanism. Their heaters and coolers then use nothing.",
+                        "A change counts at once.")
                 .defineListAllowEmpty("ignoredMods", List.of(), () -> "yourmod", id -> id instanceof String text && text.matches("[a-z][a-z0-9_]{1,63}"));
         builder.pop();
         SPEC = builder.build();

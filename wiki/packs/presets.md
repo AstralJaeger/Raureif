@@ -1,6 +1,6 @@
 # Presets for packs
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A usual pack needs no settings files, because the defaults are made for it. For other kinds of packs, there are short files with only what differs. They are in the folder [`presets`](../../presets) and, as a zip, in each release of Kern on GitHub.
 

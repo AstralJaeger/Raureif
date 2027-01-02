@@ -29,6 +29,14 @@ public interface ClimateApi {
     @ApiStatus.Experimental
     int USUAL_HEAT_RADIUS = 8;
 
+    /** Degrees from which on a place counts as warmed: crops and animals like it from here on. */
+    @ApiStatus.Experimental
+    float WARM_ENOUGH = 10;
+
+    /** Degrees up to which a place counts as cooled. */
+    @ApiStatus.Experimental
+    float COOL_ENOUGH = 30;
+
     /**
      * Condition while rain or snow falls somewhere in the dimension. Whether it reaches a position also depends on the
      * biome and on roofs. Kern reads it from the game, also if a mod controls the weather.
@@ -234,15 +242,35 @@ public interface ClimateApi {
 
     /**
      * Whether something keeps the cold away from the position: a block that gives heat within {@value #USUAL_HEAT_RADIUS} blocks,
-     * see {@link #hasHeatSourceNearby}, or a device whose own range reaches it, see {@link #setSources}. Whether that is enough,
-     * for example without a roof, is up to who asks. New, so it can still change.
+     * see {@link #hasHeatSourceNearby}, or a device whose own range reaches it, see {@link #setSources}. A device that is too weak
+     * for {@value #WARM_ENOUGH} °C does not count. Whether heat is enough, for example without a roof, is up to who asks. New, so it
+     * can still change.
      */
     @ApiStatus.Experimental
     boolean isWarmed(ServerLevel level, BlockPos pos);
 
     /**
-     * Whether a device keeps the heat away from the position, see {@link #setSources}. No block of the game does that. Something
-     * warm and something cold do not cancel each other out: each only helps against one of them. New, so it can still change.
+     * The same in degrees Celsius: how warm heat makes the position at least, by day. Positive infinity if it is as warm as anybody
+     * needs, such as near a campfire, and negative infinity if nothing warms it. For those to whom a few degrees matter.
+     */
+    @ApiStatus.Experimental
+    float warmth(ServerLevel level, BlockPos pos);
+
+    /**
+     * Whether the device at this position has any effect. False if the server has left out the mod of its block with the setting {@code
+     * heat.ignoredMods}, or while {@link #isActive} is. A {@link ClimateDevice} asks by itself, and then uses nothing.
+     */
+    @ApiStatus.Experimental
+    boolean isDeviceAllowed(ServerLevel level, BlockPos pos);
+
+    /** How warm it is at most because something cools the position. Negative infinity if it is as cold as anybody needs, and positive
+     * infinity if nothing cools it. */
+    @ApiStatus.Experimental
+    float coolness(ServerLevel level, BlockPos pos);
+
+    /**
+     * Whether a device keeps the heat away from the position, see {@link #setSources}. One that is too weak for {@value #COOL_ENOUGH} °C
+     * does not count, and no block of the game cools. Something warm and something cold do not cancel each other out: each only helps against one of them. New, so it can still change.
      */
     @ApiStatus.Experimental
     boolean isCooled(ServerLevel level, BlockPos pos);

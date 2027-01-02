@@ -1,14 +1,20 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import io.github.astraljaeger.raureif.dunst.platform.DunstScene;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BlastFurnaceBlock;
@@ -21,6 +27,7 @@ import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -42,6 +49,8 @@ final class MeadowScenes {
     private static final BlockPos GREENHOUSE = new BlockPos(600, 0, 0);
     private static final BlockPos HEATED_GREENHOUSE = new BlockPos(600, 0, 400);
     private static final BlockPos FACTORY = new BlockPos(0, 0, 600);
+    private static final BlockPos ELECTRIC_HOUSE = new BlockPos(600, 0, 800);
+    private static final BlockPos COTTAGE = new BlockPos(600, 0, 1_200);
 
     private MeadowScenes() {}
 
@@ -144,27 +153,40 @@ final class MeadowScenes {
     private static final int[] ROWS = {-3, -2, -1, 1, 2, 3};
 
     static void greenhouse(Stage stage) {
-        greenhouse(stage, "greenhouse", GREENHOUSE, site -> {
+        View view = View.at(point(GREENHOUSE, 7.5, 3.6, 10.5), point(GREENHOUSE, 3.5, 1.8, 0), View.USUAL_FIELD);
+        greenhouse(stage, "greenhouse", GREENHOUSE, view, site -> {
             buildGreenhouse(site, Blocks.GLASS);
             // The fire in the middle warms all of it. Its light keeps snow away from the walls, but not from the field.
             site.set(0, 0, 0, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
         });
     }
 
-    /** The same with the blocks of Glut. */
+    /** The same with the blocks of Glut. The camera is closer, and looks at the heater between two posts. */
     static void heater(Stage stage) {
-        greenhouse(stage, "heater", HEATED_GREENHOUSE, site -> {
-            buildGreenhouse(site, glut("greenhouse_glass"));
-            BlockState heater = glut("heater").defaultBlockState();
-            site.set(0, 0, 0, heater);
-            site.set(0, 1, 0, with(heater, "part", "second"));
-            var fuel = site.level.getCapability(Capabilities.ItemHandler.BLOCK, site.at(0, 0, 0), null);
-            fuel.insertItem(0, new ItemStack(Items.COAL, 64), false);
+        View view = View.at(point(HEATED_GREENHOUSE, 6.2, 2.6, 8.6), point(HEATED_GREENHOUSE, 4.1, 1.5, 0), View.USUAL_FIELD);
+        Shot[] shots = greenhouse(stage, "heater", HEATED_GREENHOUSE, view, site -> {
+            buildGreenhouse(site, block("raureif_glut:greenhouse_glass"));
+            // A way to the heater, or ripe wheat would hide it
+            site.fill(3, -1, 2, 4, -1, 3, Blocks.STONE_BRICKS);
+            site.fill(3, 0, 2, 4, 0, 3, Blocks.AIR);
+            placeHeater(site, 3, 0, 2);
         });
+        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 40, 0.01));
     }
 
-    private static Block glut(String name) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("raureif_glut", name));
+    private static final String HEATER = "raureif_glut:heater";
+
+    /** With its opening to the camera, and with enough coal for hours. */
+    private static void placeHeater(Site site, int x, int y, int z) {
+        BlockState heater = block(HEATER).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        site.set(x, y, z, heater);
+        site.set(x, y + 1, z, with(heater, "part", "second"));
+        var fuel = site.level.getCapability(Capabilities.ItemHandler.BLOCK, site.at(x, y, z), null);
+        fuel.insertItem(0, new ItemStack(Items.COAL, 64), false);
+    }
+
+    private static Block block(String name) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(name));
     }
 
     /** For blocks of a mod that has no API, because nobody else needs one. */
@@ -176,7 +198,7 @@ final class MeadowScenes {
         return state.setValue(property, property.getValue(value).orElseThrow());
     }
 
-    private static void greenhouse(Stage stage, String name, BlockPos where, Consumer<Site> build) {
+    private static Shot[] greenhouse(Stage stage, String name, BlockPos where, View view, Consumer<Site> build) {
         Shot[] shots = new Shot[1];
         stage.world(World.MEADOW);
         stage.showHoarfrost(true);
@@ -185,11 +207,12 @@ final class MeadowScenes {
         stage.date("winter", 18, LATE);
         // By the rules of the game and of Wetter, only without the waiting. All were sown at the same time.
         stage.server("let crops grow", 60, level -> grow(new Site(level, where)));
-        stage.camera(() -> View.at(point(where, 7.5, 3.6, 10.5), point(where, 3.5, 1.8, 0), View.USUAL_FIELD));
+        stage.camera(() -> view);
         stage.take(name, shot -> shots[0] = shot);
         Predicate<Place> isInside = place -> Math.abs(place.blockX() - where.getX()) <= 6
                 && Math.abs(place.blockZ() - where.getZ()) <= 5;
         stage.check("the greenhouse", () -> Checks.greenhouse(shots[0], isInside));
+        return shots;
     }
 
     private static void buildGreenhouse(Site site, Block glass) {
@@ -269,6 +292,172 @@ final class MeadowScenes {
                 }
             }
         }
+    }
+
+    // The cottage with the cats
+
+    private static final int MIDNIGHT = 18_000;
+
+    /** The cats of the maintainer. With these names, they get the best places. */
+    private static final List<String> CATS = List.of("Findus", "Aristoteles");
+
+    /** A warm room in a blizzard at night. The cats begin at the other end of it, and find the fire by themselves. */
+    static void cats(Stage stage) {
+        Shot[] shots = new Shot[1];
+        BlockPos middle = COTTAGE.atY(World.GROUND + 1);
+        BlockPos fire = middle.offset(0, 0, -2);
+        List<BlockPos> starts = List.of(middle.offset(-2, 0, 2), middle.offset(-1, 0, 3));
+        stage.world(World.MEADOW);
+        stage.place("the cottage", level -> COTTAGE);
+        stage.server("build a cottage", 60, level -> buildCottage(new Site(level, COTTAGE)));
+        stage.date("winter", 18, MIDNIGHT);
+        stage.event("blizzard");
+        View view = View.at(point(COTTAGE, 2.5, 2.2, 1.9), point(COTTAGE, 0.5, 0.8, -1.6), 64);
+        stage.camera(() -> view);
+        // Only now, because they belong to the player, and a cat does not stay where its owner is far away.
+        stage.server("let the cats in", 30, level -> {
+            addCat(level, CATS.get(0), CatVariant.TABBY, starts.get(0));
+            addCat(level, CATS.get(1), CatVariant.RED, starts.get(1));
+        });
+        stage.waitForCats(CATS);
+        stage.camera(() -> view); // a cat can have pushed the player on its way
+        stage.take("cats", shot -> shots[0] = shot);
+        stage.check("the cats", () -> stage.cats(CATS, starts, fire));
+        // Less than elsewhere, because a cat lies in front of the fire.
+        stage.check("the heater", () -> Checks.burning(shots[0], HEATER, 150, 0.004));
+        Predicate<Place> isInside = place -> Math.abs(place.blockX() - COTTAGE.getX()) <= 4
+                && Math.abs(place.blockZ() - COTTAGE.getZ()) <= 4
+                && !place.isSky();
+        stage.check("the light", () -> Checks.warmLight(shots[0], isInside));
+    }
+
+    private static void addCat(ServerLevel level, String name, ResourceKey<CatVariant> variant, BlockPos pos) {
+        Cat cat = EntityType.CAT.create(level);
+        cat.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(variant));
+        cat.setCustomName(Component.literal(name));
+        cat.tame(level.getServer().getPlayerList().getPlayers().getFirst());
+        cat.moveTo(pos.getBottomCenter());
+        level.addFreshEntity(cat);
+    }
+
+    private static void buildCottage(Site site) {
+        site.clear(-20, -14, 26, 20);
+        site.wood(-70, -70, 70, -16, 110);
+        // 7 x 7 x 3 blocks of air between bricks and wood
+        site.fill(-4, -1, -4, 4, 3, 4, Blocks.SPRUCE_PLANKS);
+        site.fill(-4, 0, -4, 4, 0, 4, Blocks.BRICKS);
+        site.fill(-3, 0, -3, 3, 2, 3, Blocks.AIR);
+        for (int x : new int[] {-4, 4}) {
+            for (int z : new int[] {-4, 4}) {
+                site.fill(x, 0, z, x, 3, z, Blocks.STRIPPED_SPRUCE_LOG);
+            }
+        }
+        site.fill(2, 1, -4, 3, 2, -4, Blocks.GLASS);
+        site.fill(-4, 1, -1, -4, 2, 1, Blocks.GLASS);
+        // Lanterns outside, or the snow in front of the windows would be black
+        for (int[] place : new int[][] {{2, -7}, {-7, 0}}) {
+            site.fill(place[0], 0, place[1], place[0], 1, place[1], Blocks.SPRUCE_FENCE);
+            site.set(place[0], 2, place[1], Blocks.LANTERN);
+        }
+        // The heater at a chimney of bricks. Beside it is wood, so the free places at the fire are in front of it and on its right.
+        site.fill(-1, 0, -3, 1, 2, -3, Blocks.BRICKS);
+        site.fill(-1, -1, -3, 1, -1, -2, Blocks.BRICKS);
+        site.fill(0, -1, -1, 2, -1, 1, Blocks.GREEN_WOOL);
+        site.set(-1, 0, -2, Blocks.SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        site.set(-1, 1, -2, Blocks.POTTED_FERN);
+        placeHeater(site, 0, 0, -2);
+        site.fill(-3, 0, -3, -2, 1, -3, Blocks.BOOKSHELF);
+        site.set(-3, 2, -3, Blocks.LANTERN);
+        site.set(3, 0, -3, Blocks.BARREL);
+        site.set(-2, 2, 1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        site.set(-3, 0, 1, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+    }
+
+    // The house with an electric heater
+
+    private static final String SCREEN = "screen.raureif_strom.";
+
+    /** A living room in winter, and the screen of its heater: first as it should be, and then with a hole in the roof. */
+    static void electric(Stage stage) {
+        Shot[] shots = new Shot[1];
+        stage.world(World.MEADOW);
+        stage.place("the electric house", level -> ELECTRIC_HOUSE);
+        stage.server("build a house", 60, level -> buildElectricHouse(new Site(level, ELECTRIC_HOUSE)));
+        stage.date("winter", 18, FORENOON);
+        keepPowered(stage);
+        stage.camera(() -> View.at(point(ELECTRIC_HOUSE, 3.1, 2.1, 3.2), point(ELECTRIC_HOUSE, -0.6, 1.1, -3), View.USUAL_FIELD));
+        stage.take("electric", shot -> shots[0] = shot);
+        stage.check("the heater", () -> Checks.burning(shots[0], "raureif_strom:electric_heater", 100, 0.01)
+                .atLeast("places of the air conditioner", shots[0].count(place -> place.block().equals("raureif_strom:air_conditioner")), 20));
+
+        keepPowered(stage);
+        stage.open("the heater", level -> electricHeater(level));
+        stage.waitForText(SCREEN + "verdict.enough");
+        stage.sayScreen();
+        stage.takeScreen("electric-screen");
+        stage.readWithKeyboard(List.of(
+                "-",
+                "+",
+                SCREEN + "target",
+                SCREEN + "verdict.enough",
+                SCREEN + "draw",
+                SCREEN + "temperature",
+                SCREEN + "room.closed",
+                SCREEN + "stored",
+                SCREEN + "show_room",
+                "gui.done"));
+        stage.pressWithKeyboard("+");
+        stage.pause("let the server answer", 20);
+        stage.check("one degree more", () -> new Findings().atLeast("the target", stage.screenNumber(SCREEN + "target"), 11));
+        stage.closeScreen();
+
+        stage.server("make a hole in the roof", 30, level -> new Site(level, ELECTRIC_HOUSE).set(2, 4, 1, Blocks.AIR));
+        keepPowered(stage);
+        stage.open("the heater", level -> electricHeater(level));
+        stage.waitForText(SCREEN + "verdict.too_open");
+        stage.sayScreen();
+        stage.takeScreen("electric-screen-open");
+        stage.closeScreen();
+    }
+
+    private static BlockPos electricHeater(ServerLevel level) {
+        return new Site(level, ELECTRIC_HOUSE).at(-1, 0, -2);
+    }
+
+    /** As with a cable, until the heater has looked around with a full store. */
+    private static void keepPowered(Stage stage) {
+        for (int i = 0; i < 3; i++) {
+            stage.server("give it energy", 30, level -> {
+                var energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, electricHeater(level), null);
+                while (energy.receiveEnergy(Integer.MAX_VALUE, false) > 0) {}
+            });
+            stage.pause("let it run", 40);
+        }
+    }
+
+    private static void buildElectricHouse(Site site) {
+        site.clear(-20, -14, 26, 20);
+        site.wood(-70, -70, 70, -16, 110);
+        // 7 x 7 x 4 blocks of air, as the small house in the guide
+        site.fill(-4, -1, -4, 4, 4, 4, Blocks.SPRUCE_PLANKS);
+        site.fill(-3, 0, -3, 3, 3, 3, Blocks.AIR);
+        for (int x : new int[] {-4, 4}) {
+            for (int z : new int[] {-4, 4}) {
+                site.fill(x, 0, z, x, 4, z, Blocks.STRIPPED_SPRUCE_LOG);
+            }
+        }
+        site.fill(0, 1, -4, 2, 2, -4, Blocks.GLASS);
+        site.fill(-4, 1, -1, -4, 2, 1, Blocks.GLASS);
+        site.set(-1, 0, -2, block("raureif_strom:electric_heater").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        site.set(
+                -2,
+                2,
+                -4,
+                block("raureif_strom:air_conditioner").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        site.fill(-3, 0, -3, -3, 2, -3, Blocks.BOOKSHELF);
+        site.set(3, 0, -3, Blocks.CRAFTING_TABLE);
+        site.set(3, 1, -3, Blocks.POTTED_FERN);
+        site.set(1, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
     }
 
     // The factory

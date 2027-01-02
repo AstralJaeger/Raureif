@@ -33,7 +33,7 @@ final class Findings {
     }
 
     private static String number(double value) {
-        return String.format(Locale.ROOT, Math.abs(value) < 10 ? "%.2f" : "%.0f", value);
+        return String.format(Locale.ROOT, Math.abs(value) < 0.1 ? "%.3f" : Math.abs(value) < 10 ? "%.2f" : "%.0f", value);
     }
 
     List<String> lines() {

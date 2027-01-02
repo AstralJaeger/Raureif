@@ -31,6 +31,18 @@ public final class ClimateDevice {
         void use(int ticks);
     }
 
+    /** The same for a device that draws as much as its room needs, see {@link #powered}. All amounts are watts for one tick. */
+    public interface PowerSupply {
+        /** False while redstone or a computer has switched the device off. */
+        boolean isOn();
+
+        /** What is there. A device draws no more than that, so that it lasts until it looks again. */
+        long left();
+
+        /** Takes what the device has used. It is over, so if something is missing by now, take what is left. */
+        void use(long amount);
+    }
+
     /** How many times as much a device needs without a closed room around it. */
     public static final int UNCOVERED = 3;
 
@@ -46,6 +58,24 @@ public final class ClimateDevice {
     private final int length;
     private Thermostat thermostat;
     private DeviceState state = DeviceState.OFF;
+
+    /** Watts that it can draw, or 0 if it runs by time only. */
+    private final int rated;
+
+    /** Watts of heat that it moves for each of them. */
+    private final int factor;
+
+    /** Watts since the last look. */
+    private int drawn;
+
+    /** Watts that the room needs altogether. */
+    private int needed;
+
+    /** Degrees in the room by day, as far as its devices can do that. */
+    private float reached;
+
+    /** Whether it would do more if it had more energy. */
+    private boolean isShort;
 
     /** How many times as much as in a closed room it uses since the last look. */
     private int cost = 1;
@@ -63,7 +93,13 @@ public final class ClimateDevice {
         @Nullable
         private final Direction front;
 
+        /** One of these two. */
+        @Nullable
         private final Supply supply;
+
+        @Nullable
+        private final PowerSupply power;
+
         private final Runnable afterLook;
 
         /** Game time of the last look. */
@@ -71,11 +107,18 @@ public final class ClimateDevice {
 
         private boolean isWoken;
 
-        private Run(ServerLevel level, BlockPos pos, @Nullable Direction front, Supply supply, Runnable afterLook) {
+        private Run(
+                ServerLevel level,
+                BlockPos pos,
+                @Nullable Direction front,
+                @Nullable Supply supply,
+                @Nullable PowerSupply power,
+                Runnable afterLook) {
             this.level = level;
             this.pos = pos.immutable();
             this.front = front;
             this.supply = supply;
+            this.power = power;
             this.afterLook = afterLook;
             last = level.getGameTime();
         }
@@ -84,14 +127,37 @@ public final class ClimateDevice {
             return run != this;
         }
 
+        /** So that it looks around in the next tick, and only once, however often somebody asks for it. */
+        public void wake() {
+            if (!isWoken) {
+                isWoken = true;
+                ClimateApi.get().wakeDevice(level, this);
+            }
+        }
+
+        /** When it is its turn. */
         public void look() {
             isWoken = false;
+            lookNow();
+        }
+
+        /** Ticks since the last time that somebody has asked. */
+        private int waited() {
             long now = level.getGameTime();
             int waited = (int) (now - last);
             last = now;
+            return waited;
+        }
+
+        private void lookNow() {
+            int waited = waited();
             // As for all block entities, nothing happens at the edge of what is loaded.
             if (level.shouldTickBlocksAt(pos)) {
-                ClimateDevice.this.look(this, waited);
+                if (power == null) {
+                    ClimateDevice.this.look(this, waited);
+                } else {
+                    lookAtPower(this, waited);
+                }
                 afterLook.run();
             }
         }
@@ -105,10 +171,29 @@ public final class ClimateDevice {
      * @param length blocks of the device itself, upwards, or to its front if it has one. 1 for an ordinary block
      */
     public ClimateDevice(Thermostat.Job job, int range, int rangeOutdoors, int length) {
+        this(job, range, rangeOutdoors, length, 0, 1);
+    }
+
+    private ClimateDevice(Thermostat.Job job, int range, int rangeOutdoors, int length, int rated, int factor) {
         thermostat = Thermostat.usual(job);
         this.range = range;
         this.rangeOutdoors = rangeOutdoors;
         this.length = length;
+        this.rated = rated;
+        this.factor = factor;
+    }
+
+    /**
+     * A device that draws as much as its room really needs: more if it is colder outside, if the room is larger, or if it has more
+     * windows, see {@link RoomPower}. Its target is the temperature in the room. If its power is not enough, the room does not get that
+     * warm, and below {@value ClimateApi#WARM_ENOUGH} °C, crops and animals notice it. Several of them in a room help each other.
+     *
+     * @param rated watts that it can draw
+     * @param factor watts of heat that it moves for each watt that it draws. 1 for a heater, and more for what cools with a compressor
+     */
+    public static ClimateDevice powered(
+            Thermostat.Job job, int range, int rangeOutdoors, int length, int rated, int factor) {
+        return new ClimateDevice(job, range, rangeOutdoors, length, rated, factor);
     }
 
     public Thermostat thermostat() {
@@ -123,21 +208,40 @@ public final class ClimateDevice {
 
     /** Makes it look around in the next tick. Call this if something has changed: fuel, redstone, or what it runs on. */
     public void look() {
-        if (run != null && !run.isWoken) {
-            run.isWoken = true;
-            ClimateApi.get().wakeDevice(run.level, run);
+        if (run != null) {
+            run.wake();
         }
     }
 
     /** The same at once, for example to tell a player who has just clicked. Not from {@link Supply}. */
     public void lookNow() {
         if (run != null) {
-            run.look();
+            run.lookNow();
         }
     }
 
     public DeviceState state() {
         return state;
+    }
+
+    /** Only for {@link #powered}: watts that it can draw. */
+    public int rated() {
+        return rated;
+    }
+
+    /** Only for {@link #powered}: watts that it draws now. */
+    public int drawn() {
+        return drawn;
+    }
+
+    /** Only for {@link #powered}: watts that one device of this kind would have to draw to reach the target alone. */
+    public int needed() {
+        return needed;
+    }
+
+    /** Only for {@link #powered}: the temperature in the room by day. */
+    public float reached() {
+        return reached;
     }
 
     /**
@@ -153,16 +257,46 @@ public final class ClimateDevice {
      */
     public void start(
             ServerLevel level, BlockPos pos, @Nullable Direction front, Supply supply, Runnable afterLook) {
-        run = new Run(level, pos, front, supply, afterLook);
+        start(new Run(level, pos, front, supply, null, afterLook));
+    }
+
+    /** The same for {@link #powered}. */
+    public void start(
+            ServerLevel level, BlockPos pos, @Nullable Direction front, PowerSupply power, Runnable afterLook) {
+        start(new Run(level, pos, front, null, power, afterLook));
+    }
+
+    private void start(Run run) {
+        this.run = run;
+        ServerLevel level = run.level;
+        BlockPos pos = run.pos;
         ClimateApi climate = ClimateApi.get();
         tell(climate, run, climate.dayTemperature(level, pos), true);
         climate.startDevice(level, pos, run);
         look(); // soon, because a new one has never looked around
     }
 
+    /**
+     * Only for {@link #powered}: call this when energy has come in. It looks around if that makes a difference, so that a room gets warm
+     * soon after somebody has connected a cable.
+     */
+    public void onEnergy() {
+        if (run != null && isShort && run.power.left() / PAUSE > 2L * drawn) {
+            look();
+        }
+    }
+
+    /** Otherwise, the last seconds before a chunk is unloaded would cost nothing. */
+    private void settle() {
+        if (run != null && run.power != null) {
+            run.power.use((long) run.waited() * drawn);
+        }
+    }
+
     /** Call this in setRemoved of the block entity. */
     public void stop() {
         if (run != null) {
+            settle();
             ClimateApi.get().setSources(run.level, run.pos);
             run = null;
         }
@@ -178,16 +312,63 @@ public final class ClimateDevice {
         RoomInfo room = climate.room(run.level, run.pos);
         boolean covered = room == null || room.isCovered();
         cost = covered ? 1 : UNCOVERED;
-        boolean on = climate.isActive() && run.supply.isOn();
-        state = DeviceState.next(state, thermostat, outdoors, on, run.supply.has(PAUSE * cost));
+        state = climate.isDeviceAllowed(run.level, run.pos)
+                ? DeviceState.next(state, thermostat, outdoors, run.supply.isOn(), run.supply.has(PAUSE * cost))
+                : DeviceState.DISABLED;
         tell(climate, run, outdoors, covered);
     }
 
+    private void lookAtPower(Run run, int waited) {
+        run.power.use((long) waited * drawn);
+        ClimateApi climate = ClimateApi.get();
+        float outdoors = climate.dayTemperature(run.level, run.pos);
+        boolean isAllowed = climate.isDeviceAllowed(run.level, run.pos);
+        boolean on = isAllowed && run.power.isOn();
+        int available = on ? (int) Math.min(rated, run.power.left() / PAUSE) : 0;
+        DeviceState without = on ? DeviceState.EMPTY : isAllowed ? DeviceState.OFF : DeviceState.DISABLED;
+        RoomInfo room = climate.room(run.level, run.pos);
+        if (room == null) {
+            // It goes on as before if it can. Kern wakes it as soon as the room is known.
+            if (available == 0) {
+                drawn = 0;
+                isShort = on;
+                state = without;
+                tell(climate, run, outdoors, true);
+            }
+            return;
+        }
+        boolean heats = thermostat.job() == Thermostat.Job.HEAT;
+        double perDegree = RoomPower.ofRoom(room, rangeOutdoors);
+        double heat = thermostat.job().isMissing(outdoors, thermostat.target())
+                ? RoomPower.needed(perDegree, outdoors, thermostat.target())
+                : 0;
+        needed = (int) Math.ceil(heat / factor);
+        // What others give is there already. So a second device only does what the first one cannot.
+        int others = room.watts(heats) - drawn * factor;
+        drawn = Math.clamp((long) Math.ceil((heat - others) / factor), 0, available);
+        int total = others + drawn * factor;
+        // Rounded, so that 10 degrees are not a little less because of the last digit.
+        reached = Math.round(RoomPower.reached(perDegree, outdoors, heats ? total : -total) * 100) / 100f;
+        isShort = on && available < rated && (available == 0 || total < heat);
+        state = available == 0 ? without : drawn > 0 ? DeviceState.RUNNING : DeviceState.IDLE;
+        tell(climate, run, outdoors, room.isCovered());
+    }
+
+    /** Also if others do all the work, because it carries the heat further. */
+    private boolean helps(float outdoors) {
+        if (rated == 0 || state != DeviceState.RUNNING && state != DeviceState.IDLE) {
+            return state.doesItsJob(thermostat.job(), outdoors);
+        }
+        return needed > 0 || thermostat.job().isMild(outdoors);
+    }
+
     private void tell(ClimateApi climate, Run run, float outdoors, boolean covered) {
-        Thermostat.Job job = thermostat.job();
-        boolean heats = job == Thermostat.Job.HEAT;
+        boolean heats = thermostat.job() == Thermostat.Job.HEAT;
         ClimateSource wanted = source(climate, run, heats, covered).length(length);
-        if (!state.doesItsJob(job, outdoors)) {
+        if (needed > 0) {
+            wanted = wanted.reaching(reached, drawn * factor);
+        }
+        if (!helps(outdoors)) {
             wanted = wanted.inactive();
         }
         if (run.front == null) {
@@ -289,10 +470,17 @@ public final class ClimateDevice {
         return value.name().toLowerCase(Locale.ROOT);
     }
 
+    /** Before you save your energy, because {@link #powered} takes what it has used until now. */
     public void save(CompoundTag tag) {
+        settle();
         tag.putString("state", name(state));
         tag.putString("job", name(thermostat.job()));
         tag.putFloat("target", thermostat.target());
+        if (rated > 0) {
+            tag.putInt("drawn", drawn);
+            tag.putInt("needed", needed);
+            tag.putFloat("reached", reached);
+        }
     }
 
     /** Keeps what is usual if nothing is there. */
@@ -302,6 +490,9 @@ public final class ClimateDevice {
                 setThermostat(Thermostat.usual(job).withTarget(tag.getFloat("target")));
             }
         }
+        drawn = Math.clamp(tag.getInt("drawn"), 0, rated);
+        needed = Math.max(0, tag.getInt("needed"));
+        reached = tag.getFloat("reached");
         for (DeviceState saved : DeviceState.values()) {
             if (name(saved).equals(tag.getString("state"))) {
                 state = saved;

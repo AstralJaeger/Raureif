@@ -202,6 +202,53 @@ class ChecksTest {
         assertBad(Checks.greenhouse(fields(100, 0, MEADOW), isInside), "no winter");
     }
 
+    // The electric heater and its screen
+
+    private static final String HEATER = "raureif_strom:electric_heater";
+
+    private static Shot livingRoom(int lit, int coils) {
+        return shot(i -> i % WIDTH < 20
+                ? new Cell(HEATER, lit, 5, i % WIDTH % 4 == 0 ? coils : 0x7C8388)
+                : new Cell("spruce_planks", 0x735431));
+    }
+
+    @Test
+    void aHeaterBurnsAndGlows() {
+        assertFine(Checks.burning(livingRoom(1, 0xF2691B), HEATER, 100, 0.01));
+        assertBad(Checks.burning(livingRoom(0, 0xF2691B), HEATER, 100, 0.01), "it is off");
+        assertBad(Checks.burning(livingRoom(1, 0x6B3322), HEATER, 100, 0.01), "nobody sees it burn");
+        assertBad(Checks.burning(shot(i -> MEADOW), HEATER, 100, 0.01), "it is not there");
+    }
+
+    /** As with a cat in front of it: 9 of 1,800 places. */
+    @Test
+    void aSmallFireIsEnoughIfTheSceneSaysSo() {
+        IntFunction<Shot> withFire = colour -> shot(i -> i % WIDTH < 20
+                ? new Cell(HEATER, 1, 5, i % (10 * WIDTH) == 0 ? colour : 0x7C8388)
+                : new Cell("spruce_planks", 0x735431));
+        assertFine(Checks.burning(withFire.apply(0xF2691B), HEATER, 100, 0.004));
+        assertBad(Checks.burning(withFire.apply(0xF2691B), HEATER, 100, 0.01), "too small for other scenes");
+        assertBad(Checks.burning(withFire.apply(0x6B3322), HEATER, 100, 0.004), "a cold one");
+    }
+
+    @Test
+    void aRoomIsWarm() {
+        Predicate<Place> isInside = place -> !place.isSky();
+        IntFunction<Cell> night = i -> new Cell("", 0, 200, 0x101018);
+        assertFine(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("bricks", 0xA06040)), isInside));
+        assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("bricks", 0x201810)), isInside), "dark");
+        assertBad(Checks.warmLight(shot(i -> i % WIDTH < 20 ? night.apply(i) : new Cell("stone", 0x909090)), isInside), "cold");
+        assertBad(Checks.warmLight(shot(i -> new Cell("bricks", 0xA06040)), isInside), "no window");
+    }
+
+    @Test
+    void aWindowHasText() {
+        IntUnaryOperator window = i -> i % WIDTH < 40 ? (i % 20 == 0 ? 0x404040 : 0xC6C6C6) : 0x305030;
+        assertFine(Checks.window(shot(i -> new Cell("stone", window.applyAsInt(i))).picture()));
+        assertBad(Checks.window(shot(i -> new Cell("stone", i % WIDTH < 40 ? 0xC6C6C6 : 0x305030)).picture()), "it is empty");
+        assertBad(Checks.window(shot(i -> MEADOW).picture()), "no window");
+    }
+
     // The sign
 
     private static final int WOOD = 0xB08850;

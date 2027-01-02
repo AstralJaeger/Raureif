@@ -24,6 +24,8 @@ record Scenario(String name, String season, int day, boolean rain, String event,
         DEVICES,
         /** 3,000 devices, each in a hut of its own, and each player changes the wall of one of them once per second. */
         HUTS,
+        /** The same with devices that draw as much as their hut needs. */
+        ELECTRIC_HUTS,
         /** Half of the players fly over land that they have last seen in another season. */
         TRAVEL
     }
@@ -40,6 +42,7 @@ record Scenario(String name, String season, int day, boolean rain, String event,
             new Scenario("Greenhouses with 200 campfires", "winter", 18, false, "", Extra.CAMPFIRES),
             new Scenario("Greenhouses with 200 devices", "winter", 18, false, "", Extra.DEVICES),
             new Scenario("3000 devices in huts", "winter", 18, false, "", Extra.HUTS),
+            new Scenario("3000 electric devices in huts", "winter", 18, false, "", Extra.ELECTRIC_HUTS),
             new Scenario("Travel in winter", "winter", 18, true, "", Extra.TRAVEL),
             new Scenario("Travel in summer", "summer", 6, false, "", Extra.TRAVEL));
 

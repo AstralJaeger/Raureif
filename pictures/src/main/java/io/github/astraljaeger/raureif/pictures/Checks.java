@@ -196,6 +196,43 @@ final class Checks {
     }
 
     /**
+     * It is in the picture, it burns, and one sees that. What glows is a small part of it, behind bars.
+     *
+     * @param least places of it, of the 14,400 in a picture
+     * @param glowing the part of it that glows at least. Without a fire, nothing does.
+     */
+    static Findings burning(Shot shot, String block, int least, double glowing) {
+        Predicate<Place> heater = place -> place.block().equals(block);
+        Predicate<Place> glows = place -> Picture.red(shot.colour(place)) >= 180
+                && Picture.red(shot.colour(place)) - Picture.blue(shot.colour(place)) >= 100;
+        return new Findings()
+                .atLeast("places of " + block + " that burns", shot.count(heater.and(place -> place.detail() == 1)), least)
+                .atLeast("part of it that glows", shot.share(glows, heater), glowing);
+    }
+
+    /** Bright and warm, as far as the walls of a room. */
+    static Findings warmLight(Shot shot, Predicate<Place> isInside) {
+        return new Findings()
+                .atLeast("brightness of the room", shot.average(isInside, Picture::brightness), 45)
+                .atLeast("how much more red than blue", shot.average(isInside, colour -> Picture.red(colour) - Picture.blue(colour)), 20)
+                .atLeast("places behind the windows", shot.count(isInside.negate()), ENOUGH / 3);
+    }
+
+    /** A window of the game is open: light grey, with dark text on it. */
+    static Findings window(Picture picture) {
+        int window = 0;
+        int text = 0;
+        for (int colour : picture.colours()) {
+            boolean isGrey = Picture.saturation(colour) <= 4;
+            window += isGrey && Math.abs(Picture.red(colour) - 0xC6) <= 6 ? 1 : 0;
+            text += isGrey && Math.abs(Picture.red(colour) - 0x40) <= 6 ? 1 : 0;
+        }
+        return new Findings()
+                .atLeast("share of the window", (double) window / picture.colours().length, 0.15)
+                .atLeast("dark text on it", (double) text / Math.max(1, window), 0.01);
+    }
+
+    /**
      * A sign is in the picture, and there is something on it.
      *
      * @param lens of the picture

@@ -14,6 +14,8 @@ final class Scenes {
             new Scene("wall", MeadowScenes::wall),
             new Scene("greenhouse", MeadowScenes::greenhouse),
             new Scene("heater", MeadowScenes::heater),
+            new Scene("cats", MeadowScenes::cats),
+            new Scene("electric", MeadowScenes::electric),
             new Scene("factory", MeadowScenes::factory));
 
     /** Only taken if somebody names it, for a title picture with shaders. */

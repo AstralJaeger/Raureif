@@ -90,7 +90,7 @@ class RoomSearchTest {
         }
     }
 
-    /** The search ends right behind the hole. So closing it is a change in what it has seen, and it looks again. */
+    /** What lies behind the hole does not belong to it. Closing the hole is a change in what it has seen, so it looks again. */
     @Test
     void oneHoleIsEnough() {
         World world = new World().house(5, 3, 7);
@@ -101,15 +101,107 @@ class RoomSearchTest {
         assertEquals(Room.INSIDE, world.at(room, 5, 1, 3), "the hole");
         assertArrayEquals(new int[] {6 + World.X, 1 + World.Y, 3 + World.Z}, room.opening());
         assertEquals(Room.INSIDE, search.at(5 + World.X, 1 + World.Y, 3 + World.Z));
-        assertEquals(Room.OUTSIDE, search.at(9 + World.X, 1 + World.Y, 3 + World.Z));
+        assertEquals(5 * 3 * 7 + 2, room.size(), "the house, the hole, and one place behind it");
         world.set(5, 1, 3, Space.THIN_WALL);
         Room closed = world.search(search, 0, 0, 0);
         assertTrue(closed.isCovered());
         assertEquals(2 * (5 * 3 + 5 * 7 + 3 * 7) + 1, closed.loss(), "glass counts twice");
     }
 
+    /** About what {@code RoomPower} makes of it. */
+    private static double power(Room room) {
+        return room.loss() + 0.17 * room.size();
+    }
+
+    /**
+     * Nobody must pay more for closing a roof. Without one, a room costs three times as much. So whatever is missing, a third of it must
+     * be known.
+     */
     @Test
-    void openAirIsFoundAtOnce() {
+    void aHallWithoutARoofIsKnownToo() {
+        Room closed = new World().house(32, 8, 32).search(search, 3, 0, 3);
+        for (int half : new int[] {0, 1, 4, 9, 15, 16}) {
+            World world = new World().house(32, 8, 32);
+            int from = 16 - half;
+            int to = Math.min(31, 16 + half);
+            for (int x = from; x <= to; x++) {
+                for (int z = from; z <= to; z++) {
+                    for (int y = 0; y <= 8; y++) {
+                        world.set(x, y, z, Space.SKY);
+                    }
+                }
+            }
+            for (int start : new int[] {0, 3, 16}) {
+                Room open = world.search(search, start, 0, start);
+                String what = "a hole of " + (to - from + 1) + " blocks, seen from " + start;
+                assertFalse(open.isCovered(), what);
+                assertTrue(3 * power(open) >= power(closed), what + ": " + power(open) + " of " + power(closed));
+                if (half == 0) {
+                    assertEquals(closed.loss(), open.loss(), what);
+                    assertEquals(closed.size(), open.size(), what);
+                }
+            }
+        }
+    }
+
+    /** So nobody has to pay more while they build a roof, from the first block of it to the last. */
+    @Test
+    void aHallWithoutAnyRoofIsAsLargeAsWithOne() {
+        for (int[] hall : new int[][] {{32, 8, 32}, {20, 20, 20}, {7, 4, 7}}) {
+            Room closed = new World().house(hall[0], hall[1], hall[2]).search(search, 1, 0, 1);
+            World world = new World().house(hall[0], hall[1], hall[2]);
+            for (int x = 0; x < hall[0]; x++) {
+                for (int z = 0; z < hall[2]; z++) {
+                    for (int y = 0; y <= hall[1]; y++) {
+                        world.set(x, y, z, Space.SKY);
+                    }
+                }
+            }
+            Room open = world.search(search, 1, 0, 1);
+            assertFalse(open.isCovered());
+            assertEquals(closed.size(), open.size());
+            // The walls go one block higher, up to where the roof was.
+            assertEquals(closed.loss(), open.loss(), 2 * (hall[0] + hall[2]));
+        }
+    }
+
+    /** 20 x 20 blocks with a fence around them. */
+    @Test
+    void aTreeMakesNoHallOfAFarm() {
+        double[] power = new double[2];
+        for (int i = 0; i < 2; i++) {
+            World world = new World().house(20, 1, 20);
+            for (int x = 0; x < 20; x++) {
+                for (int z = 0; z < 20; z++) {
+                    world.set(x, 0, z, Space.SKY);
+                    world.set(x, 1, z, Space.SKY);
+                }
+            }
+            for (int y = 0; i == 1 && y < 10; y++) {
+                world.set(10, y, 10, Space.WALL);
+            }
+            power[i] = power(world.search(search, 1, 0, 1));
+        }
+        assertEquals(1, power[1] / power[0], 0.15);
+    }
+
+    /** With grass as far as one can see. It must not take long, and nothing of it belongs to a room. */
+    @Test
+    void aFieldIsNoHall() {
+        World world = new World();
+        for (int x = -70; x <= 70; x++) {
+            for (int z = -70; z <= 70; z++) {
+                world.set(x, -1, z, Space.WALL);
+            }
+        }
+        Room room = world.search(search, 0, 0, 0);
+        assertFalse(room.isCovered());
+        assertEquals(1, room.size());
+        assertTrue(search.effort() < 3_000, "blocks: " + search.effort());
+    }
+
+    @Test
+    void openAirIsNoRoom() {
         World world = new World();
         Room room = world.search(search, 0, 0, 0);
         assertFalse(room.isCovered());

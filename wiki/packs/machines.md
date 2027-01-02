@@ -16,7 +16,7 @@ Raureif brings entries for the machines of these mods. They do nothing if the mo
 | EnderIO | 8.2.10-beta |
 | Applied Energistics 2 | 19.2.20 |
 
-**Smoke** is what a machine gives off per minute, compared with 1 for a furnace. It follows from the fuel that the machine burns, but never more than 16, and never more than 8 for a furnace. **Heat** warms players, animals and plants within 8 blocks, and keeps water liquid there. The [heaters and coolers of Glut](../guide/heaters-and-coolers.md) have rules of their own for that.
+**Smoke** is what a machine gives off per minute, compared with 1 for a furnace. It follows from the fuel that the machine burns, but never more than 16, and never more than 8 for a furnace. **Heat** warms players, animals and plants within 8 blocks, and keeps water liquid there. The [heaters and coolers of Glut](../guide/heaters-and-coolers.md) and the [electric ones of Strom](../guide/electric-heating.md) have rules of their own for that.
 
 | Block | Smoke with Dunst | Heat |
 | --- | --- | --- |

@@ -30,6 +30,7 @@ nav = [
       "guide/heat-and-cold.md",
       "guide/clothes.md",
       "guide/heaters-and-coolers.md",
+      "guide/electric-heating.md",
     ] },
     { "Farm and water" = [
       "guide/farming.md",

@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -47,6 +48,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.BlockHitResult;
@@ -253,36 +255,37 @@ final class AgingSession implements AutoCloseable {
 
     /** A block that will age, in the middle of a place where only it stands. The place depends on the seed of the world. */
     BlockPos chosen(BlockState state, AgingKind kind) {
-        for (int i = 0; i < 1_152; i++) {
-            BlockPos pos = at(2 + i % 12, 1 + i / 144, 2 + i / 12 % 12);
-            BlockState before = level.getBlockState(pos);
-            level.setBlock(pos, state, FLAGS);
+        return place(state, "becomes " + kind, pos -> {
             AgingRules.Plan plan = plan(pos);
-            level.setBlock(pos, before, FLAGS);
-            if (plan != null && plan.kind() == kind) {
-                set(pos, state);
-                return pos;
-            }
-        }
-        throw new IllegalStateException("no place where " + state + " becomes " + kind);
+            return plan != null && plan.kind() == kind;
+        });
     }
 
     /** The same for a block that will stay as it is for ever. */
     BlockPos ignored(BlockState state) {
+        return place(state, "stays", pos -> AgingBlocks.origin(state.getBlock()) != null
+                ? AgingRules.INSTANCE.renewed(level, pos, state) == null
+                : plan(pos) == null);
+    }
+
+    /** Never above or below another block, because a player who looks down would only see the upper one. */
+    private BlockPos place(BlockState state, String fate, Predicate<BlockPos> hasFate) {
+        int ground = at(0, 0, 0).getY();
         for (int i = 0; i < 1_152; i++) {
             BlockPos pos = at(2 + i % 12, 1 + i / 144, 2 + i / 12 % 12);
+            if (level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) > ground) {
+                continue;
+            }
             BlockState before = level.getBlockState(pos);
             level.setBlock(pos, state, FLAGS);
-            boolean stays = AgingBlocks.origin(state.getBlock()) != null
-                    ? AgingRules.INSTANCE.renewed(level, pos, state) == null
-                    : plan(pos) == null;
+            boolean isRight = hasFate.test(pos);
             level.setBlock(pos, before, FLAGS);
-            if (stays) {
+            if (isRight) {
                 set(pos, state);
                 return pos;
             }
         }
-        throw new IllegalStateException("no place where " + state + " stays");
+        throw new IllegalStateException("no place where " + state + " " + fate);
     }
 
     void setRain(boolean raining) {

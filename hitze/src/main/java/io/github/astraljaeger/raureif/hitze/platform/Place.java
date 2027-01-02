@@ -59,9 +59,14 @@ final class Place {
         return entity != null && others().hasHeatSource() || climate.isWarmed(level, pos);
     }
 
-    /** Whether a device keeps the heat away. */
-    boolean isCooled() {
-        return climate.isCooled(level, pos);
+    /** How warm it is at least because of something hot, or negative infinity. */
+    float warmth() {
+        return entity != null && others().hasHeatSource() ? Float.POSITIVE_INFINITY : climate.warmth(level, pos);
+    }
+
+    /** How warm it is at most because of a device that cools, or positive infinity. */
+    float coolness() {
+        return climate.coolness(level, pos);
     }
 
     private SurroundingsEvent others() {

@@ -1,0 +1,27 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "raureif_strom:electric_heater"
+    },
+    "title": {
+      "translate": "advancements.raureif_strom.electric_heater.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_strom.electric_heater.description"
+    }
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "raureif_strom:electric_heater"
+          }
+        ]
+      }
+    }
+  }
+}

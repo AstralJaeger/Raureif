@@ -82,4 +82,6 @@ In a closed room with this glass above the heater, heat reaches 16 blocks instea
 
 **Is the glass worth its gold?** Only the roof has to be of it: above each crop, and above the heater for its larger range. For a field of 9 x 9 blocks with a heater in the middle, that is 21 gold ingots, once. In plains, it then gives about 16 harvests more each year. For 23 x 23 blocks, it is 133 ingots, and one heater does the work of nine campfires. If you have more land than gold, a second field below ordinary glass is cheaper.
 
+If you have a tech mod, [Strom](electric-heating.md) does the same with its energy.
+
 With Dunst, a device that burns gives off a little [smoke](smoke.md), about a third of a furnace. If you remove Glut from a world, its blocks are gone.

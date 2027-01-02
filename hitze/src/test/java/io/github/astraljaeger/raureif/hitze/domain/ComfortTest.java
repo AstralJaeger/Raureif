@@ -26,15 +26,30 @@ class ComfortTest {
 
     @Test
     void heatOnlyHelpsAgainstCold() {
-        assertEquals(15, Comfort.nearHeat(-40));
-        assertEquals(15, Comfort.nearHeat(14.9f));
-        assertEquals(35, Comfort.nearHeat(35));
+        float fire = Float.POSITIVE_INFINITY;
+        assertEquals(15, Comfort.nearHeat(-40, fire));
+        assertEquals(15, Comfort.nearHeat(14.9f, fire));
+        assertEquals(35, Comfort.nearHeat(35, fire));
+        assertEquals(-40, Comfort.nearHeat(-40, Float.NEGATIVE_INFINITY), "nothing warm");
+    }
+
+    /** What an electric device reaches, if its power is not enough for more. */
+    @Test
+    void weakDevicesHelpALittle() {
+        assertEquals(-5, Comfort.nearHeat(-20, -5));
+        assertEquals(-3, Comfort.nearHeat(-3, -5), "it is warmer already");
+        assertEquals(15, Comfort.nearHeat(-20, 22), "nobody has to go closer than they like");
+        assertEquals(36, Comfort.nearCooling(48, 36, 0, 32));
+        assertEquals(34, Comfort.nearCooling(34, 36, 0, 32), "it is colder already");
+        assertEquals(24, Comfort.nearCooling(48, 24, 0, 32));
+        assertEquals(20, Comfort.nearCooling(48, 12, 0, 32));
+        assertEquals(48, Comfort.nearCooling(48, Float.POSITIVE_INFINITY, 0, 32), "nothing cold");
     }
 
     @ParameterizedTest
     @CsvSource({"0, 32, 20", "0, 15, 15", "30, 45, 30"})
     void coolingIsAlwaysEnough(float coldest, float hottest, float expected) {
-        float felt = Comfort.nearCooling(coldest, hottest);
+        float felt = Comfort.nearCooling(60, Float.NEGATIVE_INFINITY, coldest, hottest);
         assertEquals(expected, felt);
         assertEquals(0, Comfort.discomfort(felt, coldest, hottest));
     }

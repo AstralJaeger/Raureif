@@ -14,7 +14,8 @@ If you ask for it with `publish`, a run on `main` puts them into a pre-release. 
 2. **Only show what a player can see.** Use the real rules, and only shorten the waiting. If a mod has to help with that, such as with smoke that needs hours, add a class in `<mod>/src/scene`. It is in no jar and in no other run.
 3. In natural land, let `Search` find good views, with a `Taste` for what should be in the picture. A run with `scout` takes a picture of each. Choose one and write it into the scene. It stays the same from then on, although the land is not exactly the same in each new world.
 4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
-5. Look at the picture yourself. A check cannot say whether it is beautiful.
+5. For a screen, `open` clicks on a block, and `takeScreen` takes it with everything behind it. `readWithKeyboard` goes through it with Tab, and fails if a text cannot be reached or the narrator says nothing.
+6. Look at the picture yourself. A check cannot say whether it is beautiful.
 
 ## With Sodium and shaders
 
