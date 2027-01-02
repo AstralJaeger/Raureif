@@ -1,10 +1,13 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntBinaryOperator;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PictureTest {
@@ -62,5 +65,60 @@ class PictureTest {
                 "[Render thread/INFO] [io.github.astraljaeger.raureif.kern.platform.KernMod/]: fine",
                 "[Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator",
                 "[Render thread/ERROR] [some.other.Mod/]: cannot read /home/runner/work/Raureif/Raureif/pictures/build/x")));
+    }
+
+    /** With an edge of three pixels of the game, and a few grey pixels somewhere else. */
+    private static final Picture MENU = new Picture(400, 300, IntStream.range(0, 400 * 300)
+            .map(i -> {
+                int x = i % 400;
+                int y = i / 400;
+                boolean isIn = x >= 100 && x < 300 && y >= 50 && y < 200;
+                boolean isGrey = x >= 106 && x < 294 && y >= 56 && y < 194;
+                return isGrey || x == 7 && y < 40 ? 0xC6C6C6 : isIn ? 0xFFFFFF : LEAF;
+            })
+            .toArray());
+
+    @Test
+    void aWindowIsFoundWithItsEdge() {
+        assertEquals(new Picture.Area(100, 50, 200, 150), MENU.window(2));
+        assertThrows(IllegalStateException.class, () -> FOREST.window(2));
+    }
+
+    @Test
+    void partsOfAPictureStayAsTheyAre() {
+        Picture part = MENU.cut(new Picture.Area(100, 50, 200, 10));
+        assertEquals(0xFFFFFF, part.at(0, 0));
+        assertEquals(0xC6C6C6, part.at(6, 6));
+        Picture both = part.above(MENU.cut(new Picture.Area(0, 0, 200, 3)));
+        assertEquals(13, both.height());
+        assertEquals(0xC6C6C6, both.at(7, 10), "the first line of the lower one");
+    }
+
+    /** At the corner of its part, and never outside of the picture. */
+    @Test
+    void numbersLieAtTheirParts() {
+        List<Numbers.Part> parts = new ArrayList<>(List.of(new Numbers.Part(0, 0, 40)));
+        for (int i = 2; i <= 10; i++) {
+            parts.add(new Numbers.Part(30 * i, 250, 40));
+        }
+        Picture numbered = Numbers.on(MENU, parts, 2);
+        assertEquals(0x14406E, numbered.at(2, 2), "the first one, in the upper left corner");
+        assertEquals(LEAF, numbered.at(0, 0), "its corners are round");
+        assertEquals(MENU.at(64, 256), numbered.at(64, 256), "one still sees the part");
+        long changed = IntStream.range(0, 400 * 300).filter(i -> numbered.colours()[i] != MENU.colours()[i]).count();
+        assertEquals(4 * (9 * (7 * 9 - 4) + 11 * 9 - 4), changed, "pixels of ten numbers");
+    }
+
+    /** As a temperature in a menu, with a picture of nine pixels before it. */
+    @Test
+    void numbersDoNotCoverWhatIsSmall() {
+        Picture numbered = Numbers.on(MENU, List.of(new Numbers.Part(150, 100, 20)), 2);
+        for (int i = 0; i < 400 * 300; i++) {
+            int x = i % 400;
+            int y = i / 400;
+            boolean mayChange = x >= 136 && x < 150 && y >= 100 && y < 120;
+            assertTrue(mayChange || numbered.colours()[i] == MENU.colours()[i], "at " + x + ", " + y);
+        }
+        assertEquals(0x14406E, numbered.at(138, 102));
     }
 }

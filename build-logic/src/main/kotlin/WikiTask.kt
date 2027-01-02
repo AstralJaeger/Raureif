@@ -11,8 +11,8 @@ import org.gradle.work.DisableCachingByDefault
 
 /**
  * Checks that every link inside the repository leads to a file and a heading that exist, that every page can be found, that the
- * pages for players, packs and the API name the current versions (WIK-3), and that Java code for developers is real code. Links to
- * other sites are not checked.
+ * pages for players, packs and the API name the current versions (WIK-3), that each recipe has a picture and all pictures exist, and that
+ * Java code for developers is real code. Links to other sites are not checked.
  */
 @DisableCachingByDefault(because = "Links can lead to any file, and it only takes a moment")
 abstract class WikiTask : DefaultTask() {
@@ -44,8 +44,9 @@ abstract class WikiTask : DefaultTask() {
         val all = root.resolve("wiki").walk().filter { it.extension == "md" && it.name != "README.md" }.sorted().toList()
         // Those about the repository itself belong to no version.
         val (aboutCode, pages) = all.partition { it.parentFile == developers.parentFile }
+        val pictures = GamePictures(root.resolve(GamePictures.LIST))
         if (write.get()) {
-            pages.forEach { rewrite(it) { text -> updateVersions(text) } }
+            pages.forEach { rewrite(it) { text -> pictures.update(updateVersions(text)) } }
             rewrite(readme) { updateReadme(it) }
         }
 
@@ -62,6 +63,7 @@ abstract class WikiTask : DefaultTask() {
             } else {
                 described += namesIn(lines[2])
             }
+            checkPictures(page, root, pictures)
             if (page.parentFile.name == "api") {
                 if (page !in linkedForDevelopers) problem(page, root, "is missing in wiki/dev/README.md")
             } else {
@@ -70,6 +72,13 @@ abstract class WikiTask : DefaultTask() {
                 lines.filter(FLAT_LIST::containsMatchIn).forEach {
                     problem(page, root, "has a list in a list with less than 4 spaces, which the website does not show as one: $it")
                 }
+            }
+        }
+        val shown = pages.filter { it.parentFile.name == "guide" }
+            .flatMap { page -> GamePictures.LINK.findAll(page.readText()).map { it.groupValues[3] } }.toSet()
+        for ((recipe, name) in GamePictures.ofRecipes(root)) {
+            if (name !in shown && name !in pictures.missing) {
+                problem(recipe, root, "has no picture in the guide. Show $name there, or write \"missing $name\" into ${GamePictures.LIST}")
             }
         }
         for (page in aboutCode) {
@@ -114,6 +123,17 @@ abstract class WikiTask : DefaultTask() {
         }
         if (problems.isNotEmpty()) throw GradleException(problems.joinToString("\n", "Problems in the texts:\n"))
         logger.lifecycle("$count links in ${texts.size} texts and other files lead somewhere, ${pages.size} pages have the current versions.")
+    }
+
+    private fun checkPictures(page: File, root: File, pictures: GamePictures) {
+        for (link in GamePictures.LINK.findAll(page.readText())) {
+            val (text, tag, name) = link.destructured
+            when {
+                text.isBlank() -> problem(page, root, "does not say what is in the picture $name")
+                name !in pictures.hashes -> problem(page, root, "shows $name, which is not in ${GamePictures.LIST}. See wiki/dev/taking-pictures.md")
+                tag != pictures.tag -> problem(page, root, "shows $name of $tag instead of ${pictures.tag}. Run ./gradlew updateWiki")
+            }
+        }
     }
 
     /**

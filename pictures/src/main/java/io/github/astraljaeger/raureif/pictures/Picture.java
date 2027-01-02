@@ -1,8 +1,10 @@
 package io.github.astraljaeger.raureif.pictures;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 
 /**
  * What the game has drawn, and what can be wrong with it. Knows nothing about the game.
@@ -15,6 +17,14 @@ record Picture(int width, int height, int[] colours) {
 
     /** Of all pixels. A single block without a texture is larger, unless it is far away. */
     private static final double PINK = 0.0005;
+
+    private static final int WINDOW = 0xC6C6C6;
+
+    /** Pixels of the game from the outside of a window to its grey: a black one, and two that are white or dark. */
+    private static final int WINDOW_EDGE = 3;
+
+    /** In a line of pixels. What is behind the window can have a few of the same colour. */
+    private static final int WINDOW_LEAST = 60;
 
     static int red(int colour) {
         return colour >> 16 & 255;
@@ -46,6 +56,56 @@ record Picture(int width, int height, int[] colours) {
     static int whiteness(int colour) {
         return Math.min(red(colour), Math.min(green(colour), blue(colour)));
     }
+
+    /** A part of it. */
+    Picture cut(Area area) {
+        int[] part = new int[area.width * area.height];
+        for (int row = 0; row < area.height; row++) {
+            System.arraycopy(colours, (area.y + row) * width + area.x, part, row * area.width, area.width);
+        }
+        return new Picture(area.width, area.height, part);
+    }
+
+    /** With another one of the same width below it. */
+    Picture above(Picture other) {
+        int[] both = Arrays.copyOf(colours, colours.length + other.colours.length);
+        System.arraycopy(other.colours, 0, both, colours.length, other.colours.length);
+        return new Picture(width, height + other.height, both);
+    }
+
+    /**
+     * The window of the game in the middle, with its edge. It is the only large area with exactly this grey, and that goes all around it.
+     *
+     * @param pixel how large a pixel of the game is in the picture
+     */
+    Area window(int pixel) {
+        int[] columns = new int[width];
+        int[] rows = new int[height];
+        for (int i = 0; i < colours.length; i++) {
+            if (colours[i] == WINDOW) {
+                columns[i % width]++;
+                rows[i / width]++;
+            }
+        }
+        int edge = WINDOW_EDGE * pixel;
+        int left = first(columns) - edge;
+        int top = first(rows) - edge;
+        return new Area(left, top, last(columns) + edge + 1 - left, last(rows) + edge + 1 - top);
+    }
+
+    private static int first(int[] counts) {
+        return IntStream.range(0, counts.length)
+                .filter(i -> counts[i] >= WINDOW_LEAST)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("There is no window"));
+    }
+
+    private static int last(int[] counts) {
+        return IntStream.range(0, counts.length).filter(i -> counts[i] >= WINDOW_LEAST).max().orElseThrow();
+    }
+
+    /** In pixels. */
+    record Area(int x, int y, int width, int height) {}
 
     /** Half as wide and high. Each pixel is the average of four. */
     Picture half() {

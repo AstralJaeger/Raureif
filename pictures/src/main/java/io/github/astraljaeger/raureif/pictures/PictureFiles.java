@@ -24,17 +24,26 @@ final class PictureFiles {
         return new Picture(width, image.getHeight(), colours);
     }
 
-    /** Smaller than the usual format of the game, which makes no difference to see. */
-    static void writeJpeg(Path file, Picture picture) throws IOException {
+    /** For menus, in which each pixel has to stay as it is. */
+    static void writePng(Path file, Picture picture) throws IOException {
+        ImageIO.write(image(picture), "png", file.toFile());
+    }
+
+    private static BufferedImage image(Picture picture) {
         BufferedImage image = new BufferedImage(picture.width(), picture.height(), BufferedImage.TYPE_INT_RGB);
         image.setRGB(0, 0, picture.width(), picture.height(), picture.colours(), 0, picture.width());
+        return image;
+    }
+
+    /** Smaller than the usual format of the game, which makes no difference to see. */
+    static void writeJpeg(Path file, Picture picture) throws IOException {
         ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
         try (ImageOutputStream output = ImageIO.createImageOutputStream(file.toFile())) {
             ImageWriteParam settings = writer.getDefaultWriteParam();
             settings.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
             settings.setCompressionQuality(QUALITY);
             writer.setOutput(output);
-            writer.write(null, new IIOImage(image, null, null), settings);
+            writer.write(null, new IIOImage(image(picture), null, null), settings);
         } finally {
             writer.dispose();
         }

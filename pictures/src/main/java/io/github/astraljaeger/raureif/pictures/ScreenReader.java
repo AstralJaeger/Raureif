@@ -43,6 +43,14 @@ final class ScreenReader {
         return widgets(screen).stream().map(widget -> key(widget.getMessage())).toList();
     }
 
+    /** The one with this text, which must be there and visible. */
+    static AbstractWidget widget(Screen screen, String key) {
+        return widgets(screen).stream()
+                .filter(widget -> widget.visible && key(widget.getMessage()).equals(key))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("The screen has no " + key));
+    }
+
     static List<String> texts(Screen screen) {
         return widgets(screen).stream().map(widget -> widget.getMessage().getString()).toList();
     }

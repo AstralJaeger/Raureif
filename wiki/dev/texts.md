@@ -33,6 +33,8 @@ flowchart LR
 - a page for developers is not in [the list here](README.md), which is also the menu of the GitHub wiki,
 - a page names other versions of the mods than the build. `./gradlew updateWiki` writes the current ones into the third line.
 - **Java code in `wiki/api` or `wiki/dev` is not in a source file.** So every example compiles. If you need a new one, write it into `kern/src/gametest`, in the folder `example`, and copy it from there.
+- a recipe has no picture in the guide,
+- a page shows a picture of the game that is [not published](taking-pictures.md#publish-them), or does not say what is in it.
 - a text names another address of the website than `Markdown.WEBSITE` in `build-logic`. The mods take their links from there.
 
 ## The website

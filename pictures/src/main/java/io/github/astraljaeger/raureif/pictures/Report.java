@@ -45,4 +45,13 @@ final class Report {
             throw new IllegalStateException(e);
         }
     }
+
+    /** A picture of a menu for the guide. */
+    void publishMenu(String name, Picture picture) {
+        try {
+            PictureFiles.writePng(file("publish/" + name + ".png"), picture);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 }

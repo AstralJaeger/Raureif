@@ -18,6 +18,7 @@ import java.util.stream.StreamSupport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -173,6 +174,7 @@ final class Stage {
     /** Creates it, or stays in it if the last scene was there too. */
     void world(World wanted) {
         step("leave the last world", 120, () -> {
+            setGuiScale(0); // if the last scene has failed in a menu
             if (world != wanted || !isInWorld()) {
                 world = null;
                 // Not in the middle of a tick, which still needs the world.
@@ -602,6 +604,9 @@ final class Stage {
         // Its numbers arrive a little later than the screen.
         step("wait for the screen of " + name, 30, () -> {}, () -> {
             minecraft.getToasts().clear();
+            // The game puts it in the middle, where it would open a hint or light up a slot.
+            setMouse("xpos", 0);
+            setMouse("ypos", 0);
             return minecraft.screen != null && ticks > QUIET;
         });
     }
@@ -623,6 +628,98 @@ final class Stage {
             report.publish(name, picture);
             lastFlat = picture;
         }, () -> true);
+    }
+
+    // Menus for the guide
+
+    /** How large a pixel of the game is in them. */
+    private static final int MENU_PIXEL = 2;
+
+    /** Rows of a menu of the game above the items of the player. The feet of the armour stand in a smithing table are the lowest. */
+    private static final int UPPER_PART = 80;
+
+    /** Rows at the bottom of such a menu, below all slots. */
+    private static final int LOWER_EDGE = 6;
+
+    /** Everything on the screen has this size from now on. 0 is what the game would choose. */
+    void guiScale(int scale) {
+        step("make the screen " + scale + " times as large", 30, () -> setGuiScale(scale), () -> ticks > QUIET);
+    }
+
+    private void setGuiScale(int scale) {
+        minecraft.options.guiScale().set(scale);
+        minecraft.resizeDisplay();
+    }
+
+    void menuScale() {
+        guiScale(MENU_PIXEL);
+    }
+
+    /** What is missing in the game would be pink and black. */
+    private Picture cutMenu(String name, Picture all, Picture.Area window) {
+        Picture menu = all.cut(window);
+        List<String> problems = menu.problems(MOST_OF_ONE_COLOUR);
+        if (!problems.isEmpty()) {
+            throw new IllegalStateException(name + ": " + String.join(". ", problems));
+        }
+        return menu;
+    }
+
+    /** The open menu of the game without the items of the player, which are empty and would only need room. */
+    void takeUpperPart(String name) {
+        step("take " + name, 30, () -> {
+            Picture all = picture("menus/" + name);
+            Picture menu = cutMenu(name, all, all.window(MENU_PIXEL));
+            report.publishMenu(name, menu.cut(new Picture.Area(0, 0, menu.width(), UPPER_PART * MENU_PIXEL))
+                    .above(menu.cut(
+                            new Picture.Area(0, menu.height() - LOWER_EDGE * MENU_PIXEL, menu.width(), LOWER_EDGE * MENU_PIXEL))));
+        }, () -> true);
+    }
+
+    /**
+     * The open menu with a number at each of its parts, where they really are.
+     *
+     * @param parts keys of their texts, in the order of the list in the guide. {@link #SLOT} is the first slot.
+     */
+    void takeWithNumbers(String name, List<String> parts) {
+        step("take " + name, 30, () -> {
+            Picture all = picture("menus/" + name);
+            Picture.Area window = all.window(MENU_PIXEL);
+            List<Numbers.Part> places = parts.stream().map(part -> place(part, window)).toList();
+            report.publishMenu(name, Numbers.on(cutMenu(name, all, window), places, MENU_PIXEL));
+        }, () -> true);
+    }
+
+    static final String SLOT = "slot";
+
+    private Numbers.Part place(String part, Picture.Area window) {
+        int x;
+        int y;
+        int height;
+        if (part.equals(SLOT)) {
+            AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) minecraft.screen;
+            Slot slot = screen.getMenu().getSlot(0);
+            x = screen.getGuiLeft() + slot.x - 1;
+            y = screen.getGuiTop() + slot.y - 1;
+            height = 18;
+        } else {
+            AbstractWidget widget = ScreenReader.widget(minecraft.screen, part);
+            x = widget.getX();
+            y = widget.getY();
+            height = widget.getHeight();
+        }
+        return new Numbers.Part(x * MENU_PIXEL - window.x(), y * MENU_PIXEL - window.y(), height * MENU_PIXEL);
+    }
+
+    /** Waits until the open menu has something in a slot. It loses its word "Inventory", which has no place in {@link #takeUpperPart}. */
+    void waitForItem(int slot) {
+        step("wait for an item", 30, () -> ObfuscationReflectionHelper.setPrivateValue(
+                AbstractContainerScreen.class, (AbstractContainerScreen<?>) minecraft.screen, -100, "inventoryLabelY"), () -> {
+            minecraft.getToasts().clear();
+            return minecraft.screen instanceof AbstractContainerScreen<?> screen
+                    && screen.getMenu().getSlot(slot).hasItem()
+                    && ticks > QUIET / 2; // some ticks have no frame
+        });
     }
 
     /** Waits until the open screen says something. @param key of the text in the language file */
@@ -652,7 +749,7 @@ final class Stage {
             if (!new TooltipText(List.of(says)).says(Language.getInstance().getOrDefault(text))) {
                 throw new IllegalStateException("The hint does not say " + text);
             }
-        }, () -> ticks > 2);
+        }, () -> ticks > QUIET); // a hint is not in the first frame, and some ticks have no frame
     }
 
     /** Goes to a button with Tab, and presses Enter. @param text on the button */

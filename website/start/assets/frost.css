@@ -58,6 +58,32 @@
   }
 }
 
+/* Menus of the game keep their sharp pixels on every screen. */
+.md-typeset img[src$=".png"] {
+  image-rendering: pixelated;
+}
+
+/* Recipes keep their size in a table, which scrolls if there is no room. */
+.md-typeset table img[src$=".png"] {
+  max-width: none;
+}
+
+/* On a phone, what one needs for a recipe is below its picture, or nobody would see it. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table:has(img[src*="/recipe-"]) :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .md-typeset table:has(img[src*="/recipe-"]) thead {
+    display: none;
+  }
+
+  .md-typeset table:has(img[src*="/recipe-"]) td:last-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
 /* Names of settings stay in one piece, because people search for them and copy them. */
 .md-typeset table code {
   overflow-wrap: normal;

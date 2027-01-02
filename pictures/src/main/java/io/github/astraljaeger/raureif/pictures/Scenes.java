@@ -22,9 +22,11 @@ final class Scenes {
             new Scene("electric", MeadowScenes::electric),
             new Scene("station", MeadowScenes::station),
             new Scene("factory", MeadowScenes::factory),
+            new Scene("recipes", RecipeScenes::usual),
             new Scene(CREATE + "workshop", CreateScenes::workshop),
             new Scene(CREATE + "goggles", CreateScenes::goggles),
-            new Scene(CREATE + "tooltip", CreateScenes::tooltip));
+            new Scene(CREATE + "tooltip", CreateScenes::tooltip),
+            new Scene(CREATE + "recipes", RecipeScenes::withCreate));
 
     /** Only taken if somebody names it, for a title picture with shaders. */
     private static final Scene FOREST_VILLAGE = new Scene("forest-village", LandScenes::forestVillage);
