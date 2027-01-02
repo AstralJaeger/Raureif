@@ -109,6 +109,6 @@ public final class HiveRest {
     }
 
     private boolean isHeated(ServerLevel level, BlockPos pos) {
-        return climate.isSheltered(level, pos) && climate.hasHeatSourceNearby(level, pos, BeeRest.HEAT_RADIUS);
+        return climate.isSheltered(level, pos) && climate.isWarmed(level, pos);
     }
 }

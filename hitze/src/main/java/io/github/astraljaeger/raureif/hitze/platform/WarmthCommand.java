@@ -60,10 +60,15 @@ final class WarmthCommand {
         BlockPos pos = here.pos();
         ComfortRange range = Surroundings.comfortRange(player);
         float outside = ClimateApi.get().temperature(level, pos);
-        float withoutHeat = Surroundings.felt(here, outside);
-        boolean tooCold = withoutHeat < range.coldest();
-        boolean heated = tooCold && (player.isOnFire() || here.isHeated());
-        float felt = heated ? Comfort.nearHeat(withoutHeat) : withoutHeat;
+        float alone = Surroundings.felt(here, outside);
+        boolean heated = alone < range.coldest() && (player.isOnFire() || here.isHeated());
+        boolean cooled = alone > range.hottest() && here.isCooled();
+        float felt = alone;
+        if (heated) {
+            felt = Comfort.nearHeat(alone);
+        } else if (cooled) {
+            felt = Comfort.nearCooling(range.coldest(), range.hottest());
+        }
         float discomfort = Comfort.discomfort(felt, range.coldest(), range.hottest());
         int result = degrees(felt, range);
 
@@ -90,14 +95,19 @@ final class WarmthCommand {
         if (exposure.protectedTicks() > 0 && discomfort != 0) {
             send(source, "protected", result);
         }
-        return send(source, "advice." + advice(player, discomfort, heated, roofIsEnough, level.dimensionType().ultraWarm()), result);
+        return send(source, "advice." + advice(player, discomfort, heated, cooled, roofIsEnough, level.dimensionType().ultraWarm()), result);
     }
 
     /** What helps first, which is what is the least work. */
     private static String advice(
-            ServerPlayer player, float discomfort, boolean heated, boolean roofIsEnough, boolean withoutWater) {
+            ServerPlayer player,
+            float discomfort,
+            boolean heated,
+            boolean cooled,
+            boolean roofIsEnough,
+            boolean withoutWater) {
         if (discomfort == 0) {
-            return heated ? "heated" : "good";
+            return heated ? "heated" : cooled ? "cooled" : "good";
         }
         if (discomfort < 0) {
             return roofIsEnough ? "roof" : "heat";

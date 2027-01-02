@@ -3,11 +3,14 @@ package io.github.astraljaeger.raureif.hitze.platform;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
 import io.github.astraljaeger.raureif.hitze.api.SurroundingsEvent;
 import io.github.astraljaeger.raureif.hitze.domain.Comfort;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -88,6 +91,38 @@ public final class SurroundingsGameTests {
                 helper.assertValueEqual(advice(session, player), (String) place[4], "advice at " + name);
                 Component here = session.run(player, "raureif warmth").getFirst();
                 helper.assertValueEqual(((TranslatableContents) here.getContents()).getArgs()[0], place[5], "felt at " + name);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Each only helps against one of both, with its own range, and with or without a roof. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void devicesHelpPlayers(GameTestHelper helper) {
+        try (PlayerSession session = new PlayerSession(helper)) {
+            ServerPlayer player = session.join();
+            Surroundings surroundings = Exposures.INSTANCE.surroundings();
+            BlockPos device = session.at(8, 12, 8);
+            session.later(() -> ClimateApi.get().setSources(session.level, device));
+            Object[][] places = {
+                {50f, ClimateSource.cold(12), 0f, "advice.cooled", 20},
+                {50f, ClimateSource.cold(11), 18f, "advice.water", 50},
+                {50f, ClimateSource.warm(12), 18f, "advice.water", 50},
+                {20f, ClimateSource.cold(12), 0f, "advice.good", 20},
+                {20f, ClimateSource.warm(12), 0f, "advice.good", 20},
+                {-40f, ClimateSource.warm(12), 0f, "advice.heated", 15},
+                {-40f, ClimateSource.warm(11), -40f, "advice.heat", -40},
+                {-40f, ClimateSource.cold(12), -40f, "advice.heat", -40},
+            };
+            for (Object[] place : places) {
+                TestClimate.fix((float) place[0]);
+                ClimateSource source = (ClimateSource) place[1];
+                ClimateApi.get().setSources(session.level, device, source);
+                String name = place[0] + " °C, warm " + source.isWarm() + ", range " + source.range();
+                helper.assertValueEqual(surroundings.discomfort(player), (float) place[2], "discomfort at " + name);
+                helper.assertValueEqual(advice(session, player), (String) place[3], "advice at " + name);
+                Component here = session.run(player, "raureif warmth").getFirst();
+                helper.assertValueEqual(((TranslatableContents) here.getContents()).getArgs()[0], place[4], "felt at " + name);
             }
         }
         helper.succeed();
@@ -212,7 +247,7 @@ public final class SurroundingsGameTests {
 
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void theDistanceIsTheSameAsForBlocks(GameTestHelper helper) {
-        helper.assertValueEqual(SurroundingsEvent.HEAT_RADIUS, Comfort.HEAT_RADIUS, "blocks");
+        helper.assertValueEqual(SurroundingsEvent.HEAT_RADIUS, ClimateApi.USUAL_HEAT_RADIUS, "blocks");
         helper.succeed();
     }
 }

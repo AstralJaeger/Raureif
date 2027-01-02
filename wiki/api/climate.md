@@ -1,6 +1,6 @@
 # Climate
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.3 on Minecraft 1.21.1
 
 `ClimateApi.get().temperature(level, pos)` is the temperature right now. Use `dayTemperature` for anything that should not change twice a day, such as the growth of plants. It is the same without the colder nights. This method is experimental and can still change.
 
@@ -11,6 +11,9 @@ Which question to ask:
 | Does rain reach this place? | `level.isRainingAt(pos)`, as without Raureif. With Wetter, it is false where it snows. |
 | Does rain or snow fall somewhere in the dimension? | `level.isRaining()` |
 | How cold is it, for a rule of the game? | `ClimateApi.get().temperature(level, pos)`, on the server |
+| Does something keep the cold away from a place? | `ClimateApi.get().isWarmed(level, pos)`, on the server. Knows hot blocks within 8 blocks and [devices](devices.md). Experimental. |
+| Does something keep the heat away? | `ClimateApi.get().isCooled(level, pos)`, on the server. Experimental. |
+| Is a hot block within another distance? | `ClimateApi.get().hasHeatSourceNearby(level, pos, radius)`, on the server. Does not know devices. |
 | Does a block give heat that is not in the world, such as one in a vehicle? | `ClimateApi.get().isHeatSource(state)`, on the server. The same rules as for blocks in the world. Experimental. |
 | How much of the temperature comes from one condition? | `ClimateApi.get().conditionOffset(level, pos, condition)`, on the server. Also from a climate modifier, which must not ask for the temperature. Experimental. |
 | How cold is it usually by day on another date? | `ClimateApi.get().usualDayTemperature(level, pos, calendarTime)`, on the server. Without events and modifiers. Experimental. |

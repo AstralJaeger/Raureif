@@ -27,8 +27,13 @@ final class OutdoorGrowth {
                 plant,
                 temperature,
                 seasonFactor(climate, level),
-                Frost.roofKeepsOutCold(climate, level, pos, temperature),
+                Frost.roofKeepsOutCold(climate, level, pos, temperature) || climate.hasGreenhouseRoof(level, pos),
                 heat > 0 && Heatwave.isOnWetFarmland(level, pos, crop) ? heat : 0f);
+    }
+
+    /** Whether something near a crop below a roof is as warm or as cold as its place needs. By far the slowest question. */
+    static boolean hasWhatItNeeds(ClimateApi climate, ServerLevel level, BlockPos pos, CropPlace place) {
+        return place.needsCooling() ? climate.isCooled(level, pos) : climate.isWarmed(level, pos);
     }
 
     /**

@@ -54,5 +54,15 @@
   "raureif_kern.configuration.altitudeCooling.tooltip": "It gets colder high up, by 1 °C per 16 blocks above y = 80. Better off for skyblock worlds.",
   "raureif_kern.configuration.heat": "Heat sources",
   "raureif_kern.configuration.ignoredMods": "Mods without heat",
-  "raureif_kern.configuration.ignoredMods.tooltip": "IDs of mods whose blocks give no heat, such as create or mekanism. A change takes effect at once."
+  "raureif_kern.configuration.ignoredMods.tooltip": "IDs of mods whose blocks give no heat, such as create or mekanism. A change takes effect at once.",
+  "device.raureif_kern.heat": "Heats while it is below %1$s °C outside by day. %2$s",
+  "device.raureif_kern.cool": "Cools while it is above %1$s °C outside by day. %2$s",
+  "device.raureif_kern.state.off": "It is switched off.",
+  "device.raureif_kern.state.empty": "It has nothing to run on.",
+  "device.raureif_kern.state.idle": "It is not needed now.",
+  "device.raureif_kern.state.running": "It is running.",
+  "room.raureif_kern.covered": "The room has %1$s blocks of air and is closed on all sides.",
+  "room.raureif_kern.open": "The room is open at %1$s %2$s %3$s. Without walls and a roof on all sides, it needs %4$s times as much.",
+  "room.raureif_kern.too_large": "This is too large for a room. Without walls and a roof closer by, it needs %1$s times as much.",
+  "room.raureif_kern.unknown": "The room is not known yet. Look again in a moment."
 }

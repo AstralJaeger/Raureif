@@ -228,7 +228,7 @@ final class CatsByTheFire extends Goal {
 
     @Override
     public void tick() {
-        boolean isThere = place.closerToCenterThan(cat.position(), 1);
+        boolean isThere = cat.blockPosition().equals(place); // and not in that of another cat
         cat.setLying(isThere);
         if (isThere) {
             walked = 0;

@@ -1,6 +1,6 @@
 # Blizzards
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half a day to a day. There are 3 to 9 each winter. You can hardly see anything, and the snow gets deep fast. **With Hitze, it can kill you.** Nobody has ever been sorry for going home too early.
 
@@ -12,7 +12,7 @@ A blizzard makes it **10 °C colder**, wherever rain or snow can fall, for half 
 - **Warm clothes** give you more time, and below a roof you often need no fire then. See [Warm and cool clothes](clothes.md).
 - **Sleeping** ends it, if you have a bed in a safe place and it is night. Light your fire first. The warning leaves you enough time for that.
 - **Crops** need a heat source as well as a roof.
-- **Watch the cats.** As soon as a blizzard is announced, they look for a warm fire below a roof within 12 blocks and curl up there until it is over. Cats that you have told to sit stay where they are. Some say that two of them always get the best place.
+- **Watch the cats.** As soon as a blizzard is announced, they look for a warm fire, or a burning [heater](heaters-and-coolers.md), below a roof within 12 blocks and curl up there until it is over. Cats that you have told to sit stay where they are. Some say that two of them always get the best place.
 
 **What happens where**
 

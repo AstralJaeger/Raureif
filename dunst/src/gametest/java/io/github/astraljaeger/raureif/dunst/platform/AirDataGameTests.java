@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -288,9 +289,11 @@ public final class AirDataGameTests {
             NeoForge.EVENT_BUS.unregister(listener);
         }
         helper.assertValueEqual(loaded[0], 1, "times that the test has read the entries for blocks");
+        // Five of the game, and two of Glut in the run with all mods.
+        int expected = ModList.get().isLoaded("raureif_glut") ? 7 : 5;
         helper.assertValueEqual(
-                BuiltInRegistries.BLOCK.getDataMap(Emission.DATA_MAP).size(), 5, "entries for blocks that exist");
-        helper.assertValueEqual(Burning.rules.size(), 5, "rules");
+                BuiltInRegistries.BLOCK.getDataMap(Emission.DATA_MAP).size(), expected, "entries for blocks that exist");
+        helper.assertValueEqual(Burning.rules.size(), expected, "rules");
         helper.succeed();
     }
 }

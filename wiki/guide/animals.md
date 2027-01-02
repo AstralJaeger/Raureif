@@ -1,6 +1,6 @@
 # Comfortable animals
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Below a roof and at a temperature that they like, animals grow up and can breed again **1.5 times as fast**. That is all it does: heat and cold never harm or slow down an animal, and outdoors everything is as in vanilla.
 
@@ -23,7 +23,7 @@ For all others, such as cows, that means:
 | Place | Barn | Barn with a heat source |
 | --- | --- | --- |
 | Plains | Comfortable for about two thirds of the year, not in winter | All year |
-| Desert | Half of the year, too hot around summer | The same. There is no way to cool a barn yet. |
+| Desert | Half of the year, too hot around summer | The same. With a [cooler](heaters-and-coolers.md), all year. |
 | Snowy plains | Around summer only | All year |
 | Below y = 40, with a roof | All year, also for goats, foxes and polar bears | All year |
 | Nether | Never. Its ceiling is not a roof that you have built. | Never |

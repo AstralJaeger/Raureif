@@ -1,0 +1,348 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold_on"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "north",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "east",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot_on"
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "south",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_hot_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/cooler_cold_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "thermostat": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "thermostat": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "thermostat": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "second",
+        "facing": "west",
+        "thermostat": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/thermostat_4",
+        "y": 270
+      }
+    }
+  ]
+}

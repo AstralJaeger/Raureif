@@ -1,6 +1,6 @@
 # Heatwaves
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 A heatwave makes it **12 °C warmer** for 1 to 1.5 days. There are 3 to 6 each summer, and the sky stays dry. **It is good for fields with water and bad for dry ones, and with Hitze, it can kill you.**
 

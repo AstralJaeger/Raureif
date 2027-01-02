@@ -24,4 +24,19 @@ class HeatRangeTest {
     void rangeIsASphereThatIncludesItsRadius(int dx, int dy, int dz, int radius, boolean expected) {
         assertEquals(expected, HeatRange.contains(dx, dy, dz, radius));
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, 0, 1, true",
+        "9, -9, 1, true", // far to the side, but still in front
+        "0, 0, 0, false", // the device itself
+        "1, 0, 0, false", // the wall that it is in
+        "0, 5, 0, false",
+        "0, 0, -1, false",
+    })
+    void frontIsOneHalfWithoutTheMiddle(int dx, int dy, int dz, boolean expected) {
+        assertEquals(expected, HeatRange.isInFront(dx, dy, dz, 0, 0, 1), "to the south");
+        assertEquals(expected, HeatRange.isInFront(-dz, dx, dy, -1, 0, 0), "to the west");
+        assertEquals(expected, HeatRange.isInFront(dx, dz, dy, 0, 1, 0), "up");
+    }
 }

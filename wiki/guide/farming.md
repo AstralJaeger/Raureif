@@ -56,7 +56,8 @@ This is how many harvests of wheat in rows you get per season of 36 days, on wet
 | 48 °C, desert in the middle of summer | 0 | 0.6× | 0.6× |
 
 - **With a heat source** within 8 blocks, such as a lit campfire, crops below a roof grow at 1.0× or faster in any cold, also in the coldest biome. That gives at least 10 harvests in every winter. Heat without a roof does not help.
-- **Against heat,** only the roof helps, as shade. A heat source changes nothing then, but does no harm.
+- **Against heat,** the roof helps, as shade. A heat source changes nothing then, but does no harm. With a [cooler](heaters-and-coolers.md) too, crops grow at 1.0× or faster in any heat.
+- **Below [greenhouse glass](heaters-and-coolers.md#greenhouses)** and with heat or cooling, crops grow at 1.5× or faster in every season.
 - **A roof never slows crops down,** but it keeps off the rain and its bonus. Water counts as a roof too, for example for kelp in deeper water.
 
 And some more tips:

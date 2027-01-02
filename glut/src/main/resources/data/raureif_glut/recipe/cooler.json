@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "FWO",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "F": {
+      "item": "raureif_glut:fan"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    },
+    "O": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "id": "raureif_glut:cooler",
+    "count": 1
+  }
+}

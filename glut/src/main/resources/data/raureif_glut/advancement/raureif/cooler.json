@@ -1,0 +1,27 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "raureif_glut:cooler"
+    },
+    "title": {
+      "translate": "advancements.raureif_glut.cooler.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_glut.cooler.description"
+    }
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "raureif_glut:cooler"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -44,6 +44,9 @@ final class AgingRules {
     /** Nothing ages that touches one of these, such as a piston. Lava always counts. */
     static final TagKey<Block> KEEPS_NEW = tag("keeps_new");
 
+    /** Machines that keep nothing new, because they are not built from the blocks around them. */
+    static final TagKey<Block> HARMLESS_MACHINES = tag("harmless_machines");
+
     /** For players who are close when a block ages by itself. */
     static final PlayerTrigger BLOCK_AGED = new PlayerTrigger();
 
@@ -368,7 +371,7 @@ final class AgingRules {
                     continue;
                 }
                 for (BlockPos other : chunk.getBlockEntitiesPos()) {
-                    if (!isOfTheGame(chunk.getBlockState(other))) {
+                    if (isMachine(chunk.getBlockState(other))) {
                         marked.add(other.getX(), other.getY(), other.getZ(), machines);
                     }
                 }
@@ -420,7 +423,7 @@ final class AgingRules {
                     if (Math.abs(other.getX() - pos.getX()) <= distance
                             && Math.abs(other.getY() - pos.getY()) <= distance
                             && Math.abs(other.getZ() - pos.getZ()) <= distance
-                            && !isOfTheGame(chunk.getBlockState(other))) {
+                            && isMachine(chunk.getBlockState(other))) {
                         return true;
                     }
                 }
@@ -429,11 +432,13 @@ final class AgingRules {
         return false;
     }
 
-    private static boolean isOfTheGame(BlockState state) {
-        return state.getBlockHolder()
+    /** @param state of a block with a block entity */
+    private static boolean isMachine(BlockState state) {
+        boolean isOfTheGame = state.getBlockHolder()
                 .unwrapKey()
                 .map(key -> key.location().getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE))
                 .orElse(false);
+        return !isOfTheGame && !state.is(HARMLESS_MACHINES);
     }
 
     // Changes

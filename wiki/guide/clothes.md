@@ -1,6 +1,6 @@
 # Warm and cool clothes
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 You can put a lining into any armour for players, one per piece. **It replaces the fire, not the house:** with four warm linings, a roof alone is enough in a blizzard nearly everywhere. But outside, where it is really cold, you only win a little time.
 

@@ -2,9 +2,6 @@ package io.github.astraljaeger.raureif.wetter.domain;
 
 /** When bees stay in their hive because of the cold. It depends on the temperature alone, so nothing has to be saved. */
 public final class BeeRest {
-    /** How far a heat source warms a sheltered hive, in blocks. The same as for crops. */
-    public static final int HEAT_RADIUS = CropGrowth.HEAT_RADIUS;
-
     /**
      * Degrees Celsius by day below which bees rest. Nights are 6 °C colder, so this is when they start to freeze. Bees
      * therefore rest from the first frost of the year to the last one.

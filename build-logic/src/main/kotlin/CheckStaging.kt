@@ -77,7 +77,7 @@ abstract class CheckStaging : DefaultTask() {
                 code + if (file.endsWith("-sources.jar")) "[A-Za-z0-9-]+\\.java" else "[A-Za-z0-9$-]+\\.class",
                 "META-INF/(neoforge\\.mods\\.toml|accesstransformer\\.cfg)",
                 "META-INF/services/io\\.github\\.astraljaeger\\.raureif\\.[A-Za-z.]+", "icon\\.png", "kubejs\\.plugins\\.txt",
-                "${modId.get()}(\\.[a-z]+)?\\.mixins\\.json", "assets/${modId.get()}/.+\\.(json|png|ogg)",
+                "${modId.get()}(\\.[a-z]+)?\\.mixins\\.json", "assets/${modId.get()}/.+\\.(json|png|png\\.mcmeta|ogg)",
                 "data/(raureif_[a-z_]+|minecraft|neoforge|c)/.+\\.(json|nbt)",
             )
         }).map(::Regex)

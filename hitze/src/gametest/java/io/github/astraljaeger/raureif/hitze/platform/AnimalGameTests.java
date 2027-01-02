@@ -7,6 +7,7 @@ import io.github.astraljaeger.raureif.hitze.api.ComfortRange;
 import io.github.astraljaeger.raureif.hitze.domain.AnimalAge;
 import io.github.astraljaeger.raureif.hitze.domain.PlayerExposure;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -393,6 +394,45 @@ public final class AnimalGameTests {
             helper.assertTrue(surroundings.isComfortable(surroundings.at(session.level, cellar), AnimalClimate.ORDINARY), "in a cellar");
             helper.assertTrue(surroundings.isComfortable(surroundings.at(session.level, cellar), cold), "a goat in a cellar");
             helper.assertFalse(surroundings.isComfortable(surroundings.at(session.level, cellar.atY(40)), AnimalClimate.ORDINARY), "y 40");
+        }
+        helper.succeed();
+    }
+
+    /** As for heat, they need a roof too. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void devicesHelpAnimals(GameTestHelper helper) {
+        try (PlayerSession session = barn(helper, 15f)) {
+            Surroundings surroundings = Exposures.INSTANCE.surroundings();
+            BlockPos pos = session.at(8, 0, 8);
+            BlockPos device = session.at(8, 12, 8);
+            session.later(() -> ClimateApi.get().setSources(session.level, device));
+            ComfortRange lovesHeat = new ComfortRange(30, 45);
+            Object[][] places = {
+                {60f, ClimateSource.cold(12), AnimalPlace.COMFORTABLE, AnimalPlace.NEEDS_ROOF},
+                {60f, ClimateSource.cold(11), AnimalPlace.TOO_HOT, AnimalPlace.TOO_HOT},
+                {60f, ClimateSource.warm(12), AnimalPlace.TOO_HOT, AnimalPlace.TOO_HOT},
+                {-20f, ClimateSource.warm(12), AnimalPlace.COMFORTABLE, AnimalPlace.NEEDS_ROOF},
+                {-20f, ClimateSource.cold(12), AnimalPlace.NEEDS_HEAT, AnimalPlace.NEEDS_ROOF_AND_HEAT},
+            };
+            for (Object[] place : places) {
+                TestClimate.fix((float) place[0]);
+                ClimateSource source = (ClimateSource) place[1];
+                ClimateApi.get().setSources(session.level, device, source);
+                String name = place[0] + " °C, warm " + source.isWarm() + ", range " + source.range();
+                roof(session, GLASS);
+                helper.assertValueEqual(
+                        surroundings.animalPlace(surroundings.at(session.level, pos), AnimalClimate.ORDINARY), place[2], name);
+                roof(session, AIR);
+                helper.assertValueEqual(
+                        surroundings.animalPlace(surroundings.at(session.level, pos), AnimalClimate.ORDINARY),
+                        place[3],
+                        "without a roof, " + name);
+            }
+            roof(session, GLASS);
+            TestClimate.fix(90f);
+            ClimateApi.get().setSources(session.level, device, ClimateSource.cold(12));
+            helper.assertTrue(
+                    surroundings.isComfortable(surroundings.at(session.level, pos), lovesHeat), "never too cold for who loves the heat");
         }
         helper.succeed();
     }

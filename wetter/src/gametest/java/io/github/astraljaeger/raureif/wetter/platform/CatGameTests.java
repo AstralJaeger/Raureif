@@ -61,6 +61,17 @@ public final class CatGameTests {
         }
     }
 
+    /** They walk at random moments and push each other, so nobody knows how long it takes. */
+    private static void tickUntilAllLie(EventSession session, String what, Cat... cats) {
+        for (int i = 0; i < 8 * A_WHILE; i++) {
+            if (Stream.of(cats).allMatch(Cat::isLying)) {
+                return;
+            }
+            tick(session, 1, cats);
+        }
+        session.helper.fail("not all cats lie down: " + what);
+    }
+
     private static double distance(EventSession session, Cat cat) {
         BlockPos fire = session.at(8, 1, 8);
         return Math.hypot(cat.getX() - fire.getX() - 0.5, cat.getZ() - fire.getZ() - 0.5);
@@ -79,8 +90,7 @@ public final class CatGameTests {
             helper.assertFalse(cat.isLying(), "nothing to fear yet");
             cat.moveTo(session.at(2, 1, 2).getBottomCenter());
             warn(session);
-            tick(session, A_WHILE, cat);
-            helper.assertTrue(cat.isLying(), "the warning is enough");
+            tickUntilAllLie(session, "the warning is enough", cat);
             helper.assertTrue(distance(session, cat) < 4, "at the fire: " + distance(session, cat));
             session.step(EventSession.WARNING);
             tick(session, A_WHILE, cat);
@@ -127,8 +137,8 @@ public final class CatGameTests {
             session.set(sealed, FIRE);
             Cat cat = cat(session, 3, 8, "");
             warn(session);
-            tick(session, A_WHILE, cat);
-            helper.assertTrue(cat.isLying() && distance(session, cat) < 4, "at the fire that it can get to");
+            tickUntilAllLie(session, "one fire is behind a wall", cat);
+            helper.assertTrue(distance(session, cat) < 4, "at the fire that it can get to");
             session.set(session.at(8, 1, 8), FIRE.setValue(CampfireBlock.LIT, false));
             tick(session, 20, cat);
             helper.assertFalse(cat.isLying(), "the fire has gone out");
@@ -145,8 +155,8 @@ public final class CatGameTests {
                 cats[i] = cat(session, 2 + 2 * i, 2, "");
             }
             warn(session);
-            tick(session, A_WHILE, cats);
-            long places = Stream.of(cats).filter(Cat::isLying).map(Cat::blockPosition).distinct().count();
+            tickUntilAllLie(session, "five at one fire", cats);
+            long places = Stream.of(cats).map(Cat::blockPosition).distinct().count();
             helper.assertValueEqual(places, 5L, "places");
         }
         helper.succeed();
@@ -158,12 +168,11 @@ public final class CatGameTests {
         try (EventSession session = room(helper, FIRE, true)) {
             Cat stranger = cat(session, 5, 8, "Garfield");
             warn(session);
-            tick(session, A_WHILE, stranger);
+            tickUntilAllLie(session, "the first one", stranger);
             Cat findus = cat(session, 2, 2, "Findus");
             Cat aristoteles = cat(session, 13, 13, "Aristoteles");
-            tick(session, A_WHILE, stranger, findus, aristoteles);
+            tickUntilAllLie(session, "three at one fire", stranger, findus, aristoteles);
             for (Cat cat : new Cat[] {stranger, findus, aristoteles}) {
-                helper.assertTrue(cat.isLying(), cat.getName().getString() + " is at the fire");
                 helper.assertValueEqual(distance(session, cat) < 1.6, cat != stranger, cat.getName().getString() + " right beside it");
             }
             helper.assertFalse(findus.blockPosition().equals(aristoteles.blockPosition()), "not one on top of the other");

@@ -1,6 +1,6 @@
 # Comfortable animals
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Hitze lets every animal that extends the vanilla class `Animal` [grow up sooner in comfort](../guide/animals.md), so animals from other mods work without setup. To change one, put a file at `data/raureif_hitze/data_maps/entity_type/animal_comfort.json` in a datapack:
 

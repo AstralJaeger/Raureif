@@ -77,6 +77,8 @@ final class Scene {
     private final List<BlockPos> factory = new ArrayList<>();
     private final List<BlockPos> ponds = new ArrayList<>();
     private final List<BlockPos> stream = new ArrayList<>();
+    private final List<BlockPos> heaters = new ArrayList<>();
+    private final List<BlockPos> huts = new ArrayList<>();
 
     Scene(ServerLevel level) {
         this.level = level;
@@ -98,6 +100,16 @@ final class Scene {
             }
             buildPond(site.offset(-20, 0, -20));
             buildWorkshop(site.offset(6, 0, -20));
+            for (int hut = 0; hut < 300; hut++) {
+                huts.add(site.offset(-57 + hut % 18 * 7, 12, -57 + hut / 18 * 7));
+            }
+            for (int heater = 0; heater < 8; heater++) {
+                heaters.add(site.offset(-28 + heater % 4 * 5, 3, 10 + heater / 4 * 10));
+                heaters.add(site.offset(9 + heater % 4 * 6, 3, 12 + heater / 4 * 12));
+            }
+            for (int heater = 0; heater < 4; heater++) {
+                heaters.add(site.offset(-18 + heater % 2 * 4, 3, -18 + heater / 2 * 4));
+            }
         }
         buildFactory(sites.get(0));
         buildLargePonds(sites.get(1));
@@ -351,6 +363,40 @@ final class Scene {
             if (level.getBlockEntity(pos) instanceof Container container) {
                 container.clearContent();
             }
+        }
+    }
+
+    /** Roofs above the fields and the pen, and below them 20 heaters for each player. Without both again if they are air. */
+    List<BlockPos> setGreenhouses(Block roof, Block heater) {
+        for (BlockPos site : sites) {
+            BlockPos.betweenClosed(site.offset(-30, 4, 6), site.offset(-11, 4, 25)).forEach(pos -> set(pos, roof));
+            BlockPos.betweenClosed(site.offset(6, 4, 6), site.offset(29, 4, 29)).forEach(pos -> set(pos, roof));
+        }
+        heaters.forEach(pos -> set(pos, heater));
+        return heaters;
+    }
+
+    /** Above everything else, 300 for each player, with 5 x 5 x 3 blocks of air. The heater is in the middle of the floor. */
+    List<BlockPos> setHuts(boolean there) {
+        for (BlockPos hut : huts) {
+            for (BlockPos pos : BlockPos.betweenClosed(hut.offset(-3, -1, -3), hut.offset(3, 3, 3))) {
+                boolean air = Math.abs(pos.getX() - hut.getX()) < 3
+                        && Math.abs(pos.getZ() - hut.getZ()) < 3
+                        && pos.getY() >= hut.getY()
+                        && pos.getY() < hut.getY() + 3;
+                set(pos, there && !air ? Blocks.STONE_BRICKS : Blocks.AIR);
+            }
+            set(hut, there ? Blocks.IRON_BLOCK : Blocks.AIR);
+        }
+        return huts;
+    }
+
+    /** Each player opens or closes a wall once per second. */
+    void changeHuts(int tick) {
+        if (tick % 2 == 0) {
+            BlockPos wall = huts.get(tick / 2 * 7 % huts.size()).offset(3, 1, 0);
+            boolean open = level.getBlockState(wall).isAir();
+            level.setBlockAndUpdate(wall, (open ? Blocks.STONE_BRICKS : Blocks.AIR).defaultBlockState());
         }
     }
 

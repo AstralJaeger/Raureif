@@ -13,6 +13,7 @@ final class Scenes {
             new Scene("bridge", LandScenes::bridge),
             new Scene("wall", MeadowScenes::wall),
             new Scene("greenhouse", MeadowScenes::greenhouse),
+            new Scene("heater", MeadowScenes::heater),
             new Scene("factory", MeadowScenes::factory));
 
     /** Only taken if somebody names it, for a title picture with shaders. */

@@ -64,15 +64,14 @@ class CropPlaceTest {
                     CropPlace dry = new CropPlace(plant, temperature, 1.2f, roofKeepsOutCold, 0);
                     CropPlace usual = new CropPlace(plant, temperature - HEAT, 1.2f, roofKeepsOutCold, 0);
                     CropPlace wet = dry.onWetSoil(HEAT);
-                    float least = 0;
                     for (Protection protection : Protection.values()) {
                         float speed = wet.speed(protection);
                         float expected = 1.25f * Math.max(dry.speed(protection), usual.speed(protection));
                         assertEquals(expected, speed, 1e-4f, name + ", " + protection);
-                        assertTrue(speed >= least, "more protection is never worse: " + name);
                         assertTrue(speed <= CropGrowth.fastest(plant) + 1e-4f, "faster than the fastest: " + name);
-                        least = speed;
                     }
+                    assertMoreIsNeverWorse(dry, name + ", dry");
+                    assertMoreIsNeverWorse(wet, name + ", wet");
                     assertEquals(wet.speed(Protection.OPEN_SKY), wet.speedInRain(), "no second bonus for rain: " + name);
                     assertEquals(1.25f * dry.speed(Protection.OPEN_SKY), dry.speedInRain(), 1e-4f, name);
                     assertRemedyFits(dry, name + ", dry");
@@ -80,6 +79,63 @@ class CropPlaceTest {
                 }
             }
         }
+    }
+
+    private static void assertMoreIsNeverWorse(CropPlace place, String name) {
+        Protection[][] less = {
+            {Protection.OPEN_SKY, Protection.ROOF},
+            {Protection.ROOF, Protection.HEATED_ROOF},
+            {Protection.ROOF, Protection.COOLED_ROOF},
+            {Protection.HEATED_ROOF, Protection.HEATED_GREENHOUSE},
+            {Protection.COOLED_ROOF, Protection.COOLED_GREENHOUSE},
+            {Protection.HEATED_ROOF, place.best(false)},
+            {Protection.COOLED_ROOF, place.best(false)},
+            {Protection.HEATED_GREENHOUSE, place.best(true)},
+            {Protection.COOLED_GREENHOUSE, place.best(true)},
+        };
+        for (Protection[] pair : less) {
+            assertTrue(
+                    place.speed(pair[0]) <= place.speed(pair[1]) + 1e-4f,
+                    "more protection is never worse: " + pair[0] + ", " + pair[1] + ", " + name);
+        }
+    }
+
+    /**
+     * Speeds in the middle of fall, the slowest time of the year: below a roof, with something warm, with something cold, and both of
+     * these below greenhouse glass.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "-60, 0, 1, 0, 1.5, 0", // the cold never matters with heat
+        "0, 0.5625, 1, 0.5625, 1.5, 0.5625",
+        "9.9, 1.17, 1.17, 1.17, 1.5, 1.17", // hardly too cold, so the open sky is enough
+        "12, 1.2, 1.2, 1.2, 1.5, 1.5", // mild, so each of them is enough
+        "24, 1, 1, 1, 1.5, 1.5",
+        "33, 1, 1, 1, 1.5, 1.5", // up to here, shade is enough
+        "33.1, 0.9975, 0.9975, 1, 0.9975, 1.5",
+        "48, 0.625, 0.625, 1, 0.625, 1.5", // a desert in summer
+        "90, 0, 0, 1, 0, 1.5",
+    })
+    void greenhouseGlassEndsTheSeasons(
+            float temperature, float roof, float warm, float cold, float warmGreenhouse, float coldGreenhouse) {
+        CropPlace place = new CropPlace(USUAL, temperature, 0.8f, true, 0);
+        assertEquals(roof, place.speed(Protection.ROOF), 1e-4f, "roof");
+        assertEquals(warm, place.speed(Protection.HEATED_ROOF), 1e-4f, "roof and heat");
+        assertEquals(cold, place.speed(Protection.COOLED_ROOF), 1e-4f, "roof and cold");
+        assertEquals(warmGreenhouse, place.speed(Protection.HEATED_GREENHOUSE), 1e-4f, "greenhouse glass and heat");
+        assertEquals(coldGreenhouse, place.speed(Protection.COOLED_GREENHOUSE), 1e-4f, "greenhouse glass and cold");
+        assertEquals(temperature > 33, place.needsCooling(), "needs something cold");
+        assertEquals(1.5f, place.speed(place.best(true)), 1e-4f, "with what it needs");
+    }
+
+    /** On wet farmland, a heatwave does no harm. So a greenhouse in plains needs no cooling then, and a dry one does. */
+    @Test
+    void heatwaveInAGreenhouse() {
+        CropPlace dry = new CropPlace(USUAL, 24 + HEAT, 1, true, 0);
+        assertEquals(Protection.COOLED_GREENHOUSE, dry.best(true));
+        CropPlace wet = dry.onWetSoil(HEAT);
+        assertEquals(Protection.HEATED_GREENHOUSE, wet.best(true));
+        assertEquals(1.5f * 1.25f, wet.speed(Protection.HEATED_GREENHOUSE), 1e-4f);
     }
 
     /** Bone meal follows the remedy, and must never be refused where the crop grows, or the other way round. */
@@ -93,7 +149,7 @@ class CropPlaceTest {
                     case NONE -> open > 0;
                     case ROOF, SHADE -> open == 0 && roof > 0;
                     case HEATED_ROOF -> open == 0 && roof == 0 && heated > 0;
-                    case HOPELESS -> heated == 0;
+                    case HOPELESS -> heated == 0 && place.speed(Protection.COOLED_ROOF) > 0;
                 };
         assertTrue(fits, remedy + " for " + name + ": " + open + ", " + roof + ", " + heated);
     }

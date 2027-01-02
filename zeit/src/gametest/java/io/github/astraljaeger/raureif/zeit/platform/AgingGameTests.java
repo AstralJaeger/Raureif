@@ -413,6 +413,11 @@ public final class AgingGameTests {
             session.set(pos.offset(2, 0, 2), Blocks.CHEST.defaultBlockState());
             session.age(pos, pos, 200);
             helper.assertFalse(session.level.getBlockState(pos).is(Blocks.STONE_BRICKS), "a chest keeps it");
+            // Neither are machines that do not need the blocks around them.
+            session.level.setBlock(pos, bricks, AgingRules.QUIETLY);
+            session.set(pos.offset(2, 0, 2), TestMachine.HARMLESS.get().defaultBlockState());
+            session.age(pos, pos, 200);
+            helper.assertFalse(session.level.getBlockState(pos).is(Blocks.STONE_BRICKS), "a harmless machine keeps it");
         }
         helper.succeed();
     }

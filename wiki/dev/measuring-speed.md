@@ -8,7 +8,7 @@ A server has 50 ms for each tick, and 300 mods that want a part of it. Raureif m
 
 - **The goal** is at most 0.5 ms per tick for the whole suite on average.
 - **Nothing else may run meanwhile,** and the server needs 5 GB of free memory. If the whole tick of the report is far longer than usual, the numbers are worth nothing. Only compare runs from the same computer that were made in turn, old and new code, and look first at how much two runs of the same code differ.
-- `-Pscenarios=snowfall,Hail` only measures situations with these words in their name, and `-Prepeat=3` measures all of them three times. `:benchmark:runSuite` leaves out the run without Raureif.
+- `-Pscenarios=snowfall,Hail` only measures situations with these words in their name, and `-Prepeat=3` measures all of them three times. `-Pminutes=2` makes each of them shorter than the usual 5 minutes. `:benchmark:runSuite` leaves out the run without Raureif.
 - An agent measures each method of Raureif that the game calls, such as a listener or a mixin. Of methods that are called very often, it only measures a random share, and it takes off the time of the clock itself. Work of Raureif between two ticks, such as for chunks that are loaded then, counts for the next one. The time of the whole tick is without it. Ticks with a garbage collection are left out and counted, because its time belongs to nobody.
 
 Milliseconds of Raureif per tick on 31 December 2026 (Apple M3 with other programs open, 5 GB for the server), before and after the step that made it faster. The average is from the third minute on, because the old code was still busy with the new season before that. The slowest 1% are from all five minutes. Travelling is only measured for one minute. Each number is from one run. Two runs of nearly the same code differed by up to 0.11 ms on average.
@@ -31,6 +31,17 @@ Milliseconds of Raureif per tick on 31 December 2026 (Apple M3 with other progra
 | With real mods: factory, rain | 1.46 | 1.04 | 8.7 | 3.9 |
 
 In dry weather, with players who stay where they are, the suite is about at the goal or below it. In rain, in snow and while players travel, it is above. That is accepted, because going lower would make snow slower to appear, or chunks arrive late.
+
+**Heaters and coolers,** measured alone on 2 January 2027 with 3,000 devices, each in a closed hut of its own. Each device looks around every 10 seconds, and the search for rooms goes on by at most 600 blocks per tick.
+
+| What happens | Average | Slowest |
+| --- | --- | --- |
+| Nothing changes | 0.05 | 0.4 |
+| Each of 10 players opens or closes a wall once per second | 0.04 | 0.2 |
+| 100 walls change per second | 0.11 | 3.6 |
+| All 3,000 rooms are found for the first time, for 40 seconds | 0.14 | 3.9 |
+
+The huts are also a situation of the benchmark, `-Pscenarios=3000`. There, in a world that is too large for the caches of the processor and with other programs open, they take 0.13 ms of a tick, and all of Kern 3.9 ms in its slowest tick.
 
 ## Before you make something faster
 

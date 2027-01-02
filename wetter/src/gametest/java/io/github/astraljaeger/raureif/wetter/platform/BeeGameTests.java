@@ -1,6 +1,7 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
@@ -279,6 +280,10 @@ public final class BeeGameTests {
                 session.set(session.hive.west(8), AIR);
                 session.set(session.hive.west(9), CAMPFIRE);
                 session.assertResting(true, "roof and campfire 9 blocks away");
+                session.device(session.hive.east(12), ClimateSource.cold(12));
+                session.assertResting(true, "roof and something cold");
+                session.device(session.hive.east(12), ClimateSource.warm(12));
+                session.assertResting(false, "roof and a heater 12 blocks away");
             }
         });
     }
@@ -788,6 +793,11 @@ public final class BeeGameTests {
             FillBiomeCommand.fill(level, from, to, biome).ifRight(error -> {
                 throw new IllegalStateException(error);
             });
+        }
+
+        void device(BlockPos at, ClimateSource... sources) {
+            restore.push(() -> ClimateApi.get().setSources(level, at));
+            ClimateApi.get().setSources(level, at, sources);
         }
 
         void set(BlockPos target, BlockState state) {

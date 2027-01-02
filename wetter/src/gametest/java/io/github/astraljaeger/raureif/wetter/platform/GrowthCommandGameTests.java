@@ -8,6 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -123,6 +125,28 @@ public final class GrowthCommandGameTests {
             // It does grow, so it must not say 0.0.
             session.setClimate("winter", 6.05f);
             session.assertAnswer(2, here("0.1", "6"), options("0.1", "1.0", "1.0"), text("advice.faster_with_roof"));
+        }
+        helper.succeed();
+    }
+
+    /** In the tests, yellow glass is greenhouse glass. */
+    @GameTest(template = TEMPLATE, skyAccess = true)
+    public static void knowsDevicesAndGreenhouseGlass(GameTestHelper helper) {
+        try (Session session = new Session(helper)) {
+            BlockPos roof = session.pos.above(5);
+            BlockPos device = session.pos.east(12);
+            session.device(device, ClimateSource.warm(12), ClimateSource.cold(12));
+            session.set(roof, Blocks.GLASS.defaultBlockState());
+            session.setClimate("winter", -13);
+            session.assertAnswer(100, here("1.0", "-13"), options("0.0", "0.0", "1.0"), text("advice.good"));
+            session.setClimate("summer", 80);
+            session.assertAnswer(100, here("1.0", "80"), options("0.0", "0.0", "0.0"), text("advice.good"));
+            session.set(roof, Blocks.YELLOW_STAINED_GLASS.defaultBlockState());
+            session.assertAnswer(150, here("1.5", "80"), options("0.0", "0.0", "0.0"), text("advice.good"));
+            session.setClimate("winter", -13);
+            session.assertAnswer(150, here("1.5", "-13"), options("0.0", "0.0", "1.5"), text("advice.good"));
+            session.device(device);
+            session.assertAnswer(0, here("0.0", "-13"), options("0.0", "0.0", "1.5"), text("advice.heated_roof"));
         }
         helper.succeed();
     }
@@ -355,6 +379,11 @@ public final class GrowthCommandGameTests {
                             level.getServer().createCommandSourceStack().withSuppressedOutput(),
                             "raureif season set " + season + " 19");
             TestClimate.fix(celsius);
+        }
+
+        void device(BlockPos at, ClimateSource... sources) {
+            restore.push(() -> ClimateApi.get().setSources(level, at));
+            ClimateApi.get().setSources(level, at, sources);
         }
 
         void set(BlockPos target, BlockState state) {

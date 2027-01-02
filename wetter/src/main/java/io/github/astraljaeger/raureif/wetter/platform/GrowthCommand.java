@@ -67,10 +67,12 @@ final class GrowthCommand {
         CropPlace place = OutdoorGrowth.place(climate, level, pos, feet, plant);
         float open = place.speed(Protection.OPEN_SKY);
         float roof = place.speed(Protection.ROOF);
-        float heated = place.speed(Protection.HEATED_ROOF);
         boolean hasRoof = climate.isSheltered(level, pos);
-        boolean hasHeat = hasRoof && climate.hasHeatSourceNearby(level, pos, CropGrowth.HEAT_RADIUS);
-        Protection protection = hasHeat ? Protection.HEATED_ROOF : hasRoof ? Protection.ROOF : Protection.OPEN_SKY;
+        boolean greenhouse = climate.hasGreenhouseRoof(level, pos);
+        float heated = place.speed(greenhouse ? Protection.HEATED_GREENHOUSE : Protection.HEATED_ROOF);
+        Protection protection = !hasRoof
+                ? Protection.OPEN_SKY
+                : OutdoorGrowth.hasWhatItNeeds(climate, level, pos, place) ? place.best(greenhouse) : Protection.ROOF;
         float now = place.speed(protection);
 
         send(source, "here", now, name, format(now), Math.round(place.temperature()));

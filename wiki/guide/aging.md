@@ -1,6 +1,6 @@
 # Aging blocks
 
-[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Outside, some stones slowly turn mossy where it is damp, or crack in frost and great heat. An axe makes them new, and honeycomb keeps them as they are.**
 
@@ -65,6 +65,6 @@ This is how long it takes on average until a block that can age has aged. Only h
 ## Always safe
 
 - **Chests, furnaces and everything else with a content** never change.
-- **Machines of other mods:** nothing within 8 blocks of them ages, because their structure could need exactly these blocks.
+- **Machines of other mods:** nothing within 8 blocks of them ages, because their structure could need exactly these blocks. The heaters and coolers of [Glut](heaters-and-coolers.md) do not count.
 - **Beside lava, pistons, observers, dispensers and droppers,** nothing ages, so cobblestone generators stay clean.
 - **If you remove Zeit,** mossy and cracked blocks stay as they are. They are ordinary blocks of the game.

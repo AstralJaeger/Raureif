@@ -1,7 +1,6 @@
 package io.github.astraljaeger.raureif.hitze.platform;
 
 import io.github.astraljaeger.raureif.hitze.api.SurroundingsEvent;
-import io.github.astraljaeger.raureif.hitze.domain.Comfort;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +56,12 @@ final class Place {
 
     /** Whether something hot is near. The search in the world is by far the slowest part, so it comes last. */
     boolean isHeated() {
-        return entity != null && others().hasHeatSource() || climate.hasHeatSourceNearby(level, pos, Comfort.HEAT_RADIUS);
+        return entity != null && others().hasHeatSource() || climate.isWarmed(level, pos);
+    }
+
+    /** Whether a device keeps the heat away. */
+    boolean isCooled() {
+        return climate.isCooled(level, pos);
     }
 
     private SurroundingsEvent others() {

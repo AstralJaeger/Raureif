@@ -22,8 +22,12 @@ import org.jetbrains.annotations.Nullable;
 @ApiStatus.Experimental
 @ApiStatus.NonExtendable
 public interface ClimateApi {
-    /** Largest radius {@link #hasHeatSourceNearby} accepts, in blocks. */
+    /** Largest radius {@link #hasHeatSourceNearby} accepts, and largest range of a device, in blocks. */
     int MAX_HEAT_RADIUS = 16;
+
+    /** Blocks between a heat source and what it warms, for everything in Raureif: crops, hives, animals, water and players. */
+    @ApiStatus.Experimental
+    int USUAL_HEAT_RADIUS = 8;
 
     /**
      * Condition while rain or snow falls somewhere in the dimension. Whether it reaches a position also depends on the
@@ -221,9 +225,67 @@ public interface ClimateApi {
     boolean isSheltered(ServerLevel level, BlockPos pos);
 
     /**
+     * Whether the roof above the position is greenhouse glass: a block from the tag {@code raureif_kern:greenhouse_glass}. Only the
+     * highest block above it counts, because that is the one that the sun shines through. Like {@link #isSheltered}, it never
+     * loads a chunk. New and not used by other mods yet, so it can still change.
+     */
+    @ApiStatus.Experimental
+    boolean hasGreenhouseRoof(ServerLevel level, BlockPos pos);
+
+    /**
+     * Whether something keeps the cold away from the position: a block that gives heat within {@value #USUAL_HEAT_RADIUS} blocks,
+     * see {@link #hasHeatSourceNearby}, or a device whose own range reaches it, see {@link #setSources}. Whether that is enough,
+     * for example without a roof, is up to who asks. New, so it can still change.
+     */
+    @ApiStatus.Experimental
+    boolean isWarmed(ServerLevel level, BlockPos pos);
+
+    /**
+     * Whether a device keeps the heat away from the position, see {@link #setSources}. No block of the game does that. Something
+     * warm and something cold do not cancel each other out: each only helps against one of them. New, so it can still change.
+     */
+    @ApiStatus.Experimental
+    boolean isCooled(ServerLevel level, BlockPos pos);
+
+    /**
+     * Says what a device at this position gives to its surroundings from now on, instead of what it gave before. Without any
+     * sources, it is off or gone. So an air conditioner gives something cold on one side and something warm on the other.
+     *
+     * <p>Soon after, Kern finds the room around the device, see {@link #room}. From then on, only places in this room count, if it is
+     * covered. Kern looks again by itself when a wall changes.
+     *
+     * <p>Kern does not save it, and forgets it when the chunk is unloaded. So a block entity calls this when it is loaded, when
+     * something changes, and without sources when it is removed. It may also do so every second. Nothing happens if the chunk is not
+     * loaded.
+     *
+     * <p>The block of a device must not be in the tag or data map {@code raureif_kern:heat_sources}, or it would always reach
+     * {@value #USUAL_HEAT_RADIUS} blocks in all directions too. Servers can leave out all devices of a mod, as they can for blocks.
+     */
+    @ApiStatus.Experimental
+    void setSources(ServerLevel level, BlockPos pos, ClimateSource... sources);
+
+    /**
+     * The room that the first source of the device at this position reaches. Null if it is not known yet, which takes about a second,
+     * or if there is no device.
+     */
+    @ApiStatus.Experimental
+    @Nullable
+    RoomInfo room(ServerLevel level, BlockPos pos);
+
+    /** Only for {@link ClimateDevice}: lets it look around every 10 seconds until it is over. */
+    @ApiStatus.Internal
+    void startDevice(ServerLevel level, BlockPos pos, ClimateDevice.Run device);
+
+    /** Only for {@link ClimateDevice}: lets it look around in the next tick too. */
+    @ApiStatus.Internal
+    void wakeDevice(ServerLevel level, ClimateDevice.Run device);
+
+    /**
      * Whether a block from the tag {@code raureif_kern:heat_sources} is within the radius, measured in a straight line
      * between block centres. The position itself counts, and walls do not matter. Blocks with a {@code lit} property
      * only count while lit.
+     *
+     * <p>Only for blocks. To know whether something keeps a place warm, ask {@link #isWarmed}, which also knows devices.
      *
      * <p>Chunks that are not loaded are skipped and never loaded.
      *

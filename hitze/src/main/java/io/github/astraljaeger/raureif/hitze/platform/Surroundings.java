@@ -58,7 +58,7 @@ final class Surroundings {
         Place place = at(player);
         float discomfort =
                 discomfort(place, climate.temperature(place.level(), place.pos()), place.hasRoof(), range, player.isOnFire());
-        return discomfort > 0 && isCooled(player) ? 0f : discomfort;
+        return discomfort > 0 && isSafeFromHeat(player) ? 0f : discomfort;
     }
 
     /** Where a player or an animal is, also with what other mods know. */
@@ -106,7 +106,8 @@ final class Surroundings {
 
     /**
      * What roof, heat sources and range mean, the same for players and animals. The search for a heat source only takes place
-     * if it is too cold without one. A heat source never makes it too hot, because nobody has to go closer than they like.
+     * if it is too cold without one. A heat source never makes it too hot, because nobody has to go closer than they like. For the
+     * same reason, something that cools is always enough against the heat.
      */
     private static float discomfort(Place place, float outside, boolean roof, ComfortRange range, boolean burning) {
         float felt = Comfort.felt(outside, roof, place.pos().getY());
@@ -115,15 +116,15 @@ final class Surroundings {
             float heated = Math.min(Comfort.nearHeat(felt), range.hottest());
             return Comfort.discomfort(heated, range.coldest(), range.hottest());
         }
-        return discomfort;
+        return discomfort > 0 && place.isCooled() ? 0f : discomfort;
     }
 
-    /** Without heat sources and water. */
+    /** Without heat sources, devices that cool and water. */
     static float felt(Place place, float outside) {
         return Comfort.felt(outside, place.hasRoof(), place.pos().getY());
     }
 
-    static boolean isCooled(ServerPlayer player) {
+    static boolean isSafeFromHeat(ServerPlayer player) {
         return player.isInWater() || player.hasEffect(MobEffects.FIRE_RESISTANCE);
     }
 }

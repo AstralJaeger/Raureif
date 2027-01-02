@@ -29,6 +29,7 @@ nav = [
     { "You" = [
       "guide/heat-and-cold.md",
       "guide/clothes.md",
+      "guide/heaters-and-coolers.md",
     ] },
     { "Farm and water" = [
       "guide/farming.md",

@@ -17,15 +17,18 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.locks.LockSupport;
 import java.util.stream.IntStream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
+import org.jetbrains.annotations.Nullable;
 
 /** Goes through all scenarios and measures each tick. The report is a page of Markdown. */
 final class Benchmark {
     private static final int MINUTE = 1_200;
 
     /** Minutes for each scenario. Chunks that are too far away for random ticks are looked at every five minutes. */
-    private static final int MINUTES = 5;
+    private static final int MINUTES = Integer.parseInt(setting("minutes", "5"));
 
     /** Ticks until all chunks are there, and until the water in them has stopped running. */
     private static final int LOAD = 3_000;
@@ -65,6 +68,10 @@ final class Benchmark {
     private final List<Scenario> scenarios = Scenario.named(setting("scenarios", ""));
     private final StringBuilder report = new StringBuilder();
     private final StringBuilder details = new StringBuilder();
+
+    /** Only with Raureif, and only while they are there. */
+    @Nullable
+    private Devices devices;
 
     private Phase phase;
     private int round;
@@ -143,6 +150,9 @@ final class Benchmark {
         scene.tickPlayers();
         if (phase != Phase.LOADING && is(Extra.PONDS)) {
             scene.useLargePonds(tick);
+        }
+        if (phase == Phase.MEASURING && is(Extra.HUTS)) {
+            scene.changeHuts(tick);
         }
     }
 
@@ -315,6 +325,15 @@ final class Benchmark {
         if (is(Extra.FACTORY)) {
             scene.lightFactory();
         }
+        if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
+            List<BlockPos> heaters =
+                    scene.setGreenhouses(Blocks.GLASS, is(Extra.CAMPFIRES) ? Blocks.CAMPFIRE : Blocks.IRON_BLOCK);
+            devices = hasRaureif && is(Extra.DEVICES) ? new Devices(scene.level, heaters) : null;
+        }
+        if (is(Extra.HUTS)) {
+            List<BlockPos> huts = scene.setHuts(true);
+            devices = hasRaureif ? new Devices(scene.level, huts) : null;
+        }
     }
 
     private void startEvent() {
@@ -326,6 +345,16 @@ final class Benchmark {
     private void clean() {
         if (is(Extra.FACTORY)) {
             scene.emptyFactory();
+        }
+        if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
+            scene.setGreenhouses(Blocks.AIR, Blocks.AIR);
+        }
+        if (is(Extra.HUTS)) {
+            scene.setHuts(false);
+        }
+        if (devices != null) {
+            devices.remove();
+            devices = null;
         }
         if (is(Extra.TRAVEL)) {
             scene.goHome();
@@ -434,6 +463,9 @@ final class Benchmark {
         minutes.forEach(minute -> details.append(String.format(Locale.ROOT, " %.3f", minute.average())));
         details.append("\n- While chunks are brought up to date after the change of the season, before all this: ")
                 .append(settling).append('\n');
+        if (devices != null) {
+            details.append(devices.describe());
+        }
         slow.forEach(text -> details.append("- Slow ").append(text).append('\n'));
         details.append("\n| Mod | Average | Slowest 1% | Slowest |\n| --- | --- | --- | --- |\n");
         mods.forEach((mod, ticks) -> {

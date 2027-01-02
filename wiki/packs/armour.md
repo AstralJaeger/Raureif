@@ -1,6 +1,6 @@
 # Protection of armour
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Hitze lets players stand more cold or heat with [linings and leather armour](../guide/clothes.md). To give any other armour protection of its own, put a file at `data/raureif_hitze/data_maps/item/protection.json` in a datapack. Four pieces like these are enough for a blizzard in snowy plains and a heatwave in a desert:
 

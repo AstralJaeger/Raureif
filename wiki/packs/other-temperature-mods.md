@@ -1,6 +1,6 @@
 # Hitze next to other temperature mods
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2, Raureif: Brücke Cold Sweat 0.1.0-alpha.1 on Minecraft 1.21.1
 
 With `exposure.mode` at `AUTO`, players do not feel the heat and cold of Hitze if one of these mods is installed on the server:
 

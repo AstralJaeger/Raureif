@@ -54,6 +54,14 @@ final class KernEvents {
         return ClimateApi.get().isSheltered(level, pos);
     }
 
+    static boolean isWarmed(ServerLevel level, BlockPos pos) {
+        return ClimateApi.get().isWarmed(level, pos);
+    }
+
+    static boolean isCooled(ServerLevel level, BlockPos pos) {
+        return ClimateApi.get().isCooled(level, pos);
+    }
+
     static boolean hasHeatSource(ServerLevel level, BlockPos pos, int radius) {
         return ClimateApi.get().hasHeatSourceNearby(level, pos, radius);
     }

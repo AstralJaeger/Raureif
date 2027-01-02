@@ -1,5 +1,6 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
@@ -24,7 +25,7 @@ final class BucketListener {
                             Component.translatableWithFallback(
                                     "message.raureif_wetter.frozen_water",
                                     "Frozen. A heat source within %s blocks thaws it.",
-                                    WaterIce.HEAT_RADIUS),
+                                    ClimateApi.USUAL_HEAT_RADIUS),
                             true);
         }
     }

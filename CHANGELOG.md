@@ -2,6 +2,14 @@
 
 Each release has a heading `## <module> <version>`, which the release workflow uses for the release notes.
 
+## kern 0.1.0-alpha.3
+
+- Everything that the heaters and coolers of Raureif: Glut need, and that other mods can use for theirs: a thermostat, a range of up to 16 blocks, one or two sides, and rooms.
+- The heat and cold of such devices stop at walls, if there are walls and a roof on all sides. Campfires, lava and machines of other mods warm everything within 8 blocks as before.
+- Mods can ask whether something keeps the cold or the heat away from a place, for the room around a device, and how much power it needs. These parts of the API are experimental.
+- Packs can make any glass greenhouse glass with the block tag `raureif_kern:greenhouse_glass`.
+- The setting `heat.ignoredMods` also counts for devices.
+
 ## kern 0.1.0-alpha.2
 
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
@@ -62,6 +70,11 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - If a newer version of Create does not fit, it switches itself off with one line in the log, and the game goes on.
 - On a server, only the server needs it.
 
+## bruecke-kubejs 0.1.0-alpha.2
+
+- `Raureif.hasHeatSource(level, place)` also knows devices that heat, and the new `Raureif.isCooled(level, place)` those that cool. With a distance, `hasHeatSource` only looks for blocks, as before.
+- It needs Kern 0.1.0-alpha.3.
+
 ## bruecke-kubejs 0.1.0-alpha.1
 
 - First version, for KubeJS 2101.7.2 build 368 and later for Minecraft 1.21.1. It needs Kern and KubeJS, and works with each of Wetter, Hitze, Wasser, Dunst and Zeit that is installed.
@@ -72,6 +85,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 ## dunst 0.1.0-alpha.2
 
 - The Vibration Chamber of Applied Energistics 2 gives off smoke while it burns, as much as 4 furnaces.
+- The heater and the cooler of Raureif: Glut give off a little smoke while they burn, 0.3 per minute.
 
 ## dunst 0.1.0-alpha.1
 
@@ -90,6 +104,20 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Mods that only know Kern can ask it whether acid rain falls on a place.
 - Dunst adds no blocks or items, so you can remove it from a world at any time.
 - Dunst must be installed on both the server and every client. It works with Kern alone, and together with Wetter, Hitze and Wasser.
+
+## glut 0.1.0-alpha.1
+
+- First version, for everybody who wants to keep a house, a barn or a greenhouse warm or cool, with blocks that look as if they belonged to the game.
+- The Brick Heater is two blocks high and warms a room, up to 10 blocks far. The Swamp Cooler is two blocks long, with a cold side and a hot one, and belongs into a wall.
+- Both burn everything that burns in a furnace, but much more slowly: a stack of coal is enough for a season. They only burn while it is cold or hot enough outside. A right click sets from when on, as on a repeater, and redstone switches them off. Hoppers can fill them.
+- Without walls and a roof all around, they burn three times as fast. Right-click while sneaking to see the room, or where it is open.
+- Below Greenhouse Glass and with a heat source, or something that cools where it is very hot, crops grow at 1.5 times the usual speed in every season. Heaters reach 16 blocks there.
+- It needs Kern. Without Wetter and Hitze, nobody needs it.
+
+## hitze 0.1.0-alpha.2
+
+- The heaters and coolers of Raureif: Glut and of other mods help players, and animals below a roof. `/raureif warmth` says so too.
+- It needs Kern 0.1.0-alpha.3.
 
 ## hitze 0.1.0-alpha.1
 
@@ -155,7 +183,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 ## wetter 0.1.0-alpha.2
 
+- The heaters of Raureif: Glut and of other mods count as heat sources for crops, hives and ice, as far as they reach. Below a roof, coolers let crops grow where it is too hot, and bone meal works there too.
+- Below greenhouse glass and with the heat or the cooling that it needs, a crop grows at least 1.5 times as fast as usual in every season. Such glass also keeps out a frost.
 - When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
+- It needs Kern 0.1.0-alpha.3.
 
 ## wetter 0.1.0-alpha.1
 
@@ -204,6 +235,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Leaves show hoarfrost where it is below 0 °C, also those of other mods. It is only on the screen, and players can turn it off.
 - Servers can change the slowdown with the setting `growth.slowdown`, or restore vanilla growth and bone meal by turning off `growth.enabled`.
 - Needs Raureif: Kern.
+
+## zeit 0.1.0-alpha.2
+
+- Stones also age close to the heaters and coolers of Raureif: Glut. Packs can name other machines that keep nothing new, with the block tag `raureif_zeit:harmless_machines`.
 
 ## zeit 0.1.0-alpha.1
 

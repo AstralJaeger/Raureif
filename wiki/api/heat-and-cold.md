@@ -1,6 +1,6 @@
 # Heat and cold
 
-[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Hitze 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Hitze has an API of its own, `raureif_hitze-api`. It tells you how cold or hot a player is. It is experimental and can still change. Check that `raureif_hitze` is loaded before you use it.
 
@@ -14,7 +14,7 @@ Hitze has an API of its own, `raureif_hitze-api`. It tells you how cold or hot a
 | Protect a player from cold and heat | `ComfortRangeEvent`, or the data map [`raureif_hitze:protection`](../packs/armour.md) |
 | Shelter or warm somebody without a block, such as in a vehicle | `SurroundingsEvent` |
 | Show it on a client | `ExposureApi.get().clientExposure()`, in steps of 5 |
-| Make a place warmer or colder | `ClimateApi.get().registerModifier` of Kern, or an entry for your block as a [heat source](../packs/heat-sources.md) |
+| Make a place warmer or colder | `ClimateApi.get().registerModifier` of Kern, an entry for your block as a [heat source](../packs/heat-sources.md), or a [device](devices.md) that heats or cools |
 
 ```java
 // In the constructor of your mod, if Hitze is loaded: NeoForge.EVENT_BUS.register(ExposureExample.class);

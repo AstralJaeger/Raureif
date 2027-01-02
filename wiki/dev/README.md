@@ -22,6 +22,7 @@ How Raureif is built, and how your mod can work with it. If you only want to pla
 - [Conditions](../api/conditions.md): states of a dimension, such as a heatwave, and how to add one
 - [Weather events](../api/weather-events.md): follow or prevent them, and protect crops from hail
 - [Heat and cold](../api/heat-and-cold.md): what a player feels, and how to protect somebody
+- [Heaters and coolers](../api/devices.md): devices of your mod that warm or cool a place
 - [Limited water](../api/limited-water.md): whether water renews, and how to protect it
 - [Smoke and air](../api/air.md): how the air is, and machines and filters of your mod
 - [Aging of blocks](../api/aging.md): what a block turns into, and how to protect a place

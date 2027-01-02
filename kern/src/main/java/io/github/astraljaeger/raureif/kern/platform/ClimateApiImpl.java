@@ -2,7 +2,10 @@ package io.github.astraljaeger.raureif.kern.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateCondition;
+import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.ClimateModifier;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
+import io.github.astraljaeger.raureif.kern.api.RoomInfo;
 import io.github.astraljaeger.raureif.kern.api.HudLine;
 import io.github.astraljaeger.raureif.kern.api.PlaceCondition;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
@@ -16,10 +19,13 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -33,6 +39,10 @@ public final class ClimateApiImpl implements ClimateApi {
     private static final LastLevel<Boolean> SEASONAL =
             new LastLevel<>(level -> level.dimensionTypeRegistration().is(KernMod.HAS_SEASONS));
 
+    /** Glass below which heaters reach further, and crops need less against the cold. */
+    static final TagKey<Block> GREENHOUSE_GLASS =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(KernMod.ID, "greenhouse_glass"));
+
     private static final RecentOffsets YEAR = new RecentOffsets();
 
     private final Map<ResourceLocation, ClimateModifier> modifiers = new LinkedHashMap<>();
@@ -43,6 +53,7 @@ public final class ClimateApiImpl implements ClimateApi {
     static void forget() {
         SEASONAL.forget();
         KernMod.LAST_CONDITIONS.forget();
+        KernMod.SOURCES.forget();
     }
 
     @Override
@@ -151,15 +162,29 @@ public final class ClimateApiImpl implements ClimateApi {
 
     @Override
     public boolean isSheltered(ServerLevel level, BlockPos pos) {
-        LevelChunk chunk = level.getChunkSource()
+        LevelChunk chunk = chunk(level, pos);
+        return chunk != null && roof(level, chunk, pos) > pos.getY();
+    }
+
+    @Override
+    public boolean hasGreenhouseRoof(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = chunk(level, pos);
+        int roof = chunk == null ? pos.getY() : roof(level, chunk, pos);
+        return roof > pos.getY() && chunk.getBlockState(pos.atY(roof)).is(GREENHOUSE_GLASS);
+    }
+
+    @Nullable
+    private static LevelChunk chunk(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource()
                 .getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-        if (chunk == null) {
-            return false;
-        }
+    }
+
+    /** Height of the highest block in the column of a position that keeps off the rain. Never above it if there is none. */
+    private static int roof(ServerLevel level, LevelChunk chunk, BlockPos pos) {
         // The chunk returns the highest matching block itself, while Level.getHeight returns the one above it.
         // For an empty column that is one below the world, which must not shelter a position even further down.
         int highest = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-        return highest > pos.getY() && highest >= level.getMinBuildHeight();
+        return highest >= level.getMinBuildHeight() ? highest : Integer.MIN_VALUE;
     }
 
     @Override
@@ -173,6 +198,38 @@ public final class ClimateApiImpl implements ClimateApi {
     @Override
     public boolean isHeatSource(BlockState state) {
         return HeatSources.givesHeat(state);
+    }
+
+    @Override
+    public boolean isWarmed(ServerLevel level, BlockPos pos) {
+        // Devices first, because the search for blocks takes much longer.
+        return KernMod.SOURCES.of(level).reach(pos, true) || HeatSources.isNearby(level, pos, USUAL_HEAT_RADIUS);
+    }
+
+    @Override
+    public boolean isCooled(ServerLevel level, BlockPos pos) {
+        return KernMod.SOURCES.of(level).reach(pos, false);
+    }
+
+    @Override
+    @Nullable
+    public RoomInfo room(ServerLevel level, BlockPos pos) {
+        return KernMod.SOURCES.of(level).room(pos);
+    }
+
+    @Override
+    public void startDevice(ServerLevel level, BlockPos pos, ClimateDevice.Run device) {
+        KernMod.SOURCES.of(level).clock.start(pos, device);
+    }
+
+    @Override
+    public void wakeDevice(ServerLevel level, ClimateDevice.Run device) {
+        KernMod.SOURCES.of(level).clock.wake(device);
+    }
+
+    @Override
+    public void setSources(ServerLevel level, BlockPos pos, ClimateSource... sources) {
+        KernMod.SOURCES.of(level).set(level, pos, sources);
     }
 
     @Override

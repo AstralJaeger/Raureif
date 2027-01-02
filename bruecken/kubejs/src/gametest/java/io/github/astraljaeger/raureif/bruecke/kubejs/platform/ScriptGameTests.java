@@ -13,6 +13,7 @@ import io.github.astraljaeger.raureif.hitze.api.ExposureDamageEvent;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStage;
 import io.github.astraljaeger.raureif.hitze.api.ExposureStageChangedEvent;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.Season;
 import io.github.astraljaeger.raureif.kern.api.SeasonInfo;
 import io.github.astraljaeger.raureif.wasser.api.DroughtEndedEvent;
@@ -259,6 +260,10 @@ public final class ScriptGameTests {
             session.run("raureif event stop");
             session.set(pos.above(4), Blocks.GLASS.defaultBlockState());
             session.set(pos.east(7), Blocks.MAGMA_BLOCK.defaultBlockState());
+            BlockPos device = pos.east(40).above(12);
+            session.later(() -> ClimateApi.get().setSources(session.level, device));
+            session.level.getChunk(device); // the device needs it
+            ClimateApi.get().setSources(session.level, device, ClimateSource.warm(12), ClimateSource.cold(12));
             session.write("""
                     ItemEvents.rightClicked('minecraft:stick', e => {
                       const l = e.level, p = e.player
@@ -268,6 +273,8 @@ public final class ScriptGameTests {
                       add('places', [p, p.block, p.blockPosition(), [p.x, p.y, p.z], p.position()].map(x => Raureif.temperature(l, x) == Raureif.temperature(l, p)).join())
                       add('roof', Raureif.isSheltered(l, p) + ' ' + Raureif.isSheltered(l, p.block.offset(2, 0, 0)))
                       add('heat', [Raureif.hasHeatSource(l, p), Raureif.hasHeatSource(l, p, 6), Raureif.hasHeatSource(l, p, 16)].join())
+                      const far = p.block.offset(40, 0, 0)
+                      add('devices', [Raureif.hasHeatSource(l, far), Raureif.hasHeatSource(l, far, 16), Raureif.isCooled(l, far), Raureif.isCooled(l, p)].join())
                       add('weather', Raureif.weather(l))
                       add('start', Raureif.startWeather(l, 'hail'))
                       add('now', [Raureif.weather(l).type, Raureif.weather(l).running, Raureif.weather(l).startsIn, Raureif.weather(l).endsIn > 0].join())
@@ -293,6 +300,7 @@ public final class ScriptGameTests {
                     "places: true,true,true,true,true",
                     "roof: true false",
                     "heat: true,false,true",
+                    "devices: true,false,true,false",
                     "weather: null",
                     "start: true",
                     "now: hail,true,0,true",
@@ -366,6 +374,7 @@ public final class ScriptGameTests {
         running.put("Raureif.hasHeatSource(e.level, e.player, 17)", "Expected a number from 0 to 16, but got 17");
         running.put("Raureif.hasHeatSource(e.level, e.player, -1)", "from 0 to 16");
         running.put("Raureif.hasHeatSource(e.level, e.player, null)", "Expected a number, but got null");
+        running.put("Raureif.isCooled(e.level, null)", "Expected a place");
         running.put("Raureif.startWeather(e.level, 'rain')", "Expected the name of a weather event");
         running.put("Raureif.startWeather(e.level, null)", "but got null");
         running.put("Raureif.startWeather(e.level, 'hail', 'yes')", "Expected true or false, but got 'yes'");
@@ -625,10 +634,10 @@ public final class ScriptGameTests {
                     session.click(player, "minecraft:compass"),
                     "It is " + Math.round(ClimateApi.get().temperature(session.level, pos)) + " °C here",
                     "compass");
-            helper.assertValueEqual(session.click(player, "minecraft:flower_pot"), "Roof: no, heat: no", "in the open");
+            helper.assertValueEqual(session.click(player, "minecraft:flower_pot"), "Roof: no, heat: no, cooler: no", "in the open");
             session.set(pos.above(3), Blocks.GLASS.defaultBlockState());
             session.set(pos.east(2), Blocks.MAGMA_BLOCK.defaultBlockState());
-            helper.assertValueEqual(session.click(player, "minecraft:flower_pot"), "Roof: yes, heat: yes", "in a greenhouse");
+            helper.assertValueEqual(session.click(player, "minecraft:flower_pot"), "Roof: yes, heat: yes, cooler: no", "in a greenhouse");
             session.assertNoErrors("of the examples");
         }
         helper.succeed();
