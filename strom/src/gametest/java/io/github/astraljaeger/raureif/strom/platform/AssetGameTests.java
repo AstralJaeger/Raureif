@@ -2,7 +2,8 @@ package io.github.astraljaeger.raureif.strom.platform;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.astraljaeger.raureif.strom.domain.Verdict;
+import io.github.astraljaeger.raureif.kern.api.RoomState;
+import io.github.astraljaeger.raureif.kern.api.Verdict;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -78,7 +79,7 @@ public final class AssetGameTests {
         for (Verdict verdict : Verdict.values()) {
             needed.add("screen.raureif_strom.verdict." + verdict.name().toLowerCase(Locale.ROOT));
         }
-        for (Reading.Room room : Reading.Room.values()) {
+        for (RoomState room : RoomState.values()) {
             needed.add("screen.raureif_strom.room." + room.name().toLowerCase(Locale.ROOT));
         }
         for (String name : new String[] {"electric_heater", "air_conditioner"}) {

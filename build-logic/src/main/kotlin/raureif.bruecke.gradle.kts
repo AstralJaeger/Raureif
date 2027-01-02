@@ -41,6 +41,8 @@ pinned.forEach { dependencies.add(otherModFile.name, it.coordinates) }
 configurations.runtimeClasspath { extendsFrom(otherModFile, featureRuntime) }
 listOf(sourceSets.main.get(), sourceSets["gametest"]).forEach { sources ->
     configurations[sources.compileOnlyConfigurationName].extendsFrom(otherModFile)
+    // The libraries that the other mod brings inside of its file, because its classes are made from them.
+    dependencies.add(sources.compileOnlyConfigurationName, librariesInside(otherModFile))
     oldestFeatures.forEach { (feature, oldest) ->
         dependencies.add(
             sources.compileOnlyConfigurationName,
@@ -48,8 +50,6 @@ listOf(sourceSets.main.get(), sourceSets["gametest"]).forEach { sources ->
         )
     }
 }
-// Tests may also need the libraries that the other mod brings inside of its file.
-dependencies.add(sourceSets["gametest"].compileOnlyConfigurationName, librariesInside(otherModFile))
 oldestFeatures.forEach { (feature, oldest) ->
     dependencies.add(featureRuntime.name, oldest?.let { released(feature, "raureif_$feature", it) } ?: project(":$feature"))
 }

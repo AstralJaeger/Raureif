@@ -15,8 +15,9 @@ Quest mods can use these advancements, and your own ones can use the same trigge
 | `raureif_wasser` | `raureif/last_drop`, `raureif/rain_at_last` |
 | `raureif_dunst` | `raureif/sour_weather`, `raureif/breathe_again` |
 | `raureif_zeit` | `raureif/tooth_of_time`, `raureif/forever_young` |
+| `raureif_bruecke_create` | `raureif/friction_heater`, `raureif/mechanical_cooler` |
 
-- **Chat:** only greenhouse, animals, linings, campfire and those of Glut, Strom and Warte are announced to everybody, because all players get a season at once. The game rule `announceAdvancements` turns that off too.
+- **Chat:** only greenhouse, animals, linings, campfire and those of Glut, Strom, Warte and Brücke Create are announced to everybody, because all players get a season at once. The game rule `announceAdvancements` turns that off too.
 - **In a world that is older than these advancements,** players get the current season when they join, and the others when they come.
 - **To have no tab,** use a datapack with only this `pack.mcmeta`. The triggers and the recipe book stay as they are:
 

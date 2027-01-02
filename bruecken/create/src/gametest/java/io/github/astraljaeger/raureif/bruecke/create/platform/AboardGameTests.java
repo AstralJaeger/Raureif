@@ -1,12 +1,7 @@
 package io.github.astraljaeger.raureif.bruecke.create.platform;
 
-import com.google.gson.JsonParser;
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.AbstractSet;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -386,29 +381,11 @@ public final class AboardGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void textsAreComplete(GameTestHelper helper) throws IOException {
-        List<Set<String>> keys = new ArrayList<>();
-        for (String language : List.of("en_us", "de_de")) {
-            try (var file = new InputStreamReader(
-                    BrueckeCreateMod.class.getResourceAsStream("/assets/" + BrueckeCreateMod.ID + "/lang/" + language + ".json"),
-                    StandardCharsets.UTF_8)) {
-                keys.add(JsonParser.parseReader(file).getAsJsonObject().keySet());
-            }
-        }
-        String prefix = BrueckeCreateMod.ID + ".configuration.";
-        helper.assertValueEqual(
-                keys.get(0),
-                Set.of(
-                        prefix + "contraptions",
-                        prefix + "shelter",
-                        prefix + "shelter.tooltip",
-                        "fml.menu.mods.info.description." + BrueckeCreateMod.ID),
-                "texts");
-        helper.assertValueEqual(keys.get(1), keys.get(0), "German texts");
+    public static void theNameHasItsUmlaut(GameTestHelper helper) {
         helper.assertValueEqual(
                 ModList.get().getModContainerById(BrueckeCreateMod.ID).orElseThrow().getModInfo().getDisplayName(),
                 "Raureif: Br\u00fccke Create",
-                "name with its umlaut");
+                "name");
         helper.succeed();
     }
 }

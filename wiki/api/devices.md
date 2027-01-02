@@ -4,7 +4,7 @@
 
 If a block of your mod is simply hot, such as a stove, [an entry as a heat source](../packs/heat-sources.md) is enough. It then warms everything within 8 blocks. A device can do more: cool, reach up to 16 blocks, work on two sides, have a thermostat, and warm a room up to its walls. Crops, hives, animals, water and players follow, without knowing your mod.
 
-All of this is experimental and can still change. [Glut](../guide/heaters-and-coolers.md) and [Strom](../guide/electric-heating.md) are made with it, and a Brücke can use it for a heater in the style of another mod.
+All of this is experimental and can still change. [Glut](../guide/heaters-and-coolers.md) and [Strom](../guide/electric-heating.md) are made with it, and so are the [heater and the cooler for Create](../guide/with-create.md#a-heater-and-a-cooler-that-run-on-rotation).
 
 ## A whole device
 
@@ -76,8 +76,10 @@ public final class AirConditionerExample implements ClimateDevice.Supply {
 
 - **`left()`** is what you have stored, and **`use(amount)`** takes what was used. How many watts one unit of your energy is, is up to you. Strom takes 200 W for 1 FE per tick.
 - **`rated`** is the most that it draws, and **`factor`** how much heat it moves with each watt: 1 for a heater, 3 for the air conditioner of Strom.
+- **For something that nobody can store,** such as a shaft that turns, `PowerSupply.steady(isOn, watts)` is the whole supply. What the room does not need is lost.
 - **The target is the temperature in the room** and not outside.
-- **`drawn()`, `needed()` and `reached()`** are for your screen: what it draws, what the room needs, and how warm or cold it gets.
+- **`drawn()`, `needed()` and `reached()`** are for your screen: what it draws, what the room needs, and how warm or cold it gets. `wanted()` is what it would draw if it could, and leaves out what other devices in the room do.
+- **`verdict()`** says whether it is enough, and if not, why: too little power, a device that is too weak, or an open room. **`room()`** says whether the room is closed. Both only on the server, so send them to your screen. Later versions can have more of them.
 - **Call `onEnergy()`** when energy has come in, or a new cable would only help after 10 seconds. It is cheap.
 - **Save your energy after `device.save`,** because that takes what it has used until now.
 - **If it is too weak, that counts.** Below 10 °C, or above 30 °C for cooling, `isWarmed` and `isCooled` are false. Devices in one closed room add up.

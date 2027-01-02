@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater"
+    },
+    "facing=north,lit=true,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater_on"
+    },
+    "facing=north,lit=false,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted"
+    },
+    "facing=north,lit=true,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted"
+    },
+    "facing=east,lit=false,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater",
+      "y": 90
+    },
+    "facing=east,lit=true,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater_on",
+      "y": 90
+    },
+    "facing=east,lit=false,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 90
+    },
+    "facing=east,lit=true,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 90
+    },
+    "facing=south,lit=false,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater",
+      "y": 180
+    },
+    "facing=south,lit=true,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater_on",
+      "y": 180
+    },
+    "facing=south,lit=false,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 180
+    },
+    "facing=south,lit=true,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 180
+    },
+    "facing=west,lit=false,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater",
+      "y": 270
+    },
+    "facing=west,lit=true,powered=false": {
+      "model": "raureif_bruecke_create:block/friction_heater_on",
+      "y": 270
+    },
+    "facing=west,lit=false,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 270
+    },
+    "facing=west,lit=true,powered=true": {
+      "model": "raureif_bruecke_create:block/friction_heater_lifted",
+      "y": 270
+    }
+  }
+}

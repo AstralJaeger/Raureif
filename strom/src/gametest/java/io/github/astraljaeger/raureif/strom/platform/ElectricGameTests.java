@@ -1,8 +1,8 @@
 package io.github.astraljaeger.raureif.strom.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
+import io.github.astraljaeger.raureif.kern.api.Verdict;
 import io.github.astraljaeger.raureif.strom.domain.Energy;
-import io.github.astraljaeger.raureif.strom.domain.Verdict;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

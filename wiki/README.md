@@ -38,7 +38,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Weite | [Larger biomes](guide/larger-biomes.md) | How new worlds differ, where you begin, how far away deserts, snow and jungles are, and what happens with maps |
 | Wege | [Ancient roads](guide/ancient-roads.md) | Broken bridges, pieces of path, and what their signs say |
 | Brücke Cold Sweat | [With Cold Sweat](guide/other-temperature-mods.md#with-cold-sweat) | Seasons and weather in Cold Sweat, and how to survive winter there |
-| All | [With Create](guide/with-create.md) | Water wheels, Blaze Burners, pumps, and how to stay warm in a train |
+| All | [With Create](guide/with-create.md) | A heater and a cooler that run on rotation, water wheels, Blaze Burners, pumps, and how to stay warm in a train |
 | All | [With Mekanism](guide/with-mekanism.md) | MekaSuit, heaters and generators |
 | All | [With Immersive Engineering](guide/with-immersive-engineering.md) | Ovens, the Diesel Generator and electric furnaces |
 | All | [Advancements](guide/advancements.md) | How to earn them |

@@ -8,6 +8,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - The heat and cold of such devices stop at walls, if there are walls and a roof on all sides. Campfires, lava and machines of other mods warm everything within 8 blocks as before.
 - Devices can draw as much power as their room really needs. If they are too weak, the room does not get warm or cool enough, and crops, bees, ice, players and animals notice it. Several devices in a closed room help each other.
 - Mods can ask whether something keeps the cold or the heat away from a place and how warm or cool it makes it, for the room around a device, and how much power it needs. These parts of the API are experimental.
+- Mods can build a device for something that cannot be stored, such as a shaft that turns, and ask whether a device is enough for its room. These parts of the API are experimental.
 - Packs can make any glass greenhouse glass with the block tag `raureif_kern:greenhouse_glass`.
 - The setting `heat.ignoredMods` also counts for devices. They then use neither fuel nor energy, and say why.
 - The Vibration Chamber of Applied Energistics 2 is a heat source while it burns.
@@ -59,6 +60,16 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Servers can switch it off with the setting `cold_sweat.temperature`.
 - If a newer version of Cold Sweat does not fit, it switches itself off with one line in the log, and Cold Sweat uses its own temperature.
 - On a server, only the server needs it.
+
+## bruecke-create 0.1.0-alpha.2
+
+- **The Friction Heater and the Mechanical Cooler** run on rotation. The faster the shaft turns, the larger and colder a room can be. One SU is worth as much as with the motors of Create Crafts & Additions, and FE as much as in Raureif: Strom.
+- Goggles show the temperature in the room and outside, whether the room is closed, and at how many RPM it is enough. The value box on top sets the temperature.
+- Redstone lifts the brake pads, and the machine then takes no stress.
+- Both are made with andesite casing, before brass.
+- **Every player needs this mod now,** and not only the server.
+- It also has something to do without Hitze.
+- It needs Kern 0.1.0-alpha.2.
 
 ## bruecke-create 0.1.0-alpha.1
 
