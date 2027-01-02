@@ -98,7 +98,7 @@ public final class EventWarningGameTests {
 
     /** In a class file, a name ends with something that is not a letter. */
     private static final Pattern CLIENT_CLASS = Pattern.compile("net/minecraft/client/|net/neoforged/neoforge/client/"
-            + "|platform/(BlizzardOnScreen|CameraSound|EventHud|EventSky|FrostedLeaves|HailOnScreen|HoarFrostOnScreen|SnowOnScreen"
+            + "|platform/(BlizzardOnScreen|CameraSound|EventHud|EventSky|FrostedLeaves|HailOnScreen|HoarFrostOnScreen|RealCats|SnowOnScreen"
             + "|WetterClient)(?![A-Za-z])");
 
     private EventWarningGameTests() {}
@@ -797,6 +797,8 @@ public final class EventWarningGameTests {
                         "HoarFrostOnScreen",
                         "HoarFrostOnScreen$LastPlace",
                         "HoarFrostOnScreen$Leaves",
+                        "RealCats",
+                        "RealCats$Look",
                         "SnowOnScreen",
                         "WetterClient"), "classes that use the client");
         helper.succeed();

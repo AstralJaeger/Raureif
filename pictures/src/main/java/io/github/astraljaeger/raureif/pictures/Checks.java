@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.pictures;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 import java.util.function.Predicate;
 
 /**
@@ -347,5 +348,29 @@ final class Checks {
                 .atLeast("part of its board in the picture", inside / (double) brightness.length, 0.999)
                 .atLeast("dark part of it, which is the text", dark, 0.03)
                 .atMost("dark part of it", dark, 0.45);
+    }
+
+    /**
+     * Both cats look the same as two cats of the game with the right coat, apart from a white spot and an eye.
+     *
+     * @param before with these coats
+     * @param after with other coats, but with the right names
+     */
+    static Findings realCats(Picture before, Picture after, Picture.Part findus, Picture.Part aristoteles) {
+        IntBinaryOperator brighter = (was, is) -> (int) (Picture.brightness(is) - Picture.brightness(was));
+        IntBinaryOperator isSpot = (was, is) -> brighter.applyAsInt(was, is) >= 50 && Picture.saturation(is) < 60 ? 1 : 0;
+        IntBinaryOperator isLost = (was, is) -> isYellow(was) && brighter.applyAsInt(was, is) <= -30 ? 1 : 0;
+        IntBinaryOperator isLeft = (was, is) -> isYellow(was) && isYellow(is) ? 1 : 0;
+        IntBinaryOperator hasChanged = (was, is) -> Math.abs(brighter.applyAsInt(was, is)) >= 30 ? 1 : 0;
+        return new Findings()
+                .atLeast("pixels of the white spot", before.sum(after, findus, isSpot), 40)
+                .atLeast("pixels of the lost eye", before.sum(after, aristoteles, isLost), 80)
+                .atLeast("pixels of the eye that is left", before.sum(after, aristoteles, isLeft), 80)
+                .atMost("part of Findus that has changed", (double) before.sum(after, findus, hasChanged) / findus.size(), 0.1)
+                .atMost("part of Aristoteles that has changed", (double) before.sum(after, aristoteles, hasChanged) / aristoteles.size(), 0.1);
+    }
+
+    private static boolean isYellow(int colour) {
+        return Picture.green(colour) >= 90 && Picture.green(colour) - Picture.blue(colour) >= 60;
     }
 }

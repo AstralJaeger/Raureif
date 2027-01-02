@@ -330,4 +330,30 @@ class ChecksTest {
         assertBad(sign(true, new double[][] {{2.5, 0.25, 2}, {1.5, 0.25, 2}, {2.5, -0.25, 2}}), "beside the picture");
         assertBad(sign(true, new double[][] {{0.5, 0.25, -2}, {-0.5, 0.25, -2}, {0.5, -0.25, -2}}), "behind the camera");
     }
+
+    /** A cat with two eyes beside a black one. */
+    private static Picture cats(boolean isReal, int coat) {
+        int[] colours = new int[80 * 40];
+        for (int i = 0; i < colours.length; i++) {
+            int x = i % 80;
+            int y = i / 80;
+            boolean isSpot = x >= 20 && x < 30 && y >= 20 && y < 30;
+            boolean isRightEye = x >= 45 && x < 55 && y >= 10 && y < 20;
+            boolean isLeftEye = x >= 65 && x < 75 && y >= 10 && y < 20;
+            colours[i] = isSpot && isReal
+                    ? 0xD8D6D2
+                    : isRightEye || isLeftEye && !isReal ? 0xC0B030 : isLeftEye ? 0x38261A : x < 40 ? 0x101018 : coat;
+        }
+        return new Picture(80, 40, colours);
+    }
+
+    @Test
+    void realCatsDifferInASpotAndAnEye() {
+        Picture.Part findus = new Picture.Part(0, 0, 40, 40);
+        Picture.Part aristoteles = new Picture.Part(40, 0, 80, 40);
+        Picture before = cats(false, 0x805E45);
+        assertEquals(List.of(), Checks.realCats(before, cats(true, 0x805E45), findus, aristoteles).problems());
+        assertEquals(2, Checks.realCats(before, before, findus, aristoteles).problems().size(), "no spot, and no lost eye");
+        assertEquals(1, Checks.realCats(before, cats(true, 0xE0E0E0), findus, aristoteles).problems().size(), "the white coat is still there");
+    }
 }

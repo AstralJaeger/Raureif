@@ -26,6 +26,7 @@ public final class WetterClient {
         ClimateApi.get()
                 .registerHudLine(ResourceLocation.fromNamespaceAndPath(WetterMod.ID, "event"), new EventHud());
         modBus.addListener(EventPriority.LOWEST, FrostedLeaves::onModels);
+        modBus.addListener(RealCats::onAddLayers);
         NeoForge.EVENT_BUS.addListener(WetterClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(EventSky::onFogColour);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlizzardOnScreen::onFog);
