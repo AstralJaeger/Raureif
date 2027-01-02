@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " L ",
+    "GKG",
+    "CRC"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "K": {
+      "item": "raureif_warte:calendar"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "raureif_warte:weather_station",
+    "count": 1
+  }
+}

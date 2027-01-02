@@ -1,0 +1,273 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mast": "raureif_warte:block/mast",
+    "dial": "raureif_warte:block/dial_blind",
+    "particle": "raureif_warte:block/station_top"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        7.25
+      ],
+      "to": [
+        15,
+        14.5,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1.5,
+        12.5,
+        6.75
+      ],
+      "to": [
+        0.5,
+        15,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        1.5
+      ],
+      "to": [
+        11,
+        9,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

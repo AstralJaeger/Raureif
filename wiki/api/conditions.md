@@ -78,3 +78,29 @@ public final class FogExample {
 - Dunst has `raureif_dunst:acid_rain`, which is true where acid rain falls right now. Zeit asks for it.
 - If yours throws an error, Kern logs it once and does not ask it again until the game is restarted.
 - Both methods are experimental.
+
+## The weather to come
+
+If Wetter is there, Kern knows what it has planned, up to the end of the next season:
+
+```java
+// In the constructor of your mod, nothing is needed for this. Ask it wherever you need it.
+public final class ForecastExample {
+    /** Whether something harmful begins here within a day. */
+    public static boolean isDangerNear(ServerLevel level, BlockPos pos) {
+        long now = ClimateApi.get().calendarTime(level);
+        List<Forecast> forecasts = ClimateApi.get().forecast(level, pos, now + 24_000);
+        return forecasts != null
+                && forecasts.stream()
+                        .filter(each -> each.reachesHere() && each.isHarmful())
+                        .anyMatch(each -> each.start() > now && each.start() <= now + 24_000);
+    }
+}
+```
+
+- **Please do not show it to players for free.** In Raureif, a forecast has to be earned, for example with a [weather station](../guide/weather-station.md).
+- `forecast` is null in a dimension without weather, and if nobody plans any. `hasForecast()` tells the two apart.
+- It contains what is running and everything whose warning comes before the time that you ask for, so an event in it can also start a little later than that.
+- A plan can change, by a command, a setting, another mod or players who sleep. Ask again instead of remembering it. Every 10 seconds is often enough, and every tick is too often.
+- If your mod plans the weather itself, in place of Wetter, tell Kern with `registerForecast`. There can only be one.
+- All of this is experimental.

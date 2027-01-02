@@ -26,6 +26,7 @@ Warnings come before an event starts. There is time to go home, but not to finis
 - **On the screen,** an icon with the name of the event and the time until it starts appears below the season. While the event lasts, it shows how much is left. The same text also appears once above the hotbar. For a heatwave and a blizzard, it also says what helps.
 - **A sound** tells you once per event, wherever you are in the dimension, also underground. It has a subtitle and follows the volume for weather.
 - **The sky and the horizon** slowly change their colour until the event is over. At night you hardly see it. With night vision, blindness or darkness, under water and in some boss fights, the colours stay as they are.
+- **Earlier than that,** only a [weather station](weather-station.md) knows something, and it can ring a bell.
 - **If you join or come back** in the middle of a warning or an event, you see it too. Sleeping does not shorten a warning, a frost or a heatwave, but it ends a running thunderstorm, hail or blizzard. If an event is cancelled, its icon disappears at once.
 
 You can turn off each part. Open Mods in the pause menu, select Raureif: Wetter and click Config, or edit `config/raureif_wetter-client.toml`:

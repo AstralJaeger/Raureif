@@ -232,6 +232,19 @@ class ChecksTest {
     }
 
     @Test
+    void aStationWarns() {
+        Cell dark = new Cell("minecraft:redstone_lamp", 0, 5, 0x5A3A22);
+        Cell light = new Cell("minecraft:redstone_lamp", 1, 5, 0xD9A066);
+        Shot calm = shot(i -> i % WIDTH < 10 ? dark : AIR);
+        Shot danger = shot(i -> i % WIDTH < 10 ? light : i % WIDTH < 12 ? AIR.painted(0xE0342B) : AIR);
+        assertFine(Checks.danger(calm, danger));
+        assertBad(Checks.danger(calm, calm), "nothing comes");
+        assertBad(Checks.danger(danger, danger), "it was so before");
+        assertBad(Checks.danger(calm, shot(i -> i % WIDTH < 10 ? light : AIR)), "no cone");
+        assertBad(Checks.danger(calm, shot(i -> i % WIDTH < 12 ? AIR.painted(0xE0342B) : AIR)), "no redstone");
+    }
+
+    @Test
     void aRoomIsWarm() {
         Predicate<Place> isInside = place -> !place.isSky();
         IntFunction<Cell> night = i -> new Cell("", 0, 200, 0x101018);

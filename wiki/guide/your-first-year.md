@@ -39,6 +39,7 @@ This is the season that counts. Winter only asks one question: what is in your c
 - **Fill your chests** with food, wood and coal.
 - **Build a greenhouse:** a roof of glass, and a lit campfire within 8 blocks. Everything grows in it all winter. (Wetter) For a larger one, a [heater](heaters-and-coolers.md) burns less than you would think. (Glut)
 - **Make warm linings** for your armour: 2 wool, with 1 leather or rabbit hide between them. Put one into each piece at a smithing table. See [Warm and cool clothes](clothes.md). (Hitze)
+- **Build a [weather station](weather-station.md)** and put a bell beside it. It knows of a blizzard before the sky does. (Warte)
 - **Put a campfire beside water that must not freeze,** for example at a pump. (Wetter)
 
 ## Winter: stay close to the fire

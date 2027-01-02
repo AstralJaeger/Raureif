@@ -210,6 +210,22 @@ final class Checks {
                 .atLeast("part of it that glows", shot.share(glows, heater), glowing);
     }
 
+    /** The red cone hangs at the mast, and the lamp beside the station is on. Both were different before. */
+    static Findings danger(Shot calm, Shot danger) {
+        Predicate<Place> lamp = place -> place.block().equals("minecraft:redstone_lamp") && place.detail() == 1;
+        return new Findings()
+                .atLeast("more red places than before", red(danger) - red(calm), 40)
+                .atLeast("places of the lamp that is on", danger.count(lamp), 50)
+                .atMost("places of it before", calm.count(lamp), 0);
+    }
+
+    private static long red(Shot shot) {
+        return shot.count(place -> {
+            int colour = shot.colour(place);
+            return Picture.red(colour) >= 110 && Picture.red(colour) > 2.5 * Picture.green(colour) && Picture.red(colour) > 2.5 * Picture.blue(colour);
+        });
+    }
+
     /** Bright and warm, as far as the walls of a room. */
     static Findings warmLight(Shot shot, Predicate<Place> isInside) {
         return new Findings()

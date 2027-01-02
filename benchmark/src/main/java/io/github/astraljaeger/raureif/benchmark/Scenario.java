@@ -26,6 +26,8 @@ record Scenario(String name, String season, int day, boolean rain, String event,
         HUTS,
         /** The same with devices that draw as much as their hut needs. */
         ELECTRIC_HUTS,
+        /** 3,000 weather stations that see three days ahead. On the last day, they need the plan of the next season. */
+        STATIONS,
         /** Half of the players fly over land that they have last seen in another season. */
         TRAVEL
     }
@@ -43,6 +45,7 @@ record Scenario(String name, String season, int day, boolean rain, String event,
             new Scenario("Greenhouses with 200 devices", "winter", 18, false, "", Extra.DEVICES),
             new Scenario("3000 devices in huts", "winter", 18, false, "", Extra.HUTS),
             new Scenario("3000 electric devices in huts", "winter", 18, false, "", Extra.ELECTRIC_HUTS),
+            new Scenario("3000 weather stations", "winter", 36, false, "", Extra.STATIONS),
             new Scenario("Travel in winter", "winter", 18, true, "", Extra.TRAVEL),
             new Scenario("Travel in summer", "summer", 6, false, "", Extra.TRAVEL));
 

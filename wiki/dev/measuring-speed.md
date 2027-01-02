@@ -43,6 +43,8 @@ In dry weather, with players who stay where they are, the suite is about at the 
 
 The huts are also a situation of the benchmark, `-Pscenarios=3000`. There, in a world that is too large for the caches of the processor and with other programs open, they take 0.13 ms of a tick, and all of Kern 3.9 ms in its slowest tick.
 
+**Weather stations,** measured on 2 January 2027 with 3,000 of them on the last day of winter, when each look also needs the plan of the next season: 0.08 ms per tick on average, and 7.8 ms in the slowest tick. That is from one run of two minutes, `-Pscenarios=stations`.
+
 ## Before you make something faster
 
 1. **Measure first.** What looks slow is often not what is slow.

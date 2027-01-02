@@ -34,7 +34,7 @@ Stones age more often beside blocks with the tag `raureif_zeit:damp`. It contain
 
 ## Machines
 
-Nothing ages close to a block with a block entity that belongs to another mod, because its structure could need exactly these stones. If that is not so for a machine, add it to the tag `raureif_zeit:harmless_machines`. It contains the devices of Raureif: Glut and Raureif: Strom.
+Nothing ages close to a block with a block entity that belongs to another mod, because its structure could need exactly these stones. If that is not so for a machine, add it to the tag `raureif_zeit:harmless_machines`. It contains the devices of Raureif: Glut and Raureif: Strom, and the station of Raureif: Warte.
 
 ## Blocks that keep others new
 

@@ -1,6 +1,6 @@
 # Advancements and quests
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Warte 0.1.0-alpha.1 on Minecraft 1.21.1
 
 Quest mods can use these advancements, and your own ones can use the same triggers. All IDs begin with the mod, such as `raureif_kern:raureif/spring`:
 
@@ -11,11 +11,12 @@ Quest mods can use these advancements, and your own ones can use the same trigge
 | `raureif_hitze` | `raureif/animals`, `raureif/linings`, and `raureif/campfire` together with Wetter |
 | `raureif_glut` | `raureif/heater`, `raureif/cooler`, `raureif/greenhouse_glass` |
 | `raureif_strom` | `raureif/electric_heater`, `raureif/air_conditioner` |
+| `raureif_warte` | `raureif/weather_station`, `raureif/barometer` |
 | `raureif_wasser` | `raureif/last_drop`, `raureif/rain_at_last` |
 | `raureif_dunst` | `raureif/sour_weather`, `raureif/breathe_again` |
 | `raureif_zeit` | `raureif/tooth_of_time`, `raureif/forever_young` |
 
-- **Chat:** only greenhouse, animals, linings, campfire and those of Glut and Strom are announced to everybody, because all players get a season at once. The game rule `announceAdvancements` turns that off too.
+- **Chat:** only greenhouse, animals, linings, campfire and those of Glut, Strom and Warte are announced to everybody, because all players get a season at once. The game rule `announceAdvancements` turns that off too.
 - **In a world that is older than these advancements,** players get the current season when they join, and the others when they come.
 - **To have no tab,** use a datapack with only this `pack.mcmeta`. The triggers and the recipe book stay as they are:
 
@@ -165,6 +166,8 @@ This one is for a baby in a place that does not suit its parents:
 **`raureif_dunst:acid_rain`** fires once a second for players on whom acid rain falls. **`raureif_dunst:air_cleared`** fires for players in a chunk whose air is clear again for the first time after heavy smog. Both have no conditions except `player`.
 
 **`raureif_zeit:block_aged`** fires for players within 16 blocks when a block turns mossy or cracks by itself. **`raureif_zeit:protected`** fires when a player protects a place with honeycomb. Both have no conditions except `player`.
+
+**`raureif_warte:placed_outside`** fires when a player places a weather station under the open sky. Glass above it counts as a roof. It has no conditions except `player`.
 
 **Linings need no trigger of their own,** because vanilla can look at the data component of an item. It must be exactly this lining. Raureif cannot stop this one while it is switched off. This one is for wearing a warm one on the chest:
 

@@ -63,7 +63,7 @@ Right-click a device to open it.
 
 You need no mouse wheel. Tab goes through all buttons and lines, and the narrator of the game reads them.
 
-**Redstone** switches a device off. A comparator shows how much energy is stored. A full heater lasts for about 20 seconds at full power, so it is no battery.
+**Redstone** switches a device off, also that of a [weather station](weather-station.md). A comparator shows how much energy is stored. A full heater lasts for about 20 seconds at full power, so it is no battery.
 
 **If it says that the settings leave it out,** the server has switched off the devices of this mod with [`heat.ignoredMods`](../packs/settings-kern.md). It then draws nothing.
 

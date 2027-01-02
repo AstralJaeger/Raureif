@@ -18,7 +18,10 @@ import java.util.TreeMap;
 import java.util.concurrent.locks.LockSupport;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
@@ -334,6 +337,14 @@ final class Benchmark {
             List<BlockPos> huts = scene.setHuts(true);
             devices = hasRaureif ? new Devices(scene.level, huts, is(Extra.ELECTRIC_HUTS)) : null;
         }
+        if (is(Extra.STATIONS)) {
+            scene.setStations(station());
+        }
+    }
+
+    /** Not there without Raureif, and then this is air. */
+    private static Block station() {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse("raureif_warte:weather_station"));
     }
 
     private boolean hasHuts() {
@@ -355,6 +366,9 @@ final class Benchmark {
         }
         if (hasHuts()) {
             scene.setHuts(false);
+        }
+        if (is(Extra.STATIONS)) {
+            scene.setStations(Blocks.AIR);
         }
         if (devices != null) {
             devices.remove();

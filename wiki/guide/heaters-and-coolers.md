@@ -38,7 +38,7 @@ Everything that burns in a furnace will do. Put it in with a right click, or wit
 - A heater runs while it is colder than 10 °C, and a cooler while it is hotter than 30 °C. That is what crops and animals need.
 - **A right click with an empty hand** sets another temperature, as on a repeater: 0, 5, 10 or 15 °C for the heater, and 25, 30, 35 or 40 °C for the cooler. The small lever on the front shows it. For a house where only you live, 0 °C is often enough by day, but nights are colder.
 - **The weather changes, and it notices within 10 seconds.** New fuel and redstone count at once.
-- **Redstone** switches it off. A comparator shows how much fuel there is.
+- **Redstone** switches it off, also that of a [weather station](weather-station.md). A comparator shows how much fuel there is.
 - In mild weather, it costs nothing. Crops below greenhouse glass still count it as heat, as long as there is some fuel in it.
 
 In this time, one device in a closed room burns so much coal per year of 48 hours, as it is set at first:

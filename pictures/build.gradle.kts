@@ -24,7 +24,7 @@ fun hasShaders(set: String) = set !in listOf("", "sodium", "iris")
 
 dependencies {
     compileOnly(project(":kern", configuration = "apiOnly"))
-    listOf("dunst", "wege", "wetter").forEach {
+    listOf("dunst", "warte", "wege", "wetter").forEach {
         compileOnly(rootProject.project(":$it").extensions.getByType<SourceSetContainer>()["scene"].output)
     }
     pinned.forEach { downloads(it.coordinates) }

@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.application.CalendarService;
 import io.github.astraljaeger.raureif.kern.application.ConditionService;
 import io.github.astraljaeger.raureif.kern.application.DimensionConditions;
+import io.github.astraljaeger.raureif.kern.application.Forecasts;
 import io.github.astraljaeger.raureif.kern.application.PlaceConditions;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
@@ -60,6 +61,8 @@ public final class KernMod {
                     () -> AttachmentType.builder(() -> new DimensionConditions()).build());
 
     static final PlaceConditions PLACE_CONDITIONS = new PlaceConditions();
+
+    static final Forecasts FORECASTS = new Forecasts();
 
     /** They stay the same object as long as the dimension is loaded. */
     static final LastLevel<DimensionConditions> LAST_CONDITIONS =

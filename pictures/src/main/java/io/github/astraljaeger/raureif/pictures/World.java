@@ -49,6 +49,7 @@ enum World {
                         Optional.of(HolderSet.empty()),
                         registries.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
         settings.setDecoration(); // grass and flowers
+        settings.setAddLakes(); // only those of the list above, so none. Otherwise, lava of the plains burns the trees
         return WorldPresets.createNormalWorldDimensions(registries)
                 .replaceOverworldGenerator(registries, new FlatLevelSource(settings));
     }

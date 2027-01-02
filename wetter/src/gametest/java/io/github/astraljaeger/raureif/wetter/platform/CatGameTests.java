@@ -1,15 +1,19 @@
 package io.github.astraljaeger.raureif.wetter.platform;
 
 import io.github.astraljaeger.raureif.wetter.domain.WeatherEvent;
+import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -23,6 +27,9 @@ public final class CatGameTests {
 
     /** Longer than a cat waits between two looks, and than it walks. */
     private static final int A_WHILE = 500;
+
+    /** Ticks in which no cat moves. */
+    private static final int QUIET = 40;
 
     private static final BlockState FIRE = Blocks.CAMPFIRE.defaultBlockState();
 
@@ -61,10 +68,18 @@ public final class CatGameTests {
         }
     }
 
-    /** They walk at random moments and push each other, so nobody knows how long it takes. */
+    /**
+     * They walk at random moments and push each other, so nobody knows how long it takes. A cat that has just been pushed out of its
+     * place only gets up in the next tick. So all of them have to lie in the same places for a moment, also in the last tick.
+     */
     private static void tickUntilAllLie(EventSession session, String what, Cat... cats) {
+        int still = 0;
+        List<BlockPos> before = List.of();
         for (int i = 0; i < 8 * A_WHILE; i++) {
-            if (Stream.of(cats).allMatch(Cat::isLying)) {
+            List<BlockPos> places = Stream.of(cats).map(Cat::blockPosition).toList();
+            still = Stream.of(cats).allMatch(Cat::isLying) && places.equals(before) ? still + 1 : 0;
+            before = places;
+            if (still > QUIET) {
                 return;
             }
             tick(session, 1, cats);
@@ -124,7 +139,7 @@ public final class CatGameTests {
         helper.succeed();
     }
 
-    /** The closest fire is behind a wall, and the other one goes out later. */
+    /** At first, only the fire behind the wall burns. The cat could lie right outside of that wall, but there it is not warm. */
     @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
     public static void aFireBehindAWallIsNotTheOnlyOne(GameTestHelper helper) {
         try (EventSession session = room(helper, FIRE, true)) {
@@ -132,16 +147,68 @@ public final class CatGameTests {
             for (BlockPos pos : BlockPos.betweenClosed(sealed.offset(-2, 0, -2), sealed.offset(2, 3, 2))) {
                 BlockPos offset = pos.subtract(sealed);
                 boolean wall = Math.abs(offset.getX()) == 2 || Math.abs(offset.getZ()) == 2 || offset.getY() == 3;
-                session.set(pos.immutable(), (wall ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+                Block block = !wall ? Blocks.AIR : offset.getY() == 1 ? Blocks.GLASS : Blocks.STONE; // with windows
+                session.set(pos.immutable(), block.defaultBlockState());
             }
             session.set(sealed, FIRE);
-            Cat cat = cat(session, 3, 8, "");
+            session.set(session.at(8, 1, 8), FIRE.setValue(CampfireBlock.LIT, false));
+            Cat cat = cat(session, 7, 12, "");
             warn(session);
+            tick(session, A_WHILE, cat);
+            helper.assertFalse(cat.isLying(), "the only fire is behind a wall");
+            cat.moveTo(session.at(3, 1, 8).getBottomCenter()); // it may stand on the logs
+            session.set(session.at(8, 1, 8), FIRE);
             tickUntilAllLie(session, "one fire is behind a wall", cat);
             helper.assertTrue(distance(session, cat) < 4, "at the fire that it can get to");
             session.set(session.at(8, 1, 8), FIRE.setValue(CampfireBlock.LIT, false));
             tick(session, 20, cat);
             helper.assertFalse(cat.isLying(), "the fire has gone out");
+        }
+        helper.succeed();
+    }
+
+    /** Many fireplaces have a low edge, or glass in front of them. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void anEdgeAroundTheFireIsNoWall(GameTestHelper helper) {
+        for (Block edge : new Block[] {Blocks.SPRUCE_TRAPDOOR, Blocks.GLASS, Blocks.BRICKS}) {
+            try (EventSession session = room(helper, FIRE, true)) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockState state = edge.defaultBlockState();
+                    session.set(
+                            session.at(8, 1, 8).relative(side),
+                            edge instanceof TrapDoorBlock
+                                    ? state.setValue(TrapDoorBlock.FACING, side).setValue(TrapDoorBlock.OPEN, true)
+                                    : state);
+                }
+                Cat cat = cat(session, 5, 8, "");
+                warn(session);
+                tickUntilAllLie(session, edge.getName().getString(), cat);
+                helper.assertTrue(distance(session, cat) < 4, "at the fire");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Another cat can push it there. Without a blizzard, a fire is as hot as ever. */
+    @GameTest(template = TEMPLATE, batch = BATCH, skyAccess = true)
+    public static void theFireDoesNotHurtThem(GameTestHelper helper) {
+        for (BlockState fire : new BlockState[] {FIRE, Blocks.FIRE.defaultBlockState()}) {
+            try (EventSession session = room(helper, fire, true)) {
+                Cat cat = cat(session, 5, 8, "");
+                warn(session);
+                tickUntilAllLie(session, "before it is pushed", cat);
+                float health = cat.getHealth();
+                cat.moveTo(session.at(8, 1, 8).getBottomCenter());
+                tickUntilAllLie(session, "after it was pushed into the fire", cat);
+                helper.assertValueEqual(cat.getHealth(), health, "health at the fire");
+                helper.assertFalse(cat.isOnFire(), "it does not burn");
+                session.run("raureif event stop");
+                session.step(1);
+                tick(session, 2, cat);
+                cat.moveTo(session.at(8, 1, 8).getBottomCenter());
+                tick(session, 1, cat);
+                helper.assertTrue(cat.getHealth() < health, "a fire on any other day");
+            }
         }
         helper.succeed();
     }
@@ -173,7 +240,8 @@ public final class CatGameTests {
             Cat aristoteles = cat(session, 13, 13, "Aristoteles");
             tickUntilAllLie(session, "three at one fire", stranger, findus, aristoteles);
             for (Cat cat : new Cat[] {stranger, findus, aristoteles}) {
-                helper.assertValueEqual(distance(session, cat) < 1.6, cat != stranger, cat.getName().getString() + " right beside it");
+                int blocks = cat.blockPosition().distManhattan(session.at(8, 1, 8)); // one that lies askew is closer than its place
+                helper.assertValueEqual(blocks == 1, cat != stranger, cat.getName().getString() + " right beside it");
             }
             helper.assertFalse(findus.blockPosition().equals(aristoteles.blockPosition()), "not one on top of the other");
         }

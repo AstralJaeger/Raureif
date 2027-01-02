@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "Apache-2.0"
+issueTrackerURL = "https://github.com/AstralJaeger/Raureif/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "${website}guide/weather-station/"
+logoFile = "icon.png"
+logoBlur = true
+description = "${mod_description}"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "raureif_kern"
+type = "required"
+versionRange = "${kern_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+# Without it, a station sees nothing. An older one does not tell Kern what it plans.
+[[dependencies.${mod_id}]]
+modId = "raureif_wetter"
+type = "optional"
+versionRange = "[0.1.0-alpha.2,)"
+ordering = "NONE"
+side = "BOTH"

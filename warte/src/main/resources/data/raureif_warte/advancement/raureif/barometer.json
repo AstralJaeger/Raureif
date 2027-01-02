@@ -1,0 +1,33 @@
+{
+  "parent": "raureif_warte:raureif/weather_station",
+  "display": {
+    "icon": {
+      "id": "raureif_warte:barometer"
+    },
+    "title": {
+      "translate": "advancements.raureif_warte.barometer.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_warte.barometer.description"
+    }
+  },
+  "criteria": {
+    "built_in": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "raureif_warte:weather_station"
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "raureif_warte:barometer"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

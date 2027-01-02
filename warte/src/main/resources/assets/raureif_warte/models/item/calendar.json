@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "raureif_warte:item/calendar_blank"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "raureif_warte:season": 1
+      },
+      "model": "raureif_warte:item/calendar_spring"
+    },
+    {
+      "predicate": {
+        "raureif_warte:season": 2
+      },
+      "model": "raureif_warte:item/calendar_summer"
+    },
+    {
+      "predicate": {
+        "raureif_warte:season": 3
+      },
+      "model": "raureif_warte:item/calendar_fall"
+    },
+    {
+      "predicate": {
+        "raureif_warte:season": 4
+      },
+      "model": "raureif_warte:item/calendar_winter"
+    }
+  ]
+}

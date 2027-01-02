@@ -1,0 +1,19 @@
+{
+  "parent": "raureif_kern:raureif/root",
+  "display": {
+    "icon": {
+      "id": "raureif_warte:weather_station"
+    },
+    "title": {
+      "translate": "advancements.raureif_warte.weather_station.title"
+    },
+    "description": {
+      "translate": "advancements.raureif_warte.weather_station.description"
+    }
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "raureif_warte:placed_outside"
+    }
+  }
+}

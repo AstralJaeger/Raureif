@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -389,6 +391,19 @@ final class Scene {
             set(hut, there ? Blocks.IRON_BLOCK : Blocks.AIR);
         }
         return huts;
+    }
+
+    /** In the places of the huts, but without them, so that they see the sky. */
+    void setStations(Block station) {
+        CompoundTag old = new CompoundTag();
+        old.putLong("watching_since", level.getGameTime() - 100 * 24_000);
+        for (BlockPos hut : huts) {
+            set(hut, station);
+            if (station.getStateDefinition().getProperty("barometer") instanceof BooleanProperty barometer) {
+                level.setBlock(hut, station.defaultBlockState().setValue(barometer, true), FLAGS);
+                level.getBlockEntity(hut).loadWithComponents(old, level.registryAccess());
+            }
+        }
     }
 
     /** Each player opens or closes a wall once per second. */

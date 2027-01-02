@@ -1,0 +1,830 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mast": "raureif_warte:block/mast",
+    "dial": "raureif_warte:block/dial_danger",
+    "particle": "raureif_warte:block/station_top",
+    "signal": "raureif_warte:block/signal_danger"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        13,
+        7.25
+      ],
+      "to": [
+        8.75,
+        29,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        29,
+        6.75
+      ],
+      "to": [
+        9.25,
+        31,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#mast",
+          "uv": [
+            4,
+            4,
+            7,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        25,
+        6
+      ],
+      "to": [
+        15,
+        28,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        24.99,
+        1
+      ],
+      "to": [
+        10,
+        27.99,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            1,
+            0,
+            15,
+            3
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        22,
+        6.5
+      ],
+      "to": [
+        13,
+        25,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        21.99,
+        3
+      ],
+      "to": [
+        9.5,
+        24.99,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            3,
+            4,
+            13,
+            7
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        19,
+        6.9
+      ],
+      "to": [
+        11,
+        22,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        6.9,
+        18.99,
+        5
+      ],
+      "to": [
+        9.1,
+        21.99,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "texture": "#signal",
+          "uv": [
+            5,
+            8,
+            11,
+            11
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        1.5
+      ],
+      "to": [
+        11,
+        9,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#dial",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}
