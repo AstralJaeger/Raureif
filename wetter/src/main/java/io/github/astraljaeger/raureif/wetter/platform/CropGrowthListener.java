@@ -6,6 +6,7 @@ import io.github.astraljaeger.raureif.wetter.domain.CropPlace;
 import io.github.astraljaeger.raureif.wetter.domain.CropPlace.Protection;
 import io.github.astraljaeger.raureif.wetter.domain.PlantClimate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
@@ -50,7 +51,7 @@ final class CropGrowthListener {
         }
         CropPlace place = OutdoorGrowth.place(climate, level, pos, crop, plant);
         if (roll < CropGrowth.chance(place.speed(Protection.OPEN_SKY), slowdown)
-                || roll < CropGrowth.chance(place.speedInRain(), slowdown) && isRainedOn(level, pos)) {
+                || roll < CropGrowth.chance(place.speedInRain(), slowdown) && isWatered(climate, level, pos)) {
             return true;
         }
         if (!climate.isSheltered(level, pos)) {
@@ -62,6 +63,19 @@ final class CropGrowthListener {
         Protection best = place.best(climate.hasGreenhouseRoof(level, pos));
         return roll < CropGrowth.chance(place.speed(best), slowdown)
                 && OutdoorGrowth.hasWhatItNeeds(climate, level, pos, place);
+    }
+
+    /** By rain, or by something that helps as much. Below a roof, only farmland gains from that. */
+    static boolean isWatered(ClimateApi climate, ServerLevel level, BlockPos crop) {
+        if (isRainedOn(level, crop)) {
+            return true;
+        }
+        for (String condition : WetterConfig.LIKE_RAIN.get()) {
+            if (climate.isActiveAt(level, crop, ResourceLocation.parse(condition))) {
+                return !climate.isSheltered(level, crop);
+            }
+        }
+        return false;
     }
 
     /** Asks above the crop, because bamboo itself keeps the rain off its own block. The game does the same for farmland. */

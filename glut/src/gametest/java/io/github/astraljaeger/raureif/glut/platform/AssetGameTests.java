@@ -3,6 +3,7 @@ package io.github.astraljaeger.raureif.glut.platform;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.astraljaeger.raureif.glut.domain.Joining;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.fml.ModList;
@@ -89,6 +91,66 @@ public final class AssetGameTests {
         helper.succeed();
     }
 
+    private static boolean fits(BlockState state, JsonObject part) {
+        return !part.has("when") || isTrue(state, part.getAsJsonObject("when"));
+    }
+
+    private static boolean isTrue(BlockState state, JsonObject when) {
+        for (String word : new String[] {"OR", "AND"}) {
+            if (when.has(word)) {
+                var all = when.getAsJsonArray(word).asList().stream();
+                return word.equals("OR")
+                        ? all.anyMatch(each -> isTrue(state, each.getAsJsonObject()))
+                        : all.allMatch(each -> isTrue(state, each.getAsJsonObject()));
+            }
+        }
+        return when.entrySet().stream().allMatch(each -> {
+            Property<?> property = state.getBlock().getStateDefinition().getProperty(each.getKey());
+            return List.of(each.getValue().getAsString().split("\\|")).contains(value(state, property));
+        });
+    }
+
+    /** Their parts are made of many files, and each of them has to be there. */
+    @GameTest(template = TEMPLATE)
+    public static void everythingForRainwaterHasAModel(GameTestHelper helper) throws IOException {
+        for (Block block : new Block[] {
+            GlutMod.RESERVOIR.get(),
+            GlutMod.PIPE.get(),
+            GlutMod.PIPE_IN_WALL.get(),
+            GlutMod.PIPE_IN_GLASS.get(),
+            GlutMod.PIPE_IN_GREENHOUSE_GLASS.get(),
+            GlutMod.SPRINKLER.get()
+        }) {
+            String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            Set<String> models = new TreeSet<>();
+            if (block.asItem() != Items.AIR) {
+                models.add("raureif_glut:item/" + name);
+            }
+            List<JsonObject> parts = json("blockstates/" + name + ".json").getAsJsonArray("multipart").asList().stream()
+                    .map(JsonElement::getAsJsonObject)
+                    .toList();
+            for (JsonObject part : parts) {
+                models.add(part.getAsJsonObject("apply").get("model").getAsString());
+                helper.assertTrue(
+                        block.getStateDefinition().getPossibleStates().stream().anyMatch(state -> fits(state, part)),
+                        name + " never uses " + part);
+            }
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                // The one in the middle of a reservoir has only water, and a floor if it is the lowest.
+                boolean isMiddle = block == GlutMod.RESERVOIR.get()
+                        && ReservoirBlock.place(state).equals(new Joining.Place(3, 1, 1, state.getValue(ReservoirBlock.LAYER)));
+                helper.assertTrue(isMiddle || parts.stream().anyMatch(part -> fits(state, part)), "no model for " + state);
+            }
+            for (String model : models) {
+                helper.assertTrue(open("models/" + ResourceLocation.parse(model).getPath() + ".json") != null, model);
+            }
+        }
+        for (String texture : new String[] {"sprinkler", "bamboo_pipe", "rain_reservoir", "reservoir_window"}) {
+            helper.assertTrue(open("textures/block/" + texture + ".png") != null, texture);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void theFlameHasItsPictures(GameTestHelper helper) {
         for (String sprite : new String[] {"flame", "flame_out"}) {
@@ -99,10 +161,21 @@ public final class AssetGameTests {
 
     @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
-        Set<String> needed = new TreeSet<>(Set.of(
+        Set<String> needed = new TreeSet<>(List.of(
                 "block.raureif_glut.heater.hint",
                 "block.raureif_glut.cooler.hint",
+                "block.raureif_glut.rain_reservoir.hint",
+                "block.raureif_glut.bamboo_pipe.hint",
+                "block.raureif_glut.sprinkler.hint",
+                "block.raureif_glut.bamboo_pipe_in_wall",
+                "block.raureif_glut.bamboo_pipe_in_glass",
+                "block.raureif_glut.bamboo_pipe_in_greenhouse_glass",
+                "raureif_glut.configuration.rainwater",
                 "fml.menu.mods.info.description.raureif_glut"));
+        for (String setting : new String[] {"pipeFlow", "freezes"}) {
+            needed.add("raureif_glut.configuration." + setting);
+            needed.add("raureif_glut.configuration." + setting + ".tooltip");
+        }
         for (String name : new String[] {"target.heat", "target.cool", "runs.heat", "runs.cool"}) {
             needed.add("screen.raureif_glut." + name);
         }
@@ -150,7 +223,9 @@ public final class AssetGameTests {
     @GameTest(template = TEMPLATE)
     public static void dataIsThere(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        for (String name : new String[] {"fan", "heater", "cooler", "greenhouse_glass"}) {
+        for (String name : new String[] {
+            "fan", "heater", "cooler", "greenhouse_glass", "rain_reservoir", "bamboo_pipe", "sprinkler"
+        }) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(GlutMod.ID, name);
             helper.assertTrue(server.getRecipeManager().byKey(id).isPresent(), "recipe for " + name);
             helper.assertTrue(
@@ -158,7 +233,7 @@ public final class AssetGameTests {
                             .anyMatch(each -> each.id().getPath().endsWith("/" + name) && each.id().getPath().startsWith("recipes/")),
                     "advancement that shows the recipe for " + name);
         }
-        for (String name : new String[] {"heater", "cooler", "greenhouse_glass"}) {
+        for (String name : new String[] {"heater", "cooler", "greenhouse_glass", "rain_reservoir"}) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(GlutMod.ID, "raureif/" + name);
             helper.assertTrue(server.getAdvancements().get(id) != null, "advancement " + name);
         }
@@ -169,7 +244,7 @@ public final class AssetGameTests {
     @GameTest(template = TEMPLATE)
     public static void onlyTheClientPartUsesClientClasses(GameTestHelper helper) throws IOException {
         Pattern client = Pattern.compile(
-                "net/minecraft/client/|net/neoforged/neoforge/client/|raureif/kern/api/client/|platform/(FuelScreen|GlutClient)(?![A-Za-z])");
+                "net/minecraft/client/|net/neoforged/neoforge/client/(?!model/data/)|raureif/kern/api/client/|platform/(FuelScreen|GlutClient|PipeInWallModel)(?![A-Za-z])");
         Set<String> found = new TreeSet<>();
         for (var data : ModList.get().getModFileById(GlutMod.ID).getFile().getScanResult().getClasses()) {
             String name = data.clazz().getInternalName();
@@ -179,7 +254,7 @@ public final class AssetGameTests {
                 }
             }
         }
-        helper.assertValueEqual(found, Set.of("FuelScreen", "GlutClient"), "classes that use the client");
+        helper.assertValueEqual(found, Set.of("FuelScreen", "GlutClient", "PipeInWallModel"), "classes that use the client");
         helper.succeed();
     }
 }

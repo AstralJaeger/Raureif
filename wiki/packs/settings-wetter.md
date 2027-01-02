@@ -1,6 +1,6 @@
 # Server settings of Wetter
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 [Server settings](settings.md) explains where they are and how to change them.
 
@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `growth.enabled` | Crops, saplings and bone meal follow the temperature. **Turn it off to restore vanilla growth** everywhere. | `true` |
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
+| `growth.likeRain` | IDs of [conditions](../api/conditions.md) that help crops under the open sky as much as rain, such as a [sprinkler](../guide/rainwater.md#the-sprinkler). They never count twice. | `["raureif_glut:sprinkled"]` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
 | `cats.seekWarmth` | Cats curl up at a warm fire while a [blizzard](../guide/blizzards.md) is announced or running. Turn it off to restore vanilla cats. | `true` |
 | `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. There are no thunderstorms of Wetter and no blizzards then. | `true` |

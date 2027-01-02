@@ -15,10 +15,13 @@ missing menu-electric.png
 missing menu-station.png
 missing recipe-bruecke-create-friction-heater.png
 missing recipe-bruecke-create-mechanical-cooler.png
+missing recipe-glut-bamboo-pipe.png
 missing recipe-glut-cooler.png
 missing recipe-glut-fan.png
 missing recipe-glut-greenhouse-glass.png
 missing recipe-glut-heater.png
+missing recipe-glut-rain-reservoir.png
+missing recipe-glut-sprinkler.png
 missing recipe-hitze-cool-lining.png
 missing recipe-hitze-cool-lining-smithing.png
 missing recipe-hitze-warm-lining.png

@@ -1,6 +1,6 @@
 # Bees in winter
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 With Wetter, bees stay in their hive or nest while the nights freeze, from the first frost to the last one. That is when it is below 6 °C by day at the hive.
 

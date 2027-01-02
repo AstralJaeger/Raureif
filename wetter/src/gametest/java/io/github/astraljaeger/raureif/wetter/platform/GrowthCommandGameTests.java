@@ -262,7 +262,7 @@ public final class GrowthCommandGameTests {
     @GameTest(template = TEMPLATE)
     public static void allTextsExist(GameTestHelper helper) throws IOException {
         List<String> keys = List.of(
-                "crops", "here", "options", "advice.good", "advice.best", "advice.roof", "advice.heated_roof",
+                "crops", "here", "watered", "options", "advice.good", "advice.best", "advice.roof", "advice.heated_roof",
                 "advice.shade", "advice.hopeless", "advice.faster_with_roof", "advice.faster_with_heat",
                 "advice.wet_farmland", "exempt", "never",
                 "no_seasons", "switched_off");

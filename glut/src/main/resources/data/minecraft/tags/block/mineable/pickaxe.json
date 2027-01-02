@@ -1,6 +1,8 @@
 {
   "values": [
     "raureif_glut:heater",
-    "raureif_glut:cooler"
+    "raureif_glut:cooler",
+    "raureif_glut:sprinkler",
+    "raureif_glut:bamboo_pipe_in_wall"
   ]
 }

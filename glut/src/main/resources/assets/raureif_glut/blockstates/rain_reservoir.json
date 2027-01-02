@@ -1,0 +1,1222 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "place": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_straw",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_window",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_water_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_ice_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_ice_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "0",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_single_ice_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_foot"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_belt"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_straw"
+      }
+    },
+    {
+      "when": {
+        "place": "1"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_window"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_1"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_2"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_3"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_1"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_2"
+      }
+    },
+    {
+      "when": {
+        "place": "1",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_3"
+      }
+    },
+    {
+      "when": {
+        "place": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_belt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_straw",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_window",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "2",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_straw",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_window",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "3",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_belt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_straw",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_window",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_water_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "4",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_half_ice_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "5"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner"
+      }
+    },
+    {
+      "when": {
+        "place": "5",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_foot"
+      }
+    },
+    {
+      "when": {
+        "place": "5",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_belt"
+      }
+    },
+    {
+      "when": {
+        "place": "5",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_straw"
+      }
+    },
+    {
+      "when": {
+        "place": "6"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_foot"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_belt"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_straw"
+      }
+    },
+    {
+      "when": {
+        "place": "6"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_window"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_1"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_2"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_3"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_1"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_2"
+      }
+    },
+    {
+      "when": {
+        "place": "6",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_3"
+      }
+    },
+    {
+      "when": {
+        "place": "7"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "7",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "7",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_belt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "7",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_straw",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "8"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_straw",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_window",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "8",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "10"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_belt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_straw",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_window",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "10",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "place": "11"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "11",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "11",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "11",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_straw",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "place": "12"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_belt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_straw",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_window",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_water_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "12",
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_edge_ice_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "13"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "13",
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "13",
+        "layer": "2|4"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_belt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "place": "13",
+        "straw": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_corner_straw",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "layer": "0"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_floor"
+      }
+    },
+    {
+      "when": {
+        "water": "1",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_water_1"
+      }
+    },
+    {
+      "when": {
+        "water": "2",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_water_2"
+      }
+    },
+    {
+      "when": {
+        "water": "3",
+        "frozen": "false"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_water_3"
+      }
+    },
+    {
+      "when": {
+        "water": "1",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_ice_1"
+      }
+    },
+    {
+      "when": {
+        "water": "2",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_ice_2"
+      }
+    },
+    {
+      "when": {
+        "water": "3",
+        "frozen": "true"
+      },
+      "apply": {
+        "model": "raureif_glut:block/rain_reservoir_ice_3"
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Temperatures as a test needs them. Registered like those of any other mod, only exists in development, and does nothing
@@ -25,6 +26,10 @@ public final class TestClimate {
 
     private static boolean asking;
 
+    /** Where something waters crops from above. */
+    @Nullable
+    static BlockPos sprinkled;
+
     public TestClimate() {
         // Kern adds one after the other to a float. The difference to the real temperature in one step would miss some
         // numbers by the last digit, on some dates only. So the first step leaves almost nothing except whole degrees, the
@@ -33,6 +38,7 @@ public final class TestClimate {
         register("round_up", (level, pos) -> ROUNDING);
         register("round_down", (level, pos) -> -ROUNDING);
         register("fixed", (level, pos) -> fixed);
+        ClimateApi.get().registerPlaceCondition(id("gametest_sprinkled"), (level, pos) -> pos.equals(sprinkled));
         ClimateApi.get().registerCondition(id("gametest_event"), new ClimateCondition() {
             @Override
             public boolean isActive(ServerLevel level) {

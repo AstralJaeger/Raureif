@@ -76,6 +76,9 @@ final class GrowthCommand {
         float now = place.speed(protection);
 
         send(source, "here", now, name, format(now), Math.round(place.temperature()));
+        if (place.speedInRain() > now && CropGrowthListener.isWatered(climate, level, pos)) {
+            send(source, "watered", now, format(place.speedInRain()));
+        }
         send(source, "options", now, format(open), format(roof), format(heated));
         // Only what grows on farmland can gain from water, so not a berry bush. On free ground, this is about crops.
         boolean onFarmland = !own && feet.canBeReplaced()

@@ -116,6 +116,14 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Dunst adds no blocks or items, so you can remove it from a world at any time.
 - Dunst must be installed on both the server and every client. It works with Kern alone, and together with Wetter, Hitze and Wasser.
 
+## glut 0.1.0-alpha.2
+
+- The Rain Reservoir collects rain and snow under the open sky, 12 buckets in each block. Up to 3 wide, 3 long and 7 high become one. Buckets, pipes and pumps of other mods can fill and empty it, and a comparator shows how full it is.
+- Bamboo Pipes lead the water to everything that is lower, such as sprinklers, cauldrons and tanks of other mods. They connect by themselves and need no energy. Click one with a full block, such as glass or bricks, and it goes through that block, so a wall or a greenhouse roof stays closed.
+- The Sprinkler keeps 9 x 9 blocks of farmland wet without a hole for water. With Wetter 0.1.0-alpha.3, crops below it grow as in the rain, 1.25 times as fast, if they are under the open sky.
+- In winter, the top layer of a reservoir freezes under the open sky, and so does a sprinkler, but nothing is lost. A hay bale makes a coat of straw for the whole reservoir, which keeps it liquid down to -12 °C. A campfire, any heater or a roof helps too.
+- It has its first settings: how much water goes through pipes, and whether it freezes.
+
 ## glut 0.1.0-alpha.1
 
 - First version, for everybody who wants to keep a house, a barn or a greenhouse warm or cool, with blocks that look as if they belonged to the game.
@@ -217,6 +225,10 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 - Packs can change how many remains there are with a structure set, and what signs point to with the structure tag `raureif_wege:signposted`. Servers can turn off both.
 - Land that is already there never changes. Wege adds no blocks, so you can remove it from a world at any time.
 - Only the server needs Wege. Players can join with or without it, and it needs no other mod.
+
+## wetter 0.1.0-alpha.3
+
+- Crops under the open sky grow 1.25 times as fast below a sprinkler of Raureif: Glut, as in the rain. `/raureif growth` says so. Packs can add other things that help as much as rain with the setting `growth.likeRain`.
 
 ## wetter 0.1.0-alpha.2
 

@@ -15,7 +15,7 @@ Small NeoForge mods that make the environment matter in large modpacks: seasons,
 | Raureif: Kern | Core | The calendar with four seasons, and how warm it is in each place. All other mods except Weite and Wege need it. |
 | Raureif: Wetter | Weather | Crops, trees and bees follow the temperature. Rain, snow and ice follow the season. Hail, frosts, heatwaves and blizzards are announced, so you can prepare. |
 | Raureif: Hitze | Heat | You feel heat, and cold too. A roof, a fire, water and linings for your armour help. Animals grow up sooner in a comfortable barn. |
-| Raureif: Glut | Embers | A brick heater and a cooler for whole rooms. They run on everything that burns in a furnace, but only while it is needed. Below greenhouse glass, crops grow well all year. |
+| Raureif: Glut | Embers | A brick heater and a cooler for whole rooms. They run on everything that burns in a furnace, but only while it is needed. Below greenhouse glass, crops grow well all year. And it saves the rain for dry days. |
 | Raureif: Strom | Electricity | An electric heater and an air conditioner for the energy of any tech mod. They draw as much as the room really needs, and if that is more than they get, it stays too cold. |
 | Raureif: Warte | Lookout | A weather station that sees frosts, heatwaves, hail and blizzards coming, and warns you with redstone and a bell before the sky does. |
 | Raureif: Wasser | Water | Small ponds only refill slowly once their water is used up, and in most places faster in rain. Rivers, oceans and large lakes are endless. In summer, there can be a drought. |

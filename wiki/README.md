@@ -29,6 +29,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Hitze | [Warm and cool clothes](guide/clothes.md) | Linings for armour |
 | Hitze | [Comfortable animals](guide/animals.md) | Barns in which animals grow up sooner |
 | Glut | [Heaters and coolers](guide/heaters-and-coolers.md) | How to keep a house, a barn or a greenhouse warm or cool |
+| Glut | [Rainwater](guide/rainwater.md) | How to save the rain, and water a field with it |
 | Strom | [Electric heating and cooling](guide/electric-heating.md) | What a room really needs, and which generator is enough for it |
 | Hitze | [Other temperature mods](guide/other-temperature-mods.md) | What happens next to mods such as Cold Sweat |
 | Wasser | [Limited water](guide/water.md) | Which water renews, what it costs, and what to do if a pond is empty |
@@ -51,7 +52,7 @@ Below it are a [guide for players](#guide-for-players) and a [reference for pack
 | Mod | Page | What it is about |
 | --- | --- | --- |
 | All | [May I use it in my modpack?](packs/modpacks.md) | Yes. What we ask you for, and what counts for changed versions |
-| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), [Wege](packs/settings-wege.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
+| All | [Server settings](packs/settings.md) | Where they are and how to change them. The settings of [Kern](packs/settings-kern.md), [Wetter](packs/settings-wetter.md), [Hitze](packs/settings-hitze.md), [Glut](packs/settings-glut.md), [Wasser](packs/settings-wasser.md), [Dunst](packs/settings-dunst.md), [Zeit](packs/settings-zeit.md), [Weite](packs/settings-weite.md), [Wege](packs/settings-wege.md), the [Brücke for Create](guide/with-create.md#trains-and-other-contraptions) and the [Brücke for Cold Sweat](packs/other-temperature-mods.md#raureif-brücke-cold-sweat) |
 | All | [Machines of other mods](packs/machines.md) | All entries for the smoke and heat of machines, and how to change them |
 | All | [Presets](packs/presets.md) | Settings for skyblock and underground packs, for strict water and air, and for a year in one evening |
 | All | [Scripts with KubeJS](packs/kubejs.md) | Events and queries for scripts, with examples |
