@@ -2,6 +2,7 @@ package io.github.astraljaeger.raureif.pictures;
 
 import io.github.astraljaeger.raureif.dunst.platform.DunstScene;
 import io.github.astraljaeger.raureif.warte.platform.WarteScene;
+import io.github.astraljaeger.raureif.wetter.platform.WetterScene;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -9,13 +10,22 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.WolfVariant;
+import net.minecraft.world.entity.animal.WolfVariants;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BlastFurnaceBlock;
@@ -367,6 +377,41 @@ final class MeadowScenes {
         return cat;
     }
 
+    /** They run through the snow until one of them shakes it off. */
+    static void dogs(Stage stage) {
+        List<Picture> film = new ArrayList<>();
+        List<Wolf> dogs = new ArrayList<>();
+        stage.world(World.MEADOW);
+        stage.place("the cottage", level -> COTTAGE);
+        stage.server("build a cottage", 60, level -> buildCottage(new Site(level, COTTAGE)));
+        stage.date("winter", 18, FORENOON);
+        // Close, because they do not leave their owner, and above them, or they would push it away
+        stage.camera(() -> View.at(point(COTTAGE, 5, 2.7, -13.5), point(COTTAGE, 0, 0.3, -9), View.USUAL_FIELD));
+        stage.server("let the dogs out", 30, level -> {
+            dogs.add(addDog(level, WolfVariants.WOODS, DyeColor.RED, point(COTTAGE, 0, 0.5, -9)));
+            dogs.add(addDog(level, WolfVariants.BLACK, DyeColor.LIGHT_BLUE, point(COTTAGE, -2, 0.5, -10)));
+            dogs.add(addDog(level, WolfVariants.CHESTNUT, DyeColor.YELLOW, point(COTTAGE, 1, 0.5, -11)));
+        });
+        stage.pause("let them appear", 40);
+        stage.server("let them play", 30, level -> dogs.forEach(WetterScene::letPlay));
+        stage.film("dogs", 4.5, () -> stage.dogsInSight().anyMatch(dog -> dog.getBodyRollAngle(1, 0) != 0), 2, film::addAll);
+        stage.check("the dogs", () -> stage.dogs(1));
+        stage.check("the film", () -> Checks.moving(film));
+    }
+
+    private static Wolf addDog(ServerLevel level, ResourceKey<WolfVariant> variant, DyeColor collar, Vec3 place) {
+        Wolf dog = EntityType.WOLF.create(level);
+        dog.setVariant(level.registryAccess().registryOrThrow(Registries.WOLF_VARIANT).getHolderOrThrow(variant));
+        dog.tame(level.getServer().getPlayerList().getPlayers().getFirst());
+        CompoundTag look = dog.saveWithoutId(new CompoundTag());
+        look.putByte("CollarColor", (byte) collar.getId()); // the game has no other way without a player who dyes it
+        dog.load(look);
+        dog.goalSelector.removeAllGoals(RandomStrollGoal.class::isInstance); // it stays in the picture
+        dog.moveTo(place);
+        level.addFreshEntity(dog);
+        return dog;
+    }
+
     /**
      * The two cats of the maintainer, as they really look. First with the coats of the game, and then the same cats with other coats
      * and with the names that make them look like that. Not published, because players should find it themselves.
@@ -409,7 +454,7 @@ final class MeadowScenes {
 
     private static void buildCottage(Site site) {
         // Those of the last scene would still be at the fire
-        site.level.getEntitiesOfClass(Cat.class, new AABB(site.at(0, 0, 0)).inflate(16)).forEach(Cat::discard);
+        site.level.getEntitiesOfClass(TamableAnimal.class, new AABB(site.at(0, 0, 0)).inflate(16)).forEach(Entity::discard);
         site.clear(-20, -14, 26, 20);
         site.wood(-70, -70, 70, -16, 110);
         // 7 x 7 x 3 blocks of air between bricks and wood

@@ -35,7 +35,8 @@ They are PNG files, cut to the window, in which a pixel of the game is exactly t
 4. Add a check to `Checks` that measures what the picture is for, such as how much whiter leaves are with hoarfrost. `ChecksTest` must show that it fails if the effect is missing. If you need a picture only to compare, use `takeToCompare`.
 5. For the text of a tooltip or of the goggles of Create, `takeTooltip` takes it, and `checkTooltip` fails if a line is missing.
 6. For a screen, `open` clicks on a block, and `takeScreen` takes it with everything behind it. `readWithKeyboard` goes through it with Tab, and fails if a text cannot be reached or the narrator says nothing.
-7. Look at the picture yourself. A check cannot say whether it is beautiful.
+7. For something that moves, `film` makes a GIF of the last seconds before and after something happens, such as a dog that shakes itself. The game runs more slowly meanwhile, so that the processor can draw all of it, and the film has the usual speed.
+8. Look at the picture yourself. A check cannot say whether it is beautiful.
 
 ## With Sodium and shaders
 

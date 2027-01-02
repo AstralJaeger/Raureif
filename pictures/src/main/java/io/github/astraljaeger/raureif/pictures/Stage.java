@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.astraljaeger.raureif.wetter.platform.WetterScene;
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -36,6 +38,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.GameRules;
@@ -50,6 +53,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -92,6 +96,16 @@ final class Stage {
     /** Until a tooltip of Create has faded in, in client ticks. It takes 24 frames. */
     private static final int FADING = 160;
 
+    /** Hundredths of a second from one picture of a film to the next. */
+    private static final int FILM_DELAY = 8;
+
+    private static final double FILM_TICKS = FILM_DELAY / 5.0;
+
+    /** Ticks in a second while a film is taken, so that the processor has time to draw every picture of it. Nobody sees that in the film. */
+    private static final int FILM_RATE = 5;
+
+    private static final int USUAL_RATE = 20;
+
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Report report;
     private final boolean isScouting;
@@ -121,9 +135,24 @@ final class Stage {
     private int sameWaiting;
     private boolean isSkipped;
 
+    /** The last pictures, or null if this step takes none. */
+    private Deque<Picture> film;
+
+    /** Dogs in sight, added up over all pictures that were taken. */
+    private long dogsInSight;
+
+    private int filmed;
+
+    private int filmLength;
+    private double nextPicture;
+
+    /** When something has happened. */
+    private int happened;
+
     Stage(Report report, boolean isScouting) {
         this.report = report;
         this.isScouting = isScouting;
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> film(ticks + event.getPartialTick().getGameTimeDeltaPartialTick(false)));
         // Those of items, and also those that Create shows with goggles.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderTooltipEvent.GatherComponents event) -> tooltip = new TooltipText(
                 event.getTooltipElements().stream().flatMap(line -> line.left().stream()).map(FormattedText::getString).toList()));
@@ -144,6 +173,7 @@ final class Stage {
         waiting = Integer.MAX_VALUE;
         sameWaiting = 0;
         isSkipped = false;
+        film = null;
         step.begin.run();
     }
 
@@ -265,6 +295,7 @@ final class Stage {
     void date(String season, int day, int time) {
         server("go to day " + day + " of " + season, 60, level -> {
             level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
+            command(level, "tick rate " + USUAL_RATE); // if the last scene has failed in a film
             command(level, "raureif season set " + season + " " + day);
             command(level, "time set " + time);
             stopEvents(level);
@@ -475,6 +506,18 @@ final class Stage {
                 (int) Math.min(height, bottom * height));
     }
 
+    Stream<Wolf> dogsInSight() {
+        return StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), false)
+                .filter(Wolf.class::isInstance)
+                .map(Wolf.class::cast)
+                .filter(dog -> isInSight(dog, 0.05, 0.95));
+    }
+
+    /** While the last film was taken. */
+    Findings dogs(double least) {
+        return new Findings().atLeast("dogs in the picture on average", (double) dogsInSight / filmed, least);
+    }
+
     private boolean isInSight(Entity entity, double left, double right) {
         double[] offset = view.offset(entity.getEyePosition());
         double[] point = view.lens().find(offset);
@@ -556,6 +599,52 @@ final class Stage {
             }
             result.accept(new Shot(name, picture, view.places(minecraft.level, picture.width(), picture.height(), picture.width() / COLUMNS)));
         }, () -> true);
+    }
+
+    /**
+     * A moving picture of what leads to something, half as wide and high as the others.
+     *
+     * @param seconds how long it is
+     * @param happens what it waits for
+     * @param after seconds that it goes on then
+     */
+    void film(String name, double seconds, BooleanSupplier happens, double after, Consumer<List<Picture>> result) {
+        server("slow down", 30, level -> command(level, "tick rate " + FILM_RATE));
+        step("film " + name, 300, () -> {
+            film = new ArrayDeque<>();
+            filmLength = (int) (seconds * 100 / FILM_DELAY);
+            nextPicture = 0;
+            happened = 0;
+            dogsInSight = 0;
+            filmed = 0;
+        }, () -> {
+            if (happened == 0 && happens.getAsBoolean()) {
+                happened = ticks;
+            }
+            if (happened == 0 || ticks < happened + after * USUAL_RATE || film.size() < filmLength) {
+                return false;
+            }
+            List<Picture> pictures = List.copyOf(film);
+            film = null;
+            report.publishFilm(name, pictures, FILM_DELAY);
+            result.accept(pictures);
+            return true;
+        });
+        server("go on as usual", 30, level -> command(level, "tick rate " + USUAL_RATE));
+    }
+
+    /** @param now in ticks, also between two of them */
+    private void film(double now) {
+        if (film == null || now < nextPicture) {
+            return;
+        }
+        nextPicture += FILM_TICKS;
+        film.add(lastFrame().half());
+        filmed++;
+        dogsInSight += dogsInSight().count();
+        if (film.size() > filmLength) {
+            film.removeFirst();
+        }
     }
 
     // Tooltips
@@ -818,17 +907,27 @@ final class Stage {
     Picture picture(String name) {
         try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
             image.writeToFile(report.file(name + ".png"));
-            int[] colours = new int[image.getWidth() * image.getHeight()];
-            for (int y = 0; y < image.getHeight(); y++) {
-                for (int x = 0; x < image.getWidth(); x++) {
-                    int colour = image.getPixelRGBA(x, y); // in truth with red in the last byte
-                    colours[y * image.getWidth() + x] = (colour & 255) << 16 | colour & 0xFF00 | colour >> 16 & 255;
-                }
-            }
-            return new Picture(image.getWidth(), image.getHeight(), colours);
+            return picture(image);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private Picture lastFrame() {
+        try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
+            return picture(image);
+        }
+    }
+
+    private static Picture picture(NativeImage image) {
+        int[] colours = new int[image.getWidth() * image.getHeight()];
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int colour = image.getPixelRGBA(x, y); // in truth with red in the last byte
+                colours[y * image.getWidth() + x] = (colour & 255) << 16 | colour & 0xFF00 | colour >> 16 & 255;
+            }
+        }
+        return new Picture(image.getWidth(), image.getHeight(), colours);
     }
 
     /** Whether a picture shows what it is for. If not, the scene has failed. */

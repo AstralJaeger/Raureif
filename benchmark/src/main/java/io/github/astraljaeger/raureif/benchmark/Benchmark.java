@@ -154,6 +154,9 @@ final class Benchmark {
         if (phase != Phase.LOADING && is(Extra.PONDS)) {
             scene.useLargePonds(tick);
         }
+        if (phase != Phase.LOADING && is(Extra.EVENING)) {
+            scene.keepEvening();
+        }
         if (phase == Phase.MEASURING && hasHuts()) {
             scene.changeHuts(tick);
         }
@@ -328,6 +331,9 @@ final class Benchmark {
         if (is(Extra.FACTORY)) {
             scene.lightFactory();
         }
+        if (is(Extra.EVENING)) {
+            scene.setEvening(true);
+        }
         if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
             List<BlockPos> heaters =
                     scene.setGreenhouses(Blocks.GLASS, is(Extra.CAMPFIRES) ? Blocks.CAMPFIRE : Blocks.IRON_BLOCK);
@@ -360,6 +366,9 @@ final class Benchmark {
     private void clean() {
         if (is(Extra.FACTORY)) {
             scene.emptyFactory();
+        }
+        if (is(Extra.EVENING)) {
+            scene.setEvening(false);
         }
         if (is(Extra.CAMPFIRES) || is(Extra.DEVICES)) {
             scene.setGreenhouses(Blocks.AIR, Blocks.AIR);

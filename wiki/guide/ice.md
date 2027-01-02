@@ -1,6 +1,6 @@
 # Ice
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 With Wetter, water under the open sky freezes, also in farms and next to machines. **Still water** freezes when it is 0 °C or colder by day, from the shore inwards. **Flowing water** needs 3 days with -5 °C or colder by day. These dates are for 36 days per season, at y = 80 or below unless the table says otherwise:
 

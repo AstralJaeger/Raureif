@@ -1,6 +1,6 @@
 # Server settings of Wetter
 
-[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wetter 0.1.0-alpha.3 on Minecraft 1.21.1
 
 [Server settings](settings.md) explains where they are and how to change them.
 
@@ -10,6 +10,9 @@
 | `growth.slowdown` | How many times as long crops and single saplings take at 24 °C, as in plains in the middle of summer, from 1 to 100. Other temperatures and the season change this further. Nothing grows faster than in vanilla. | `3.0` |
 | `bees.restInWinter` | Bees rest while nights freeze. Turn it off to restore vanilla bees. | `true` |
 | `cats.seekWarmth` | Cats curl up at a warm fire while a [blizzard](../guide/blizzards.md) is announced or running. Turn it off to restore vanilla cats. | `true` |
+| `dogs.playInSnow` | Dogs and wolves run around in snow, and a tame one sometimes sits in it at night. Turn it off to restore vanilla dogs in winter. | `true` |
+| `dogs.seekShade` | From 30 °C on, dogs and wolves go into shallow water or the shade. Turn it off to restore vanilla dogs in summer. | `true` |
+| `villagers.gatherAtFires` | On evenings with 0 °C or less, villagers stand around a burning campfire or furnace within 24 blocks of their bell, except in a blizzard. Turn it off to restore vanilla villagers. | `true` |
 | `rain.enabled` | The season decides when it rains and thunders. **Turn it off to restore vanilla weather** at once. There are no thunderstorms of Wetter and no blizzards then. | `true` |
 | `snow.enabled` | It snows where it is 0 °C or colder, and rains where it is warmer. Snow on the ground builds up and melts with the temperature, and water freezes and thaws. Turn it off to restore vanilla's rule, where only the biome and the height count. Snow and ice that are there already then stay. | `true` |
 | `snow.maxLayers` | Layers that snow builds up to, from 1 to 7. Mobs cannot walk over more than 4. Deeper snow never melts, so lower this in summer. | `4` |

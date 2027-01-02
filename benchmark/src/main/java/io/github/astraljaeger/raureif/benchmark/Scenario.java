@@ -14,6 +14,8 @@ import java.util.List;
 record Scenario(String name, String season, int day, boolean rain, String event, Extra extra) {
     enum Extra {
         NOTHING,
+        /** 100 dogs in the snow and 200 villagers with 10 fires, always shortly before they go to bed. */
+        EVENING,
         /** 500 machines burn coal. */
         FACTORY,
         /** Buckets take water from 50 ponds that are nearly large enough to be endless. */
@@ -39,6 +41,7 @@ record Scenario(String name, String season, int day, boolean rain, String event,
             new Scenario("Thaw in spring", "spring", 20, false, "", Extra.NOTHING),
             new Scenario("Heatwave and drought", "summer", 18, false, "heatwave", Extra.NOTHING),
             new Scenario("Hail over crops", "summer", 10, true, "hail", Extra.NOTHING),
+            new Scenario("Evening with 100 dogs and 200 villagers", "winter", 18, false, "", Extra.EVENING),
             new Scenario("Factory with 500 machines, rain", "fall", 10, true, "", Extra.FACTORY),
             new Scenario("50 nearly large ponds", "summer", 6, false, "", Extra.PONDS),
             new Scenario("Greenhouses with 200 campfires", "winter", 18, false, "", Extra.CAMPFIRES),

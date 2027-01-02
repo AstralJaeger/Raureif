@@ -1,6 +1,6 @@
 # Install Raureif
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.1, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.3, Raureif: Hitze 0.1.0-alpha.2, Raureif: Glut 0.1.0-alpha.1, Raureif: Strom 0.1.0-alpha.1, Raureif: Warte 0.1.0-alpha.1, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2, Raureif: Weite 0.1.0-alpha.1, Raureif: Wege 0.1.0-alpha.1, Raureif: Brücke Cold Sweat 0.1.0-alpha.1, Raureif: Brücke Create 0.1.0-alpha.2, Raureif: Brücke KubeJS 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Raureif is many small mods, and you take only those that you want. **Not sure? Take Kern, Wetter and Hitze.** That is a whole year with fields, weather and cold. You can add all others later, except for [Weite](#weite-before-the-world-and-for-ever).
 

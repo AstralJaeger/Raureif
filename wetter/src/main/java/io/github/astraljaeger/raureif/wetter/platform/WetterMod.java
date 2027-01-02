@@ -75,6 +75,10 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(AnimalsNearIce::onDamage);
         NeoForge.EVENT_BUS.addListener(CatsByTheFire::onJoin);
         NeoForge.EVENT_BUS.addListener(CatsByTheFire::onDamage);
+        NeoForge.EVENT_BUS.addListener(DogGoal::onJoin);
+        NeoForge.EVENT_BUS.addListener(VillagersByTheFire::onJoin);
+        NeoForge.EVENT_BUS.addListener(VillagersByTheFire::onDamage);
+        NeoForge.EVENT_BUS.addListener(VillagersByTheFire::onStop);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {
