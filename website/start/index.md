@@ -105,7 +105,7 @@ For Minecraft 1.21.1 on NeoForge. **These are alphas,** so make copies of your w
 
 - **You want to play?** Take the [Public Test](rpt/index.md). It is a small modpack with all eight mods, which updates itself. That is right for most people.
 - **You want single mods for your own pack?** They are on [GitHub](https://github.com/AstralJaeger/Raureif/releases). [How to install them](https://github.com/AstralJaeger/Raureif#install)
-- **You prefer CurseForge?** Soon. Kern, Weite and Wege are uploaded, and CurseForge is still looking at them. The others follow.
+- **You prefer CurseForge?** Soon. [All mods have a page there](https://github.com/AstralJaeger/Raureif#install), but people at CurseForge look at each file first.
 
 On a server, every player needs the same Raureif mods as the server. Only for Weite, Wege and the Brücken for Cold Sweat and KubeJS, the server is enough.
 

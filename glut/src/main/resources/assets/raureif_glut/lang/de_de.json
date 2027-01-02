@@ -5,14 +5,15 @@
   "item.raureif_glut.fan": "Lüfterrad",
   "block.raureif_glut.heater.hint": "Wärmt einen Raum. Läuft mit allem, was im Ofen brennt.",
   "block.raureif_glut.cooler.hint": "Kühlt auf einer Seite einen Raum und gibt auf der anderen Wärme ab. Läuft mit allem, was im Ofen brennt.",
-  "item.raureif_glut.uncovered": "Ohne Wände und Dach ringsum brennt es %1$s-mal so schnell.",
-  "message.raureif_glut.fuel": "Brennstoff für %1$s Tage Betrieb in einem geschlossenen Raum",
-  "message.raureif_glut.no_fuel": "Kein Brennstoff. Leg Kohle, Holz oder etwas anderes hinein, das im Ofen brennt.",
   "advancements.raureif_glut.heater.title": "Warme Stube",
   "advancements.raureif_glut.heater.description": "Stell einen Ziegelofen auf und halte einen ganzen Raum warm",
   "advancements.raureif_glut.cooler.title": "Kalt durch Feuer",
   "advancements.raureif_glut.cooler.description": "Stell einen Sumpfkühler auf. Ja, er verbrennt wirklich etwas, damit es kalt wird",
   "advancements.raureif_glut.greenhouse_glass.title": "Sommer unter Glas",
   "advancements.raureif_glut.greenhouse_glass.description": "Setz Gewächshausglas. Mit einem Ofen darunter ist Pflanzen die Jahreszeit egal",
-  "fml.menu.mods.info.description.raureif_glut": "Ein Ziegelofen und ein Kühler, die mit Kohle und Holz laufen, mit Thermostat, und Glas für Gewächshäuser. Teil von Raureif."
+  "fml.menu.mods.info.description.raureif_glut": "Ein Ziegelofen und ein Kühler, die mit Kohle und Holz laufen, mit Thermostat, und Glas für Gewächshäuser. Teil von Raureif.",
+  "screen.raureif_glut.target.heat": "< %1$s °C",
+  "screen.raureif_glut.target.cool": "> %1$s °C",
+  "screen.raureif_glut.runs.heat": "Unter %1$s °C draußen",
+  "screen.raureif_glut.runs.cool": "Über %1$s °C draußen"
 }

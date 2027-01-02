@@ -149,7 +149,7 @@ final class MechanicalBlockEntity extends KineticBlockEntity {
         }
         setChanged();
         float outdoors = ClimateApi.get().dayTemperature((ServerLevel) getLevel(), worldPosition);
-        Reading now = Reading.of(machine(), device, watts(), outdoors);
+        Reading now = Reading.of(machine(), device, outdoors);
         if (!now.equals(reading)) {
             reading = now;
             sendData();
@@ -164,7 +164,7 @@ final class MechanicalBlockEntity extends KineticBlockEntity {
         if (reading == null) {
             return added;
         }
-        Goggles.show(tooltip, machine(), reading, isOverStressed());
+        Goggles.show(tooltip, machine(), reading);
         return true;
     }
 

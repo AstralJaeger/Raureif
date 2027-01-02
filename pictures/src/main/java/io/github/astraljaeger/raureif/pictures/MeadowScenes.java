@@ -319,6 +319,38 @@ final class MeadowScenes {
         stage.check("the light", () -> Checks.warmLight(shots[0], isInside));
     }
 
+    private static final String FUEL = "screen.raureif_glut.";
+
+    /** The same room by day, and the menu of its heater: first as it should be, and then with a hole in the roof. */
+    static void heaterMenu(Stage stage) {
+        stage.world(World.MEADOW);
+        stage.place("the cottage", level -> COTTAGE);
+        stage.server("build a cottage", 60, level -> buildCottage(new Site(level, COTTAGE)));
+        stage.date("winter", 18, FORENOON);
+        stage.camera(() -> View.at(point(COTTAGE, 2.5, 2.2, 1.9), point(COTTAGE, 0.5, 0.8, -1.6), 64));
+        stage.open("the brick heater", MeadowScenes::brickHeater);
+        stage.waitForText(FUEL + "runs.heat");
+        stage.sayScreen();
+        stage.takeScreen("heater-screen");
+        stage.readWithKeyboard(List.of("-", "+", FUEL + "runs.heat", DEVICE + "outside", DEVICE + "show_room"));
+        stage.pressWithKeyboard("+");
+        stage.pause("let the server answer", 20);
+        stage.check("one step more", () -> new Findings().atLeast("the target", stage.screenNumber(FUEL + "runs.heat"), 15));
+        stage.closeScreen();
+
+        stage.server("make a hole in the roof", 30, level -> new Site(level, COTTAGE).set(2, 3, 2, Blocks.AIR));
+        stage.pause("let the heater look", 260);
+        stage.open("the brick heater", MeadowScenes::brickHeater);
+        stage.waitForText(DEVICE + "room_open");
+        stage.hintWithKeyboard(DEVICE + "room_open", DEVICE + "room_open");
+        stage.takeScreen("heater-screen-open");
+        stage.closeScreen();
+    }
+
+    private static BlockPos brickHeater(ServerLevel level) {
+        return new Site(level, COTTAGE).at(0, 0, -2);
+    }
+
     private static void addCat(ServerLevel level, String name, ResourceKey<CatVariant> variant, BlockPos pos) {
         Cat cat = EntityType.CAT.create(level);
         cat.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(variant));
@@ -365,6 +397,9 @@ final class MeadowScenes {
 
     private static final String SCREEN = "screen.raureif_strom.";
 
+    /** What the screens of all devices have in common. */
+    private static final String DEVICE = "screen.raureif_kern.";
+
     /** A living room in winter, and the screen of its heater: first as it should be, and then with a hole in the roof. */
     static void electric(Stage stage) {
         Shot[] shots = new Shot[1];
@@ -380,20 +415,19 @@ final class MeadowScenes {
 
         keepPowered(stage);
         stage.open("the heater", level -> electricHeater(level));
-        stage.waitForText(SCREEN + "verdict.enough");
+        stage.waitForText(DEVICE + "state.enough");
         stage.sayScreen();
         stage.takeScreen("electric-screen");
         stage.readWithKeyboard(List.of(
                 "-",
                 "+",
                 SCREEN + "target",
-                SCREEN + "verdict.enough",
-                SCREEN + "draw",
-                SCREEN + "temperature",
-                SCREEN + "room.closed",
+                DEVICE + "state.enough",
+                SCREEN + "per_tick",
                 SCREEN + "stored",
-                SCREEN + "show_room",
-                "gui.done"));
+                DEVICE + "inside",
+                DEVICE + "outside",
+                DEVICE + "show_room"));
         stage.pressWithKeyboard("+");
         stage.pause("let the server answer", 20);
         stage.check("one degree more", () -> new Findings().atLeast("the target", stage.screenNumber(SCREEN + "target"), 11));
@@ -402,8 +436,9 @@ final class MeadowScenes {
         stage.server("make a hole in the roof", 30, level -> new Site(level, ELECTRIC_HOUSE).set(2, 4, 1, Blocks.AIR));
         keepPowered(stage);
         stage.open("the heater", level -> electricHeater(level));
-        stage.waitForText(SCREEN + "verdict.too_open");
+        stage.waitForText(SCREEN + "needs");
         stage.sayScreen();
+        stage.hintWithKeyboard(DEVICE + "room_open", DEVICE + "room_open");
         stage.takeScreen("electric-screen-open");
         stage.closeScreen();
     }
@@ -470,10 +505,19 @@ final class MeadowScenes {
         stage.check("the warning", () -> Checks.danger(shots[0], shots[1]));
 
         stage.open("the station", MeadowScenes::stationOf);
-        stage.waitForText(PAGE + "outlook.soon");
-        stage.sayScreen();
+        stage.waitForText(PAGE + "signal.on");
         stage.takeScreen("station-page");
-        stage.readWithKeyboard(List.of(PAGE + "outlook.soon", PAGE + "reach", PAGE + "signal.on", "gui.done"));
+        stage.readWithKeyboard(List.of(PAGE + "day.today", PAGE + "day.tomorrow", PAGE + "day.after_tomorrow", PAGE + "reach", PAGE + "signal.on"));
+        stage.hintWithKeyboard(PAGE + "day.today", PAGE + "outlook.soon");
+        stage.takeScreen("station-page-hint");
+        stage.closeScreen();
+
+        stage.server("take the barometer away", 30, level -> level.setBlockAndUpdate(
+                stationOf(level), Site.with(level.getBlockState(stationOf(level)), "barometer", "false")));
+        stage.open("the station", MeadowScenes::stationOf);
+        stage.waitForText(PAGE + "reach");
+        stage.hintWithKeyboard(PAGE + "day.after_tomorrow", PAGE + "barometer");
+        stage.takeScreen("station-page-fog");
         stage.closeScreen();
     }
 

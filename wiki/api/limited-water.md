@@ -1,6 +1,6 @@
 # Limited water
 
-[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Wasser has an API of its own, `raureif_wasser-api`. It tells you whether water would renew, and lets you protect some of it. It is experimental and can still change. Check that `raureif_wasser` is loaded before you use it.
 

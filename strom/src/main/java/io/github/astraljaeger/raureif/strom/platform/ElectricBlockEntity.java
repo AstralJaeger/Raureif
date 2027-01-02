@@ -4,6 +4,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.DeviceState;
 import io.github.astraljaeger.raureif.kern.api.Thermostat;
+import io.github.astraljaeger.raureif.kern.api.menu.DeviceMenu;
 import io.github.astraljaeger.raureif.strom.domain.Energy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,19 +14,26 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.EnergyStorage;
 
 /** Energy and target of a heater or an air conditioner. How much it draws, and what that does to the room, is in Kern. */
-final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.PowerSupply, MenuProvider, ContainerData {
+final class ElectricBlockEntity extends BlockEntity
+        implements ClimateDevice.PowerSupply, Clearable, MenuProvider, DeviceMenu.Device, ContainerData {
+    /** About as long as between two looks of a device. */
+    private static final int CHARGING_TICKS = 200;
+
     private final ClimateDevice device;
     private final int lowest;
     private final int highest;
@@ -34,6 +42,8 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
     private int rest;
 
     final Store energy;
+
+    final Battery battery = new Battery(this::onBattery);
 
     /** Takes energy from everybody and gives nothing back, or cables would use it as a battery. */
     final class Store extends EnergyStorage {
@@ -97,6 +107,11 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
 
     // Running
 
+    private void onBattery() {
+        device.look();
+        setChanged();
+    }
+
     private void showState() {
         BlockState state = getBlockState();
         boolean lit = device.state() == DeviceState.RUNNING;
@@ -120,7 +135,10 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
     public void use(long amount) {
         long used = amount + rest;
         rest = (int) (used % Energy.WATTS);
-        energy.set((int) Math.max(0, energy.getEnergyStored() - used / Energy.WATTS));
+        int stored = (int) Math.max(0, energy.getEnergyStored() - used / Energy.WATTS);
+        // Only as much as it can need until its next look. What a cable has filled is still more than that, so then the battery rests.
+        int missing = energy.getMaxEnergyStored() / 2 - stored;
+        energy.set(stored + battery.give(missing, CHARGING_TICKS));
     }
 
     @Override
@@ -157,6 +175,17 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
         device.stop();
     }
 
+    /** For commands that move or replace blocks, so that the battery is not there twice. */
+    @Override
+    public void clearContent() {
+        battery.setStackInSlot(0, ItemStack.EMPTY);
+    }
+
+    void dropBattery() {
+        Containers.dropItemStack(
+                getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), battery.getStackInSlot(0));
+    }
+
     int signal() {
         return Mth.lerpDiscrete(energy.getEnergyStored() / (float) energy.getMaxEnergyStored(), 0, 15);
     }
@@ -170,11 +199,17 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-        return new DeviceMenu(id, this, ContainerLevelAccess.create(getLevel(), worldPosition), this);
+        return new ElectricMenu(id, inventory, battery, this, this);
+    }
+
+    @Override
+    public boolean isInReach(Player player) {
+        return Container.stillValidBlockEntity(this, player);
     }
 
     /** One degree up or down. */
-    void step(int degrees) {
+    @Override
+    public void step(int degrees) {
         float target = Math.clamp(device.thermostat().target() + degrees, lowest, highest);
         if (target == device.thermostat().target()) {
             return;
@@ -184,7 +219,8 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
         setChanged();
     }
 
-    void showRoom(ServerPlayer player) {
+    @Override
+    public void showRoom(ServerPlayer player) {
         player.sendSystemMessage(ClimateDevice.describeRoom(player.serverLevel(), worldPosition));
         ClimateDevice.showRoom(player, worldPosition);
     }
@@ -200,7 +236,8 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
             case REACHED -> tenths(device.reached());
             case OUTDOORS -> tenths(ClimateApi.get().dayTemperature((ServerLevel) getLevel(), worldPosition));
             case ROOM -> device.room().ordinal();
-            case STORED -> (int) (100L * energy.getEnergyStored() / energy.getMaxEnergyStored());
+            case STORED -> (int) ((long) Reading.FULL * energy.getEnergyStored() / energy.getMaxEnergyStored());
+            case CAPACITY -> energy.getMaxEnergyStored() / 1_000;
         };
     }
 
@@ -226,12 +263,16 @@ final class ElectricBlockEntity extends BlockEntity implements ClimateDevice.Pow
         super.saveAdditional(tag, registries);
         device.save(tag);
         tag.putInt("energy", energy.getEnergyStored());
+        tag.put("battery", battery.serializeNBT(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         energy.set(tag.getInt("energy"));
+        if (tag.contains("battery")) {
+            battery.deserializeNBT(registries, tag.getCompound("battery"));
+        }
         device.load(tag);
     }
 }

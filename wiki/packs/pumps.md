@@ -1,6 +1,6 @@
 # Pumps and other machines
 
-[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.2 on Minecraft 1.21.1
 
 [Limited water](../guide/water.md) only counts sources that really form. Most machines never take a source away, so none has to form, and they work as without Wasser. This is how the versions for Minecraft 1.21.1 behave with their default settings:
 

@@ -33,7 +33,7 @@ public final class Thermostat {
         }
     }
 
-    /** How many settings a player can choose from with {@link #next}. */
+    /** How many settings a player can choose from with {@link #stepped}. */
     public static final int STEPS = 4;
 
     private static final float LOWEST = 0;
@@ -74,14 +74,19 @@ public final class Thermostat {
         return job == this.job ? this : usual(job);
     }
 
-    /** For a click, as on a repeater: 0, 5, 10 and 15 °C for heat, and 25, 30, 35 and 40 °C for cooling, and then again the first. */
-    public Thermostat next() {
-        for (float step : job.steps) {
-            if (step > target) {
+    /**
+     * For a button. There are 0, 5, 10 and 15 °C for heat, and 25, 30, 35 and 40 °C for cooling.
+     *
+     * @param direction to the next higher one if positive, or to the next lower one. At the end, it stays as it is
+     */
+    public Thermostat stepped(int direction) {
+        for (int i = 0; i < STEPS; i++) {
+            float step = job.steps[direction > 0 ? i : STEPS - 1 - i];
+            if (direction > 0 ? step > target : step < target) {
                 return new Thermostat(job, step);
             }
         }
-        return new Thermostat(job, job.steps[0]);
+        return this;
     }
 
     /** Which of these settings it has, from 1 to {@value #STEPS}, for what a block looks like. In between, it is the lower one. */

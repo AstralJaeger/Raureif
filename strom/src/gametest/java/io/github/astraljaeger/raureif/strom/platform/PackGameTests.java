@@ -227,4 +227,33 @@ public final class PackGameTests {
         helper.runAfterDelay(WARM_UP - 1, () -> ((ElectricBlockEntity) line.level.getBlockEntity(line.heater())).energy.set(0));
         line.measure("Immersive Engineering, LV wire", 100, 256);
     }
+
+    /** Batteries as their mods make them, each with what its mod allows. */
+    @GameTest(template = TEMPLATE, batch = "strom_batteries")
+    public static void realBatteriesRunAHeater(GameTestHelper helper) {
+        for (String id : new String[] {"mekanism:energy_tablet", "powah:battery_starter"}) {
+            try (ElectricSession session = new ElectricSession(helper)) {
+                ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), session.pos, Direction.NORTH);
+                var pipe = session.level.getCapability(Capabilities.ItemHandler.BLOCK, session.pos, Direction.UP);
+                ItemStack battery = new ItemStack(BuiltInRegistries.ITEM
+                        .getOptional(ResourceLocation.parse(id))
+                        .orElseThrow());
+                helper.assertFalse(pipe.insertItem(0, battery.copy(), false).isEmpty(), "an empty one has nothing to give: " + id);
+                var energy = battery.getCapability(Capabilities.EnergyStorage.ITEM);
+                int charged = 0;
+                for (int i = 0; i < 1_000 && charged < 5_000; i++) {
+                    charged += energy.receiveEnergy(5_000 - charged, false);
+                }
+                helper.assertTrue(pipe.insertItem(0, battery, false).isEmpty(), "a charged one goes in: " + id);
+                helper.assertTrue(pipe.extractItem(0, 1, false).isEmpty(), "and stays in: " + id);
+                for (int i = 0; i < 20; i++) {
+                    heater.use(0);
+                }
+                int stored = heater.energy.getEnergyStored();
+                helper.assertTrue(charged >= 4_990 && Math.abs(stored - charged) <= 10, id + " had " + charged + " and gave " + stored);
+                helper.assertFalse(pipe.extractItem(0, 1, false).isEmpty(), "the empty one comes out: " + id);
+            }
+        }
+        helper.succeed();
+    }
 }

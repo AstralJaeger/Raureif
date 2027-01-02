@@ -1,6 +1,5 @@
 package io.github.astraljaeger.raureif.strom.platform;
 
-import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -58,8 +57,8 @@ public final class StromMod {
             () -> BlockEntityType.Builder.of(ElectricBlockEntity::airConditioner, AIR_CONDITIONER.get())
                     .build(null));
 
-    static final Supplier<MenuType<DeviceMenu>> MENU =
-            MENUS.register("device", () -> new MenuType<>(DeviceMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    static final Supplier<MenuType<ElectricMenu>> MENU =
+            MENUS.register("device", () -> new MenuType<>(ElectricMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public StromMod(IEventBus modBus) {
         BLOCKS.register(modBus);
@@ -86,6 +85,8 @@ public final class StromMod {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, HEATER_ENTITY.get(), (device, side) -> device.energy);
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK, AIR_CONDITIONER_ENTITY.get(), (device, side) -> device.energy);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, HEATER_ENTITY.get(), (device, side) -> device.battery);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, AIR_CONDITIONER_ENTITY.get(), (device, side) -> device.battery);
     }
 
     private static void onFillTab(BuildCreativeModeTabContentsEvent event) {
@@ -101,7 +102,7 @@ public final class StromMod {
         }
     }
 
-    /** Says what it needs, and that it is far more expensive outdoors. */
+    /** Says what it needs. */
     private static final class DeviceItem extends BlockItem {
         DeviceItem(Block block, Properties properties) {
             super(block, properties);
@@ -111,8 +112,6 @@ public final class StromMod {
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             super.appendHoverText(stack, context, lines, flag);
             lines.add(Component.translatable(getDescriptionId() + ".hint").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("item.raureif_strom.uncovered", ClimateDevice.UNCOVERED)
-                    .withStyle(ChatFormatting.GRAY));
         }
     }
 }

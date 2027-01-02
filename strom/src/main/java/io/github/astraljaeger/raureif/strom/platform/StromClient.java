@@ -10,6 +10,6 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class StromClient {
     public StromClient(IEventBus modBus) {
         modBus.addListener(
-                (RegisterMenuScreensEvent event) -> event.register(StromMod.MENU.get(), DeviceScreen::new));
+                (RegisterMenuScreensEvent event) -> event.register(StromMod.MENU.get(), ElectricScreen::new));
     }
 }

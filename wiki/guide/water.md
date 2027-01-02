@@ -1,6 +1,6 @@
 # Limited water
 
-[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.2 on Minecraft 1.21.1
 
 **Small water renews itself only as long as its chunk has water left. Rain fills it up again. Rivers, oceans and large lakes never run out.**
 

@@ -9,7 +9,7 @@ Your first generator hums, and your house is still cold? **Raureif: Strom** has 
 | **Electric Heater** | Warms everything around it, up to 12 blocks far | 100 FE per tick |
 | **Air Conditioner** | Cools what is in front of it, up to 12 blocks far. Its back gives off heat while it runs. | 20 FE per tick |
 
-**In short:** put the heater anywhere in the room, or the air conditioner into the wall with its front inside. Connect a cable to any side, and close the room.
+**In short:** put the heater anywhere in the room, or the air conditioner into the wall with its front inside. Connect a cable to any side, or put in a battery, and close the room.
 
 ## They draw what the room needs
 
@@ -39,6 +39,15 @@ So much it takes to keep a room at 10 °C in the middle of winter by day, and at
 | Immersive Engineering: LV wire | 256 | Two heaters |
 | Immersive Engineering: Diesel Generator | 4,096 | A whole village of halls |
 
+## With a battery, before you have cables
+
+The device has a slot for one item with energy, such as a battery or an energy tablet of another mod. It charges itself from that.
+
+- **Any item will do that gives its energy to others.** It only gives: it is never charged in there.
+- **How long it lasts:** a small house at -20 °C needs 37 FE per tick. So 1,000,000 FE are enough for about 22 minutes there, and for almost an hour in plains.
+- **Hoppers and pipes** put in items that have energy, and take out those that are empty. So with two hoppers and something that charges them elsewhere, it never stops.
+- **A cable and a battery** can both be there. The battery only fills the store up to half. So as long as the cable keeps it full, the battery keeps its energy.
+
 ## If it is not enough
 
 **Then the room does not get warm enough, and everybody in it notices.** A heater with half of the energy warms half of the way. At -20 °C outside and with 20 instead of 37 FE per tick, a small house has about -4 °C.
@@ -53,19 +62,26 @@ It also notices when energy is running out, and draws less from then on. So it d
 
 Right-click a device to open it.
 
-| Line | What it says |
+| Picture | What it shows |
 | --- | --- |
-| **Target** | The temperature in the room, in steps of one degree: 0 to 30 °C for the heater, 15 to 40 °C for the air conditioner. More costs more. |
-| **Is it enough?** | The first line below, in words. If not, it says how much the room needs and what helps. |
-| **Draws** | How much it takes now, and how much it could take |
-| **Room** | The temperature that it reaches in there, and outside, both by day. Then whether the room is closed. |
-| **Show the room** | Closes the screen and shows the room with green particles, or the place where it is open |
+| **− and +** | The temperature in the room, in steps of one degree: 0 to 30 °C for the heater, 15 to 40 °C for the air conditioner. More costs more. |
+| **Orange bar** | How much it draws now, in FE per tick. A full bar is all that it can. |
+| **Red bar** | How much energy is stored |
+| **Slot** | Room for a battery |
+| **House with a frame** | Click it to see the room with green particles, or the place where it is open. With a warning sign, the room is open or too large, and needs three times as much. |
+| **Small house and tree** | The temperature that it reaches in the room, and outside, both by day |
+| **Check mark** | It is enough. If it draws nothing then, other devices do the work. |
+| **Battery with a warning sign** | Not enough energy comes in. Point at it to see how much the room needs. |
+| **Thermometer with a warning sign** | The room needs more than one device can give. Close it, make it smaller, or add devices. |
+| **Moon** | Nobody needs it now |
+| **Dark torch** | Redstone has switched it off |
+| **Red circle** | It does nothing in this world, see below |
 
-You need no mouse wheel. Tab goes through all buttons and lines, and the narrator of the game reads them.
+You need no mouse wheel. Tab goes through the buttons and pictures, and the narrator of the game names them.
 
 **Redstone** switches a device off, also that of a [weather station](weather-station.md). A comparator shows how much energy is stored. A full heater lasts for about 20 seconds at full power, so it is no battery.
 
-**If it says that the settings leave it out,** the server has switched off the devices of this mod with [`heat.ignoredMods`](../packs/settings-kern.md). It then draws nothing.
+**If it is off in this world,** the server has switched off the devices of this mod with [`heat.ignoredMods`](../packs/settings-kern.md). It then draws nothing.
 
 ## How to make them
 

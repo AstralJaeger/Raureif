@@ -46,7 +46,7 @@ Every jar has a CycloneDX SBOM (`-cyclonedx.json`). Every file on Maven Central 
 
 ### CurseForge
 
-All versions of a mod with a `curseforge_id` in its `gradle.properties` also go to CurseForge, as alpha, beta or release. That is never so for the BOM, and not yet for the Brücken. It is exactly the jar from the release on GitHub, and the job checks its attestation first. `.github/curseforge-dry-run.sh` shows what would be sent, without a token, and tries what can go wrong.
+All versions of a mod with a `curseforge_id` in its `gradle.properties` also go to CurseForge, as alpha, beta or release. That is never so for the BOM. Kern and the other mod of a Brücke are sent as required, and the mods in `feature_mods` and `curseforge_optional` as optional. It is exactly the jar from the release on GitHub, and the job checks its attestation first. `.github/curseforge-dry-run.sh` shows what would be sent, without a token, and tries what can go wrong.
 
 The job "CurseForge" waits until the release on GitHub is there. If it fails, that release stays as it is. The last lines of the job say which of these it is:
 

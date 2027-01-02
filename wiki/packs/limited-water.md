@@ -1,6 +1,6 @@
 # Water by biome
 
-[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.1 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Wasser 0.1.0-alpha.2 on Minecraft 1.21.1
 
 The [settings](settings-wasser.md) say how much water a usual chunk has. A biome can have more or less of it. Put a file at `data/raureif_wasser/data_maps/worldgen/biome/water.json` in a datapack:
 

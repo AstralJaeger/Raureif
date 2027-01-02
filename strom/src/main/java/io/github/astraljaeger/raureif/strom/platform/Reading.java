@@ -1,15 +1,10 @@
 package io.github.astraljaeger.raureif.strom.platform;
 
-import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
-import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.RoomState;
 import io.github.astraljaeger.raureif.kern.api.Verdict;
-import java.util.List;
-import java.util.Locale;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ContainerData;
 
-/** What the screen of a device says, from the few numbers that the server sends. Each of them fits into 16 bits. */
+/** What the screen of a device shows, from the few numbers that the server sends. Each of them fits into 16 bits. */
 record Reading(ContainerData data) {
     enum Value {
         VERDICT,
@@ -23,9 +18,14 @@ record Reading(ContainerData data) {
         REACHED,
         OUTDOORS,
         ROOM,
-        /** Percent. */
-        STORED
+        /** In thousandths of all that it can store. */
+        STORED,
+        /** In thousands of FE. */
+        CAPACITY
     }
+
+    /** Of {@link Value#STORED}. */
+    static final int FULL = 1_000;
 
     static final Value[] VALUES = Value.values();
 
@@ -33,32 +33,49 @@ record Reading(ContainerData data) {
         return data.get(value.ordinal());
     }
 
-    Component target() {
-        return Component.translatable("screen.raureif_strom.target", get(Value.TARGET));
+    int target() {
+        return get(Value.TARGET);
     }
 
     Verdict verdict() {
         return Verdict.values()[get(Value.VERDICT)];
     }
 
-    /** From the most important one on. */
-    List<Component> lines() {
-        return List.of(
-                Component.translatable(
-                        "screen.raureif_strom.verdict." + name(verdict()), get(Value.NEEDED), get(Value.RATED)),
-                Component.translatable("screen.raureif_strom.draw", get(Value.DRAWN), get(Value.RATED)),
-                Component.translatable(
-                        "screen.raureif_strom.temperature", degrees(Value.REACHED), degrees(Value.OUTDOORS)),
-                Component.translatable(
-                        "screen.raureif_strom.room." + name(RoomState.values()[get(Value.ROOM)]), ClimateDevice.UNCOVERED),
-                Component.translatable("screen.raureif_strom.stored", get(Value.STORED)));
+    int drawn() {
+        return get(Value.DRAWN);
     }
 
-    private Component degrees(Value value) {
-        return LocalNumbers.exactly(get(value) / 10.0, 1);
+    int rated() {
+        return get(Value.RATED);
     }
 
-    private static String name(Enum<?> value) {
-        return value.name().toLowerCase(Locale.ROOT);
+    int needed() {
+        return get(Value.NEEDED);
+    }
+
+    float reached() {
+        return get(Value.REACHED) / 10f;
+    }
+
+    float outdoors() {
+        return get(Value.OUTDOORS) / 10f;
+    }
+
+    RoomState room() {
+        return RoomState.values()[get(Value.ROOM)];
+    }
+
+    /** From 0 to 1. */
+    float fullness() {
+        return get(Value.STORED) / (float) FULL;
+    }
+
+    int capacity() {
+        return get(Value.CAPACITY) * 1_000;
+    }
+
+    /** In FE, as exactly as the server says it. */
+    int stored() {
+        return get(Value.STORED) * get(Value.CAPACITY);
     }
 }

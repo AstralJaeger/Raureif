@@ -1,10 +1,11 @@
 package io.github.astraljaeger.raureif.glut.platform;
 
 import io.github.astraljaeger.raureif.glut.domain.Fuel;
+import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.DeviceState;
-import io.github.astraljaeger.raureif.kern.api.LocalNumbers;
 import io.github.astraljaeger.raureif.kern.api.Thermostat;
+import io.github.astraljaeger.raureif.kern.api.menu.DeviceMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -15,8 +16,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,7 +33,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Fuel and thermostat of a heater or a cooler. Everything that both can do is in Kern. */
-final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Supply, Clearable {
+final class DeviceBlockEntity extends BlockEntity
+        implements ClimateDevice.Supply, Clearable, MenuProvider, DeviceMenu.Device, ContainerData {
     private final ClimateDevice device;
 
     /** Whether it has a cold and a hot side. */
@@ -35,17 +43,19 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
     /** Ticks that are left of the item that burns now. */
     private int left;
 
-    /** One kind of fuel. Hoppers and pipes may fill it, and take out empty buckets. */
+    /** Ticks that it had when it was whole. */
+    private int whole;
+
+    /** One kind of fuel. Hoppers and pipes may fill it, and take out empty buckets. Players take out everything, see {@link FuelMenu}. */
     final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return isFuel(stack);
         }
 
-        /** Something that leaves an empty bucket needs the place for it. */
         @Override
         protected int getStackLimit(int slot, ItemStack stack) {
-            return stack.hasCraftingRemainingItem() ? 1 : super.getStackLimit(slot, stack);
+            return most(stack);
         }
 
         @Override
@@ -94,6 +104,11 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
         return stack.getBurnTime(RecipeType.SMELTING) > 0;
     }
 
+    /** Something that leaves an empty bucket needs the place for it. */
+    static int most(ItemStack stack) {
+        return stack.hasCraftingRemainingItem() ? 1 : stack.getMaxStackSize();
+    }
+
     private static int ticks(ItemStack stack) {
         return Fuel.ticks(stack.getBurnTime(RecipeType.SMELTING));
     }
@@ -116,7 +131,8 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
     public void use(int ticks) {
         ItemStack stack;
         while (left < ticks && isFuel(stack = fuel.getStackInSlot(0))) {
-            left += ticks(stack);
+            whole = ticks(stack);
+            left += whole;
             ItemStack remains = stack.getCraftingRemainingItem();
             stack.shrink(1);
             fuel.setStackInSlot(0, stack.isEmpty() ? remains : stack);
@@ -149,8 +165,13 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
 
     // Players
 
-    void nextStep(ServerPlayer player) {
-        device.setThermostat(device.thermostat().next());
+    @Override
+    public void step(int direction) {
+        Thermostat next = device.thermostat().stepped(direction);
+        if (next == device.thermostat()) {
+            return; // the end of the scale
+        }
+        device.setThermostat(next);
         setChanged();
         device.lookNow();
         showState(); // also if it was placed in this tick, and does not look around yet
@@ -162,10 +183,10 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
                         SoundSource.BLOCKS,
                         0.3f,
                         0.5f + device.thermostat().step() * 0.05f);
-        player.displayClientMessage(device.describe(), true);
     }
 
-    void addFuel(ServerPlayer player, InteractionHand hand) {
+    /** @return false if nothing has fitted in */
+    boolean addFuel(ServerPlayer player, InteractionHand hand) {
         ItemStack inside = fuel.getStackInSlot(0);
         if (!inside.isEmpty() && !isFuel(inside)) {
             fuel.setStackInSlot(0, ItemStack.EMPTY);
@@ -173,27 +194,18 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
         }
         ItemStack held = player.getItemInHand(hand);
         ItemStack rest = fuel.insertItem(0, held.copy(), false);
-        if (rest.getCount() < held.getCount()) {
-            player.setItemInHand(hand, player.hasInfiniteMaterials() ? held : rest);
-            getLevel().playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8f);
+        if (rest.getCount() == held.getCount()) {
+            return false;
         }
-        player.displayClientMessage(describeFuel(), true);
+        player.setItemInHand(hand, player.hasInfiniteMaterials() ? held : rest);
+        getLevel().playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8f);
+        return true;
     }
 
-    /** All that there is to know, and the room with particles. */
-    void show(ServerPlayer player) {
-        player.sendSystemMessage(device.describe());
-        player.sendSystemMessage(describeFuel());
-        player.sendSystemMessage(ClimateDevice.describeRoom((ServerLevel) getLevel(), worldPosition));
+    @Override
+    public void showRoom(ServerPlayer player) {
+        player.sendSystemMessage(ClimateDevice.describeRoom(player.serverLevel(), worldPosition));
         ClimateDevice.showRoom(player, worldPosition);
-    }
-
-    private Component describeFuel() {
-        ItemStack stack = fuel.getStackInSlot(0);
-        double days = Fuel.days(left, stack.getBurnTime(RecipeType.SMELTING), stack.getCount());
-        return days == 0
-                ? Component.translatable("message.raureif_glut.no_fuel")
-                : Component.translatable("message.raureif_glut.fuel", LocalNumbers.exactly(days, 1));
     }
 
     int signal() {
@@ -209,6 +221,59 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
         return device;
     }
 
+    // The screen
+
+    @Override
+    public Component getDisplayName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new FuelMenu(id, inventory, fuel, this, this);
+    }
+
+    @Override
+    public boolean isInReach(Player player) {
+        return Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public int get(int index) {
+        return switch (Reading.VALUES[index]) {
+            case JOB -> device.thermostat().job().ordinal();
+            case STATE -> device.state().ordinal();
+            case TARGET -> Math.round(device.thermostat().target());
+            case OUTDOORS -> tenths(ClimateApi.get().dayTemperature((ServerLevel) getLevel(), worldPosition));
+            case ROOM -> device.room().ordinal();
+            case FLAME -> flame();
+        };
+    }
+
+    /** As in a furnace, there is only one while it burns. */
+    private int flame() {
+        if (device.state() != DeviceState.RUNNING) {
+            return 0;
+        }
+        // It takes the first piece a moment after it was lit.
+        return left == 0 ? Reading.WHOLE_PIECE : Math.clamp((long) left * Reading.WHOLE_PIECE / whole, 1, Reading.WHOLE_PIECE);
+    }
+
+    private static int tenths(float celsius) {
+        return Math.round(Math.clamp(celsius, -1_000, 1_000) * 10);
+    }
+
+    /** Only the client sets values, and it has no block entity in its menu. */
+    @Override
+    public void set(int index, int value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public int getCount() {
+        return Reading.VALUES.length;
+    }
+
     // Saved data
 
     @Override
@@ -216,6 +281,7 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
         super.saveAdditional(tag, registries);
         tag.put("fuel", fuel.serializeNBT(registries));
         tag.putInt("left", left);
+        tag.putInt("whole", whole);
         device.save(tag);
     }
 
@@ -226,6 +292,7 @@ final class DeviceBlockEntity extends BlockEntity implements ClimateDevice.Suppl
             fuel.deserializeNBT(registries, tag.getCompound("fuel"));
         }
         left = Math.max(0, tag.getInt("left"));
+        whole = Math.max(left, tag.getInt("whole"));
         device.load(tag);
     }
 }

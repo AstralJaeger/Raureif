@@ -18,7 +18,7 @@ Take `zeit/` as the pattern. It is the smallest mod that has everything.
 4. **Add an `src/api` folder only if** other mods need something. What is in there cannot be taken back easily. An API is published by itself if the folder exists. Mark what is new as `@ApiStatus.Experimental`.
 5. **Add a class that implements `ModState`** beside its tests, or the run with all mods fails. See [Tests](tests.md#one-world-for-everybody).
 6. **Show it to people:** a row in the README, a page in `wiki/guide` and one with its settings in `wiki/packs`, the list on the [start page](../README.md), the menu in `website/zensical.toml`, and the form for bugs. `./gradlew checkWiki` complains if there is no page about it, or if nothing leads to it. `displayURL` in its `neoforge.mods.toml` leads to its page on the website.
-7. **For CurseForge,** the maintainer creates its page. Put its number and the end of its address into `gradle.properties` as `curseforge_id` and `curseforge_slug`. If players do not need the mod to join a server, add `curseforge_environment=Server`. Without a number, a release leaves CurseForge out.
+7. **For CurseForge,** the maintainer creates its page. Put its number and the end of its address into `gradle.properties` as `curseforge_id` and `curseforge_slug`. If players do not need the mod to join a server, add `curseforge_environment=Server`. If it is of little use without another of our mods, name that one in `curseforge_optional`, as Warte does with Wetter. Without a number, a release leaves CurseForge out.
 8. Look at the names of the others. They are German, short, and one thing that you can feel.
 
 It joins the BOM and the checks on GitHub by itself.

@@ -17,14 +17,20 @@ A campfire keeps you alive. **Raureif: Glut** keeps the whole house warm, the ba
 **The heat fills the room and stops at its walls.** Everything that you cannot walk through is a wall: stone, glass, fences, slabs. Doors, trapdoors and gates are walls too, even while they are open, so you can go in and out.
 
 - **A room needs walls and a roof on all sides.** If there is a hole to the open sky, if it has more than 8,192 blocks of air, or if it goes on for more than 62 blocks from the device, it is no room. The heat then goes through all walls, as from a campfire, and **fuel burns three times as fast**.
-- **Right-click it with an empty hand while sneaking.** It tells you how large the room is, and shows it with green particles. If it is open somewhere, it tells you where.
+- **The button with the house in its [menu](#the-menu)** shows the room with green particles. If it is open somewhere, it shows you where. Right-click with an empty hand while sneaking to get the same without the menu.
 - **Several devices in one room** do not get in each other's way, and each of them reaches as far as its range.
 - **After you have changed a wall,** it takes about a second until the heat follows.
 - Campfires, furnaces, lava and machines of other mods need no room. They warm everything within 8 blocks, through walls, as always.
 
 ## Fuel and thermostat
 
-Everything that burns in a furnace will do. Put it in with a right click, or with a hopper on any side, also above the chimney. Lava leaves an empty bucket, which a hopper below can take out.
+Everything that burns in a furnace will do. There are three ways to put it in:
+
+- **In the [menu](#the-menu),** as into a furnace, also with Shift and a click.
+- **Right-click with fuel in your hand.** If nothing more fits, the menu opens instead.
+- **With a hopper** on any side, also above the chimney.
+
+Lava leaves an empty bucket, which a hopper below can take out. It never takes out fuel.
 
 | Fuel | Runs for | Without a closed room |
 | --- | --- | --- |
@@ -36,10 +42,28 @@ Everything that burns in a furnace will do. Put it in with a right click, or wit
 **It only burns while it has to.** Inside is a thermostat that looks at the temperature outside by day:
 
 - A heater runs while it is colder than 10 °C, and a cooler while it is hotter than 30 °C. That is what crops and animals need.
-- **A right click with an empty hand** sets another temperature, as on a repeater: 0, 5, 10 or 15 °C for the heater, and 25, 30, 35 or 40 °C for the cooler. The small lever on the front shows it. For a house where only you live, 0 °C is often enough by day, but nights are colder.
+- **The buttons − and + in the menu** set another temperature: 0, 5, 10 or 15 °C for the heater, and 25, 30, 35 or 40 °C for the cooler. The small lever on the front shows it. For a house where only you live, 0 °C is often enough by day, but nights are colder.
 - **The weather changes, and it notices within 10 seconds.** New fuel and redstone count at once.
 - **Redstone** switches it off, also that of a [weather station](weather-station.md). A comparator shows how much fuel there is.
 - In mild weather, it costs nothing. Crops below greenhouse glass still count it as heat, as long as there is some fuel in it.
+
+### The menu
+
+Right-click a device with an empty hand. It works like a furnace:
+
+| Picture | What it shows |
+| --- | --- |
+| **Flame** | It burns while the device runs, and shows what is left of the piece in it |
+| **− and +** | Below or above which temperature outside it runs |
+| **House** | Click it to see the room. With a warning sign, the room is open or too large. |
+| **Tree** | The temperature outside by day |
+| **Moon** | Nobody needs it now |
+| **Dark torch** | Redstone has switched it off |
+| **Red circle** | It does nothing in this world: the [settings of the server](../packs/settings-kern.md) leave it out, or Raureif is off |
+
+Tab goes through the buttons and pictures, and the narrator of the game names them.
+
+### How much it burns
 
 In this time, one device in a closed room burns so much coal per year of 48 hours, as it is set at first:
 

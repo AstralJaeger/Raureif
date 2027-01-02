@@ -2,15 +2,13 @@ package io.github.astraljaeger.raureif.strom.platform;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.astraljaeger.raureif.kern.api.RoomState;
-import io.github.astraljaeger.raureif.kern.api.Verdict;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -19,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -65,22 +64,19 @@ public final class AssetGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void theScreenHasItsPictures(GameTestHelper helper) {
+        for (String sprite : new String[] {"stored", "drawn", "charge", "battery_slot"}) {
+            helper.assertTrue(open("textures/gui/sprites/" + sprite + ".png") != null, sprite);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
         Set<String> needed = new TreeSet<>(Set.of(
-                "item.raureif_strom.uncovered",
-                "screen.raureif_strom.target",
-                "screen.raureif_strom.lower",
-                "screen.raureif_strom.higher",
-                "screen.raureif_strom.show_room",
-                "screen.raureif_strom.draw",
-                "screen.raureif_strom.temperature",
-                "screen.raureif_strom.stored",
                 "fml.menu.mods.info.description.raureif_strom"));
-        for (Verdict verdict : Verdict.values()) {
-            needed.add("screen.raureif_strom.verdict." + verdict.name().toLowerCase(Locale.ROOT));
-        }
-        for (RoomState room : RoomState.values()) {
-            needed.add("screen.raureif_strom.room." + room.name().toLowerCase(Locale.ROOT));
+        for (String name : new String[] {"target", "per_tick", "needs", "stored"}) {
+            needed.add("screen.raureif_strom." + name);
         }
         for (String name : new String[] {"electric_heater", "air_conditioner"}) {
             needed.add("block.raureif_strom." + name);
@@ -108,6 +104,24 @@ public final class AssetGameTests {
             helper.assertTrue(drops.size() == 1 && drops.get(0).is(block.asItem()), "drops of " + id + ": " + drops);
             helper.assertTrue(block.defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE), "a pickaxe for " + id);
         }
+        helper.succeed();
+    }
+
+    /** A dedicated server crashes as soon as it loads a client class. */
+    @GameTest(template = TEMPLATE)
+    public static void onlyTheClientPartUsesClientClasses(GameTestHelper helper) throws IOException {
+        Pattern client = Pattern.compile(
+                "net/minecraft/client/|net/neoforged/neoforge/client/|raureif/kern/api/client/|platform/(ElectricScreen|StromClient)(?![A-Za-z])");
+        Set<String> found = new TreeSet<>();
+        for (var data : ModList.get().getModFileById(StromMod.ID).getFile().getScanResult().getClasses()) {
+            String name = data.clazz().getInternalName();
+            try (InputStream file = StromMod.class.getResourceAsStream("/" + name + ".class")) {
+                if (!name.contains("GameTest") && client.matcher(new String(file.readAllBytes(), StandardCharsets.ISO_8859_1)).find()) {
+                    found.add(name.substring(name.lastIndexOf('/') + 1).replaceAll("\\$.*", ""));
+                }
+            }
+        }
+        helper.assertValueEqual(found, Set.of("ElectricScreen", "StromClient"), "classes that use the client");
         helper.succeed();
     }
 }

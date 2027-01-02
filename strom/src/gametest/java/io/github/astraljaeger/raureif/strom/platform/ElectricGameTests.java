@@ -2,21 +2,30 @@ package io.github.astraljaeger.raureif.strom.platform;
 
 import io.github.astraljaeger.raureif.kern.api.ClimateApi;
 import io.github.astraljaeger.raureif.kern.api.Verdict;
+import io.github.astraljaeger.raureif.kern.api.menu.DeviceMenu;
 import io.github.astraljaeger.raureif.strom.domain.Energy;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -361,8 +370,7 @@ public final class ElectricGameTests {
                     ItemStack.EMPTY,
                     InteractionHand.MAIN_HAND,
                     new BlockHitResult(pos.getCenter(), Direction.UP, pos, true));
-            DeviceMenu menu = new DeviceMenu(
-                    1, heater, ContainerLevelAccess.create(session.level, pos), heater);
+            ElectricMenu menu = (ElectricMenu) heater.createMenu(1, session.player.getInventory(), session.player);
             helper.assertTrue(menu.stillValid(session.player), "close to it");
             helper.assertTrue(menu.clickMenuButton(session.player, DeviceMenu.HIGHER), "one degree warmer");
             helper.assertValueEqual(heater.device().thermostat().target(), 11f, "one click");
@@ -384,6 +392,182 @@ public final class ElectricGameTests {
             for (Reading.Value value : Reading.Value.values()) {
                 int number = heater.get(value.ordinal());
                 helper.assertTrue(number == (short) number, value + " must fit into 16 bits: " + number);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** In a cold house without any cable. It looks around every 10 seconds, and the battery keeps up with that. */
+    @GameTest(template = TEMPLATE, batch = "strom_battery", skyAccess = true, timeoutTicks = 3_000)
+    public static void aBatteryRunsAHeater(GameTestHelper helper) {
+        ElectricSession session = new ElectricSession(helper);
+        BlockPos pos = session.pos;
+        session.house(3, 4);
+        ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), pos, Direction.NORTH);
+        TestClimate.fix(-20f);
+        helper.startSequence()
+                .thenExecuteAfter(A_MOMENT, () -> {
+                    helper.assertValueEqual(verdict(heater), Verdict.NO_POWER, "without a battery");
+                    heater.battery.setStackInSlot(0, TestBattery.of(TestBattery.BATTERY, 100_000));
+                })
+                .thenExecuteAfter(40, () -> {
+                    helper.assertValueEqual(verdict(heater), Verdict.ENOUGH, "two seconds later");
+                    helper.assertTrue(ClimateApi.get().isWarmed(session.level, pos.east(3)), "it is warm");
+                })
+                .thenExecuteAfter(4 * PAUSE, () -> {
+                    heater.device().lookNow();
+                    helper.assertValueEqual(verdict(heater), Verdict.ENOUGH, "40 seconds later");
+                    int left = TestBattery.energy(heater.battery.getStackInSlot(0)) + heater.energy.getEnergyStored();
+                    assertNear(helper, 100_000 - left, 37.1 * (4 * PAUSE + 38), 300, "FE that the room has cost");
+                    helper.assertValueEqual(heater.energy.getEnergyStored(), 20_000, "half of the store, for the next 10 seconds");
+                    heater.battery.setStackInSlot(0, TestBattery.of(TestBattery.BATTERY, 0));
+                    heater.energy.set(0);
+                    heater.device().lookNow();
+                    helper.assertValueEqual(verdict(heater), Verdict.NO_POWER, "an empty battery");
+                    session.close();
+                })
+                .thenSucceed();
+    }
+
+    /** Somebody who has a cable wants to keep the battery for later. */
+    @GameTest(template = TEMPLATE, batch = "strom_battery_and_cable", skyAccess = true, timeoutTicks = 3_000)
+    public static void aCableSavesTheBattery(GameTestHelper helper) {
+        ElectricSession session = new ElectricSession(helper);
+        BlockPos pos = session.pos;
+        session.house(3, 4);
+        session.set(pos.above(4), Blocks.AIR.defaultBlockState()); // a hole, so that it draws all that it can
+        ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), pos, Direction.NORTH);
+        heater.energy.set(40_000);
+        heater.battery.setStackInSlot(0, TestBattery.of(TestBattery.BATTERY, 50_000));
+        TestClimate.fix(-20f);
+        boolean[] over = {false};
+        helper.onEachTick(() -> {
+            if (!over[0]) {
+                session.fill(pos, 200);
+            }
+        });
+        helper.startSequence()
+                .thenIdle(5 * PAUSE)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(drawn(heater), 100, "FE per tick");
+                    helper.assertValueEqual(TestBattery.energy(heater.battery.getStackInSlot(0)), 50_000, "FE in the battery");
+                    over[0] = true;
+                })
+                .thenIdle(2 * PAUSE + 10)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(drawn(heater), 100, "FE per tick without the cable");
+                    helper.assertTrue(TestBattery.energy(heater.battery.getStackInSlot(0)) < 50_000, "now the battery gives");
+                    session.close();
+                })
+                .thenSucceed();
+    }
+
+    /** With every kind of click, while pipes put batteries in and take them out. Each battery has other energy, so none is mixed up. */
+    @GameTest(template = TEMPLATE, batch = "strom_store")
+    public static void noBatteryIsLostOrDoubled(GameTestHelper helper) {
+        try (ElectricSession session = new ElectricSession(helper)) {
+            BlockPos pos = session.pos;
+            ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), pos, Direction.NORTH);
+            var pipe = session.level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.UP);
+            var bag = session.player.getInventory();
+            bag.clearContent();
+            for (int i = 0; i < 4; i++) {
+                bag.setItem(i, TestBattery.of(TestBattery.BATTERY, i).copyWithCount(1 + i));
+            }
+            List<ItemStack> piped = new ArrayList<>();
+            ElectricMenu menu = (ElectricMenu) heater.createMenu(1, bag, session.player);
+            ClickType[] types = {ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.PICKUP_ALL};
+            RandomSource random = RandomSource.create(5);
+            for (int step = 0; step < 3_000; step++) {
+                if (random.nextInt(6) == 0) {
+                    piped.add(pipe.extractItem(0, 64, false));
+                } else if (random.nextInt(6) == 0 && !piped.isEmpty()) {
+                    piped.add(pipe.insertItem(0, piped.removeFirst(), false));
+                } else {
+                    int slot = random.nextInt(3) == 0 ? 0 : 28 + random.nextInt(5);
+                    menu.clicked(slot, random.nextInt(2), types[random.nextInt(types.length)], session.player);
+                }
+                int[] found = new int[4];
+                List<ItemStack> all = new ArrayList<>(piped);
+                all.addAll(bag.items);
+                all.add(menu.getCarried());
+                all.add(heater.battery.getStackInSlot(0));
+                all.stream().filter(stack -> !stack.isEmpty()).forEach(stack -> found[TestBattery.energy(stack)] += stack.getCount());
+                helper.assertTrue(Arrays.equals(found, new int[] {1, 2, 3, 4}), "step " + step + ": " + Arrays.toString(found));
+            }
+            bag.clearContent();
+        }
+        helper.succeed();
+    }
+
+    /** It only gives, and as slowly as it can. Hoppers put full ones in and take empty ones out, and so do players. */
+    @GameTest(template = TEMPLATE, batch = "strom_store")
+    public static void onlyWhatHasEnergyGoesIntoTheSlot(GameTestHelper helper) {
+        try (ElectricSession session = new ElectricSession(helper)) {
+            BlockPos pos = session.pos;
+            ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), pos, Direction.NORTH);
+            var pipe = session.level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.UP);
+            ItemStack full = TestBattery.of(TestBattery.BATTERY, 1_000);
+            for (ItemStack wrong : new ItemStack[] {
+                new ItemStack(Items.COAL), TestBattery.of(TestBattery.BATTERY, 0), TestBattery.of(TestBattery.DRILL, 1_000)
+            }) {
+                helper.assertValueEqual(pipe.insertItem(0, wrong, false), wrong, "has no energy to give");
+            }
+            helper.assertValueEqual(pipe.insertItem(0, full.copyWithCount(3), false).getCount(), 2, "only one of a stack");
+            helper.assertTrue(pipe.extractItem(0, 1, false).isEmpty(), "nobody takes a full one out");
+
+            helper.assertValueEqual(heater.battery.give(100, 1), 100, "no more than is missing");
+            helper.assertValueEqual(heater.battery.give(0, 100), 0, "a full device takes nothing");
+            helper.assertValueEqual(heater.battery.give(10_000, 2), 500, "no faster than the battery can");
+            helper.assertValueEqual(heater.battery.give(10_000, 100), 400, "all that is left");
+            session.fill(pos, 1_000);
+            heater.use(0);
+            helper.assertValueEqual(TestBattery.energy(heater.battery.getStackInSlot(0)), 0, "it never gets anything");
+            helper.assertTrue(pipe.extractItem(0, 1, false).is(TestBattery.BATTERY), "a hopper takes the empty one out");
+
+            session.player.getInventory().clearContent();
+            session.player.getInventory().setItem(9, full.copyWithCount(3));
+            session.player.getInventory().setItem(10, TestBattery.of(TestBattery.DRILL, 1_000));
+            ElectricMenu menu = (ElectricMenu) heater.createMenu(1, session.player.getInventory(), session.player);
+            menu.clicked(1, 0, ClickType.QUICK_MOVE, session.player);
+            helper.assertValueEqual(heater.battery.getStackInSlot(0).getCount(), 1, "one with Shift and a click");
+            helper.assertValueEqual(session.player.getInventory().getItem(9).getCount(), 2, "and two stay");
+            menu.clicked(2, 0, ClickType.QUICK_MOVE, session.player);
+            helper.assertTrue(session.player.getInventory().getItem(10).isEmpty(), "a drill goes to the hotbar");
+            menu.clicked(0, 0, ClickType.QUICK_MOVE, session.player);
+            helper.assertTrue(heater.battery.getStackInSlot(0).isEmpty(), "a player takes a full one out");
+            helper.assertValueEqual(session.player.getInventory().countItem(TestBattery.BATTERY.get()), 3, "all three");
+            session.player.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    /** Once, if it is broken, and not at all if a command has moved it. */
+    @GameTest(template = TEMPLATE, batch = "strom_store")
+    public static void theBatteryIsNotLost(GameTestHelper helper) {
+        for (boolean isMoved : new boolean[] {false, true}) {
+            try (ElectricSession session = new ElectricSession(helper)) {
+                BlockPos pos = session.pos;
+                ElectricBlockEntity heater = session.place(StromMod.HEATER.get(), pos, Direction.NORTH);
+                heater.battery.setStackInSlot(0, TestBattery.of(TestBattery.BATTERY, 77));
+                CompoundTag saved = heater.saveWithFullMetadata(session.level.registryAccess());
+                ElectricBlockEntity loaded = ElectricBlockEntity.heater(pos, session.level.getBlockState(pos));
+                loaded.loadWithComponents(saved, session.level.registryAccess());
+                helper.assertValueEqual(TestBattery.energy(loaded.battery.getStackInSlot(0)), 77, "after loading");
+                saved.remove("battery");
+                loaded = ElectricBlockEntity.heater(pos, session.level.getBlockState(pos));
+                loaded.loadWithComponents(saved, session.level.registryAccess());
+                helper.assertTrue(loaded.battery.getStackInSlot(0).isEmpty(), "from a world before there was a slot");
+
+                session.level.setBlockAndUpdate(pos, session.level.getBlockState(pos).setValue(ElectricBlock.FACING, Direction.SOUTH));
+                helper.assertFalse(heater.battery.getStackInSlot(0).isEmpty(), "a wrench leaves it where it is");
+                if (isMoved) {
+                    Clearable.tryClear(heater);
+                }
+                session.level.destroyBlock(pos, false);
+                var drops = session.level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5));
+                helper.assertValueEqual(drops.size(), isMoved ? 0 : 1, "on the ground");
+                helper.assertTrue(isMoved || TestBattery.energy(drops.getFirst().getItem()) == 77, "with its energy");
             }
         }
         helper.succeed();

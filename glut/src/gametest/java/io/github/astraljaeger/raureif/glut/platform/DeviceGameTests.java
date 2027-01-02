@@ -223,35 +223,6 @@ public final class DeviceGameTests {
                 .thenSucceed();
     }
 
-    /** Four clicks, seen on both blocks. While sneaking, nothing changes. */
-    @GameTest(template = TEMPLATE, batch = "thermostat")
-    public static void aClickSetsTheThermostat(GameTestHelper helper) {
-        try (DeviceSession session = new DeviceSession(helper)) {
-            BlockPos pos = session.pos;
-            session.place(GlutMod.HEATER_ITEM.get(), pos, Direction.NORTH);
-            float[] targets = {10, 15, 0, 5, 10};
-            int[] steps = {3, 4, 1, 2, 3};
-            for (int i = 0; i < targets.length; i++) {
-                helper.assertValueEqual(session.device(pos).device().thermostat().target(), targets[i], "after clicks: " + i);
-                for (BlockPos each : new BlockPos[] {pos, pos.above()}) {
-                    helper.assertValueEqual(session.state(each).getValue(DeviceBlock.THERMOSTAT), steps[i], "look after clicks: " + i);
-                }
-                session.player.setShiftKeyDown(true);
-                session.click(pos, ItemStack.EMPTY);
-                helper.assertValueEqual(session.device(pos).device().thermostat().target(), targets[i], "only looked at");
-                session.player.setShiftKeyDown(false);
-                session.click(i % 2 == 0 ? pos : pos.above(), ItemStack.EMPTY);
-            }
-            session.click(pos, new ItemStack(Items.CHARCOAL, 3));
-            CompoundTag saved = session.device(pos).saveWithFullMetadata(session.level.registryAccess());
-            DeviceBlockEntity loaded = DeviceBlockEntity.heater(pos, session.state(pos));
-            loaded.loadWithComponents(saved, session.level.registryAccess());
-            helper.assertValueEqual(loaded.device().thermostat().target(), 15f, "target after loading");
-            helper.assertValueEqual(loaded.fuel.getStackInSlot(0).getCount(), 3, "fuel after loading");
-        }
-        helper.succeed();
-    }
-
     @GameTest(template = TEMPLATE, batch = "fuel")
     public static void fuelComesFromHandsAndHoppers(GameTestHelper helper) {
         try (DeviceSession session = new DeviceSession(helper)) {

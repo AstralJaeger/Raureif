@@ -7,6 +7,7 @@ import io.github.astraljaeger.raureif.kern.api.ClimateDevice;
 import io.github.astraljaeger.raureif.kern.api.ClimateSource;
 import io.github.astraljaeger.raureif.kern.api.DeviceState;
 import io.github.astraljaeger.raureif.kern.api.RoomInfo;
+import io.github.astraljaeger.raureif.kern.api.RoomState;
 import io.github.astraljaeger.raureif.kern.api.Thermostat;
 import io.github.astraljaeger.raureif.kern.example.AirConditionerExample;
 import java.io.IOException;
@@ -505,19 +506,39 @@ public final class DeviceSourceGameTests {
     /** Everything that Kern says for devices, in both languages. */
     @GameTest(template = TEMPLATE, batch = BATCH)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
-        List<String> needed = new ArrayList<>(List.of(
-                "room.raureif_kern.covered", "room.raureif_kern.open", "room.raureif_kern.too_large", "room.raureif_kern.unknown"));
-        for (Thermostat.Job job : Thermostat.Job.values()) {
-            needed.add("device.raureif_kern." + job.name().toLowerCase(Locale.ROOT));
-        }
-        for (DeviceState state : DeviceState.values()) {
-            needed.add("device.raureif_kern.state." + state.name().toLowerCase(Locale.ROOT));
-        }
+        List<String> needed = List.of(
+                "room.raureif_kern.covered", "room.raureif_kern.open", "room.raureif_kern.too_large", "room.raureif_kern.unknown");
         for (String language : List.of("en_us", "de_de")) {
             try (InputStreamReader reader = new InputStreamReader(
                     KernMod.class.getResourceAsStream("/assets/raureif_kern/lang/" + language + ".json"), StandardCharsets.UTF_8)) {
                 JsonObject texts = JsonParser.parseReader(reader).getAsJsonObject();
                 needed.forEach(key -> helper.assertTrue(texts.has(key), key + " in " + language));
+            }
+        }
+        helper.succeed();
+    }
+
+    /** What the screens of all devices show. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void screensAreComplete(GameTestHelper helper) throws IOException {
+        List<String> states = List.of("idle", "off", "enough", "disabled");
+        List<String> sprites = new ArrayList<>(List.of("inside", "outside", "too_little_power", "too_weak"));
+        List<String> texts = new ArrayList<>(
+                List.of("degrees", "lower", "higher", "inside", "outside", "show_room", "room_open", "room_too_large"));
+        sprites.addAll(states);
+        states.forEach(state -> texts.add("state." + state));
+        for (RoomState room : RoomState.values()) {
+            sprites.add("room_" + room.name().toLowerCase(Locale.ROOT));
+        }
+        for (String sprite : sprites) {
+            String path = "/assets/raureif_kern/textures/gui/sprites/device/" + sprite + ".png";
+            helper.assertTrue(KernMod.class.getResource(path) != null, path);
+        }
+        for (String language : List.of("en_us", "de_de")) {
+            try (InputStreamReader reader = new InputStreamReader(
+                    KernMod.class.getResourceAsStream("/assets/raureif_kern/lang/" + language + ".json"), StandardCharsets.UTF_8)) {
+                JsonObject all = JsonParser.parseReader(reader).getAsJsonObject();
+                texts.forEach(key -> helper.assertTrue(all.has("screen.raureif_kern." + key), key + " in " + language));
             }
         }
         helper.succeed();

@@ -644,6 +644,17 @@ final class Stage {
         }, () -> true);
     }
 
+    /** Goes to a picture with Tab, so that its hint is open. @param text the key of something that the narrator has to read there */
+    void hintWithKeyboard(String key, String text) {
+        step("go to " + key + " with Tab", 30, () -> {
+            String says = ScreenReader.focus(minecraft.screen, key);
+            report.say("    Hint: " + says);
+            if (!new TooltipText(List.of(says)).says(Language.getInstance().getOrDefault(text))) {
+                throw new IllegalStateException("The hint does not say " + text);
+            }
+        }, () -> ticks > 2);
+    }
+
     /** Goes to a button with Tab, and presses Enter. @param text on the button */
     void pressWithKeyboard(String text) {
         step("press " + text + " with Enter", 30, () -> ScreenReader.press(minecraft.screen, text), () -> true);

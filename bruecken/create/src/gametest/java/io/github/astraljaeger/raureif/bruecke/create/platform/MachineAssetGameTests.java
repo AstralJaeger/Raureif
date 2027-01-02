@@ -83,6 +83,22 @@ public final class MachineAssetGameTests {
         return true;
     }
 
+    /** The line that somebody needs who has just put it there. */
+    @GameTest(template = TEMPLATE)
+    public static void gogglesSayWhatIsWrong(GameTestHelper helper) {
+        for (Verdict verdict : new Verdict[] {Verdict.NO_POWER, Verdict.TOO_LITTLE_POWER}) {
+            List<Component> lines = Goggles.lines(Machine.values()[0], new Reading(verdict, RoomState.CLOSED, 0, -200, 0, 64));
+            helper.assertValueEqual(key(lines.getLast()), "goggles.raureif_bruecke_create.speed", "last line for " + verdict);
+        }
+        for (Reading fine : new Reading[] {
+            new Reading(Verdict.NO_POWER, RoomState.CLOSED, 200, 200, 0, 0), // in mild weather
+            new Reading(Verdict.ENOUGH, RoomState.CLOSED, 100, -200, 3_000, 32)
+        }) {
+            helper.assertValueEqual(Goggles.lines(Machine.values()[0], fine).size(), 3, "lines if nothing is wrong: " + fine.verdict());
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void textsAreComplete(GameTestHelper helper) throws IOException {
         String setting = BrueckeCreateMod.ID + ".configuration.";
@@ -95,10 +111,10 @@ public final class MachineAssetGameTests {
         for (Machine machine : Machine.values()) {
             for (Verdict verdict : Verdict.values()) {
                 for (RoomState room : RoomState.values()) {
-                    Reading reading = new Reading(verdict, room, 100, -200, 3_000, 6_000, 64, 512);
-                    Goggles.numbers(machine, reading).forEach(line -> needed.add(key(line)));
-                    needed.add(key(Goggles.verdict(reading, false)));
-                    needed.add(key(Goggles.verdict(reading, true)));
+                    Reading reading = new Reading(verdict, room, 100, -200, 3_000, 64);
+                    List<Component> lines = Goggles.lines(machine, reading);
+                    helper.assertTrue(lines.size() <= 4, "one line more if something is wrong, and no second one: " + lines);
+                    lines.forEach(line -> needed.add(key(line)));
                 }
             }
         }

@@ -200,20 +200,22 @@ abstract class DeviceBlock extends BaseEntityBlock {
         if (!DeviceBlockEntity.isFuel(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (player instanceof ServerPlayer server && device(level, pos, state) instanceof DeviceBlockEntity device) {
-            device.addFuel(server, hand);
+        if (player instanceof ServerPlayer server
+                && device(level, pos, state) instanceof DeviceBlockEntity device
+                && !device.addFuel(server, hand)) {
+            server.openMenu(device); // nothing fits, so the player has to take something out first
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** One step further, as on a repeater. While sneaking, it only says how it is. */
+    /** While sneaking, it only shows its room. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer server && device(level, pos, state) instanceof DeviceBlockEntity device) {
-            if (player.isSecondaryUseActive() || !player.mayBuild()) {
-                device.show(server);
+            if (player.isSecondaryUseActive()) {
+                device.showRoom(server);
             } else {
-                device.nextStep(server);
+                server.openMenu(device);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

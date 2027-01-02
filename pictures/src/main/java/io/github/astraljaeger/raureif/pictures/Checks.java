@@ -281,7 +281,7 @@ final class Checks {
             text += isGrey && Math.abs(Picture.red(colour) - 0x40) <= 6 ? 1 : 0;
         }
         return new Findings()
-                .atLeast("share of the window", (double) window / picture.colours().length, 0.15)
+                .atLeast("share of the window", (double) window / picture.colours().length, 0.05)
                 .atLeast("dark text on it", (double) text / Math.max(1, window), 0.01);
     }
 

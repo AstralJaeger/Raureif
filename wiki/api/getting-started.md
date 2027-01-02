@@ -1,6 +1,6 @@
 # Getting started with the API
 
-[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.1, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
+[Wiki](../README.md) | Applies to Raureif: Kern 0.1.0-alpha.2, Raureif: Wetter 0.1.0-alpha.2, Raureif: Hitze 0.1.0-alpha.2, Raureif: Wasser 0.1.0-alpha.2, Raureif: Dunst 0.1.0-alpha.2, Raureif: Zeit 0.1.0-alpha.2 on Minecraft 1.21.1
 
 Alphas are on [GitHub Packages](https://github.com/AstralJaeger/Raureif/packages). GitHub only lets you download from there with an account: create a classic token with the right `read:packages`, and put your name and the token into `~/.gradle/gradle.properties` as `githubUser` and `githubToken`. Betas and releases go to Maven Central, where nobody needs one.
 

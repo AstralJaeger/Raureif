@@ -15,7 +15,6 @@ class WorkTest {
         assertEquals(480 * 200, Work.watts(64, 256));
         assertEquals(24_000, Work.watts(HEATER, 256));
         assertEquals(3_000, Work.watts(HEATER, 32), "a small house in plains, and one large water wheel");
-        assertEquals(512, Work.stress(3_000));
     }
 
     @Test

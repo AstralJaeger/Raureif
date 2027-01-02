@@ -8,6 +8,7 @@ import net.neoforged.moddevgradle.internal.RunGameTask
 //   kern_version_range         as for every mod that needs Kern
 //   feature_mods               optional: Raureif mods whose API it uses. They are there when the game runs, but players do
 //                              not have to install them. Each one also needs its <name>_version_range.
+//   curseforge_required        only with a page at CurseForge: the end of the address of the other mod there
 // Several names are separated by commas. All ranges can be used in the template of neoforge.mods.toml. The file of the other
 // mod never gets into a jar or an artifact of ours.
 plugins {

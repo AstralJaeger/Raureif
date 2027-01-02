@@ -125,6 +125,14 @@ abstract class ElectricBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!next.is(this) && level.getBlockEntity(pos) instanceof ElectricBlockEntity device) {
+            device.dropBattery();
+        }
+        super.onRemove(state, level, pos, next, moved);
+    }
+
+    @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }

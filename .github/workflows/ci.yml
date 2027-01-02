@@ -72,7 +72,8 @@ jobs:
       - run: ./gradlew build -PwithoutBruecken --continue
         timeout-minutes: 25
       - name: Show what releases would send to CurseForge, and try what can go wrong
-        run: .github/curseforge-dry-run.sh -PwithoutBruecken
+        # With the Brücken, because it only reads their gradle.properties and downloads no other mod.
+        run: .github/curseforge-dry-run.sh
       - name: Compare the APIs with the last releases
         run: ./gradlew checkApi -PwithoutBruecken --continue
       - name: Show what has changed in the APIs
