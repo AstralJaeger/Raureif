@@ -74,6 +74,7 @@ public final class WetterMod {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CropPlantedTrigger.INSTANCE::onPlace);
         NeoForge.EVENT_BUS.addListener(AnimalsNearIce::onDamage);
         NeoForge.EVENT_BUS.addListener(CatsByTheFire::onJoin);
+        NeoForge.EVENT_BUS.addListener(CatsByTheFire::onDamage);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // Otherwise Kern explains under the same command why nothing works.
             if (ClimateApi.get().isActive()) {

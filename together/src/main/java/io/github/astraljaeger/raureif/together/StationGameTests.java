@@ -54,6 +54,7 @@ public final class StationGameTests {
     public static void aFrostRingsTheBellAndStopsTheHeaters(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        CatAndHeaterGameTests.setDay(level, 0); // heaters stay off in summer, and a late frost only comes in spring
         BlockPos station = new ChunkPos(origin).getMiddleBlockPosition(origin.getY() + 20);
         BlockPos bell = station.north();
         BlockPos brick = station.east();
@@ -97,6 +98,7 @@ public final class StationGameTests {
                 })
                 .thenExecute(() -> {
                     NeoForge.EVENT_BUS.unregister(count);
+                    CatAndHeaterGameTests.setDay(level, TestWorld.day());
                     for (BlockPos pos : List.of(bell, brick.above(), brick, electric, station)) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }

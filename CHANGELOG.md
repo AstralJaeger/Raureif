@@ -204,7 +204,7 @@ Each release has a heading `## <module> <version>`, which the release workflow u
 
 - The heaters of Raureif: Glut and of other mods count as heat sources for crops, hives and ice, as far as they reach. Below a roof, coolers let crops grow where it is too hot, and bone meal works there too.
 - Below greenhouse glass and with the heat or the cooling that it needs, a crop grows at least 1.5 times as fast as usual in every season. Such glass also keeps out a frost.
-- When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
+- When a blizzard is announced, cats look for a warm fire below a roof and curl up there until it is over. A fire behind a wall does not count, and the fire does not hurt them meanwhile. Cats that were told to sit stay where they are. Servers can switch it off with the setting `cats.seekWarmth`.
 - Wetter tells Kern what weather is planned, also for the next season. The weather station of Raureif: Warte uses it. Players do not see it without a station.
 - It needs Kern 0.1.0-alpha.2.
 

@@ -59,7 +59,12 @@ public final class CatAndHeaterGameTests {
                 .toList();
     }
 
-    /** A world begins in a cold spring, so the heater burns as soon as it has fuel. */
+    /** @param day since the first spring. The command stays within the year, so this only works for another day of the same one. */
+    static void setDay(ServerLevel level, long day) {
+        run(level, "raureif season set " + List.of("spring", "summer", "fall", "winter").get((int) (day / 36 % 4)) + " " + (day % 36 + 1));
+    }
+
+    /** In winter, so the heater burns as soon as it has fuel. In summer it would stay off, also in a blizzard. */
     @GameTest(template = "empty", batch = "cat_and_heater", skyAccess = true, timeoutTicks = 1_500)
     public static void aCatLiesDownAtABrickHeater(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -76,6 +81,7 @@ public final class CatAndHeaterGameTests {
         // As in a world with players. The server for tests lets neither the weather nor the calendar go on.
         var cycle = level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE);
         cycle.set(true, level.getServer());
+        setDay(level, 3 * 36 + 17);
         // It also holds clear weather, as an operator could, and then there is no blizzard.
         ServerLevelData weather = (ServerLevelData) level.getLevelData();
         int clear = weather.getClearWeatherTime();
@@ -98,6 +104,7 @@ public final class CatAndHeaterGameTests {
                         cat.isLying() && cat.distanceToSqr(pos.getBottomCenter()) < 16, "the cat does not lie at the heater"))
                 .thenExecute(() -> {
                     run(level, "raureif event stop");
+                    setDay(level, TestWorld.day());
                     level.setWeatherParameters(clear, rain, false, false);
                     weather.setThunderTime(thunder);
                     level.setRainLevel(0);

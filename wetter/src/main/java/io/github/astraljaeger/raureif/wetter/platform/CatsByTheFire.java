@@ -17,15 +17,19 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -90,6 +94,19 @@ final class CatsByTheFire extends Goal {
     static void onJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Cat cat) {
             cat.goalSelector.addGoal(PRIORITY, new CatsByTheFire(cat, ClimateApi.get()));
+        }
+    }
+
+    /**
+     * The best places touch the fire, and a cat cuts corners and is pushed by others. In the game, it would get hurt, run around in
+     * panic, often through the fire again, and sometimes die.
+     */
+    static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof Cat cat
+                && (event.getSource().is(DamageTypes.CAMPFIRE) || event.getSource().is(DamageTypes.IN_FIRE))
+                && cat.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.isRunning() && goal.getGoal() instanceof CatsByTheFire)) {
+            event.setCanceled(true);
+            cat.clearFire(); // flames without logs have already set it alight
         }
     }
 
@@ -169,7 +186,9 @@ final class CatsByTheFire extends Goal {
                         && distance >= from
                         && distance <= to
                         && !taken.contains(pos)
-                        && isGoodPlace(level, pos)) {
+                        && isGoodPlace(level, pos)
+                        && (isOpen(level, pos, each, BlockState::isSolidRender)
+                                || isOpen(level, pos.above(), each.above(), BlockState::isCollisionShapeFullBlock))) {
                     places.putIfAbsent(pos.immutable(), each);
                     found++;
                 }
@@ -204,6 +223,20 @@ final class CatsByTheFire extends Goal {
                 && !climate.isHeatSource(level.getBlockState(pos.below()))
                 && climate.isSheltered(level, pos)
                 && (owner == null || owner.distanceToSqr(pos.getBottomCenter()) <= NEAR_OWNER * NEAR_OWNER);
+    }
+
+    /**
+     * Whether no wall is between a place and a fire, or a cat would lie outside of the house in which it burns. Asked for the blocks
+     * above them too, because one can lie behind the low edge of a fireplace. Glass right before the fire is no wall, but a window
+     * above one is.
+     */
+    private static boolean isOpen(ServerLevel level, BlockPos place, BlockPos fire, BlockBehaviour.StatePredicate isWall) {
+        return BlockGetter.traverseBlocks(
+                place.getCenter(),
+                fire.getCenter(),
+                level,
+                (blocks, pos) -> !pos.equals(fire) && (!blocks.isLoaded(pos) || isWall.test(blocks.getBlockState(pos), blocks, pos)) ? false : null,
+                blocks -> true);
     }
 
     private boolean isSpecial() {
